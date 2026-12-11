@@ -178,13 +178,13 @@ These rules apply beyond the allow list (`scripts/select.ts::selectSource`).
 
 ### Contributor License Agreement
 
-UiPath makes your node available to other customers, so you accept the [UiPath Contributor License Agreement](../CLA.md) on each pull request that adds or changes a node. The `cla` check on the pull request fails until you do. A member of the UiPath organization on GitHub is not asked, because UiPath already owns what its employees write for their job (`scripts/membership.ts::isOrgMember`).
+UiPath makes your node available to other customers, so you accept the [UiPath Contributor License Agreement](https://www.uipath.com/assets/downloads/uipath-contributor-license-agreement) on each pull request that adds or changes a node. The `cla` check on the pull request fails until you do. A member of the UiPath organization on GitHub is not asked, because UiPath already owns what its employees write for their job (`scripts/membership.ts::isOrgMember`).
 
-1. Open the pull request. After CI and the gate run, a comment asks you to accept the agreement. It links the version of the agreement that it asks you to accept.
+1. Open the pull request. After CI and the gate run, a comment asks you to accept the agreement. It links the agreement, names the version that it asks you to accept, and links the text of that version in [CLA.md](../CLA.md) (`scripts/cla.ts::versionOf`).
 2. Read that version.
 3. Post this sentence as a new comment on the pull request, with no other text: `I have read the UiPath Contributor License Agreement and I accept it.`
 
-The check passes in about a minute, and you do not have to push again. Only a comment from the account that opened the pull request, posted after the comment that asks you, counts (`scripts/cla.ts::acceptance`). An edited comment does not count and does not start the check, so post a new one. The comment that asked you then records your account, the time and the version of the agreement that you accepted. That version stays the same for the life of the pull request, even when the agreement changes on `main`.
+The check passes in about a minute, and you do not have to push again. Only a comment from the account that opened the pull request, posted after the comment that asks you, counts (`scripts/cla.ts::acceptance`). An edited comment does not count and does not start the check, so post a new one. The comment that asked you then records your account, the time and the version of the agreement that you accepted. That version stays the same for the life of the pull request, even when UiPath publishes a new version and `CLA.md` changes on `main`.
 
 ### Add a dependency
 
