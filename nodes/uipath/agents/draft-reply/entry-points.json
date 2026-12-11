@@ -10,6 +10,7 @@
                 "type": "object",
                 "properties": {
                     "message": {
+                        "description": "Customer message to reply to.",
                         "maxLength": 20000,
                         "minLength": 1,
                         "title": "Message",
@@ -17,12 +18,14 @@
                     },
                     "history": {
                         "default": "",
+                        "description": "Earlier messages of the conversation.",
                         "maxLength": 50000,
                         "title": "History",
                         "type": "string"
                     },
                     "instructions": {
                         "default": "",
+                        "description": "Tone and policy the reply must follow.",
                         "maxLength": 5000,
                         "title": "Instructions",
                         "type": "string"
@@ -36,14 +39,17 @@
                 "type": "object",
                 "properties": {
                     "reply": {
+                        "description": "Draft reply, empty when the model wrote none.",
                         "title": "Reply",
                         "type": "string"
                     },
                     "needs_review": {
+                        "description": "True when a person should check the reply before it is sent.",
                         "title": "Needs Review",
                         "type": "boolean"
                     },
                     "reason": {
+                        "description": "Why the reply needs a review.",
                         "title": "Reason",
                         "type": "string"
                     }

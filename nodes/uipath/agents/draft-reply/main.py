@@ -26,15 +26,17 @@ SYSTEM = (
 
 
 class GraphInput(BaseModel):
-    message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
-    history: str = Field(default="", max_length=MAX_HISTORY_CHARS)
-    instructions: str = Field(default="", max_length=MAX_INSTRUCTIONS_CHARS)
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS, description="Customer message to reply to.")
+    history: str = Field(default="", max_length=MAX_HISTORY_CHARS, description="Earlier messages of the conversation.")
+    instructions: str = Field(
+        default="", max_length=MAX_INSTRUCTIONS_CHARS, description="Tone and policy the reply must follow."
+    )
 
 
 class GraphOutput(BaseModel):
-    reply: str
-    needs_review: bool
-    reason: str
+    reply: str = Field(description="Draft reply, empty when the model wrote none.")
+    needs_review: bool = Field(description="True when a person should check the reply before it is sent.")
+    reason: str = Field(description="Why the reply needs a review.")
 
 
 def messages_for(state: GraphInput) -> list[BaseMessage]:
