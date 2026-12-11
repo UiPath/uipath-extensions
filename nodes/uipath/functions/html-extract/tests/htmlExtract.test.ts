@@ -93,4 +93,20 @@ describe("htmlExtract", () => {
   it("names an invalid selector", () => {
     assert.throws(() => run({ html, selector: "div[[[" }), /"div\[\[\[" is not a valid CSS selector/);
   });
+
+  it("refuses a selector longer than 500 characters and accepts one of exactly 500", () => {
+    assert.throws(() => run({ html, selector: "p,".repeat(250) + "p" }), /longer than 500 characters/);
+    assert.doesNotThrow(() => run({ html, selector: "p,".repeat(249) + "pp" }));
+  });
+
+  it("refuses parentheses nested deeper than 16 levels and accepts 16", () => {
+    const nested = (depth: number) => ":not(".repeat(depth) + "p" + ")".repeat(depth);
+    assert.throws(() => run({ html, selector: nested(17) }), /nests parentheses deeper than 16 levels/);
+    assert.doesNotThrow(() => run({ html, selector: nested(16) }));
+  });
+
+  it("refuses the selector that overflowed the parser stack", () => {
+    const deep = ":not(".repeat(20000) + "p" + ")".repeat(20000);
+    assert.throws(() => run({ html, selector: deep }), /longer than 500 characters/);
+  });
 });
