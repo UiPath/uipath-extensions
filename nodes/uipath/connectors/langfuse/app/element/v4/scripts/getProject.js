@@ -44,6 +44,14 @@ const clean = (obj) => {
 async function execute(context) {
   const res = await intsvc.http({ method: 'GET', url: '/api/public/projects' });
   if (!res.ok) return failure(res, 'read the project');
-  const rows = Array.isArray(res.body?.data) ? res.body.data : [];
-  return { ok: true, status: 200, headers: { 'content-type': 'application/json' }, body: rows };
+  const project = Array.isArray(res.body?.data) ? res.body.data[0] : undefined;
+  if (!project) {
+    return {
+      ok: false,
+      status: 404,
+      headers: { 'content-type': 'application/json' },
+      body: { message: 'Langfuse returned no project for the API keys of this connection. Check the public key, secret key and host URL.' },
+    };
+  }
+  return { ok: true, status: 200, headers: { 'content-type': 'application/json' }, body: project };
 }
