@@ -30,14 +30,14 @@ Flag = Literal["pii", "prompt_injection", "unsafe"]
 
 
 class GraphInput(BaseModel):
-    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
+    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS, description="Text to check.")
 
 
 class GraphOutput(BaseModel):
-    redacted_text: str
-    safe: bool
-    flags: list[Flag]
-    reasons: list[str]
+    redacted_text: str = Field(description="The text, Unicode-normalized, with personal data masked as [REDACTED].")
+    safe: bool = Field(description="True when no flag is set.")
+    flags: list[Flag] = Field(description="Problems found: pii, prompt_injection or unsafe.")
+    reasons: list[str] = Field(description="Reasons for the flags, empty when the text is safe.")
 
 
 class Verdict(BaseModel):

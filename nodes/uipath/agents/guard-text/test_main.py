@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import main
 import pytest
@@ -377,3 +378,11 @@ async def test_long_span_missing_from_a_reason_is_fine(monkeypatch):
 async def test_text_that_grows_past_the_cap_when_normalized_raises(monkeypatch):
     with pytest.raises(ValueError, match="normalized text is longer"):
         await run(monkeypatch, "\ufdfa" * 10_000, verdict())
+
+
+def test_every_field_has_its_description_in_the_entry_point():
+    entry = json.loads(Path(main.__file__).with_name("entry-points.json").read_text())["entryPoints"][0]
+    for side, model in (("input", main.GraphInput), ("output", main.GraphOutput)):
+        for name, field in model.model_fields.items():
+            assert field.description, name
+            assert entry[side]["properties"][name].get("description") == field.description
