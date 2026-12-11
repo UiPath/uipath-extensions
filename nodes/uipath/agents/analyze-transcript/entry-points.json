@@ -10,6 +10,7 @@
                 "type": "object",
                 "properties": {
                     "transcript": {
+                        "description": "Call or meeting transcript, ideally one 'Name: text' line per turn.",
                         "maxLength": 200000,
                         "minLength": 1,
                         "title": "Transcript",
@@ -24,10 +25,12 @@
                 "type": "object",
                 "properties": {
                     "summary": {
+                        "description": "Short summary of the call or meeting.",
                         "title": "Summary",
                         "type": "string"
                     },
                     "action_items": {
+                        "description": "Tasks written as 'Owner: task', with Unassigned when no one took one.",
                         "items": {
                             "type": "string"
                         },
@@ -35,6 +38,7 @@
                         "type": "array"
                     },
                     "decisions": {
+                        "description": "What the participants agreed.",
                         "items": {
                             "type": "string"
                         },
@@ -42,6 +46,7 @@
                         "type": "array"
                     },
                     "sentiment": {
+                        "description": "Overall sentiment: positive, neutral, negative or mixed.",
                         "enum": [
                             "positive",
                             "neutral",
