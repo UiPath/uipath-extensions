@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "DeepSeek",
-    "description": "DeepSeek AI: chat, reasoning, code completion, web search, web fetch, text to speech, and file activities",
-    "icon": "assets/icon.png"
+    "description": "DeepSeek AI: chat, reasoning, code completion, web search, web fetch, text to speech, and file activities"
   },
   "tags": [
     "generative-ai",
