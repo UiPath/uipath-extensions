@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Grounded Answer",
     "description": "Answers a question only from the source texts you give it, with the numbers of the sources it used.",

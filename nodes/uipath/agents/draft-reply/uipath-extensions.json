@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Draft Reply",
     "description": "Drafts a reply to a customer message and flags the replies a person should check before they are sent.",

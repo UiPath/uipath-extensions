@@ -1,6 +1,7 @@
 {
   "name": "uipath-extensions.uipath.password-generator",
   "version": "1.0.0",
+  "license": "Apache-2.0",
   "type": "module",
   "devDependencies": {
     "@types/node": "22.20.5",

@@ -2,6 +2,7 @@
 name = "uipath-extensions.uipath.rewrite-for-channel"
 version = "1.0.4"
 description = "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel."
+license = "Apache-2.0"
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [
     "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",

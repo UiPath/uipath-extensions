@@ -40,4 +40,4 @@ Report a vulnerability as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
-UiPath's code in this repository is licensed under the Apache License 2.0 (see [LICENSE](LICENSE)). Each node under `nodes/<publisher>/<kind>/<name>/` belongs to its publisher and is licensed under the license named in the `license` field of its `uipath-extensions.json`. We accept contributions only after the contributor accepts the UiPath Contributor License Agreement.
+UiPath's code in this repository is licensed under the Apache License 2.0 (see [LICENSE](LICENSE)). Each node under `nodes/<publisher>/<kind>/<name>/` belongs to its publisher and is licensed under the license named in the `license` field of its `uipath-extensions.json`. Every node under `nodes/uipath/` is Apache 2.0. We accept contributions only after the contributor accepts the UiPath Contributor License Agreement.

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Table Operations",
     "description": "Sort, filter, group, join and diff tables of rows, and select, rename, dedupe and limit columns and rows. No code, no network.",

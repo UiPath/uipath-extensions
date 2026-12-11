@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Firecrawl",
     "description": "Scrape any web page into clean markdown for agents and flows with Firecrawl.",

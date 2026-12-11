@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Text Manipulation",
     "description": "Replace, regex, case, trim, pad, split, join, encode and decode, line tools and counts for text. Unicode safe and no network.",

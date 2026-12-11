@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Html Extract",
     "description": "Extract text, HTML, attributes or table rows from HTML by CSS selector.",

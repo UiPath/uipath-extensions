@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "TOON",
     "description": "Convert JSON to TOON and back, a compact format that uses fewer tokens in LLM prompts.",

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "HTML to Markdown",
     "description": "Convert HTML text to Markdown.",

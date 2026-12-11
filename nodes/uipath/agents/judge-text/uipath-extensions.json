@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Judge Text",
     "description": "Scores a text against your rubric with an LLM judge. Returns a score and rationale per criterion, a weighted total and a confidence. The verdict is a model's view, not a security control.",

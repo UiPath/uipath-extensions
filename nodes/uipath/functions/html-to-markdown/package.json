@@ -1,6 +1,7 @@
 {
   "name": "uipath-extensions.uipath.html-to-markdown",
   "version": "1.0.1",
+  "license": "Apache-2.0",
   "type": "module",
   "devDependencies": {
     "@types/commonmark": "0.27.10",
