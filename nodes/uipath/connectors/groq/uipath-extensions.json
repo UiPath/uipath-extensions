@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Groq",
     "description": "Groq fast inference: chat completions, models, speech-to-text, translation and text-to-speech."

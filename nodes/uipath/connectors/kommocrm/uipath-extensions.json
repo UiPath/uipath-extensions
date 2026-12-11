@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Kommo CRM",
     "description": "Kommo CRM connector (leads, contacts, tasks) using a long-lived token: search, create and update leads, create contacts and tasks."

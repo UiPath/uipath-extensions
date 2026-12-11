@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Browserbase",
     "description": "Run cloud browser sessions, search the web and fetch pages as markdown or JSON with Browserbase."

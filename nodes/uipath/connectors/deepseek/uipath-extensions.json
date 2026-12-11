@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "DeepSeek",
     "description": "DeepSeek AI: chat, reasoning, code completion, web search, web fetch, text to speech, and file activities"

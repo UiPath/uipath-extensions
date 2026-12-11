@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "EspoCRM",
     "description": "Search, read, create and update EspoCRM leads and contacts, and read the current API user."

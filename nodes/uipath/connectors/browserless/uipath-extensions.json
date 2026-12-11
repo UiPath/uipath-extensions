@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Browserless",
     "description": "Render pages, take screenshots and make PDFs in a hosted headless browser. Also scrape elements, run Puppeteer code and unblock protected pages."

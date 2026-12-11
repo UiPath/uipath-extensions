@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Resend",
     "description": "Send and schedule email, and manage contacts, segments and sending domains in Resend. Calls go to api.resend.com."

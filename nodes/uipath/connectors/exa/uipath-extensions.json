@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Exa",
     "description": "Search the web, read pages and get sourced answers for your agents with Exa."

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Buffer",
     "description": "Schedule social media posts, save content ideas, and list channels, posts and ideas on Buffer."

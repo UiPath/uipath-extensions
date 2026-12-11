@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "PDF.co",
     "description": "Convert, merge, split and extract data from PDF documents with the PDF.co API"
