@@ -1,6 +1,6 @@
 id: uipath/groq
 package: uipath-extensions.uipath.groq
-security_contact: bosu.k@uipath.com
+security_contact: maestro-dlg-team@uipath.com
 approved:
   - version: 1.0.0
     status: listed

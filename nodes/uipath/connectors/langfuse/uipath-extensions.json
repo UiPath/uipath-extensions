@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Langfuse",
     "description": "Langfuse LLM observability: traces, observations, prompts, scores, and datasets"

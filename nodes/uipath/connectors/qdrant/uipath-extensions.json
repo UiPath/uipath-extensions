@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Qdrant",
     "description": "Manage Qdrant vector collections and search, scroll, upsert and delete points in a Qdrant Cloud cluster."

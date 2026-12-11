@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "PdfMunk",
     "description": "Generate PDFs and images from HTML or URLs, and merge, split, compress, lock, unlock, parse and watermark PDFs with PdfMunk."
