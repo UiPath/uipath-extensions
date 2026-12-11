@@ -1,0 +1,11 @@
+{
+  "operation": "totp",
+  "input": {
+    "secret": { "name": "GitHubTotp" }
+  },
+  "output": {
+    "code": "287082",
+    "secondsRemaining": 1,
+    "validUntil": "1970-01-01T00:01:00.000Z"
+  }
+}

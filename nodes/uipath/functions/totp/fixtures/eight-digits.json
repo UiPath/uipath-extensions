@@ -1,0 +1,14 @@
+{
+  "operation": "totp",
+  "input": {
+    "secret": { "name": "VendorTotp", "folderPath": "Shared" },
+    "algorithm": "SHA256",
+    "digits": 8,
+    "period": 60
+  },
+  "output": {
+    "code": "46119246",
+    "secondsRemaining": 1,
+    "validUntil": "1970-01-01T00:01:00.000Z"
+  }
+}

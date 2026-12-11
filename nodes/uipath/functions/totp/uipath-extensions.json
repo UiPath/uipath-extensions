@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Two-Factor Code (TOTP)",
+    "description": "Generate the current two-factor code (TOTP) from a shared secret kept in an Orchestrator secret asset, so a flow can sign in to an app that asks for one.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "totp",
+    "2fa",
+    "mfa",
+    "authentication",
+    "security"
+  ],
+  "operations": [
+    {
+      "name": "totp",
+      "description": "Reads the Base32 shared secret from a secret asset and returns the current code, the seconds until it changes and when it expires. Supports SHA1, SHA256 and SHA512, 6 to 8 digits and any period."
+    }
+  ]
+}

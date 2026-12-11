@@ -1,0 +1,20 @@
+{
+  "name": "uipath-extensions.uipath.totp",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@uipath/uipath-typescript": "1.8.8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@uipath/coded-functions-js-sdk": "0.6.11",
+    "typescript": "^5.7.0",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "ws": "8.23.0"
+  }
+}
