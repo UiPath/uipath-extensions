@@ -10,6 +10,7 @@
                 "type": "object",
                 "properties": {
                     "text": {
+                        "description": "Text to check.",
                         "maxLength": 100000,
                         "minLength": 1,
                         "title": "Text",
@@ -24,14 +25,17 @@
                 "type": "object",
                 "properties": {
                     "redacted_text": {
+                        "description": "The text, Unicode-normalized, with personal data masked as [REDACTED].",
                         "title": "Redacted Text",
                         "type": "string"
                     },
                     "safe": {
+                        "description": "True when no flag is set.",
                         "title": "Safe",
                         "type": "boolean"
                     },
                     "flags": {
+                        "description": "Problems found: pii, prompt_injection or unsafe.",
                         "items": {
                             "enum": [
                                 "pii",
@@ -44,6 +48,7 @@
                         "type": "array"
                     },
                     "reasons": {
+                        "description": "Reasons for the flags, empty when the text is safe.",
                         "items": {
                             "type": "string"
                         },
