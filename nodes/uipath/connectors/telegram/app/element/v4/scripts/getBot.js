@@ -88,7 +88,7 @@ async function execute() {
   const path = botPath('getMe');
   if (!path) return badInput(NO_TOKEN);
   const res = await intsvc.http({ method: 'GET', url: path });
-  return finish(res, 'read the bot profile', (u = {}) => [{
+  return finish(res, 'read the bot profile', (u = {}) => ({
     id: u.id,
     is_bot: u.is_bot,
     first_name: u.first_name,
@@ -96,5 +96,5 @@ async function execute() {
     can_join_groups: u.can_join_groups,
     can_read_all_group_messages: u.can_read_all_group_messages,
     supports_inline_queries: u.supports_inline_queries,
-  }]);
+  }));
 }

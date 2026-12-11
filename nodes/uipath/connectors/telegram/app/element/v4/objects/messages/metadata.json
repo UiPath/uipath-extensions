@@ -23,7 +23,7 @@
       "name": "chat_id",
       "type": "string",
       "displayName": "Chat ID",
-      "description": "Numeric ID of the chat, or @channelusername for a public channel. The bot must already be in the chat or the user must have started the bot.",
+      "description": "ID of the chat: a number, or @channelusername for a public channel. The bot must be in the chat, or the user must have started the bot.",
       "method": {
         "POST": {
           "request": true,
@@ -43,7 +43,7 @@
       "name": "text",
       "type": "string",
       "displayName": "Text",
-      "description": "Text to send, 1 to 4096 characters.",
+      "description": "Message text, 1 to 4096 characters.",
       "method": {
         "POST": {
           "request": true,
