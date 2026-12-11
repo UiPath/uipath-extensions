@@ -19,7 +19,7 @@ import {
   checkLockfileTarballs,
   checkLockfileUrls,
 } from "../scripts/lockfile.ts";
-import { KIND_FOLDER_NAMES, KIND_FOLDERS } from "../scripts/node-path.ts";
+import { KIND_FOLDER_NAMES } from "../scripts/node-path.ts";
 import { readList, readMap } from "../scripts/policy-files.ts";
 
 describe("the committed dependency allow list", () => {
@@ -117,8 +117,6 @@ describe("the committed CODEOWNERS", () => {
 
   const TEAM = "@UiPath/maestro-dlg-backend";
   const kindPath = (folder: string) => `/nodes/*/${folder}/`;
-  const isNodeRule = (rule: { path: string }) =>
-    rule.path.startsWith("/nodes/");
 
   it("owns exactly the reviewed paths and root files, each once, and no catch-all", () => {
     expect(rules.map((rule) => rule.path).sort()).toEqual(
@@ -152,31 +150,8 @@ describe("the committed CODEOWNERS", () => {
     );
   });
 
-  it("names the publisher and kind owners below /nodes/, because the last matching line wins", () => {
-    const functionAndAgentOwners = [
-      "@nikhil-maryala",
-      "@rliuup",
-      "@rohitjain-uipath",
-      "@rge-uipath",
-    ];
-    expect(rules.filter(isNodeRule)).toEqual([
-      { path: "/nodes/", owners: [TEAM] },
-      { path: "/nodes/uipath/", owners: ["@guyvanwert1", TEAM] },
-      { path: kindPath(KIND_FOLDERS.function), owners: functionAndAgentOwners },
-      { path: kindPath(KIND_FOLDERS.agent), owners: functionAndAgentOwners },
-      {
-        path: kindPath(KIND_FOLDERS.connector),
-        owners: [
-          "@baishalighosh",
-          "@chandusailella",
-          ...functionAndAgentOwners,
-        ],
-      },
-    ]);
-  });
-
-  it("names only the maestro-dlg-backend team for every other path", () => {
-    for (const { path, owners } of rules.filter((rule) => !isNodeRule(rule))) {
+  it("names only the maestro-dlg-backend team for every path", () => {
+    for (const { path, owners } of rules) {
       expect(owners, path).toEqual([TEAM]);
     }
   });
