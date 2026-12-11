@@ -1,6 +1,6 @@
 # Onboarding
 
-<!-- verified-at: d09e383901dd079d43db52f937871e7a08fd3ff8 -->
+<!-- verified-at: 01d8eddefaed1e391092c896d468982b53137c15 -->
 
 If you only publish a node, skip this page and start at [Part 1 of CONTRIBUTING.md](CONTRIBUTING.md#part-1-node-publishers).
 

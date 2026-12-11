@@ -1,6 +1,6 @@
 # Review process
 
-<!-- verified-at: b31b4749ac78613c9419e526b7c563306674d9cc -->
+<!-- verified-at: 01d8eddefaed1e391092c896d468982b53137c15 -->
 
 This page lists how a node pull request is reviewed before the node is published. `CODEOWNERS` names the code owner of each path.
 

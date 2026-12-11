@@ -1,6 +1,6 @@
 # Testability
 
-<!-- verified-at: d09e383901dd079d43db52f937871e7a08fd3ff8 -->
+<!-- verified-at: 01d8eddefaed1e391092c896d468982b53137c15 -->
 
 This page says what the tests in this repo prove, what they cannot prove, and how to add one. For the rules an agent must follow, read [AGENTS.md](../AGENTS.md). To set up a checkout, read [ONBOARDING.md](ONBOARDING.md). For the pull request rules, read [CONTRIBUTING.md](CONTRIBUTING.md).
 

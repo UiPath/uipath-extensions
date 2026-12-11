@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkRuleset } from "../scripts/check-ruleset.ts";
 import { fakeApi, REPO } from "./fake-api.ts";
 
-const ID = "26906521";
+const ID = "29242906";
 const PATH = `repos/${REPO}/rulesets/${ID}`;
 
 type Rule = { type: string; parameters?: Record<string, unknown> };
