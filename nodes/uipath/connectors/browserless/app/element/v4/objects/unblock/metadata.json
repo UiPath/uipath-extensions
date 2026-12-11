@@ -239,6 +239,20 @@
         }
       },
       "custom": "no"
+    },
+    "ttl": {
+      "name": "ttl",
+      "type": "number",
+      "displayName": "Session TTL (ms)",
+      "description": "How long Browserless keeps the browser open for reconnection, in milliseconds. Usually 0, because this activity does not return a reconnect endpoint.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
     }
   }
 }
