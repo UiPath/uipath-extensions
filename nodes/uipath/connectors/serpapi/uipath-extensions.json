@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "SerpApi",
-    "description": "Get real-time Google, Bing, YouTube, News, Images and Maps search results with SerpApi.",
-    "icon": "assets/icon.png"
+    "description": "Get real-time Google, Bing, YouTube, News, Images and Maps search results with SerpApi."
   },
   "tags": [
     "data-and-analytics",
