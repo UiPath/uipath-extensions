@@ -1,0 +1,212 @@
+{
+  "name": "audio_translations",
+  "path": "/audio/translations",
+  "elementKey": "custom-community-groq",
+  "displayName": "Translation",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Translates an audio file or URL into English text.",
+        "method": "POST",
+        "path": "/audio/translations",
+        "scriptRef": "translateAudio",
+        "parameters": [
+          {
+            "source": "request",
+            "name": "file",
+            "type": "multipart",
+            "description": "Audio file: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav or webm (max 25 MB). Use instead of Audio URL.",
+            "displayName": "Audio file",
+            "dataType": "file",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Audio URL",
+      "description": "URL of the audio file (or base64 data URL). Use instead of a file; needed above 25 MB.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "sortOrder": 2,
+      "custom": "no"
+    },
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "whisper-large-v3",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "enum": [
+        {
+          "value": "whisper-large-v3"
+        }
+      ],
+      "defaultValue": "whisper-large-v3",
+      "sortOrder": 1,
+      "custom": "no"
+    },
+    "prompt": {
+      "name": "prompt",
+      "type": "string",
+      "displayName": "Prompt",
+      "description": "Guides style or spelling (max 224 tokens).",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "response_format": {
+      "name": "response_format",
+      "type": "string",
+      "displayName": "Response format",
+      "description": "json (default), verbose_json (segments, timestamps) or text.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "json"
+        },
+        {
+          "value": "verbose_json"
+        },
+        {
+          "value": "text"
+        }
+      ],
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "displayName": "Temperature",
+      "description": "0 to 1. Default 0.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "English translation.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "language": {
+      "name": "language",
+      "type": "string",
+      "displayName": "Detected language",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "number",
+      "displayName": "Duration",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "segments": {
+      "name": "segments",
+      "type": "array",
+      "displayName": "Segments",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "x_groq.id": {
+      "name": "x_groq.id",
+      "type": "string",
+      "displayName": "Groq request ID",
+      "description": "",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

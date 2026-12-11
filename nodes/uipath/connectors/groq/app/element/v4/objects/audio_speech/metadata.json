@@ -1,0 +1,231 @@
+{
+  "name": "audio_speech",
+  "path": "/audio/speech",
+  "elementKey": "custom-community-groq",
+  "displayName": "Speech",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Generates spoken audio from text with a Groq text-to-speech model.",
+        "method": "POST",
+        "path": "/audio/speech",
+        "scriptRef": "createSpeech"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "Text-to-speech model.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "enum": [
+        {
+          "value": "canopylabs/orpheus-v1-english"
+        },
+        {
+          "value": "canopylabs/orpheus-arabic-saudi"
+        }
+      ],
+      "defaultValue": "canopylabs/orpheus-v1-english",
+      "sortOrder": 1,
+      "custom": "no"
+    },
+    "input": {
+      "name": "input",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Text to speak, up to 200 characters. English accepts [direction] vocal cues, e.g. [cheerful].",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "sortOrder": 2,
+      "custom": "no"
+    },
+    "voice": {
+      "name": "voice",
+      "type": "string",
+      "displayName": "Voice",
+      "description": "English: autumn, diana, hannah, austin, daniel, troy. Arabic: abdullah, fahad, sultan, lulwa, noura, aisha.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "enum": [
+        {
+          "value": "autumn"
+        },
+        {
+          "value": "diana"
+        },
+        {
+          "value": "hannah"
+        },
+        {
+          "value": "austin"
+        },
+        {
+          "value": "daniel"
+        },
+        {
+          "value": "troy"
+        },
+        {
+          "value": "abdullah"
+        },
+        {
+          "value": "fahad"
+        },
+        {
+          "value": "sultan"
+        },
+        {
+          "value": "lulwa"
+        },
+        {
+          "value": "noura"
+        },
+        {
+          "value": "aisha"
+        }
+      ],
+      "defaultValue": "troy",
+      "sortOrder": 3,
+      "custom": "no"
+    },
+    "response_format": {
+      "name": "response_format",
+      "type": "string",
+      "displayName": "Audio format",
+      "description": "wav (default for Orpheus), mp3, flac, ogg or mulaw.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "wav"
+        },
+        {
+          "value": "mp3"
+        },
+        {
+          "value": "flac"
+        },
+        {
+          "value": "ogg"
+        },
+        {
+          "value": "mulaw"
+        }
+      ],
+      "custom": "no"
+    },
+    "sample_rate": {
+      "name": "sample_rate",
+      "type": "integer",
+      "displayName": "Sample rate",
+      "description": "Hz. Default 48000.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "8000"
+        },
+        {
+          "value": "16000"
+        },
+        {
+          "value": "22050"
+        },
+        {
+          "value": "24000"
+        },
+        {
+          "value": "32000"
+        },
+        {
+          "value": "44100"
+        },
+        {
+          "value": "48000"
+        }
+      ],
+      "custom": "no"
+    },
+    "speed": {
+      "name": "speed",
+      "type": "number",
+      "displayName": "Speed",
+      "description": "0.5 to 5. Default 1.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "File",
+      "description": "The generated audio file (wav by default).",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

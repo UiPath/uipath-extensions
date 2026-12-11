@@ -1,0 +1,41 @@
+// Groq answers a failure with a non-2xx status and { error: { message, type, code } }.
+const failure = (res, doing) => {
+  const err = res.body && typeof res.body === 'object' ? res.body.error : undefined;
+  const retry = res.headers?.['retry-after'];
+  const code = err?.code || err?.type || '';
+  let message;
+  if (res.status === 401) {
+    message = `Groq rejected the API key for this connection${code ? ` (${code})` : ''}. Check the API key, or create a new key at console.groq.com/keys and update the connection.`;
+  } else if (res.status === 429) {
+    message = `Groq is rate limiting this connection${code ? ` (${code})` : ''}. Wait ${retry ? `${retry} seconds` : 'a moment'} and try again.`;
+  } else if (res.status === 498) {
+    message = 'Groq flex tier capacity is exceeded. Try again later, or use another service tier.';
+  } else if (res.status >= 500) {
+    message = `Groq could not ${doing} because of a Groq service error (HTTP ${res.status}). Try again.`;
+  } else if (typeof err?.message === 'string' && err.message) {
+    message = code ? `${err.message} (${code})` : err.message;
+  } else {
+    message = `Groq did not answer as expected when asked to ${doing} (HTTP ${res.status}).`;
+  }
+  if (res.status >= 500 && typeof err?.message === 'string' && err.message) message += ` Details: ${err.message}`;
+  return {
+    ok: false,
+    status: res.ok ? 400 : res.status || 502,
+    headers: { 'content-type': 'application/json', ...(retry ? { 'retry-after': String(retry) } : {}) },
+    body: { message, providerMessage: JSON.stringify(res.body ?? null) },
+  };
+};
+
+const invalid = (message) => ({
+  ok: false,
+  status: 400,
+  headers: { 'content-type': 'application/json' },
+  body: { message },
+});
+
+async function execute(context) {
+  const res = await intsvc.http({ method: 'GET', url: '/models' });
+  if (res.status >= 400) return failure(res, 'list the models');
+  const records = Array.isArray(res.body?.data) ? res.body.data : [];
+  return { ok: true, status: 200, headers: { 'content-type': 'application/json' }, body: records };
+}

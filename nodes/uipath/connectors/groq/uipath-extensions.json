@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Groq",
+    "description": "Groq fast inference: chat completions, models, speech-to-text, translation and text-to-speech."
+  },
+  "tags": [
+    "artificial-intelligence",
+    "generative-ai"
+  ]
+}
