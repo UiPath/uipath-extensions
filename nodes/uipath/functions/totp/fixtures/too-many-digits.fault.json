@@ -1,0 +1,8 @@
+{
+  "operation": "totp",
+  "input": {
+    "secret": { "name": "GitHubTotp" },
+    "digits": 9
+  },
+  "error": "digits must be at most 8"
+}
