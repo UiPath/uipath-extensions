@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Exa",
-    "description": "Search the web, read pages and get sourced answers for your agents with Exa.",
-    "icon": "assets/icon.png"
+    "description": "Search the web, read pages and get sourced answers for your agents with Exa."
   },
   "tags": [
     "artificial-intelligence",
