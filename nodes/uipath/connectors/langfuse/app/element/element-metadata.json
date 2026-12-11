@@ -1,0 +1,36 @@
+{
+  "name": "Langfuse",
+  "key": "custom-community-langfuse",
+  "isActive": true,
+  "image": "/elements/design-community-langfuse/image",
+  "documentationUrl": "",
+  "description": "Langfuse LLM observability: traces, observations, prompts, scores, and datasets",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Langfuse",
+  "vendorName": "Langfuse",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Artificial intelligence",
+    "Developer"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.1.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

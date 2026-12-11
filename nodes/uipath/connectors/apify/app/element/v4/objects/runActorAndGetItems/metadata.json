@@ -1,0 +1,236 @@
+{
+  "name": "runActorAndGetItems",
+  "path": "/v2/actors/{actorId}/run-sync-get-dataset-items",
+  "elementKey": "custom-community-apify",
+  "displayName": "Run Actor and Get Items",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Run an Actor and wait for it to finish, then return the items of its dataset in one step. For jobs under 2 minutes. Use Run Actor for longer ones.",
+        "method": "POST",
+        "path": "/v2/actors/run-sync-get-dataset-items",
+        "scriptRef": "runActorAndGetItems",
+        "parameters": [
+          {
+            "name": "actorId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Actor",
+            "description": "Actor to use. Pick one of your own Actors, or type an Actor ID or a username~actor-name such as apify~web-scraper.",
+            "reference": {
+              "scriptRef": "listActors",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "build",
+            "type": "query",
+            "description": "Build tag or build number to run, for example latest or 0.1.15. Leave empty to use the default build.",
+            "displayName": "Build"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "timeout",
+            "type": "query",
+            "description": "Stop the run after this many seconds, from 1 to 110. Default 100 (also used when empty), because the connector runtime stops a call at 120 seconds. For longer jobs use Run Actor, then poll with Get Run.",
+            "displayName": "Run Timeout (s)"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "memory",
+            "type": "query",
+            "description": "Memory for the run in megabytes. Must be a power of 2 from 128 to 32768, for example 1024. Leave empty to use the saved default.",
+            "displayName": "Memory (MB)"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "maxItems",
+            "type": "query",
+            "description": "For pay-per-result Actors, the most items you agree to be charged for. Leave empty for no limit.",
+            "displayName": "Max Items"
+          },
+          {
+            "dataType": "number",
+            "source": "request",
+            "name": "maxTotalChargeUsd",
+            "type": "query",
+            "description": "Hard cap on the total cost of the run, in US dollars. Leave empty for no cap.",
+            "displayName": "Max Total Charge (USD)"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "restartOnError",
+            "type": "query",
+            "description": "Restart the run when it fails. Leave empty to use the saved default.",
+            "displayName": "Restart On Error"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "offset",
+            "type": "query",
+            "description": "Number of items to skip at the start. Default 0.",
+            "displayName": "Offset"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "limit",
+            "type": "query",
+            "description": "Most items to return, from 1 to 1000. Default 100. This call cannot be resumed, because a second call starts a new run. To read more, start the run with Run Actor or Run Task, then read it with Get Dataset Items.",
+            "displayName": "Limit"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fields",
+            "type": "query",
+            "description": "Comma-separated item fields to keep. All other fields are dropped.",
+            "displayName": "Fields"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "omit",
+            "type": "query",
+            "description": "Comma-separated item fields to drop.",
+            "displayName": "Omit Fields"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "clean",
+            "type": "query",
+            "description": "Return only non-empty items and skip hidden fields (names that start with #).",
+            "displayName": "Clean"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "desc",
+            "type": "query",
+            "description": "Return items in reverse order, last stored first.",
+            "displayName": "Newest First"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "flatten",
+            "type": "query",
+            "description": "Comma-separated item fields whose nested objects become flat keys, such as address.city.",
+            "displayName": "Flatten Fields"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "skipEmpty",
+            "type": "query",
+            "description": "Skip empty items.",
+            "displayName": "Skip Empty"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "skipHidden",
+            "type": "query",
+            "description": "Skip hidden fields (names that start with #).",
+            "displayName": "Skip Hidden Fields"
+          }
+        ],
+        "responseDisplayName": "RunActorAndGetItemsResponse"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "input": {
+      "name": "input",
+      "type": "object",
+      "displayName": "Input",
+      "description": "Input for the run, as a JSON object. Leave empty to use the saved default input of the Actor or task.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "items": {
+      "name": "items",
+      "type": "array",
+      "displayName": "Items",
+      "description": "The dataset items, as a list of JSON objects. Each item has the fields the Actor stored.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "itemCount": {
+      "name": "itemCount",
+      "type": "integer",
+      "displayName": "Item Count",
+      "description": "How many items this call returned.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "total": {
+      "name": "total",
+      "type": "integer",
+      "displayName": "Total Items",
+      "description": "How many items the dataset holds in all. Empty when Apify does not say.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "offset": {
+      "name": "offset",
+      "type": "integer",
+      "displayName": "Offset",
+      "description": "Position of the first returned item in the dataset.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

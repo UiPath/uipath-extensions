@@ -1,0 +1,56 @@
+[
+  {
+    "name": "GetTranscripts",
+    "displayName": "List Transcripts",
+    "description": "List meeting transcripts with their dates, organizers, participants and links. Filter by keyword, date, host, organizer, participant or channel.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "transcripts",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetTranscriptsByTranscriptsId",
+    "displayName": "Retrieve Transcript",
+    "description": "Get one transcript with its speakers, attendees, AI summary and the full text of the meeting.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "transcripts",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "DeleteTranscripts",
+    "displayName": "Delete Transcript",
+    "description": "Delete a transcript. You can delete your own meetings. A team admin can delete others. For a meeting with several owners, Fireflies may only remove it from your own account. Fireflies allows 10 deletes per minute.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "transcripts",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "GetSummariesBySummariesId",
+    "displayName": "Retrieve Summary",
+    "description": "Get the AI summary, action items, keywords and topics of one meeting, without the full transcript.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "summaries",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetUsersByUsersId",
+    "displayName": "Retrieve User",
+    "description": "Get a Fireflies user, or the owner of the API key when the ID is empty.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "users",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateAudio",
+    "displayName": "Upload Audio",
+    "description": "Send a public audio or video link to Fireflies for transcription. Fireflies may need a paid plan for this.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "audio",
+    "methodName": "POST"
+  }
+]

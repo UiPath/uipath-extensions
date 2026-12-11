@@ -1,0 +1,274 @@
+{
+  "name": "generateImage",
+  "path": "/v1/generateImage",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Generate Image",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Render a web page or HTML into a PNG image.",
+        "method": "POST",
+        "path": "/v1/generateImage",
+        "scriptRef": "generateImage"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "URL of the web page to render. Provide either Page URL or HTML content, not both.",
+      "sampleValue": "https://example.com",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "html_content": {
+      "name": "html_content",
+      "type": "string",
+      "displayName": "HTML content",
+      "description": "HTML to render. Provide either HTML content or Page URL, not both.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "css_content": {
+      "name": "css_content",
+      "type": "string",
+      "displayName": "CSS content",
+      "description": "CSS applied to the HTML content.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "width": {
+      "name": "width",
+      "type": "integer",
+      "displayName": "Width",
+      "description": "Image width in pixels.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "height": {
+      "name": "height",
+      "type": "integer",
+      "displayName": "Height",
+      "description": "Image height in pixels.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "quality": {
+      "name": "quality",
+      "type": "integer",
+      "displayName": "Quality",
+      "description": "Image quality, from 30 to 100.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "full_page": {
+      "name": "full_page",
+      "type": "boolean",
+      "displayName": "Full page",
+      "description": "Capture the full page. Applies to Page URL only.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "wait_till": {
+      "name": "wait_till",
+      "type": "integer",
+      "displayName": "Wait (seconds)",
+      "description": "Seconds to wait before capturing.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "wait_until": {
+      "name": "wait_until",
+      "type": "string",
+      "displayName": "Wait until",
+      "description": "Page event to wait for before capturing.",
+      "enum": [
+        {
+          "value": "load"
+        },
+        {
+          "value": "domcontentloaded"
+        },
+        {
+          "value": "networkidle"
+        }
+      ],
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "font": {
+      "name": "font",
+      "type": "string",
+      "displayName": "Fonts",
+      "description": "Google Font names separated by \"|\", for example Roboto|Open Sans.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "dynamic_params": {
+      "name": "dynamic_params",
+      "type": "object",
+      "displayName": "Dynamic parameters",
+      "description": "Key/value pairs that replace {{placeholders}} in the HTML content.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "image_url": {
+      "name": "image_url",
+      "type": "string",
+      "displayName": "Image URL",
+      "description": "URL of the hosted PNG image.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_size_bytes": {
+      "name": "file_size_bytes",
+      "type": "integer",
+      "displayName": "File size (bytes)",
+      "description": "Size of the image in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_deletion_date": {
+      "name": "file_deletion_date",
+      "type": "string",
+      "displayName": "File deletion date",
+      "description": "Date on which PdfMunk deletes the hosted file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "request_id": {
+      "name": "request_id",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "PdfMunk identifier of this request.",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "execution_time_ms": {
+      "name": "execution_time_ms",
+      "type": "integer",
+      "displayName": "Execution time (ms)",
+      "description": "Time PdfMunk took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

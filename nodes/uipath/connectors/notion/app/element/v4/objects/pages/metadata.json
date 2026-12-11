@@ -1,0 +1,288 @@
+{
+  "name": "pages",
+  "path": "/v1/pages",
+  "elementKey": "custom-community-notion",
+  "displayName": "Page",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Page",
+        "method": "GET",
+        "path": "/v1/pages",
+        "scriptRef": "searchPages",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "query",
+            "type": "query",
+            "description": "Optional. Only pages whose title contains this text. Notion searches only pages that are shared with the integration.",
+            "displayName": "Title contains"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortDirection",
+            "type": "query",
+            "description": "Optional. Sort by the time of the last edit. Without it, Notion orders the results by relevance.",
+            "displayName": "Sort by last edited",
+            "enum": [
+              {
+                "value": "ascending"
+              },
+              {
+                "value": "descending"
+              }
+            ]
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Page",
+        "method": "POST",
+        "path": "/v1/pages",
+        "scriptRef": "createPage"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the Notion page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Link that opens the page in Notion.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the page, as plain text. On create, it is the title of the new page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "required": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdTime": {
+      "name": "createdTime",
+      "type": "date-time",
+      "displayName": "Created time",
+      "description": "When the page was created.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "lastEditedTime": {
+      "name": "lastEditedTime",
+      "type": "date-time",
+      "displayName": "Last edited time",
+      "description": "When the page was last edited.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "inTrash": {
+      "name": "inTrash",
+      "type": "boolean",
+      "displayName": "In trash",
+      "description": "True when the page is in the trash.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "parentType": {
+      "name": "parentType",
+      "type": "string",
+      "displayName": "Parent type",
+      "description": "Kind of parent, such as data_source_id or page_id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "parentId": {
+      "name": "parentId",
+      "type": "string",
+      "displayName": "Parent ID",
+      "description": "ID of the parent data source or page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "values": {
+      "name": "values",
+      "type": "object",
+      "displayName": "Property values",
+      "description": "All property values as plain values, keyed by property name. A select is its option name, a multi-select is a list of names, a date is start or start/end, a checkbox is true or false.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "parentPageId": {
+      "name": "parentPageId",
+      "type": "string",
+      "displayName": "Parent page",
+      "description": "Page that will hold the new page. Paste its ID or its URL. The integration needs access to it.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "required": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "markdown": {
+      "name": "markdown",
+      "type": "string",
+      "displayName": "Content (Markdown)",
+      "description": "Optional page content, as Notion-flavored Markdown.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "truncatedProperties": {
+      "name": "truncatedProperties",
+      "type": "array",
+      "description": "Names of properties that Notion cut short: a relation with more than 25 items, or a people property with 25 or more. The values for these are incomplete. Do not write them back with Update Row, because a write replaces the whole list. Update Row refuses to.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

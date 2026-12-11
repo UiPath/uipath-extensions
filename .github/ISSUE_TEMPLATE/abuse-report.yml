@@ -1,0 +1,41 @@
+name: Abuse report
+description: Report a community node that is malicious, deceptive or broken in a way that harms users.
+title: "Abuse report: "
+labels: ["abuse-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post secrets, tokens or personal data in this issue.
+        Report a security vulnerability in this repository privately to the owners named in `CODEOWNERS` instead (see SECURITY.md).
+  - type: input
+    id: node
+    attributes:
+      label: Node id
+      description: The id in the form publisher/name.
+      placeholder: acme/data-cleanup
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version you saw the problem in, if you know it.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it
+      options:
+        - Malicious behavior (data theft, hidden network calls)
+        - Impersonation or look-alike name
+        - Policy violation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened
+      description: Say what you saw and how a reviewer can check it.
+    validations:
+      required: true

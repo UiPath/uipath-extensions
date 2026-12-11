@@ -1,0 +1,21 @@
+{
+  "name": "uipath-extensions.uipath.toon",
+  "version": "1.0.2",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@uipath/coded-functions-js-sdk": "^0.7.0-0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@toon-format/toon": "4.4.0"
+  },
+  "scripts": {
+    "lint": "echo no-lint",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "validate": "uip extension validate",
+    "pack": "uip function pack"
+  }
+}

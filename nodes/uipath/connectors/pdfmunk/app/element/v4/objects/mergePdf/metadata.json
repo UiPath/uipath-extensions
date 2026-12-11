@@ -1,0 +1,109 @@
+{
+  "name": "mergePdf",
+  "path": "/v1/pdf/merge",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Merge PDFs",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Merge 2 to 15 PDFs into one.",
+        "method": "POST",
+        "path": "/v1/pdf/merge",
+        "scriptRef": "mergePdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "urls": {
+      "name": "urls",
+      "type": "array",
+      "displayName": "PDF URLs",
+      "description": "URLs of the PDFs to merge, in order. Between 2 and 15.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "merged_pdf_url": {
+      "name": "merged_pdf_url",
+      "type": "string",
+      "displayName": "Merged PDF URL",
+      "description": "URL of the hosted merged PDF.",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "total_pages": {
+      "name": "total_pages",
+      "type": "integer",
+      "displayName": "Total pages",
+      "description": "Number of pages in the merged PDF.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "num_inputs": {
+      "name": "num_inputs",
+      "type": "integer",
+      "displayName": "Input count",
+      "description": "Number of PDFs merged.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_deletion_date": {
+      "name": "file_deletion_date",
+      "type": "string",
+      "displayName": "File deletion date",
+      "description": "Date on which PdfMunk deletes the hosted file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

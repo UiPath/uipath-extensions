@@ -1,0 +1,225 @@
+{
+  "name": "pagecontent",
+  "path": "/v1/pages",
+  "elementKey": "custom-community-notion",
+  "displayName": "Page Content",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Page Content by ID",
+        "method": "GET",
+        "path": "/v1/pages",
+        "scriptRef": "getPageContent",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Page ID",
+            "description": "ID or URL of the page to read."
+          }
+        ]
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update a Page Content by ID",
+        "method": "PATCH",
+        "path": "/v1/pages",
+        "scriptRef": "updatePageContent",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Page ID",
+            "description": "ID or URL of the page to change."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the page.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "markdown": {
+      "name": "markdown",
+      "type": "string",
+      "displayName": "Markdown",
+      "description": "Page content as Notion-flavored Markdown. On update, it is the Markdown to add, the new content, or the text that replaces Find.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "truncated": {
+      "name": "truncated",
+      "type": "boolean",
+      "displayName": "Truncated",
+      "description": "True when the page is too large and some content was left out. Do not replace the whole page with Update Page Content when this is true, because the content that was not loaded would be deleted.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "unknownBlockIds": {
+      "name": "unknownBlockIds",
+      "type": "array",
+      "displayName": "Unknown block IDs",
+      "description": "IDs of blocks that were left out or cannot be shown as Markdown.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "warnings": {
+      "name": "warnings",
+      "type": "array",
+      "displayName": "Warnings",
+      "description": "Warnings from Notion, for example when the text to find matched nothing.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "mode": {
+      "name": "mode",
+      "type": "string",
+      "displayName": "Mode",
+      "description": "How to change the page. append adds Markdown at the end, prepend adds it at the start, replace swaps the whole content, findReplace swaps one piece of text.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "append"
+        },
+        {
+          "value": "prepend"
+        },
+        {
+          "value": "replace"
+        },
+        {
+          "value": "findReplace"
+        }
+      ],
+      "defaultValue": "append",
+      "custom": "no"
+    },
+    "find": {
+      "name": "find",
+      "type": "string",
+      "displayName": "Find",
+      "description": "Exact text on the page to replace. Needed only for findReplace. Copy it from Get Page Content.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "replaceAll": {
+      "name": "replaceAll",
+      "type": "boolean",
+      "displayName": "Replace all matches",
+      "description": "For findReplace, replace every match. By default the text must match once.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

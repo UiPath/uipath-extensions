@@ -1,0 +1,185 @@
+{
+  "name": "datasetItems",
+  "path": "/v2/datasets/{datasetId}/items",
+  "elementKey": "custom-community-apify",
+  "displayName": "Get Dataset Items",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Read items from a dataset, for example the results of a run. Reads up to 1000 items per call. Page with Offset and Next Offset.",
+        "method": "GET",
+        "path": "/v2/datasets/items",
+        "scriptRef": "getDatasetItems",
+        "parameters": [
+          {
+            "name": "datasetId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Dataset",
+            "description": "Dataset ID or username~dataset-name, for example the Dataset ID output of Get Run.",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "name": "offset",
+            "type": "query",
+            "source": "request",
+            "dataType": "integer",
+            "required": true,
+            "displayName": "Offset",
+            "description": "Number of items to skip at the start. Default 0."
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "limit",
+            "type": "query",
+            "description": "Most items to return, from 1 to 1000. Default 100. Read more with Offset or Next Offset.",
+            "displayName": "Limit"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fields",
+            "type": "query",
+            "description": "Comma-separated item fields to keep. All other fields are dropped.",
+            "displayName": "Fields"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "omit",
+            "type": "query",
+            "description": "Comma-separated item fields to drop.",
+            "displayName": "Omit Fields"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "flatten",
+            "type": "query",
+            "description": "Comma-separated item fields whose nested objects become flat keys, such as address.city.",
+            "displayName": "Flatten Fields"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "clean",
+            "type": "query",
+            "description": "Return only non-empty items and skip hidden fields (names that start with #).",
+            "displayName": "Clean"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "desc",
+            "type": "query",
+            "description": "Return items in reverse order, last stored first.",
+            "displayName": "Newest First"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "skipEmpty",
+            "type": "query",
+            "description": "Skip empty items.",
+            "displayName": "Skip Empty"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "skipHidden",
+            "type": "query",
+            "description": "Skip hidden fields (names that start with #).",
+            "displayName": "Skip Hidden Fields"
+          }
+        ],
+        "responseDisplayName": "GetDatasetItemsResponse"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "offset"
+    ]
+  },
+  "fields": {
+    "items": {
+      "name": "items",
+      "type": "array",
+      "displayName": "Items",
+      "description": "The dataset items, as a list of JSON objects. Each item has the fields the Actor stored.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "itemCount": {
+      "name": "itemCount",
+      "type": "integer",
+      "displayName": "Item Count",
+      "description": "How many items this call returned.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "total": {
+      "name": "total",
+      "type": "integer",
+      "displayName": "Total Items",
+      "description": "How many items the dataset holds in all. Empty when Apify does not say.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "offset": {
+      "name": "offset",
+      "type": "integer",
+      "displayName": "Offset",
+      "description": "Position of the first returned item in the dataset.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "nextOffset": {
+      "name": "nextOffset",
+      "type": "integer",
+      "displayName": "Next Offset",
+      "description": "Offset to pass to read the next batch. Empty when there are no more items.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "CreateScreenshot",
+    "displayName": "Take Screenshot",
+    "description": "Capture a PNG, JPEG or WebP screenshot of a web page or of HTML, as a file.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "screenshot",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreatePdf",
+    "displayName": "Create PDF",
+    "description": "Render a web page or HTML into a PDF file.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateContent",
+    "displayName": "Get Page Content",
+    "description": "Load a page in a hosted browser and return its HTML after scripts have run.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "content",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateScrape",
+    "displayName": "Scrape Elements",
+    "description": "Read the text, HTML and attributes of elements that match CSS selectors on a page.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scrape",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateFunction",
+    "displayName": "Run Browser Code",
+    "description": "Run your own Puppeteer code in a hosted browser and return its JSON or text result.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "function",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateUnblock",
+    "displayName": "Unblock Page",
+    "description": "Load a page that blocks bots, and return its HTML, cookies or a screenshot.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "unblock",
+    "methodName": "POST"
+  }
+]

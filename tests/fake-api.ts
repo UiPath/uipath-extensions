@@ -1,0 +1,66 @@
+import type { GhApi } from "../scripts/gh-api.ts";
+
+export interface Call {
+  method: string;
+  path: string;
+  body: Record<string, string | boolean> | undefined;
+}
+
+export interface Routes {
+  get?: Record<string, unknown>;
+  getAll?: Record<string, unknown[]>;
+  raw?: Record<string, string>;
+  send?: Record<string, unknown>;
+  failSend?: string[];
+}
+
+const missing = (path: string): Error =>
+  new Error(`gh api ${path} failed: gh: Not Found (HTTP 404)`);
+
+export function fakeApi(routes: Routes): { api: GhApi; calls: Call[] } {
+  const calls: Call[] = [];
+  const api: GhApi = {
+    async get(path) {
+      if (!(path in (routes.get ?? {}))) throw missing(path);
+      return routes.get?.[path];
+    },
+    async getAll(path) {
+      if (!(path in (routes.getAll ?? {}))) throw missing(path);
+      return routes.getAll?.[path] ?? [];
+    },
+    async raw(path) {
+      const text = routes.raw?.[path];
+      if (text === undefined) throw missing(path);
+      return text;
+    },
+    async send(method, path, body) {
+      calls.push({ method, path, body });
+      if (routes.failSend?.includes(`${method} ${path}`)) {
+        throw new Error(`gh api ${path} failed: HTTP 500`);
+      }
+      return routes.send?.[`${method} ${path}`] ?? {};
+    },
+  };
+  return { api, calls };
+}
+
+export const REPO = "UiPath/uipath-extensions";
+export const HEAD = "a".repeat(40);
+export const BASE = "b".repeat(40);
+export const SOURCE = "c".repeat(40);
+export const SHA256 = "d".repeat(64);
+export const OPEN_PULLS = `repos/${REPO}/pulls?state=open&base=main&per_page=100`;
+
+export const registration = (patch: Record<string, string> = {}): string =>
+  Object.entries({
+    id: "acme/data-cleanup",
+    repo: "acme/maestro-extensions-data-cleanup",
+    package: "uipath-extensions.acme.data-cleanup",
+    tier: "community",
+    security_contact: "security@acme.example",
+    deprecated: "null",
+    approved: "[]",
+    ...patch,
+  })
+    .map(([key, value]) => `${key}: ${value}`)
+    .join("\n");

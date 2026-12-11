@@ -1,0 +1,182 @@
+{
+  "name": "compressPdf",
+  "path": "/v1/compressPdf",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Compress PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Reduce the file size of a PDF.",
+        "method": "POST",
+        "path": "/v1/compressPdf",
+        "scriptRef": "compressPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "URL of the PDF to compress.",
+      "sampleValue": "https://example.com/document.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "compression": {
+      "name": "compression",
+      "type": "string",
+      "displayName": "Compression level",
+      "description": "How strongly to compress.",
+      "enum": [
+        {
+          "value": "low"
+        },
+        {
+          "value": "medium"
+        },
+        {
+          "value": "high"
+        },
+        {
+          "value": "max"
+        }
+      ],
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output_name": {
+      "name": "output_name",
+      "type": "string",
+      "displayName": "Output file name",
+      "description": "Name for the output file, for example compressed.pdf.",
+      "sampleValue": "output.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "filename": {
+      "name": "filename",
+      "type": "string",
+      "displayName": "File name",
+      "description": "Name of the output file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output mode",
+      "description": "Output mode PdfMunk used. Always url.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "original_size_bytes": {
+      "name": "original_size_bytes",
+      "type": "integer",
+      "displayName": "Original size (bytes)",
+      "description": "Size of the input PDF in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "compressed_size_bytes": {
+      "name": "compressed_size_bytes",
+      "type": "integer",
+      "displayName": "Compressed size (bytes)",
+      "description": "Size of the compressed PDF in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "savings_bytes": {
+      "name": "savings_bytes",
+      "type": "integer",
+      "displayName": "Savings (bytes)",
+      "description": "Number of bytes saved by the compression.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "compression_ratio": {
+      "name": "compression_ratio",
+      "type": "number",
+      "displayName": "Compression ratio",
+      "description": "Ratio between the compressed size and the original size, as PdfMunk reports it.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

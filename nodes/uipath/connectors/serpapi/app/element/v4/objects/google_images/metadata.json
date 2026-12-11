@@ -1,0 +1,245 @@
+{
+  "name": "google_images",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Google Images Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get Google Images results for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "googleImages",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search Google Images for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "location",
+            "type": "query",
+            "description": "Where the search should originate, e.g. 'Austin, Texas, United States'. Use Search Locations to find the exact name.",
+            "displayName": "Location",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code for the search, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter interface language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 4
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "safe",
+            "type": "query",
+            "description": "Filter adult content.",
+            "displayName": "Safe search",
+            "sortOrder": 5,
+            "enhancedEnum": [
+              {
+                "name": "Active",
+                "value": "active"
+              },
+              {
+                "name": "Off",
+                "value": "off"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "imgsz",
+            "type": "query",
+            "description": "Minimum size, e.g. l (large), m (medium), i (icon), 2mp, 4mp.",
+            "displayName": "Image size",
+            "sortOrder": 6
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "image_color",
+            "type": "query",
+            "description": "Color filter, e.g. red, blue, bw, trans.",
+            "displayName": "Image color",
+            "sortOrder": 7
+          }
+        ],
+        "responseDisplayName": "GoogleImagesSearch",
+        "pagination": {
+          "maxPageSize": 100
+        }
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "position"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the image.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the image.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "link": {
+      "name": "link",
+      "type": "string",
+      "displayName": "Page link",
+      "description": "URL of the page that holds the image.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "source": {
+      "name": "source",
+      "type": "string",
+      "displayName": "Source",
+      "description": "Name of the website.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "original": {
+      "name": "original",
+      "type": "string",
+      "displayName": "Image URL",
+      "description": "URL of the full-size image.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "original_width": {
+      "name": "original_width",
+      "type": "integer",
+      "displayName": "Width",
+      "description": "Width of the full-size image, in pixels.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "original_height": {
+      "name": "original_height",
+      "type": "integer",
+      "displayName": "Height",
+      "description": "Height of the full-size image, in pixels.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "thumbnail": {
+      "name": "thumbnail",
+      "type": "string",
+      "displayName": "Thumbnail",
+      "description": "URL of the thumbnail.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "is_product": {
+      "name": "is_product",
+      "type": "boolean",
+      "displayName": "Is product",
+      "description": "Whether the image is a product listing.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

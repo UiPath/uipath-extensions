@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><a href=\" JaVa\tScript:alert(1)\">a</a> <a href=\"java&#x09;script:alert(1)\">b</a> <a href=\"&#106;avascript:alert(1)\">c</a></p>"
+  },
+  "output": {
+    "markdown": "a b c"
+  }
+}

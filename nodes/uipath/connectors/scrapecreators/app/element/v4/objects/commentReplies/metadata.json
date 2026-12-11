@@ -1,0 +1,187 @@
+{
+  "name": "commentReplies",
+  "path": "/v1/tiktok/video/comment/replies",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Comment Replies",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Comment Replies",
+        "method": "GET",
+        "path": "/v1/tiktok/video/comment/replies",
+        "scriptRef": "listCommentReplies",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "comment_id",
+            "type": "query",
+            "required": true,
+            "description": "TikTok comment ID.",
+            "displayName": "Comment ID"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "url",
+            "type": "query",
+            "required": true,
+            "description": "TikTok video URL.",
+            "displayName": "URL"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "cid"
+    ]
+  },
+  "fields": {
+    "cid": {
+      "name": "cid",
+      "type": "string",
+      "displayName": "Comment ID",
+      "description": "Comment ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Text",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_id": {
+      "name": "aweme_id",
+      "type": "string",
+      "displayName": "Video ID",
+      "description": "Video ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "reply_id": {
+      "name": "reply_id",
+      "type": "string",
+      "displayName": "Reply To Comment ID",
+      "description": "Reply To Comment ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "create_time": {
+      "name": "create_time",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "digg_count": {
+      "name": "digg_count",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "comment_language": {
+      "name": "comment_language",
+      "type": "string",
+      "displayName": "Language",
+      "description": "Language",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "user.uid": {
+      "name": "user.uid",
+      "type": "string",
+      "displayName": "Author ID",
+      "description": "Author ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "user.unique_id": {
+      "name": "user.unique_id",
+      "type": "string",
+      "displayName": "Author Handle",
+      "description": "Author Handle",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "user.nickname": {
+      "name": "user.nickname",
+      "type": "string",
+      "displayName": "Author Name",
+      "description": "Author Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

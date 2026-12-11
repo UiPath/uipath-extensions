@@ -1,0 +1,14 @@
+{
+  "operation": "score",
+  "input": {
+    "text": "This is the worst service I have ever used. I am very angry."
+  },
+  "output": {
+    "label": "negative",
+    "compound": -0.8268,
+    "positive": 0.0,
+    "neutral": 0.588,
+    "negative": 0.412,
+    "sentences": []
+  }
+}

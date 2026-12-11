@@ -1,0 +1,23 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "csvToJson",
+    "text": "name,age,score,active,zip,note,ratio\nAna,-5,10.25,true,007,,1.50",
+    "typedValues": true
+  },
+  "output": {
+    "result": "[{\"name\":\"Ana\",\"age\":-5,\"score\":10.25,\"active\":true,\"zip\":\"007\",\"note\":\"\",\"ratio\":\"1.50\"}]",
+    "rowCount": 1,
+    "rows": [
+      {
+        "name": "Ana",
+        "age": -5,
+        "score": 10.25,
+        "active": true,
+        "zip": "007",
+        "note": "",
+        "ratio": "1.50"
+      }
+    ]
+  }
+}

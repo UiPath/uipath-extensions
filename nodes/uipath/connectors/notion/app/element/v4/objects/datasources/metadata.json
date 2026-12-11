@@ -1,0 +1,157 @@
+{
+  "name": "datasources",
+  "path": "/v1/data_sources",
+  "elementKey": "custom-community-notion",
+  "displayName": "Data Source",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Data Source",
+        "method": "GET",
+        "path": "/v1/data_sources",
+        "scriptRef": "listDataSources",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "query",
+            "type": "query",
+            "description": "Optional. Only data sources whose title contains this text. Notion lists only data sources that are shared with the integration.",
+            "displayName": "Name contains"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Data Source by ID",
+        "method": "GET",
+        "path": "/v1/data_sources/id",
+        "scriptRef": "getDataSource",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Data source",
+            "description": "Data source to read. Pick it from the list.",
+            "reference": {
+              "scriptRef": "listDataSources",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the data source. Use it where a data source is asked for.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the data source.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Link that opens the data source in Notion.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "databaseId": {
+      "name": "databaseId",
+      "type": "string",
+      "displayName": "Database ID",
+      "description": "ID of the database that holds the data source. This is the ID in the database URL.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "properties": {
+      "name": "properties",
+      "type": "array",
+      "displayName": "Properties",
+      "description": "Columns of the data source. Each item has name, id, type and, for select, multi-select and status, the list of options.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

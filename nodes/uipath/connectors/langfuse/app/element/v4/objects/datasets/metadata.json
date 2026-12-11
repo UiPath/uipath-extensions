@@ -1,0 +1,313 @@
+{
+  "name": "datasets",
+  "path": "/api/public/v2/datasets",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Datasets",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Datasets",
+        "method": "GET",
+        "path": "/api/public/v2/datasets",
+        "scriptRef": "listDatasets",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 50",
+            "displayName": "Page size",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Dataset by ID",
+        "method": "GET",
+        "path": "/api/public/v2/datasets/name",
+        "scriptRef": "getDataset",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Dataset Name",
+            "description": "Name of the dataset, including its folder.",
+            "reference": {
+              "scriptRef": "listDatasets",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Dataset",
+        "method": "POST",
+        "path": "/api/public/v2/datasets",
+        "scriptRef": "createDataset"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "name"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Dataset ID",
+      "description": "Dataset id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Dataset Name",
+      "description": "Dataset name; slashes create folders, for example evals/qa.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description of the dataset.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "Metadata object of the dataset.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "inputSchema": {
+      "name": "inputSchema",
+      "type": "object",
+      "displayName": "Input Schema",
+      "description": "JSON Schema that item inputs must match.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "expectedOutputSchema": {
+      "name": "expectedOutputSchema",
+      "type": "object",
+      "displayName": "Expected Output Schema",
+      "description": "JSON Schema that item expected outputs must match.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "projectId": {
+      "name": "projectId",
+      "type": "string",
+      "displayName": "Project ID",
+      "description": "Project of the dataset.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "date-time",
+      "displayName": "Created At",
+      "description": "Creation time.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "date-time",
+      "displayName": "Updated At",
+      "description": "Last update time.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "uipath-extensions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "docs:gen": "node --experimental-strip-types scripts/gen-docs.ts",
+    "docs:check": "node --experimental-strip-types scripts/gen-docs.ts --check"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "@uipath/uipath-extensions-gates": "0.1.37",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "fflate": "0.8.3",
+    "pngjs": "7.0.0",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "22.20.5",
+    "@types/pngjs": "6.0.5",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Supabase",
+  "key": "custom-community-supabase",
+  "isActive": true,
+  "image": "/elements/design-community-supabase/image",
+  "documentationUrl": "",
+  "description": "Query and change Postgres rows, call database functions and manage Storage files in a Supabase project",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Supabase",
+  "vendorName": "Supabase",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Developer",
+    "Data and analytics"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

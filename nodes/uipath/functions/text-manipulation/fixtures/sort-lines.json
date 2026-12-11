@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "sortLines",
+    "text": "pear\napple\nfig\n"
+  },
+  "output": {
+    "operation": "sortLines",
+    "text": "apple\nfig\npear\n",
+    "changed": true
+  }
+}

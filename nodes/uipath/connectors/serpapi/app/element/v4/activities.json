@@ -1,0 +1,92 @@
+[
+  {
+    "name": "GoogleSearch",
+    "displayName": "Google Search",
+    "description": "Get Google organic search results for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "google_search",
+    "methodName": "GET"
+  },
+  {
+    "name": "GoogleNewsSearch",
+    "displayName": "Google News Search",
+    "description": "Get Google News articles for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "google_news",
+    "methodName": "GET"
+  },
+  {
+    "name": "GoogleImagesSearch",
+    "displayName": "Google Images Search",
+    "description": "Get Google Images results for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "google_images",
+    "methodName": "GET"
+  },
+  {
+    "name": "GoogleMapsSearch",
+    "displayName": "Google Maps Search",
+    "description": "Find places on Google Maps for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "google_maps",
+    "methodName": "GET"
+  },
+  {
+    "name": "BingSearch",
+    "displayName": "Bing Search",
+    "description": "Get Bing organic search results for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "bing_search",
+    "methodName": "GET"
+  },
+  {
+    "name": "YouTubeSearch",
+    "displayName": "YouTube Search",
+    "description": "Get YouTube video results for a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "youtube_search",
+    "methodName": "GET"
+  },
+  {
+    "name": "SearchLocations",
+    "displayName": "Search Locations",
+    "description": "Find the exact location names SerpApi accepts for the Location input.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "locations",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetAccountInformation",
+    "displayName": "Get Account Information",
+    "description": "Get plan, usage and remaining searches for the connected SerpApi account. Does not use a search credit.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "account",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetArchivedSearch",
+    "displayName": "Get Archived Search",
+    "description": "Get the stored results of an earlier search by its ID. Does not use a search credit.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searches",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GoogleAutocomplete",
+    "displayName": "Google Autocomplete",
+    "description": "Get Google search suggestions for the start of a query.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "google_autocomplete",
+    "methodName": "GET"
+  }
+]

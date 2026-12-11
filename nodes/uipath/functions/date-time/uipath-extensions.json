@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Date & Time",
+    "description": "Format dates, add or subtract time, measure the time between two dates, and round or extract part of a date in any time zone.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "date",
+    "time",
+    "timezone",
+    "format",
+    "calendar"
+  ],
+  "operations": [
+    {
+      "name": "dateTime",
+      "description": "Runs one date operation chosen with the operation field: format, add, subtract, difference, extract or round. Dates are ISO 8601 text, and calendar math follows timeZone."
+    }
+  ]
+}

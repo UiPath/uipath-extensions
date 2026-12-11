@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>un<em>believ</em>able</p>"
+  },
+  "output": {
+    "markdown": "un*believ*able"
+  }
+}

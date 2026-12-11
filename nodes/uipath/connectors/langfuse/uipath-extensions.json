@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Langfuse",
+    "description": "Langfuse LLM observability: traces, observations, prompts, scores, and datasets"
+  },
+  "tags": [
+    "artificial-intelligence",
+    "developer"
+  ]
+}

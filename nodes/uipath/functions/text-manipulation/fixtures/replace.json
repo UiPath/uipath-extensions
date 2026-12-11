@@ -1,0 +1,15 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "replace",
+    "text": "a.b.c",
+    "search": ".",
+    "replacement": "-"
+  },
+  "output": {
+    "operation": "replace",
+    "text": "a-b-c",
+    "changed": true,
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "operation": "scrape",
+  "input": {
+    "connection": "my-firecrawl-connection",
+    "url": "https://example.com"
+  },
+  "output": {
+    "markdown": "# Example Domain\n\nThis domain is for use in illustrative examples in documents.",
+    "title": "Example Domain",
+    "description": "",
+    "url": "https://example.com/",
+    "statusCode": 200
+  }
+}

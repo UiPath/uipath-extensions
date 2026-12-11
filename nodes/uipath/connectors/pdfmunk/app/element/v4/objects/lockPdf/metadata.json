@@ -1,0 +1,127 @@
+{
+  "name": "lockPdf",
+  "path": "/v1/lockPdf",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Lock PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Protect a PDF with a password.",
+        "method": "POST",
+        "path": "/v1/lockPdf",
+        "scriptRef": "lockPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "URL of the PDF to lock.",
+      "sampleValue": "https://example.com/document.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "password": {
+      "name": "password",
+      "type": "string",
+      "displayName": "Password",
+      "description": "Password to set on the PDF.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "input_password": {
+      "name": "input_password",
+      "type": "string",
+      "displayName": "Current password",
+      "description": "Password of the input PDF, if it is already encrypted.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output_name": {
+      "name": "output_name",
+      "type": "string",
+      "displayName": "Output file name",
+      "description": "Name for the output file, for example compressed.pdf.",
+      "sampleValue": "output.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "filename": {
+      "name": "filename",
+      "type": "string",
+      "displayName": "File name",
+      "description": "Name of the output file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output mode",
+      "description": "Output mode PdfMunk used. Always url.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

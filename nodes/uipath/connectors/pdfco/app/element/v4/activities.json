@@ -1,0 +1,101 @@
+[
+  {
+    "name": "ConvertPdfToText",
+    "displayName": "Convert PDF to Text",
+    "description": "Extract the plain text of a text-based PDF, without OCR.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pdf_to_text",
+    "methodName": "POST"
+  },
+  {
+    "name": "UploadFile",
+    "displayName": "Upload File",
+    "description": "Upload a small file (up to 100 KB) to PDF.co temporary storage and get a URL for the other activities. The file is deleted after 1 hour.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upload_file",
+    "methodName": "POST"
+  },
+  {
+    "name": "UploadFileBase64",
+    "displayName": "Upload File from Base64",
+    "description": "Upload base64-encoded content to PDF.co temporary storage and get a URL for the other activities. The file is deleted after 1 hour.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upload_file_base64",
+    "methodName": "POST"
+  },
+  {
+    "name": "ConvertPdfToJson",
+    "displayName": "Convert PDF to JSON",
+    "description": "Convert a PDF or scanned image to structured JSON with text, tables and layout.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pdf_to_json",
+    "methodName": "POST"
+  },
+  {
+    "name": "ConvertHtmlToPdf",
+    "displayName": "Convert HTML to PDF",
+    "description": "Render HTML as a PDF and get a temporary URL to it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "html_to_pdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "ConvertUrlToPdf",
+    "displayName": "Convert URL to PDF",
+    "description": "Render a web page as a PDF and get a temporary URL to it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "url_to_pdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "MergeDocuments",
+    "displayName": "Merge Documents",
+    "description": "Merge PDFs, Office documents, images and ZIP archives into one PDF.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "merge_documents",
+    "methodName": "POST"
+  },
+  {
+    "name": "SplitPdf",
+    "displayName": "Split PDF",
+    "description": "Split a PDF into several PDFs by page ranges.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "split_pdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "ParseInvoice",
+    "displayName": "Parse Invoice",
+    "description": "Start an AI job that extracts vendor, customer, totals and line items from an invoice. It returns a jobId; read the result with Check Job Status.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "parse_invoice",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetPdfInfo",
+    "displayName": "Get PDF Info",
+    "description": "Read the page count, properties and security permissions of a PDF.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pdf_info",
+    "methodName": "POST"
+  },
+  {
+    "name": "CheckJobStatus",
+    "displayName": "Check Job Status",
+    "description": "Check a background job started by another PDF.co activity. Repeat while the status is working; the result is ready when it is success.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "job_check",
+    "methodName": "POST"
+  }
+]

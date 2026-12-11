@@ -1,0 +1,21 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "csvToJson",
+    "text": "name,city\nAna,\"Lima, PE\"\nBo,Oslo"
+  },
+  "output": {
+    "result": "[{\"name\":\"Ana\",\"city\":\"Lima, PE\"},{\"name\":\"Bo\",\"city\":\"Oslo\"}]",
+    "rowCount": 2,
+    "rows": [
+      {
+        "name": "Ana",
+        "city": "Lima, PE"
+      },
+      {
+        "name": "Bo",
+        "city": "Oslo"
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "sort",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "caseSensitive": false,
+    "sortBy": [
+      {
+        "column": "dept"
+      },
+      {
+        "column": "name",
+        "type": "text"
+      }
+    ]
+  },
+  "output": {
+    "operation": "sort",
+    "count": 5,
+    "inputCount": 5,
+    "rows": [
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      },
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      }
+    ],
+    "columns": [
+      "id",
+      "name",
+      "dept",
+      "salary",
+      "joined"
+    ]
+  }
+}

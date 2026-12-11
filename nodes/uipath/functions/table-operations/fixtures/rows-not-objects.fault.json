@@ -1,0 +1,12 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "limit",
+    "rows": [
+      {
+        "a": 1
+      },
+      5
+    ]
+  }
+}

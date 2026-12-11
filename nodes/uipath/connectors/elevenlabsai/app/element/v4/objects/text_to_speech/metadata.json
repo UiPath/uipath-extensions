@@ -1,0 +1,345 @@
+{
+  "name": "text_to_speech",
+  "path": "/v1/text-to-speech/{voice_id}",
+  "elementKey": "custom-community-elevenlabsai",
+  "displayName": "Speech",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Speech",
+        "method": "POST",
+        "path": "/v1/text-to-speech/voice_id",
+        "scriptRef": "createSpeech",
+        "parameters": [
+          {
+            "name": "voice_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Voice",
+            "description": "The voice to speak with.",
+            "reference": {
+              "scriptRef": "listVoices",
+              "lookupValue": "voice_id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "displayPattern": "{name}",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "output_format",
+            "type": "query",
+            "description": "Format of the audio, as codec_sampleRate_bitrate. Defaults to mp3_44100_128. Some formats need a paid plan.",
+            "displayName": "Output Format",
+            "enum": [
+              {
+                "value": "mp3_44100_128"
+              },
+              {
+                "value": "mp3_44100_192"
+              },
+              {
+                "value": "mp3_44100_96"
+              },
+              {
+                "value": "mp3_44100_64"
+              },
+              {
+                "value": "mp3_44100_32"
+              },
+              {
+                "value": "mp3_24000_48"
+              },
+              {
+                "value": "mp3_22050_32"
+              },
+              {
+                "value": "opus_48000_128"
+              },
+              {
+                "value": "opus_48000_192"
+              },
+              {
+                "value": "opus_48000_96"
+              },
+              {
+                "value": "opus_48000_64"
+              },
+              {
+                "value": "opus_48000_32"
+              },
+              {
+                "value": "pcm_8000"
+              },
+              {
+                "value": "pcm_16000"
+              },
+              {
+                "value": "pcm_22050"
+              },
+              {
+                "value": "pcm_24000"
+              },
+              {
+                "value": "pcm_32000"
+              },
+              {
+                "value": "pcm_44100"
+              },
+              {
+                "value": "pcm_48000"
+              },
+              {
+                "value": "wav_8000"
+              },
+              {
+                "value": "wav_16000"
+              },
+              {
+                "value": "wav_22050"
+              },
+              {
+                "value": "wav_24000"
+              },
+              {
+                "value": "wav_32000"
+              },
+              {
+                "value": "wav_44100"
+              },
+              {
+                "value": "wav_48000"
+              },
+              {
+                "value": "ulaw_8000"
+              },
+              {
+                "value": "alaw_8000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "The text to convert into speech.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "displayName": "Text",
+      "custom": "no"
+    },
+    "model_id": {
+      "name": "model_id",
+      "type": "string",
+      "description": "The model to use. It must support text to speech. Defaults to eleven_multilingual_v2.",
+      "displayName": "Model",
+      "reference": {
+        "scriptRef": "listModels",
+        "lookupValue": "model_id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "language_code": {
+      "name": "language_code",
+      "type": "string",
+      "description": "ISO 639-1 language code that forces the language of the model and of text normalization.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Language Code",
+      "custom": "no"
+    },
+    "voice_settings.stability": {
+      "name": "voice_settings.stability",
+      "type": "number",
+      "description": "How stable the voice is, from 0 to 1. Lower values give a broader emotional range.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice Settings.Stability",
+      "custom": "no"
+    },
+    "voice_settings.similarity_boost": {
+      "name": "voice_settings.similarity_boost",
+      "type": "number",
+      "description": "How closely the output follows the original voice, from 0 to 1.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice Settings.Similarity Boost",
+      "custom": "no"
+    },
+    "voice_settings.style": {
+      "name": "voice_settings.style",
+      "type": "number",
+      "description": "How much the style of the original speaker is exaggerated. 0 is off.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice Settings.Style",
+      "custom": "no"
+    },
+    "voice_settings.speed": {
+      "name": "voice_settings.speed",
+      "type": "number",
+      "description": "The speed of the speech. 1.0 is the default speed.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice Settings.Speed",
+      "custom": "no"
+    },
+    "voice_settings.use_speaker_boost": {
+      "name": "voice_settings.use_speaker_boost",
+      "type": "boolean",
+      "description": "Boosts the similarity to the original speaker, at some cost in latency.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice Settings.Use Speaker Boost",
+      "custom": "no"
+    },
+    "seed": {
+      "name": "seed",
+      "type": "integer",
+      "description": "A seed for best-effort deterministic output.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Seed",
+      "custom": "no"
+    },
+    "previous_text": {
+      "name": "previous_text",
+      "type": "string",
+      "description": "The text that came before this request, to keep speech continuous across requests.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Previous Text",
+      "custom": "no"
+    },
+    "next_text": {
+      "name": "next_text",
+      "type": "string",
+      "description": "The text that comes after this request, to keep speech continuous across requests.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Next Text",
+      "custom": "no"
+    },
+    "apply_text_normalization": {
+      "name": "apply_text_normalization",
+      "type": "string",
+      "description": "Text normalization mode. Defaults to auto.",
+      "enum": [
+        {
+          "value": "auto"
+        },
+        {
+          "value": "on"
+        },
+        {
+          "value": "off"
+        }
+      ],
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Apply Text Normalization",
+      "custom": "no"
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "File",
+      "description": "The file content",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

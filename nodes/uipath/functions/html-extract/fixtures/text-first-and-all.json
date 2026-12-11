@@ -1,0 +1,13 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<ul><li class=\"price\"> €5 &amp; up </li><li class=\"price\">€7</li></ul>",
+    "selector": "li.price"
+  },
+  "output": {
+    "value": "€5 & up",
+    "values": ["€5 & up", "€7"],
+    "count": 2,
+    "rows": []
+  }
+}

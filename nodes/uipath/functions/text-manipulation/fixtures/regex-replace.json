@@ -1,0 +1,15 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "regexReplace",
+    "text": "John Smith",
+    "pattern": "(\\w+) (\\w+)",
+    "replacement": "$2, $1"
+  },
+  "output": {
+    "operation": "regexReplace",
+    "text": "Smith, John",
+    "changed": true,
+    "count": 1
+  }
+}

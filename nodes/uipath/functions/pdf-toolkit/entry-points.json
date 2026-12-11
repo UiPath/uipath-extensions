@@ -1,0 +1,187 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "pdf",
+            "uniqueId": "29c4320c-60d5-4f41-90bf-131c8f2a442a",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "operation": {
+                        "description": "What to do: info reads the page count and metadata, extractText reads the text of each page, selectPages keeps the pages you name, merge joins files into one, rotate turns pages.",
+                        "enum": [
+                            "info",
+                            "extractText",
+                            "selectPages",
+                            "merge",
+                            "rotate"
+                        ],
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "file": {
+                        "default": "",
+                        "description": "The PDF as base64 text, up to 8 MiB. Every operation but merge needs it.",
+                        "title": "File",
+                        "type": "string"
+                    },
+                    "files": {
+                        "default": [],
+                        "description": "For merge: 2 to 20 PDFs as base64 text, in the order to join them.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Files",
+                        "type": "array"
+                    },
+                    "pages": {
+                        "default": "",
+                        "description": "The pages to use, counted from 1, such as \"1-3,5\". Empty means every page.",
+                        "title": "Pages",
+                        "type": "string"
+                    },
+                    "angle": {
+                        "default": 90,
+                        "description": "For rotate: 90, 180 or 270 degrees clockwise.",
+                        "title": "Angle",
+                        "type": "integer"
+                    },
+                    "password": {
+                        "default": "",
+                        "description": "The password of an encrypted PDF.",
+                        "title": "Password",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "operation"
+                ],
+                "title": "PdfIn"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "pageCount": {
+                        "description": "The number of pages in the PDF read, or in the new PDF.",
+                        "title": "Pagecount",
+                        "type": "integer"
+                    },
+                    "title": {
+                        "default": "",
+                        "description": "The title in the PDF metadata, empty when it has none.",
+                        "title": "Title",
+                        "type": "string"
+                    },
+                    "author": {
+                        "default": "",
+                        "description": "The author in the PDF metadata, empty when it has none.",
+                        "title": "Author",
+                        "type": "string"
+                    },
+                    "encrypted": {
+                        "default": false,
+                        "description": "True when the PDF read is encrypted.",
+                        "title": "Encrypted",
+                        "type": "boolean"
+                    },
+                    "text": {
+                        "default": [],
+                        "description": "For extractText: the text of each selected page.",
+                        "items": {
+                            "properties": {
+                                "page": {
+                                    "description": "The page number, counted from 1.",
+                                    "title": "Page",
+                                    "type": "integer"
+                                },
+                                "text": {
+                                    "description": "The text of the page.",
+                                    "title": "Text",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "page",
+                                "text"
+                            ],
+                            "title": "PageText",
+                            "type": "object"
+                        },
+                        "title": "Text",
+                        "type": "array"
+                    },
+                    "file": {
+                        "default": "",
+                        "description": "For selectPages, merge and rotate: the new PDF as base64 text.",
+                        "title": "File",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "pageCount"
+                ],
+                "title": "PdfOut"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:135",
+                        "name": "pdf",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:61",
+                        "name": "_read",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:79",
+                        "name": "_page_numbers",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:87",
+                        "name": "_write",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "main.py:135",
+                        "target": "main.py:61"
+                    },
+                    {
+                        "source": "main.py:135",
+                        "target": "main.py:79"
+                    },
+                    {
+                        "source": "main.py:135",
+                        "target": "main.py:87"
+                    },
+                    {
+                        "source": "main.py:135",
+                        "target": "main.py:61"
+                    },
+                    {
+                        "source": "main.py:135",
+                        "target": "main.py:87"
+                    }
+                ]
+            }
+        }
+    ]
+}

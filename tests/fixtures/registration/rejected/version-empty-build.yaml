@@ -1,0 +1,14 @@
+id: acme/data-cleanup
+repo: acme/maestro-extensions-data-cleanup
+package: uipath-extensions.acme.data-cleanup
+tier: community
+security_contact: security@acme.example
+deprecated: null
+approved:
+  - version: "1.2.3+"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02

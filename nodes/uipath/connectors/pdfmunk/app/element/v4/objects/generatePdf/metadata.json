@@ -1,0 +1,250 @@
+{
+  "name": "generatePdf",
+  "path": "/v1/generatePdf",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Generate PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Render a web page or HTML into a PDF.",
+        "method": "POST",
+        "path": "/v1/generatePdf",
+        "scriptRef": "generatePdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "URL of the web page to render. Provide either Page URL or HTML content, not both.",
+      "sampleValue": "https://example.com",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "html_content": {
+      "name": "html_content",
+      "type": "string",
+      "displayName": "HTML content",
+      "description": "HTML to render. Provide either HTML content or Page URL, not both.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "css_content": {
+      "name": "css_content",
+      "type": "string",
+      "displayName": "CSS content",
+      "description": "CSS applied to the HTML content.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "paper_size": {
+      "name": "paper_size",
+      "type": "string",
+      "displayName": "Paper size",
+      "description": "Paper size preset, for example A4, Letter or Legal.",
+      "sampleValue": "A4",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "landscape": {
+      "name": "landscape",
+      "type": "boolean",
+      "displayName": "Landscape",
+      "description": "Use landscape orientation.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "printBackground": {
+      "name": "printBackground",
+      "type": "boolean",
+      "displayName": "Print background",
+      "description": "Include background colors and images.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "preferCSSPageSize": {
+      "name": "preferCSSPageSize",
+      "type": "boolean",
+      "displayName": "Prefer CSS page size",
+      "description": "Use the page size declared in CSS @page rules.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "viewPortWidth": {
+      "name": "viewPortWidth",
+      "type": "integer",
+      "displayName": "Viewport width",
+      "description": "Browser viewport width in pixels.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "viewPortHeight": {
+      "name": "viewPortHeight",
+      "type": "integer",
+      "displayName": "Viewport height",
+      "description": "Browser viewport height in pixels.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "wait_till": {
+      "name": "wait_till",
+      "type": "integer",
+      "displayName": "Wait (seconds)",
+      "description": "Seconds to wait before rendering.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "dynamic_params": {
+      "name": "dynamic_params",
+      "type": "object",
+      "displayName": "Dynamic parameters",
+      "description": "Key/value pairs that replace {{placeholders}} in the HTML content.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pdf_url": {
+      "name": "pdf_url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "URL of the hosted PDF.",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_size_bytes": {
+      "name": "file_size_bytes",
+      "type": "integer",
+      "displayName": "File size (bytes)",
+      "description": "Size of the PDF in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_deletion_date": {
+      "name": "file_deletion_date",
+      "type": "string",
+      "displayName": "File deletion date",
+      "description": "Date on which PdfMunk deletes the hosted file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "source_type": {
+      "name": "source_type",
+      "type": "string",
+      "displayName": "Source type",
+      "description": "What the PDF was rendered from: url or html.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

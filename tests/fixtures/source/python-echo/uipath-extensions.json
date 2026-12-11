@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "icon": "assets/icon.png",
+    "label": "Python Echo",
+    "description": "Echo the text of the input.",
+    "iconBackground": "#E8F1FF",
+    "iconBackgroundDark": "#0B2A4A",
+    "iconColor": "#0B5CAD"
+  },
+  "tags": ["text"],
+  "operations": [{ "name": "run", "description": "Echo the text of the input." }]
+}

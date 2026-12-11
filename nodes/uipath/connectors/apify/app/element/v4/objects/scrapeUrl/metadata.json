@@ -1,0 +1,210 @@
+{
+  "name": "scrapeUrl",
+  "path": "/v2/actors/aYG0l9s7dbB7j3gbS/run-sync-get-dataset-items",
+  "elementKey": "custom-community-apify",
+  "displayName": "Scrape URL",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Read one web page with the Website Content Crawler Actor and get its text and Markdown. Uses Apify credit.",
+        "method": "POST",
+        "path": "/v2/actors/aYG0l9s7dbB7j3gbS/run-sync-get-dataset-items",
+        "scriptRef": "scrapeUrl",
+        "responseDisplayName": "ScrapeUrlResponse"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Web address of the page to scrape. Must start with http:// or https://.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "crawlerType": {
+      "name": "crawlerType",
+      "type": "string",
+      "displayName": "Crawler Type",
+      "description": "How to load the page. cheerio is fastest, jsdom runs light scripts, the playwright types run a real browser for pages that need JavaScript. Default cheerio.",
+      "enum": [
+        {
+          "value": "cheerio"
+        },
+        {
+          "value": "jsdom"
+        },
+        {
+          "value": "playwright:adaptive"
+        },
+        {
+          "value": "playwright:firefox"
+        }
+      ],
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "saveHtml": {
+      "name": "saveHtml",
+      "type": "boolean",
+      "displayName": "Save HTML",
+      "description": "Also return the page HTML. Default off.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "pageUrl": {
+      "name": "pageUrl",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "Address of the page that was scraped.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Page title.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Page description from its metadata.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "languageCode": {
+      "name": "languageCode",
+      "type": "string",
+      "displayName": "Language Code",
+      "description": "Language of the page, for example en.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "statusCode": {
+      "name": "statusCode",
+      "type": "integer",
+      "displayName": "HTTP Status Code",
+      "description": "HTTP status code the page answered with.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Plain text of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "markdown": {
+      "name": "markdown",
+      "type": "string",
+      "displayName": "Markdown",
+      "description": "Page content as Markdown.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "html": {
+      "name": "html",
+      "type": "string",
+      "displayName": "HTML",
+      "description": "Page HTML. Filled only when Save HTML is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "All page metadata the crawler found: canonical URL, author, keywords, Open Graph and more.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

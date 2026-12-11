@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<svg><![CDATA[<svg>]]></svg><p>after</p>"
+  },
+  "output": {
+    "markdown": "after"
+  }
+}

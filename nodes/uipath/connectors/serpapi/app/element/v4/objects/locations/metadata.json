@@ -1,0 +1,174 @@
+{
+  "name": "locations",
+  "path": "/locations.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Search Locations",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Find the exact location names SerpApi accepts for the Location input.",
+        "method": "GET",
+        "path": "/locations.json",
+        "scriptRef": "listLocations",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "description": "Part of the location name, e.g. Austin.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "limit",
+            "type": "query",
+            "description": "Most locations to return, 1 to 100. Defaults to 10.",
+            "displayName": "Limit",
+            "sortOrder": 2
+          }
+        ],
+        "responseDisplayName": "SearchLocations"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "SerpApi location ID.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Short name, e.g. Austin.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "canonical_name": {
+      "name": "canonical_name",
+      "type": "string",
+      "displayName": "Canonical name",
+      "description": "Full name to pass as Location, e.g. Austin,TX,Texas,United States.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "country_code": {
+      "name": "country_code",
+      "type": "string",
+      "displayName": "Country code",
+      "description": "Two-letter country code.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "target_type": {
+      "name": "target_type",
+      "type": "string",
+      "displayName": "Target type",
+      "description": "Kind of place, e.g. City, State, Country.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "reach": {
+      "name": "reach",
+      "type": "integer",
+      "displayName": "Reach",
+      "description": "Estimated audience size Google reports.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "google_id": {
+      "name": "google_id",
+      "type": "integer",
+      "displayName": "Google ID",
+      "description": "Google geo target ID.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "latitude": {
+      "name": "latitude",
+      "type": "number",
+      "displayName": "Latitude",
+      "description": "Latitude of the location.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "longitude": {
+      "name": "longitude",
+      "type": "number",
+      "displayName": "Longitude",
+      "description": "Longitude of the location.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "name": "job_check",
+  "path": "/v1/job/check",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Check Job Status",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Check a background job started by another PDF.co activity. Repeat while the status is working; the result is ready when it is success.",
+        "method": "POST",
+        "path": "/v1/job/check",
+        "scriptRef": "checkJob"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID an asynchronous PDF.co activity returned.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "State of the job: working, success, failed or aborted. Check again only while it is working.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Status or failure message of the job.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Output URL",
+      "description": "Temporary URL of the output file, when the job produced one.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "body": {
+      "name": "body",
+      "type": "object",
+      "displayName": "Result",
+      "description": "Result data, when the job returns it inline (the parsed invoice for Parse Invoice).",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pageCount": {
+      "name": "pageCount",
+      "type": "integer",
+      "displayName": "Page Count",
+      "description": "Number of pages processed.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobDuration": {
+      "name": "jobDuration",
+      "type": "integer",
+      "displayName": "Job Duration",
+      "description": "Time the job took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

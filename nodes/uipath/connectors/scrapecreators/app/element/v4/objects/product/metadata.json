@@ -1,0 +1,284 @@
+{
+  "name": "product",
+  "path": "/v1/tiktok/product/{url}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Shop Product",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Shop Product by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/product/url",
+        "scriptRef": "getProduct",
+        "parameters": [
+          {
+            "name": "url",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "URL",
+            "description": "The URL of the product to get details for."
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "region",
+            "type": "query",
+            "description": "Region for the product details request.",
+            "displayName": "Region"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "product_info.product_id"
+    ]
+  },
+  "fields": {
+    "product_info.product_id": {
+      "name": "product_info.product_id",
+      "type": "string",
+      "displayName": "Product ID",
+      "description": "Product ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "product_info.product_base.title": {
+      "name": "product_info.product_base.title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.status": {
+      "name": "product_info.status",
+      "type": "number",
+      "displayName": "Status",
+      "description": "Status",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.product_base.sold_count": {
+      "name": "product_info.product_base.sold_count",
+      "type": "number",
+      "displayName": "Sold Count",
+      "description": "Sold Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.product_base.price": {
+      "name": "product_info.product_base.price",
+      "type": "object",
+      "displayName": "Price",
+      "description": "Price",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.product_base.images": {
+      "name": "product_info.product_base.images",
+      "type": "array",
+      "displayName": "Images",
+      "description": "Images",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.seller.seller_id": {
+      "name": "product_info.seller.seller_id",
+      "type": "string",
+      "displayName": "Seller ID",
+      "description": "Seller ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.seller.name": {
+      "name": "product_info.seller.name",
+      "type": "string",
+      "displayName": "Seller Name",
+      "description": "Seller Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.product_detail_review.product_rating": {
+      "name": "product_info.product_detail_review.product_rating",
+      "type": "number",
+      "displayName": "Rating",
+      "description": "Rating",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "product_info.product_detail_review.review_count": {
+      "name": "product_info.product_detail_review.review_count",
+      "type": "number",
+      "displayName": "Review Count",
+      "description": "Review Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "shop_info.shop_name": {
+      "name": "shop_info.shop_name",
+      "type": "string",
+      "displayName": "Shop Name",
+      "description": "Shop Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "shop_info.shop_rating": {
+      "name": "shop_info.shop_rating",
+      "type": "string",
+      "displayName": "Shop Rating",
+      "description": "Shop Rating",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "shop_info.shop_link": {
+      "name": "shop_info.shop_link",
+      "type": "string",
+      "displayName": "Shop URL",
+      "description": "Shop URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "shop_info.followers_count": {
+      "name": "shop_info.followers_count",
+      "type": "string",
+      "displayName": "Shop Followers",
+      "description": "Shop Followers",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "sale_region": {
+      "name": "sale_region",
+      "type": "string",
+      "displayName": "Sale Region",
+      "description": "Sale Region",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "categories": {
+      "name": "categories",
+      "type": "array",
+      "displayName": "Categories",
+      "description": "Categories",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

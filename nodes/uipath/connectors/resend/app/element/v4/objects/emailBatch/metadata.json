@@ -1,0 +1,83 @@
+{
+  "name": "emailBatch",
+  "path": "/emails/batch",
+  "elementKey": "custom-community-resend",
+  "displayName": "Email Batch",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Email Batch",
+        "method": "POST",
+        "path": "/emails/batch",
+        "scriptRef": "sendBatchEmails"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "emails": {
+      "name": "emails",
+      "type": "array",
+      "displayName": "Emails",
+      "description": "JSON array of up to 100 emails, each {from, to, subject, html|text, cc, bcc, reply_to, tags, headers, scheduled_at}. No attachments",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "idempotency_key": {
+      "name": "idempotency_key",
+      "type": "string",
+      "displayName": "Idempotency key",
+      "description": "Unique key (max 256 chars) so a retry does not send twice",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "data": {
+      "name": "data",
+      "type": "array",
+      "displayName": "Results",
+      "description": "One {id} per email, in request order",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "data[*].id": {
+      "name": "data[*].id",
+      "type": "string",
+      "displayName": "Email ID",
+      "description": "ID of each sent email",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><a>plain</a> <a href=\"\">empty</a></p>"
+  },
+  "output": {
+    "markdown": "plain empty"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Supabase",
+    "description": "Query and change Postgres rows, call database functions and manage Storage files in a Supabase project"
+  },
+  "tags": [
+    "developer",
+    "data-and-analytics"
+  ]
+}

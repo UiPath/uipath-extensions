@@ -1,0 +1,320 @@
+{
+  "name": "runs",
+  "path": "/v2/actor-runs",
+  "elementKey": "custom-community-apify",
+  "displayName": "List Runs",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Actor runs, newest or oldest first. Set Actor to see only the runs of one Actor. Returns one page per call.",
+        "method": "GET",
+        "path": "/v2/actor-runs",
+        "scriptRef": "listRuns",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "actorId",
+            "type": "query",
+            "description": "Only list runs of this Actor. Pick one, or type an Actor ID or username~actor-name. Leave empty to list the runs of the whole account.",
+            "displayName": "Actor",
+            "reference": {
+              "scriptRef": "listActors",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "status",
+            "type": "query",
+            "description": "Comma-separated statuses to keep, for example SUCCEEDED,FAILED. Leave empty for all.",
+            "displayName": "Status"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "startedAfter",
+            "type": "query",
+            "description": "Only runs that started at or after this time, as an ISO 8601 date and time such as 2026-12-01T00:00:00Z.",
+            "displayName": "Started After"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "startedBefore",
+            "type": "query",
+            "description": "Only runs that started at or before this time, as an ISO 8601 date and time.",
+            "displayName": "Started Before"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "desc",
+            "type": "query",
+            "description": "List the newest run first. Default lists the oldest first.",
+            "displayName": "Newest First"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Runs per page, from 1 to 1000. Default 50.",
+            "displayName": "Page Size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page. Leave empty for the first page.",
+            "displayName": "Next Page Token"
+          }
+        ],
+        "responseDisplayName": "ListRunsResponse"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Run ID",
+      "description": "ID of the Actor run. Pass it to Get Run or Abort Run.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "actorId": {
+      "name": "actorId",
+      "type": "string",
+      "displayName": "Actor ID",
+      "description": "ID of the Actor that ran.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "taskId": {
+      "name": "taskId",
+      "type": "string",
+      "displayName": "Task ID",
+      "description": "ID of the saved task that started the run. Empty when the run did not come from a task.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "READY, RUNNING, SUCCEEDED, FAILED, TIMING-OUT, TIMED-OUT, ABORTING or ABORTED.",
+      "enum": [
+        {
+          "value": "READY"
+        },
+        {
+          "value": "RUNNING"
+        },
+        {
+          "value": "SUCCEEDED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "TIMING-OUT"
+        },
+        {
+          "value": "TIMED-OUT"
+        },
+        {
+          "value": "ABORTING"
+        },
+        {
+          "value": "ABORTED"
+        }
+      ],
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isFinished": {
+      "name": "isFinished",
+      "type": "boolean",
+      "displayName": "Is Finished",
+      "description": "True when the run reached a final status: SUCCEEDED, FAILED, TIMED-OUT or ABORTED. Use it as the exit test of a polling loop.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "startedAt": {
+      "name": "startedAt",
+      "type": "string",
+      "displayName": "Started At",
+      "description": "When the run started.",
+      "format": "date-time",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "finishedAt": {
+      "name": "finishedAt",
+      "type": "string",
+      "displayName": "Finished At",
+      "description": "When the run finished. Empty while the run is still going.",
+      "format": "date-time",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "buildId": {
+      "name": "buildId",
+      "type": "string",
+      "displayName": "Build ID",
+      "description": "ID of the Actor build that the run used.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "buildNumber": {
+      "name": "buildNumber",
+      "type": "string",
+      "displayName": "Build Number",
+      "description": "Number of the Actor build that the run used.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "origin": {
+      "name": "origin",
+      "type": "string",
+      "displayName": "Origin",
+      "description": "How the run was started, for example API, WEB, SCHEDULER or WEBHOOK.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "datasetId": {
+      "name": "datasetId",
+      "type": "string",
+      "displayName": "Dataset ID",
+      "description": "ID of the default dataset of the run. Pass it to Get Dataset Items to read the results.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "keyValueStoreId": {
+      "name": "keyValueStoreId",
+      "type": "string",
+      "displayName": "Key-Value Store ID",
+      "description": "ID of the default key-value store of the run. Pass it to Get Key-Value Store Record.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestQueueId": {
+      "name": "requestQueueId",
+      "type": "string",
+      "displayName": "Request Queue ID",
+      "description": "ID of the default request queue of the run.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "usageTotalUsd": {
+      "name": "usageTotalUsd",
+      "type": "number",
+      "displayName": "Total Cost (USD)",
+      "description": "Total cost of the run in US dollars.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

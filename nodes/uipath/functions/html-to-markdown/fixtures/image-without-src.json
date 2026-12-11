@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>a<img alt=\"x\">b</p>"
+  },
+  "output": {
+    "markdown": "ab"
+  }
+}

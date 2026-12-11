@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<svg width=10 />SVG TEXT<p>after</p>"
+  },
+  "output": {
+    "markdown": "SVG TEXT\n\nafter"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "name": "bases",
+  "path": "/meta/bases",
+  "elementKey": "custom-community-airtable",
+  "displayName": "Bases",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Bases",
+        "method": "GET",
+        "path": "/meta/bases",
+        "scriptRef": "listBases"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "The unique identifier of the Bases",
+      "sampleValue": "12345",
+      "primaryKey": true,
+      "custom": "no",
+      "method": {
+        "GET": {
+          "response": true,
+          "name": "GET",
+          "responseCurated": true
+        }
+      }
+    },
+    "value": {
+      "name": "value",
+      "type": "string",
+      "displayName": "Value",
+      "description": "Same as the ID. The Base dropdowns store this.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Base name followed by its ID, as shown in the Base dropdowns.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "baseName": {
+      "name": "baseName",
+      "type": "string",
+      "displayName": "Base Name",
+      "description": "Name of the base.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "permissionLevel": {
+      "name": "permissionLevel",
+      "type": "string",
+      "displayName": "Permission Level",
+      "description": "What the token user may do in the base: none, read, comment, edit, create, interfaceOnly or permissionSetOnly.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

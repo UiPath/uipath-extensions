@@ -1,0 +1,42 @@
+id: acme/data-cleanup
+repo: acme/maestro-extensions-data-cleanup
+package: uipath-extensions.acme.data-cleanup
+tier: community
+security_contact: security@acme.example
+deprecated: null
+approved:
+  - version: "1.2.3-alpha.1"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02
+  - version: "1.0.0-0"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02
+  - version: "1.2.3-0.3.7"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02
+  - version: "1.2.3+build.5"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02
+  - version: "1.2.3-rc.1+build.5"
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    review: https://github.com/UiPath/uipath-extensions/pull/42
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02

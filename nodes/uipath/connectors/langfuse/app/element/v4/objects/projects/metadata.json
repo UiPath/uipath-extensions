@@ -1,0 +1,111 @@
+{
+  "name": "projects",
+  "path": "/api/public/projects",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Projects",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Projects",
+        "method": "GET",
+        "path": "/api/public/projects",
+        "scriptRef": "getProject"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Project ID",
+      "description": "Project id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Project Name",
+      "description": "Project name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "organization.id": {
+      "name": "organization.id",
+      "type": "string",
+      "displayName": "Organization ID",
+      "description": "Organization id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "organization.name": {
+      "name": "organization.name",
+      "type": "string",
+      "displayName": "Organization Name",
+      "description": "Organization name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "Project metadata.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "retentionDays": {
+      "name": "retentionDays",
+      "type": "integer",
+      "displayName": "Retention Days",
+      "description": "Data retention in days; empty or 0 means no retention.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

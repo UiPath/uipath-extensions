@@ -1,0 +1,19 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      ".env.example",
+      "vitest.config.ts"
+    ],
+    "directoriesExcluded": [
+      "tests"
+    ]
+  },
+  "functions": {
+    "convert": "functions/convert.ts:default"
+  },
+  "projectId": "b3b4444b-f86c-4e44-81f8-1aeacfd2781e"
+}

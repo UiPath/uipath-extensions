@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><img src=\"a.png\" alt=\"Alt [x]\" title=\"Ti\"></p>"
+  },
+  "output": {
+    "markdown": "![Alt \\[x\\]](a.png \"Ti\")"
+  }
+}

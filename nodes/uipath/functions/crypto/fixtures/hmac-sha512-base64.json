@@ -1,0 +1,14 @@
+{
+  "operation": "crypto",
+  "input": {
+    "operation": "hmac",
+    "algorithm": "sha512",
+    "value": "The quick brown fox",
+    "secret": "key",
+    "encoding": "base64"
+  },
+  "output": {
+    "result": "NvRLElqKkGOdxGczA5VxeS4IHg/YaF/3RnhLAu0UqjVinVYscRfN5KcBVwVR+qWl4bfvHrXDvNTMH9uJI/zxTg==",
+    "valid": false
+  }
+}

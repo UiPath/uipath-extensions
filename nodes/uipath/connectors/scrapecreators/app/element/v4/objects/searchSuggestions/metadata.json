@@ -1,0 +1,102 @@
+{
+  "name": "searchSuggestions",
+  "path": "/v1/tiktok/search/suggestions",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Search Suggestions",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Search Suggestions",
+        "method": "GET",
+        "path": "/v1/tiktok/search/suggestions",
+        "scriptRef": "listSearchSuggestions",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "query",
+            "type": "query",
+            "required": true,
+            "description": "Search query to get suggestions for",
+            "displayName": "Query"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "region",
+            "type": "query",
+            "description": "Region code for suggestions",
+            "displayName": "Region"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "text"
+    ]
+  },
+  "fields": {
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Suggestion",
+      "description": "Suggestion",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "position": {
+      "name": "position",
+      "type": "number",
+      "displayName": "Position",
+      "description": "Position",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "language": {
+      "name": "language",
+      "type": "string",
+      "displayName": "Language",
+      "description": "Language",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "score": {
+      "name": "score",
+      "type": "number",
+      "displayName": "Score",
+      "description": "Score",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

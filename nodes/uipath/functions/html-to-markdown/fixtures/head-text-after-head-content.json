@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<head><title>t</title>Summary text<p>para</p>"
+  },
+  "output": {
+    "markdown": "Summary text\n\npara"
+  }
+}

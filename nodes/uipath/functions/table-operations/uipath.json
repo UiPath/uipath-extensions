@@ -1,0 +1,19 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      ".env.example",
+      "FRICTION.md"
+    ],
+    "directoriesExcluded": [
+      "tests",
+      "evidence"
+    ]
+  },
+  "functions": {
+    "tableOperations": "functions/tableOperations.ts:default"
+  }
+}

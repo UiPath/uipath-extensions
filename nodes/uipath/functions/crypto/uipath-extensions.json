@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Crypto",
+    "description": "Hash, HMAC sign, verify webhook signatures, generate random bytes and UUIDs, and decode JWTs.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "crypto",
+    "hash",
+    "hmac",
+    "webhook",
+    "uuid",
+    "jwt"
+  ],
+  "operations": [
+    {
+      "name": "crypto",
+      "description": "Hash, HMAC sign, verify webhook signatures, generate random bytes and UUIDs, and decode a JWT without verifying its signature."
+    }
+  ]
+}

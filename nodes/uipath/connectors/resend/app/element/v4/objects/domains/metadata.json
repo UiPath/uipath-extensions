@@ -1,0 +1,535 @@
+{
+  "name": "domains",
+  "path": "/domains",
+  "elementKey": "custom-community-resend",
+  "displayName": "Domains",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Domains",
+        "method": "GET",
+        "path": "/domains",
+        "scriptRef": "listDomains",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 100",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Domain by ID",
+        "method": "GET",
+        "path": "/domains/id",
+        "scriptRef": "getDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Domain",
+            "description": "Domain to use",
+            "reference": {
+              "scriptRef": "listDomains",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Domain",
+        "method": "POST",
+        "path": "/domains",
+        "scriptRef": "createDomain"
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update a Domain by ID",
+        "method": "PATCH",
+        "path": "/domains/id",
+        "scriptRef": "updateDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Domain",
+            "description": "Domain to use",
+            "reference": {
+              "scriptRef": "listDomains",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Domain by ID",
+        "method": "DELETE",
+        "path": "/domains/id",
+        "scriptRef": "deleteDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Domain",
+            "description": "Domain to use",
+            "reference": {
+              "scriptRef": "listDomains",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Domain ID",
+      "description": "Resend domain ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always domain",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Domain name, for example example.com",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Sending region. Default us-east-1",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "us-east-1"
+        },
+        {
+          "value": "eu-west-1"
+        },
+        {
+          "value": "sa-east-1"
+        },
+        {
+          "value": "ap-northeast-1"
+        }
+      ],
+      "custom": "no"
+    },
+    "custom_return_path": {
+      "name": "custom_return_path",
+      "type": "string",
+      "displayName": "Custom return path",
+      "description": "Return-path subdomain. Default send",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "open_tracking": {
+      "name": "open_tracking",
+      "type": "boolean",
+      "displayName": "Open tracking",
+      "description": "Track opens (needs a verified tracking subdomain)",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "click_tracking": {
+      "name": "click_tracking",
+      "type": "boolean",
+      "displayName": "Click tracking",
+      "description": "Track clicks (needs a verified tracking subdomain)",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tracking_subdomain": {
+      "name": "tracking_subdomain",
+      "type": "string",
+      "displayName": "Tracking subdomain",
+      "description": "Subdomain for tracked links, for example links",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tls": {
+      "name": "tls",
+      "type": "string",
+      "displayName": "TLS",
+      "description": "opportunistic (default) or enforced",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "opportunistic"
+        },
+        {
+          "value": "enforced"
+        }
+      ],
+      "custom": "no"
+    },
+    "sending": {
+      "name": "sending",
+      "type": "string",
+      "displayName": "Sending",
+      "description": "Sending capability",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "enabled"
+        },
+        {
+          "value": "disabled"
+        }
+      ],
+      "custom": "no"
+    },
+    "receiving": {
+      "name": "receiving",
+      "type": "string",
+      "displayName": "Receiving",
+      "description": "Receiving capability",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "enabled"
+        },
+        {
+          "value": "disabled"
+        }
+      ],
+      "custom": "no"
+    },
+    "capabilities": {
+      "name": "capabilities",
+      "type": "object",
+      "displayName": "Capabilities",
+      "description": "Sending and receiving status",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "not_started, pending, verified, failed or temporary_failure",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "records": {
+      "name": "records",
+      "type": "array",
+      "displayName": "DNS records",
+      "description": "DNS records to add: record, name, type, value, ttl, status, priority",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "displayName": "Created at",
+      "description": "When the domain was created",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "description": "True when the domain was deleted",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

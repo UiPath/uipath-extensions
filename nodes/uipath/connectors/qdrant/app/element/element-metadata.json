@@ -1,0 +1,36 @@
+{
+  "name": "Qdrant",
+  "key": "custom-community-qdrant",
+  "isActive": true,
+  "image": "/elements/design-community-qdrant/image",
+  "documentationUrl": "",
+  "description": "Manage Qdrant vector collections and search, scroll, upsert and delete points in a Qdrant Cloud cluster.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Qdrant",
+  "vendorName": "Qdrant",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": true,
+  "categories": [
+    "Data and analytics",
+    "Artificial intelligence"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "1.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

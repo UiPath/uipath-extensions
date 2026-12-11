@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<h2>Status ###</h2><h2>C# rocks</h2><h3>#</h3>"
+  },
+  "output": {
+    "markdown": "## Status \\###\n\n## C# rocks\n\n### \\#"
+  }
+}

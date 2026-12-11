@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "reverseLines",
+    "text": "a\nb\nc"
+  },
+  "output": {
+    "operation": "reverseLines",
+    "text": "c\nb\na",
+    "changed": true
+  }
+}

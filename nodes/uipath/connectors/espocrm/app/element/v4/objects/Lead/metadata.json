@@ -1,0 +1,1624 @@
+{
+  "name": "Lead",
+  "path": "/Lead",
+  "elementKey": "custom-community-espocrm",
+  "displayName": "Lead",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Lead",
+        "method": "GET",
+        "path": "/Lead",
+        "scriptRef": "searchLeads",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "where",
+            "type": "query",
+            "description": "Filter as a JSON array of EspoCRM where items, for example [{\"type\":\"equals\",\"attribute\":\"status\",\"value\":\"New\"}]. For date-time fields use values like \"2026-01-31 18:00:00\" (UTC) and add \"dateTime\":true.",
+            "displayName": "Where",
+            "sortOrder": 1,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "maxSize",
+            "type": "query",
+            "description": "Records per page, 1 to 200. Default 50.",
+            "displayName": "Max size",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "offset",
+            "type": "query",
+            "description": "Number of records to skip. Default 0.",
+            "displayName": "Offset",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "orderBy",
+            "type": "query",
+            "description": "Field to sort by, for example createdAt.",
+            "displayName": "Order by",
+            "sortOrder": 4
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "order",
+            "type": "query",
+            "description": "Sort direction: asc or desc.",
+            "displayName": "Order",
+            "sortOrder": 5,
+            "enum": [
+              {
+                "value": "asc"
+              },
+              {
+                "value": "desc"
+              }
+            ]
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Lead by ID",
+        "method": "GET",
+        "path": "/Lead/id",
+        "scriptRef": "getLead",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Id",
+            "description": "The id"
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Lead",
+        "method": "POST",
+        "path": "/Lead",
+        "scriptRef": "createLead"
+      },
+      "PUT": {
+        "operation": "Update",
+        "description": "Update a Lead by ID",
+        "method": "PUT",
+        "path": "/Lead/id",
+        "scriptRef": "updateLead",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Id",
+            "description": "The id"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "salutationName": {
+      "name": "salutationName",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: Mr., Ms., Mrs., Dr..",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "SalutationName",
+      "custom": "no"
+    },
+    "firstName": {
+      "name": "firstName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "FirstName",
+      "description": "The firstName",
+      "custom": "no"
+    },
+    "middleName": {
+      "name": "middleName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "MiddleName",
+      "description": "The middleName",
+      "custom": "no"
+    },
+    "lastName": {
+      "name": "lastName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "LastName",
+      "description": "The lastName",
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Title",
+      "description": "The title",
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: New, Assigned, In Process, Converted, Recycled, Dead.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Status",
+      "custom": "no"
+    },
+    "source": {
+      "name": "source",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: Call, Email, Existing Customer, Partner, Public Relations, Web Site, Campaign, Other.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Source",
+      "custom": "no"
+    },
+    "industry": {
+      "name": "industry",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: Advertising, Aerospace, Agriculture, Apparel & Accessories, Architecture, Automotive, Banking, Biotechnology, Building Materials & Equipment, Chemical, Construction, Consulting, Computer, Culture, Creative, Defense, Education, Electronics, Electric Power, Energy, Entertainment & Leisure, Finance, Food & Beverage, Grocery, Healthcare, Hospitality, Insurance, Legal, Manufacturing, Mass Media, Marketing, Mining, Music, Publishing, Petroleum, Real Estate, Retail, Service, Sports, Software, Support, Shipping, Travel, Technology, Telecommunications, Television, Transportation, Testing, Inspection & Certification, Venture Capital, Wholesale, Water.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Industry",
+      "custom": "no"
+    },
+    "accountName": {
+      "name": "accountName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AccountName",
+      "description": "The accountName",
+      "custom": "no"
+    },
+    "emailAddress": {
+      "name": "emailAddress",
+      "type": "string",
+      "description": "A primary email address.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "EmailAddress",
+      "custom": "no"
+    },
+    "phoneNumber": {
+      "name": "phoneNumber",
+      "type": "string",
+      "description": "A primary phone number.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "PhoneNumber",
+      "custom": "no"
+    },
+    "website": {
+      "name": "website",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Website",
+      "description": "The website",
+      "custom": "no"
+    },
+    "addressStreet": {
+      "name": "addressStreet",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AddressStreet",
+      "description": "The addressStreet",
+      "custom": "no"
+    },
+    "addressCity": {
+      "name": "addressCity",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AddressCity",
+      "description": "The addressCity",
+      "custom": "no"
+    },
+    "addressState": {
+      "name": "addressState",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AddressState",
+      "description": "The addressState",
+      "custom": "no"
+    },
+    "addressCountry": {
+      "name": "addressCountry",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AddressCountry",
+      "description": "The addressCountry",
+      "custom": "no"
+    },
+    "addressPostalCode": {
+      "name": "addressPostalCode",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AddressPostalCode",
+      "description": "The addressPostalCode",
+      "custom": "no"
+    },
+    "opportunityAmount": {
+      "name": "opportunityAmount",
+      "type": "number",
+      "description": "A currency amount.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "OpportunityAmount",
+      "custom": "no"
+    },
+    "opportunityAmountCurrency": {
+      "name": "opportunityAmountCurrency",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "OpportunityAmountCurrency",
+      "description": "The opportunityAmountCurrency",
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Description",
+      "description": "The description",
+      "custom": "no"
+    },
+    "doNotCall": {
+      "name": "doNotCall",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "DoNotCall",
+      "description": "The doNotCall",
+      "custom": "no"
+    },
+    "emailAddressIsOptedOut": {
+      "name": "emailAddressIsOptedOut",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "EmailAddressIsOptedOut",
+      "description": "The emailAddressIsOptedOut",
+      "custom": "no"
+    },
+    "phoneNumberIsOptedOut": {
+      "name": "phoneNumberIsOptedOut",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "PhoneNumberIsOptedOut",
+      "description": "The phoneNumberIsOptedOut",
+      "custom": "no"
+    },
+    "assignedUserId": {
+      "name": "assignedUserId",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AssignedUserId",
+      "custom": "no"
+    },
+    "campaignId": {
+      "name": "campaignId",
+      "type": "string",
+      "description": "An ID of the record of the Campaign type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CampaignId",
+      "custom": "no"
+    },
+    "teamsIds": {
+      "name": "teamsIds",
+      "type": "array",
+      "description": "IDs of records of the Team type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "TeamsIds",
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "An ID.",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Id",
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Full name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "Name",
+      "custom": "no"
+    },
+    "assignedUserName": {
+      "name": "assignedUserName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "AssignedUserName",
+      "custom": "no"
+    },
+    "campaignName": {
+      "name": "campaignName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CampaignName",
+      "custom": "no"
+    },
+    "teamsNames": {
+      "name": "teamsNames",
+      "type": "object",
+      "description": "An {ID => record name} map.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "TeamsNames",
+      "custom": "no"
+    },
+    "emailAddressIsInvalid": {
+      "name": "emailAddressIsInvalid",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "EmailAddressIsInvalid",
+      "description": "The emailAddressIsInvalid",
+      "custom": "no"
+    },
+    "phoneNumberIsInvalid": {
+      "name": "phoneNumberIsInvalid",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "PhoneNumberIsInvalid",
+      "description": "The phoneNumberIsInvalid",
+      "custom": "no"
+    },
+    "opportunityAmountConverted": {
+      "name": "opportunityAmountConverted",
+      "type": "number",
+      "description": "A currency amount converted to the default currency.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "OpportunityAmountConverted",
+      "custom": "no"
+    },
+    "createdAccountId": {
+      "name": "createdAccountId",
+      "type": "string",
+      "description": "An ID of the record of the Account type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedAccountId",
+      "custom": "no"
+    },
+    "createdAccountName": {
+      "name": "createdAccountName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedAccountName",
+      "custom": "no"
+    },
+    "createdContactId": {
+      "name": "createdContactId",
+      "type": "string",
+      "description": "An ID of the record of the Contact type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedContactId",
+      "custom": "no"
+    },
+    "createdContactName": {
+      "name": "createdContactName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedContactName",
+      "custom": "no"
+    },
+    "createdOpportunityId": {
+      "name": "createdOpportunityId",
+      "type": "string",
+      "description": "An ID of the record of the Opportunity type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedOpportunityId",
+      "custom": "no"
+    },
+    "createdOpportunityName": {
+      "name": "createdOpportunityName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedOpportunityName",
+      "custom": "no"
+    },
+    "convertedAt": {
+      "name": "convertedAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "ConvertedAt",
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedAt",
+      "custom": "no"
+    },
+    "modifiedAt": {
+      "name": "modifiedAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "ModifiedAt",
+      "custom": "no"
+    },
+    "createdById": {
+      "name": "createdById",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedById",
+      "custom": "no"
+    },
+    "createdByName": {
+      "name": "createdByName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "CreatedByName",
+      "custom": "no"
+    },
+    "modifiedById": {
+      "name": "modifiedById",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "ModifiedById",
+      "custom": "no"
+    },
+    "modifiedByName": {
+      "name": "modifiedByName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "ModifiedByName",
+      "custom": "no"
+    },
+    "streamUpdatedAt": {
+      "name": "streamUpdatedAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PUT": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PUT"
+        }
+      },
+      "displayName": "StreamUpdatedAt",
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "name": "session_release",
+  "path": "/v1/sessions/release",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Release Session",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Release Session",
+        "method": "POST",
+        "path": "/v1/sessions/release",
+        "scriptRef": "releaseSession",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "id",
+            "type": "query",
+            "required": true,
+            "description": "ID of the session to release. Releasing ends the session and stops billing.",
+            "displayName": "Session ID",
+            "sortOrder": 1
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the session.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Session status: PENDING, RUNNING, ERROR, TIMED_OUT or COMPLETED.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "displayName": "Created At",
+      "description": "When the session was created.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "string",
+      "displayName": "Updated At",
+      "description": "When the session was last updated.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "startedAt": {
+      "name": "startedAt",
+      "type": "string",
+      "displayName": "Started At",
+      "description": "When the session started.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "endedAt": {
+      "name": "endedAt",
+      "type": "string",
+      "displayName": "Ended At",
+      "description": "When the session ended. Empty while it runs.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "expiresAt": {
+      "name": "expiresAt",
+      "type": "string",
+      "displayName": "Expires At",
+      "description": "When the session ends by timeout. Release it earlier to stop billing.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "projectId": {
+      "name": "projectId",
+      "type": "string",
+      "displayName": "Project ID",
+      "description": "ID of the project that owns the session.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region where the session runs.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "proxyBytes": {
+      "name": "proxyBytes",
+      "type": "integer",
+      "displayName": "Proxy Bytes",
+      "description": "Bytes used through the Browserbase proxy.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "contextId": {
+      "name": "contextId",
+      "type": "string",
+      "displayName": "Context ID",
+      "description": "ID of the context linked to the session, if any.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "userMetadata": {
+      "name": "userMetadata",
+      "type": "object",
+      "displayName": "User Metadata",
+      "description": "Metadata attached to the session.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

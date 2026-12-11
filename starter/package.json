@@ -1,0 +1,23 @@
+{
+  "name": "uipath-extensions.acme.text-cleanup",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "validate": "uip extension validate",
+    "pack": "uip function pack"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "22.20.5",
+    "@uipath/coded-functions-js-sdk": "0.7.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

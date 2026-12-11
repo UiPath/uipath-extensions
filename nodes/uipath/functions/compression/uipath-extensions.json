@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Compression",
+    "description": "Compress and decompress gzip data and zip archives.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "zip",
+    "gzip",
+    "compress",
+    "archive",
+    "file"
+  ],
+  "operations": [
+    {
+      "name": "compression",
+      "description": "Compress and decompress gzip data and zip archives."
+    }
+  ]
+}

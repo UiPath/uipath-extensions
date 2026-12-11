@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><a href=\"https://e.com/a\">a</a> <a href=\"HTTP://e.com\">b</a> <a href=\"mailto:a@b.c\">c</a> <a href=\"tel:+1\">d</a> <a href=\"/p/q\">e</a> <a href=\"#f\">f</a> <a href=\"//h/x\">g</a> <a href=\"a/b:c\">h</a></p>"
+  },
+  "output": {
+    "markdown": "[a](https://e.com/a) [b](HTTP://e.com) [c](mailto:a@b.c) [d](tel:+1) [e](/p/q) [f](#f) [g](//h/x) [h](a/b:c)"
+  }
+}

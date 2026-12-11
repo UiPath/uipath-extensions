@@ -1,0 +1,202 @@
+{
+  "name": "queryPoints",
+  "path": "/collections/{collectionName}/points/query",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Query Points",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Query Point",
+        "method": "POST",
+        "path": "/collections/points/query",
+        "scriptRef": "queryPoints",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "queryVector": {
+      "name": "queryVector",
+      "type": "array",
+      "description": "The query as an array of numbers. Use this for a plain nearest neighbour search. Leave empty when you set Query.",
+      "displayName": "Query Vector",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "query": {
+      "name": "query",
+      "type": "object",
+      "description": "Advanced query as a JSON object, for example {\"nearest\":[0.1,0.2],\"mmr\":{}} or {\"recommend\":{\"positive\":[1,2]}}. Leave empty when you set Query Vector.",
+      "displayName": "Query",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "using": {
+      "name": "using",
+      "type": "string",
+      "description": "Name of the vector to search when the collection has named vectors.",
+      "displayName": "Vector Name",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "filter": {
+      "name": "filter",
+      "type": "object",
+      "description": "Qdrant filter as a JSON object, for example {\"must\":[{\"key\":\"city\",\"match\":{\"value\":\"London\"}}]}.",
+      "displayName": "Filter",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "limit": {
+      "name": "limit",
+      "type": "integer",
+      "description": "Maximum number of points to return. Default 10, largest 10000.",
+      "displayName": "Limit",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "10",
+      "custom": "no"
+    },
+    "offset": {
+      "name": "offset",
+      "type": "integer",
+      "description": "Number of top results to skip, for paging.",
+      "displayName": "Offset",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "scoreThreshold": {
+      "name": "scoreThreshold",
+      "type": "number",
+      "description": "Drop points whose score is worse than this value.",
+      "displayName": "Score Threshold",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "withPayload": {
+      "name": "withPayload",
+      "type": "boolean",
+      "description": "Return the payload of each point. Default true.",
+      "displayName": "With Payload",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "true",
+      "custom": "no"
+    },
+    "withVector": {
+      "name": "withVector",
+      "type": "boolean",
+      "description": "Return the stored vector of each point. Default false.",
+      "displayName": "With Vector",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "false",
+      "custom": "no"
+    },
+    "params": {
+      "name": "params",
+      "type": "object",
+      "description": "Search tuning as a JSON object, for example {\"hnsw_ef\":128,\"exact\":false}.",
+      "displayName": "Search Params",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "points": {
+      "name": "points",
+      "type": "array",
+      "description": "The matching points, best first. Each has id, score, payload and, when asked, vector.",
+      "displayName": "Points",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

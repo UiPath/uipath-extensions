@@ -1,0 +1,488 @@
+{
+  "name": "search",
+  "path": "/search",
+  "elementKey": "custom-community-exa",
+  "displayName": "Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Search the web with a plain-language query and get ranked pages with highlights, text or summaries.",
+        "method": "POST",
+        "path": "/search",
+        "scriptRef": "search"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "query": {
+      "name": "query",
+      "type": "string",
+      "displayName": "Query",
+      "description": "What to search for, in plain language. A full sentence describing the page you want works better than keywords.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "objective": {
+      "name": "objective",
+      "type": "string",
+      "displayName": "Objective",
+      "description": "The broader goal behind this search: which pages should rank first, which to leave out, and which facts to pull. Optional, and most useful when a model writes the query.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Search type",
+      "description": "auto balances quality and speed and suits most searches. lite is cheaper and faster, serves cached content only, and cannot return summaries.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "auto"
+        },
+        {
+          "value": "lite"
+        }
+      ],
+      "defaultValue": "auto",
+      "custom": "no"
+    },
+    "numResults": {
+      "name": "numResults",
+      "type": "integer",
+      "displayName": "Number of results",
+      "description": "How many results to return, from 1 to 100. Results above 10 cost a little extra. With search type lite, pages that Exa has no cached copy of are left out, so fewer results can come back.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "10",
+      "custom": "no"
+    },
+    "includeDomains": {
+      "name": "includeDomains",
+      "type": "string",
+      "displayName": "Include domains",
+      "description": "Only return pages from these domains. Separate with commas or new lines. A path such as example.com/docs or a wildcard such as *.example.com also works.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "excludeDomains": {
+      "name": "excludeDomains",
+      "type": "string",
+      "displayName": "Exclude domains",
+      "description": "Never return pages from these domains. Separate with commas or new lines.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "startPublishedDate": {
+      "name": "startPublishedDate",
+      "type": "string",
+      "displayName": "Published after",
+      "description": "Only return pages published after this date, in ISO 8601 form such as 2026-01-31 or 2026-01-31T00:00:00Z. A plain date means the start of that day in UTC, so 2026-01-31 becomes 2026-01-31T00:00:00.000Z.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "endPublishedDate": {
+      "name": "endPublishedDate",
+      "type": "string",
+      "displayName": "Published before",
+      "description": "Only return pages published before this date, in ISO 8601 form such as 2026-01-31 or 2026-01-31T00:00:00Z. A plain date means the start of that day in UTC, so 2026-01-31 becomes 2026-01-31T00:00:00.000Z. Published before 2026-01-31 leaves out 31 January.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "category": {
+      "name": "category",
+      "type": "string",
+      "displayName": "Category",
+      "description": "Narrow the search to one kind of page. Exa calls this a legacy option and recommends describing the page type in the query instead, so leave it empty unless you need it.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "company"
+        },
+        {
+          "value": "people"
+        },
+        {
+          "value": "publication"
+        },
+        {
+          "value": "news"
+        },
+        {
+          "value": "personal site"
+        },
+        {
+          "value": "financial report"
+        }
+      ],
+      "custom": "no"
+    },
+    "userLocation": {
+      "name": "userLocation",
+      "type": "string",
+      "displayName": "Country",
+      "description": "Two-letter country code that localizes the results, such as US or DE.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "moderation": {
+      "name": "moderation",
+      "type": "boolean",
+      "displayName": "Filter unsafe content",
+      "description": "Remove unsafe content from the results.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeHighlights": {
+      "name": "includeHighlights",
+      "type": "boolean",
+      "displayName": "Include highlights",
+      "description": "Return the excerpts of each page that best match the query. On by default when no other content type is chosen.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includePageText": {
+      "name": "includePageText",
+      "type": "boolean",
+      "displayName": "Include page text",
+      "description": "Return the full text of each page. Off by default.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeSummary": {
+      "name": "includeSummary",
+      "type": "boolean",
+      "displayName": "Include summary",
+      "description": "Return an AI summary of each page. This costs extra for every page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "summaryQuery": {
+      "name": "summaryQuery",
+      "type": "string",
+      "displayName": "Summary focus",
+      "description": "What the summary should focus on. Only used when Include summary is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "pageTextMaxCharacters": {
+      "name": "pageTextMaxCharacters",
+      "type": "integer",
+      "displayName": "Page text limit",
+      "description": "Largest number of characters of page text to return for each page, from 1 to 1000000. Without a value the limit is 100000.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "highlightsMaxCharacters": {
+      "name": "highlightsMaxCharacters",
+      "type": "integer",
+      "displayName": "Highlights limit",
+      "description": "Largest number of characters of highlights to return for each page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "maxAgeHours": {
+      "name": "maxAgeHours",
+      "type": "integer",
+      "displayName": "Maximum content age",
+      "description": "Use cached page content only when it is younger than this many hours, from 1 to 720. Use 0 to always fetch the page live, or -1 to never fetch live. Not available with search type lite.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestId": {
+      "name": "requestId",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "Exa request ID. Quote it when you contact Exa support.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results": {
+      "name": "results",
+      "type": "array",
+      "displayName": "Results",
+      "description": "Matching pages, best first.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].title": {
+      "name": "results[*].title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].url": {
+      "name": "results[*].url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Address of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].id": {
+      "name": "results[*].id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "Temporary Exa ID of the page. Get Contents also accepts the URL.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].publishedDate": {
+      "name": "results[*].publishedDate",
+      "type": "string",
+      "displayName": "Published date",
+      "description": "Estimated publication date of the page, in ISO 8601 form.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].author": {
+      "name": "results[*].author",
+      "type": "string",
+      "displayName": "Author",
+      "description": "Author of the page, when known.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].text": {
+      "name": "results[*].text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Full text of the page. Present when page text was requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].highlights": {
+      "name": "results[*].highlights",
+      "type": "array",
+      "displayName": "Highlights",
+      "description": "Excerpts of the page that match the query. Present when highlights were requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].summary": {
+      "name": "results[*].summary",
+      "type": "string",
+      "displayName": "Summary",
+      "description": "AI summary of the page. Present when a summary was requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "costTotal": {
+      "name": "costTotal",
+      "type": "number",
+      "displayName": "Cost",
+      "description": "Estimated cost of the call in US dollars.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "searchTime": {
+      "name": "searchTime",
+      "type": "number",
+      "displayName": "Search time",
+      "description": "Server-side time in milliseconds.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "notices": {
+      "name": "notices",
+      "type": "array",
+      "displayName": "Notices",
+      "description": "Notes from Exa about how the results were produced. Each has a code and a message.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

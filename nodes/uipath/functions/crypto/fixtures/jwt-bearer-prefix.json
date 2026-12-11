@@ -1,0 +1,16 @@
+{
+  "operation": "crypto",
+  "input": {
+    "operation": "jwtDecode",
+    "token": "Bearer e30.eyJleHAiOjB9.sig"
+  },
+  "output": {
+    "result": "",
+    "valid": false,
+    "header": {},
+    "payload": {
+      "exp": 0
+    },
+    "expiresAt": "1970-01-01T00:00:00.000Z"
+  }
+}

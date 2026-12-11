@@ -1,0 +1,55 @@
+{
+  "name": "webhookRemovals",
+  "path": "/webhookRemovals",
+  "elementKey": "custom-community-telegram",
+  "displayName": "Webhook removals",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Webhook removal",
+        "method": "POST",
+        "path": "/webhookRemovals",
+        "scriptRef": "deleteWebhook"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "drop_pending_updates": {
+      "name": "drop_pending_updates",
+      "type": "boolean",
+      "displayName": "Drop pending updates",
+      "description": "True to throw away updates that are waiting for delivery.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "description": "True when Telegram removed the webhook or none was set.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    }
+  }
+}

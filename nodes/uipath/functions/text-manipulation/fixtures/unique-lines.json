@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "uniqueLines",
+    "text": "a\nb\na\nc\nb"
+  },
+  "output": {
+    "operation": "uniqueLines",
+    "text": "a\nb\nc",
+    "changed": true,
+    "count": 2
+  }
+}

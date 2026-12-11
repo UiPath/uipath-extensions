@@ -1,0 +1,18 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "join",
+    "items": [
+      "a",
+      "",
+      "b"
+    ],
+    "separator": "-",
+    "skipEmpty": true
+  },
+  "output": {
+    "operation": "join",
+    "text": "a-b",
+    "count": 2
+  }
+}

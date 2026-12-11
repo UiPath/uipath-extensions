@@ -1,0 +1,187 @@
+{
+  "name": "liveRoom",
+  "path": "/v1/tiktok/live/{room_id}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Live Room",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Live Room by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/live/room_id",
+        "scriptRef": "getLiveRoom",
+        "parameters": [
+          {
+            "name": "room_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Room ID",
+            "description": "TikTok live room id."
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "user_id",
+            "type": "query",
+            "required": true,
+            "description": "TikTok numeric user id for the live owner.",
+            "displayName": "User ID"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "room_id"
+    ]
+  },
+  "fields": {
+    "room_id": {
+      "name": "room_id",
+      "type": "string",
+      "displayName": "Room ID",
+      "description": "Room ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "viewer_count": {
+      "name": "viewer_count",
+      "type": "number",
+      "displayName": "Viewer Count",
+      "description": "Viewer Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "like_count": {
+      "name": "like_count",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "cover_url": {
+      "name": "cover_url",
+      "type": "string",
+      "displayName": "Cover URL",
+      "description": "Cover URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "owner.id": {
+      "name": "owner.id",
+      "type": "string",
+      "displayName": "Owner ID",
+      "description": "Owner ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "owner.username": {
+      "name": "owner.username",
+      "type": "string",
+      "displayName": "Owner Handle",
+      "description": "Owner Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "owner.display_name": {
+      "name": "owner.display_name",
+      "type": "string",
+      "displayName": "Owner Name",
+      "description": "Owner Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

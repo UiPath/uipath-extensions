@@ -1,0 +1,49 @@
+[
+  {
+    "name": "SearchWeb",
+    "displayName": "Search the Web",
+    "description": "Run a web search and return the top results.",
+    "activityType": "api",
+    "objectName": "search",
+    "methodName": "POST",
+    "isTrigger": false
+  },
+  {
+    "name": "CreateCrawl",
+    "displayName": "Crawl Website",
+    "description": "Crawl a site\nand return its pages.",
+    "activityType": "api",
+    "objectName": "crawl",
+    "methodName": "POST",
+    "isTrigger": false
+  },
+  {
+    "name": "PageChanged",
+    "displayName": "  Page Changed‮  ",
+    "description": "Starts when a watched page changes.",
+    "activityType": "api",
+    "objectName": "watch",
+    "methodName": "GET",
+    "isTrigger": true
+  },
+  {
+    "name": "ExtractContent",
+    "displayName": "Extract Content",
+    "activityType": "api",
+    "objectName": "extract",
+    "methodName": "POST"
+  },
+  {
+    "name": "Internal",
+    "activityType": "api",
+    "objectName": "internal",
+    "methodName": "GET"
+  },
+  {
+    "name": "",
+    "displayName": "No Name",
+    "activityType": "api",
+    "objectName": "none",
+    "methodName": "GET"
+  }
+]

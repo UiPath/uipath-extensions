@@ -1,0 +1,18 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "length": 14,
+    "count": 2,
+    "customSymbols": "-_.",
+    "minSymbols": 2
+  },
+  "output": {
+    "passwords": [
+      "q7s6Mx9_NbB-l.",
+      "iJ--b1jehrLYA1"
+    ],
+    "length": 14,
+    "poolSize": 65,
+    "entropyBits": 84.3
+  }
+}

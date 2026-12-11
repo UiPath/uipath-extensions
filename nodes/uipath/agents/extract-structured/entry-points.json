@@ -1,0 +1,85 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "440c531a-e971-4cb5-9d39-3fe6f12a07e9",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "maxLength": 100000,
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "fields": {
+                        "items": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                        },
+                        "maxItems": 50,
+                        "minItems": 1,
+                        "title": "Fields",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "text",
+                    "fields"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "json_result": {
+                        "title": "Json Result",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "json_result"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "extract",
+                        "name": "extract",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "extract",
+                        "label": null
+                    },
+                    {
+                        "source": "extract",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

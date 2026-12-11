@@ -1,0 +1,410 @@
+{
+  "name": "deepSearch",
+  "path": "/search",
+  "elementKey": "custom-community-exa",
+  "displayName": "Deep Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Research a question in several steps and return grounded results, or structured data that follows your JSON Schema.",
+        "method": "POST",
+        "path": "/search",
+        "scriptRef": "deepSearch"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "query": {
+      "name": "query",
+      "type": "string",
+      "displayName": "Query",
+      "description": "The question or task to research, in plain language.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "objective": {
+      "name": "objective",
+      "type": "string",
+      "displayName": "Objective",
+      "description": "The broader goal behind this search: which pages should rank first, which to leave out, and which facts to pull. Optional, and most useful when a model writes the query.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Search type",
+      "description": "deep researches in several steps and takes 4 to 15 seconds. deep-lite is lighter and takes about 4 seconds.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "deep"
+        },
+        {
+          "value": "deep-lite"
+        }
+      ],
+      "defaultValue": "deep",
+      "custom": "no"
+    },
+    "outputSchema": {
+      "name": "outputSchema",
+      "type": "object",
+      "displayName": "Output schema",
+      "description": "JSON Schema for the answer you want, for example {\"type\":\"object\",\"properties\":{\"price\":{\"type\":\"string\"}}}. Exa allows 10 properties in total and 2 levels of nesting. Leave empty to get ranked results only.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "systemPrompt": {
+      "name": "systemPrompt",
+      "type": "string",
+      "displayName": "Instructions",
+      "description": "Extra instructions about sources to prefer, what to avoid, or how to word the output. Write these yourself. Do not pass text from a web page, email or model output, because Exa treats this field as instructions.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "additionalQueries": {
+      "name": "additionalQueries",
+      "type": "string",
+      "displayName": "Additional queries",
+      "description": "Up to 10 extra phrasings of the query, separated by new lines, that the research should also use.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "numResults": {
+      "name": "numResults",
+      "type": "integer",
+      "displayName": "Number of results",
+      "description": "How many results to return, from 1 to 100. Results above 10 cost a little extra.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "10",
+      "custom": "no"
+    },
+    "includeDomains": {
+      "name": "includeDomains",
+      "type": "string",
+      "displayName": "Include domains",
+      "description": "Only return pages from these domains. Separate with commas or new lines. A path such as example.com/docs or a wildcard such as *.example.com also works.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "excludeDomains": {
+      "name": "excludeDomains",
+      "type": "string",
+      "displayName": "Exclude domains",
+      "description": "Never return pages from these domains. Separate with commas or new lines.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "startPublishedDate": {
+      "name": "startPublishedDate",
+      "type": "string",
+      "displayName": "Published after",
+      "description": "Only return pages published after this date, in ISO 8601 form such as 2026-01-31 or 2026-01-31T00:00:00Z. A plain date means the start of that day in UTC, so 2026-01-31 becomes 2026-01-31T00:00:00.000Z.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "endPublishedDate": {
+      "name": "endPublishedDate",
+      "type": "string",
+      "displayName": "Published before",
+      "description": "Only return pages published before this date, in ISO 8601 form such as 2026-01-31 or 2026-01-31T00:00:00Z. A plain date means the start of that day in UTC, so 2026-01-31 becomes 2026-01-31T00:00:00.000Z. Published before 2026-01-31 leaves out 31 January.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeHighlights": {
+      "name": "includeHighlights",
+      "type": "boolean",
+      "displayName": "Include highlights",
+      "description": "Return the excerpts of each page that best match the query. On by default.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestId": {
+      "name": "requestId",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "Exa request ID. Quote it when you contact Exa support.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "object",
+      "displayName": "Output",
+      "description": "Synthesized output. Present when an output schema was given. It holds the generated content and the sources behind each field.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "output.content": {
+      "name": "output.content",
+      "type": "object",
+      "displayName": "Output content",
+      "description": "Generated content when the output schema describes an object. For a text schema read Output text.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "output.grounding": {
+      "name": "output.grounding",
+      "type": "array",
+      "displayName": "Output grounding",
+      "description": "For each generated field, the pages that support it.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results": {
+      "name": "results",
+      "type": "array",
+      "displayName": "Results",
+      "description": "Pages the research used, best first.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].title": {
+      "name": "results[*].title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].url": {
+      "name": "results[*].url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Address of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].id": {
+      "name": "results[*].id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "Temporary Exa ID of the page. Get Contents also accepts the URL.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].publishedDate": {
+      "name": "results[*].publishedDate",
+      "type": "string",
+      "displayName": "Published date",
+      "description": "Estimated publication date of the page, in ISO 8601 form.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].author": {
+      "name": "results[*].author",
+      "type": "string",
+      "displayName": "Author",
+      "description": "Author of the page, when known.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].highlights": {
+      "name": "results[*].highlights",
+      "type": "array",
+      "displayName": "Highlights",
+      "description": "Excerpts of the page that match the query. Present when highlights were requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "costTotal": {
+      "name": "costTotal",
+      "type": "number",
+      "displayName": "Cost",
+      "description": "Estimated cost of the call in US dollars.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "searchTime": {
+      "name": "searchTime",
+      "type": "number",
+      "displayName": "Search time",
+      "description": "Server-side time in milliseconds.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "notices": {
+      "name": "notices",
+      "type": "array",
+      "displayName": "Notices",
+      "description": "Notes from Exa about how the results were produced. Each has a code and a message.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "outputText": {
+      "name": "outputText",
+      "type": "string",
+      "displayName": "Output text",
+      "description": "The generated output as text. A JSON string when the output schema gave an object. Present only when an output schema was given.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

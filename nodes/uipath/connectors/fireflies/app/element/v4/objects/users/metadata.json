@@ -1,0 +1,164 @@
+{
+  "name": "users",
+  "path": "/users",
+  "elementKey": "custom-community-fireflies",
+  "displayName": "Users",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve an User by ID",
+        "method": "GET",
+        "path": "/users",
+        "scriptRef": "getUser",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": false,
+            "displayName": "User ID",
+            "description": "ID of the user. Leave empty for the owner of the API key."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the user.",
+      "displayName": "User ID",
+      "primaryKey": true,
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Name of the user.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Name",
+      "custom": "no"
+    },
+    "email": {
+      "name": "email",
+      "type": "string",
+      "description": "Email of the user.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Email",
+      "custom": "no"
+    },
+    "numTranscripts": {
+      "name": "numTranscripts",
+      "type": "integer",
+      "description": "Number of transcripts of the user.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "NumTranscripts",
+      "custom": "no"
+    },
+    "recentMeeting": {
+      "name": "recentMeeting",
+      "type": "string",
+      "description": "Date of the most recent meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "RecentMeeting",
+      "custom": "no"
+    },
+    "recentTranscript": {
+      "name": "recentTranscript",
+      "type": "string",
+      "description": "ID of the most recent transcript.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "RecentTranscript",
+      "custom": "no"
+    },
+    "minutesConsumed": {
+      "name": "minutesConsumed",
+      "type": "number",
+      "description": "Minutes of meetings that Fireflies processed for the user.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "MinutesConsumed",
+      "custom": "no"
+    },
+    "isAdmin": {
+      "name": "isAdmin",
+      "type": "boolean",
+      "description": "True when the user is a team admin.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "IsAdmin",
+      "custom": "no"
+    },
+    "integrations": {
+      "name": "integrations",
+      "type": "array",
+      "description": "Integrations that the user connected.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Integrations",
+      "custom": "no"
+    }
+  }
+}

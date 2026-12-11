@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ul><li>a</li></ul><ul><li>b</li></ul><ul><li>c</li></ul><ol><li>d</li></ol><ol><li>e</li></ol>"
+  },
+  "output": {
+    "markdown": "- a\n\n* b\n\n- c\n\n1. d\n\n1) e"
+  }
+}

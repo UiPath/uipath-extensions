@@ -1,0 +1,15 @@
+id: uipath/firecrawl
+package: uipath-extensions.uipath.firecrawl
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-08
+  - version: 1.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+maintainers:
+  - login: rohitjain-uipath
+    id: 233832966

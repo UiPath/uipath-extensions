@@ -1,0 +1,35 @@
+{
+  "name": "EspoCRM",
+  "key": "custom-community-espocrm",
+  "isActive": true,
+  "image": "/elements/design-community-espocrm/image",
+  "documentationUrl": "",
+  "description": "Search, read, create and update EspoCRM leads and contacts, and read the current API user.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "EspoCRM",
+  "vendorName": "EspoCRM",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "CRM"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

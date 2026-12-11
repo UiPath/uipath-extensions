@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "SerpApi",
+    "description": "Get real-time Google, Bing, YouTube, News, Images and Maps search results with SerpApi.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "data-and-analytics",
+    "sales-and-marketing"
+  ]
+}

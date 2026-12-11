@@ -1,0 +1,36 @@
+{
+  "name": "Exa",
+  "key": "custom-community-exa",
+  "isActive": true,
+  "image": "/elements/design-community-exa/image",
+  "documentationUrl": "https://exa.ai/docs",
+  "description": "Web search, page contents and sourced answers for AI agents, powered by Exa.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "exa",
+  "vendorName": "exa",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Artificial intelligence",
+    "Data and analytics"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

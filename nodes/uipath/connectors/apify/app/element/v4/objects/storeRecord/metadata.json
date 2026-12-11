@@ -1,0 +1,138 @@
+{
+  "name": "storeRecord",
+  "path": "/v2/key-value-stores/{storeId}/records/{recordKey}",
+  "elementKey": "custom-community-apify",
+  "displayName": "Get Key-Value Store Record",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Read one record from a key-value store, for example the OUTPUT record of a run.",
+        "method": "GET",
+        "path": "/v2/key-value-stores/records",
+        "scriptRef": "getRecord",
+        "parameters": [
+          {
+            "name": "storeId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Key-Value Store",
+            "description": "Key-value store ID or username~store-name, for example the Key-Value Store ID output of Get Run.",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "name": "recordKey",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Record Key",
+            "description": "Key of the record, for example OUTPUT or INPUT.",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ],
+        "responseDisplayName": "GetKeyValueStoreRecordResponse"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "key"
+    ]
+  },
+  "fields": {
+    "key": {
+      "name": "key",
+      "type": "string",
+      "displayName": "Key",
+      "description": "Key of the record.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "contentType": {
+      "name": "contentType",
+      "type": "string",
+      "displayName": "Content Type",
+      "description": "Content type of the record, for example application/json.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isBinary": {
+      "name": "isBinary",
+      "type": "boolean",
+      "displayName": "Is Binary",
+      "description": "True when the record is a file that cannot be shown as text, such as an image. Its content is not returned.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "size": {
+      "name": "size",
+      "type": "integer",
+      "displayName": "Size",
+      "description": "Size in bytes of a binary record.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Content of a JSON or text record, as text.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "json": {
+      "name": "json",
+      "type": "object",
+      "displayName": "JSON",
+      "description": "Content of a record that holds a JSON object. Empty for other content.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

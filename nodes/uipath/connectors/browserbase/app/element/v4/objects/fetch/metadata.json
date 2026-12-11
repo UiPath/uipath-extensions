@@ -1,0 +1,232 @@
+{
+  "name": "fetch",
+  "path": "/v1/fetch",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Fetch a Page",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Fetch a Page",
+        "method": "POST",
+        "path": "/v1/fetch",
+        "scriptRef": "fetchPage"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Url",
+      "description": "The URL to fetch. It must start with http:// or https://.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "required": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "format": {
+      "name": "format",
+      "type": "string",
+      "displayName": "Format",
+      "description": "How to return the page. raw keeps the body, markdown converts the page, json extracts data with a schema. Default is raw.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "raw"
+        },
+        {
+          "value": "markdown"
+        },
+        {
+          "value": "json"
+        }
+      ],
+      "custom": "no"
+    },
+    "schema": {
+      "name": "schema",
+      "type": "string",
+      "displayName": "Schema",
+      "description": "JSON Schema text that describes the data to extract. Required when the format is json.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "allowRedirects": {
+      "name": "allowRedirects",
+      "type": "boolean",
+      "displayName": "Allow Redirects",
+      "description": "Follow HTTP redirects. Default is off.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "allowInsecureSsl": {
+      "name": "allowInsecureSsl",
+      "type": "boolean",
+      "displayName": "Allow Insecure Ssl",
+      "description": "Skip TLS certificate checks. Default is off.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "proxies": {
+      "name": "proxies",
+      "type": "boolean",
+      "displayName": "Proxies",
+      "description": "Fetch through the Browserbase proxy network. Billed per call.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "contextId": {
+      "name": "contextId",
+      "type": "string",
+      "displayName": "Context ID",
+      "description": "ID of a context whose cookies are sent with the request.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "allowedDomains": {
+      "name": "allowedDomains",
+      "type": "string",
+      "displayName": "Allowed Domains",
+      "description": "Comma separated domains the fetch may reach. A URL on another host is rejected.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the fetch request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "statusCode": {
+      "name": "statusCode",
+      "type": "integer",
+      "displayName": "Status Code",
+      "description": "HTTP status code of the fetched page.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "headers": {
+      "name": "headers",
+      "type": "object",
+      "displayName": "Headers",
+      "description": "Response headers of the fetched page.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "content": {
+      "name": "content",
+      "type": "string",
+      "displayName": "Content",
+      "description": "The page body. For the json format it is the extracted data as JSON text.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "contentType": {
+      "name": "contentType",
+      "type": "string",
+      "displayName": "Content Type",
+      "description": "MIME type of the fetched page.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "encoding": {
+      "name": "encoding",
+      "type": "string",
+      "displayName": "Encoding",
+      "description": "Character encoding of the fetched page.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

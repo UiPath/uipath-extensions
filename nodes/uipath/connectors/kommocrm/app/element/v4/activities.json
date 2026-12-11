@@ -1,0 +1,47 @@
+[
+  {
+    "name": "SearchLeads",
+    "displayName": "Search Leads",
+    "description": "Search Kommo leads by text, pipeline, status, owner or date",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "leads",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreateLead",
+    "displayName": "Create Lead",
+    "description": "Create a lead in Kommo",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "leads",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateLead",
+    "displayName": "Update Lead",
+    "description": "Update a Kommo lead by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "leads",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "CreateContact",
+    "displayName": "Create Contact",
+    "description": "Create a contact in Kommo, optionally linked to a lead",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateTask",
+    "displayName": "Create Task",
+    "description": "Create a task in Kommo, optionally attached to a lead, contact or company",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "tasks",
+    "methodName": "POST"
+  }
+]

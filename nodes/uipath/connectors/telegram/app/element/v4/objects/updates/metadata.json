@@ -1,0 +1,314 @@
+{
+  "name": "updates",
+  "path": "/updates",
+  "elementKey": "custom-community-telegram",
+  "displayName": "Updates",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Updates",
+        "method": "GET",
+        "path": "/updates",
+        "scriptRef": "getUpdates",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "offset",
+            "type": "query",
+            "description": "Update ID to start from. Use the last update_id you processed plus 1. Telegram forgets updates below it. Leave empty to get the oldest update that is not confirmed yet.",
+            "displayName": "Offset",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "timeout",
+            "type": "query",
+            "description": "Seconds to wait for a new update when none is waiting, 0 to 20. 0 returns at once.",
+            "displayName": "Wait seconds",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "allowed_updates",
+            "type": "query",
+            "description": "Comma list of update types to receive, such as message,channel_post. Leave empty to keep the setting Telegram already holds for this bot, which is all types except chat_member and reactions until you change it.",
+            "displayName": "Update types",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "update_id"
+    ]
+  },
+  "fields": {
+    "update_id": {
+      "name": "update_id",
+      "type": "integer",
+      "displayName": "Update ID",
+      "description": "ID of the update. Pass the last one plus 1 as Offset on the next call to confirm it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "update_type": {
+      "name": "update_type",
+      "type": "string",
+      "displayName": "Update type",
+      "description": "Kind of update, such as message, edited_message or channel_post.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "message_id": {
+      "name": "message_id",
+      "type": "integer",
+      "displayName": "Message ID",
+      "description": "ID of the message in its chat.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "chat_id": {
+      "name": "chat_id",
+      "type": "integer",
+      "displayName": "Chat ID",
+      "description": "ID of the chat the message came from. Use it as the Chat ID to reply.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "chat_type": {
+      "name": "chat_type",
+      "type": "string",
+      "displayName": "Chat type",
+      "description": "private, group, supergroup or channel.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "chat_title": {
+      "name": "chat_title",
+      "type": "string",
+      "displayName": "Chat title",
+      "description": "Title of the group or channel, or the username of a private chat.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "from_id": {
+      "name": "from_id",
+      "type": "integer",
+      "displayName": "Sender ID",
+      "description": "Telegram ID of the sender.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "from_username": {
+      "name": "from_username",
+      "type": "string",
+      "displayName": "Sender username",
+      "description": "Username of the sender, without the @.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "from_first_name": {
+      "name": "from_first_name",
+      "type": "string",
+      "displayName": "Sender name",
+      "description": "First name of the sender.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "integer",
+      "displayName": "Sent at",
+      "description": "Unix time in seconds when the message was sent.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Text of the message. Empty for files and voice notes.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "caption": {
+      "name": "caption",
+      "type": "string",
+      "displayName": "Caption",
+      "description": "Caption of a file or voice note.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "voice_file_id": {
+      "name": "voice_file_id",
+      "type": "string",
+      "displayName": "Voice file ID",
+      "description": "File ID when the message is a voice note.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "voice_duration": {
+      "name": "voice_duration",
+      "type": "integer",
+      "displayName": "Voice duration",
+      "description": "Length of the voice note in seconds.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "document_file_id": {
+      "name": "document_file_id",
+      "type": "string",
+      "displayName": "Document file ID",
+      "description": "File ID when the message is a document.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "document_file_name": {
+      "name": "document_file_name",
+      "type": "string",
+      "displayName": "Document name",
+      "description": "File name when the message is a document.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "document_mime_type": {
+      "name": "document_mime_type",
+      "type": "string",
+      "displayName": "Document MIME type",
+      "description": "MIME type when the message is a document.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "raw": {
+      "name": "raw",
+      "type": "object",
+      "displayName": "Raw update",
+      "description": "The full update as Telegram sent it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<template><template>x</template>y</template><p>z</p>"
+  },
+  "output": {
+    "markdown": "z"
+  }
+}

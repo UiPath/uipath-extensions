@@ -1,0 +1,36 @@
+{
+  "name": "PDF.co",
+  "key": "custom-community-pdfco",
+  "isActive": true,
+  "image": "/elements/design-community-pdfco/image",
+  "documentationUrl": "",
+  "description": "Convert, merge, split and extract data from PDF documents with the PDF.co API",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "PDF.co",
+  "vendorName": "PDF.co",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Productivity",
+    "Content management"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

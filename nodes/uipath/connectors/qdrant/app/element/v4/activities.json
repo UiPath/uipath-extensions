@@ -1,0 +1,83 @@
+[
+  {
+    "name": "ListCollections",
+    "displayName": "List Collections",
+    "description": "List the collections of the Qdrant instance.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "collections",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetCollection",
+    "displayName": "Get Collection",
+    "description": "Read the status, point count and settings of one collection.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "collections",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateCollection",
+    "displayName": "Create Collection",
+    "description": "Create a collection with one vector size and a distance metric.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "collections",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeleteCollection",
+    "displayName": "Delete Collection",
+    "description": "Delete a collection and every point in it. This cannot be undone.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "collections",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "UpsertPoints",
+    "displayName": "Upsert Points",
+    "description": "Insert or update points, each with an id, a vector and an optional payload.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upsertPoints",
+    "methodName": "POST"
+  },
+  {
+    "name": "QueryPoints",
+    "displayName": "Query Points",
+    "description": "Find the points nearest to a query vector, with an optional payload filter.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "queryPoints",
+    "methodName": "POST"
+  },
+  {
+    "name": "ScrollPoints",
+    "displayName": "Scroll Points",
+    "description": "Read points page by page, with an optional payload filter. Use it to list or export.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scrollPoints",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeletePoints",
+    "displayName": "Delete Points",
+    "description": "Delete points by id or by a payload filter.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "deletePoints",
+    "methodName": "POST"
+  },
+  {
+    "name": "CountPoints",
+    "displayName": "Count Points",
+    "description": "Count the points of a collection, with an optional payload filter.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "countPoints",
+    "methodName": "POST"
+  }
+]

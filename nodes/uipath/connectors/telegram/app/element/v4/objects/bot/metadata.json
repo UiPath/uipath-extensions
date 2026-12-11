@@ -1,0 +1,125 @@
+{
+  "name": "bot",
+  "path": "/bot",
+  "elementKey": "custom-community-telegram",
+  "displayName": "Bot",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Bot",
+        "method": "GET",
+        "path": "/bot",
+        "scriptRef": "getBot"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "integer",
+      "displayName": "Bot ID",
+      "description": "Telegram ID of the bot.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "is_bot": {
+      "name": "is_bot",
+      "type": "boolean",
+      "displayName": "Is bot",
+      "description": "Always true.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "first_name": {
+      "name": "first_name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Display name of the bot.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "username": {
+      "name": "username",
+      "type": "string",
+      "displayName": "Username",
+      "description": "Username of the bot, without the @.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "can_join_groups": {
+      "name": "can_join_groups",
+      "type": "boolean",
+      "displayName": "Can join groups",
+      "description": "True when the bot may be added to groups.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "can_read_all_group_messages": {
+      "name": "can_read_all_group_messages",
+      "type": "boolean",
+      "displayName": "Reads all group messages",
+      "description": "True when privacy mode is off, so the bot sees every group message.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "supports_inline_queries": {
+      "name": "supports_inline_queries",
+      "type": "boolean",
+      "displayName": "Supports inline queries",
+      "description": "True when inline mode is on.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

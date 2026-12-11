@@ -1,0 +1,532 @@
+{
+  "name": "emails",
+  "path": "/emails",
+  "elementKey": "custom-community-resend",
+  "displayName": "Emails",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Emails",
+        "method": "GET",
+        "path": "/emails",
+        "scriptRef": "listEmails",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 100",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve an Email by ID",
+        "method": "GET",
+        "path": "/emails/id",
+        "scriptRef": "getEmail",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Email ID",
+            "description": "ID of the email",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Email",
+        "method": "POST",
+        "path": "/emails",
+        "scriptRef": "sendEmail"
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update an Email by ID",
+        "method": "PATCH",
+        "path": "/emails/id",
+        "scriptRef": "updateEmail",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Email ID",
+            "description": "ID of the email",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Email ID",
+      "description": "Resend email ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always email",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "from": {
+      "name": "from",
+      "type": "string",
+      "displayName": "From",
+      "description": "Sender, on a verified domain. Example: Acme <billing@acme.com>",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "to": {
+      "name": "to",
+      "type": "string",
+      "displayName": "To",
+      "description": "Recipient addresses, comma-separated (max 50)",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "subject": {
+      "name": "subject",
+      "type": "string",
+      "displayName": "Subject",
+      "description": "Email subject",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "html": {
+      "name": "html",
+      "type": "string",
+      "displayName": "HTML",
+      "description": "HTML body",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Plain-text body. Generated from HTML when empty",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "cc": {
+      "name": "cc",
+      "type": "string",
+      "displayName": "CC",
+      "description": "CC addresses, comma-separated",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "bcc": {
+      "name": "bcc",
+      "type": "string",
+      "displayName": "BCC",
+      "description": "BCC addresses, comma-separated",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "reply_to": {
+      "name": "reply_to",
+      "type": "string",
+      "displayName": "Reply to",
+      "description": "Reply-to addresses, comma-separated",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "scheduled_at": {
+      "name": "scheduled_at",
+      "type": "string",
+      "displayName": "Scheduled at",
+      "description": "Send later: ISO 8601 (2026-12-31T09:00:00Z) or natural language (in 1 hour)",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "displayName": "Tags",
+      "description": "Tags as a JSON array of {name, value}",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "headers": {
+      "name": "headers",
+      "type": "object",
+      "displayName": "Headers",
+      "description": "Custom email headers as a JSON object",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "attachments": {
+      "name": "attachments",
+      "type": "array",
+      "displayName": "Attachments",
+      "description": "JSON array of {filename, content (Base64)} or {filename, path (URL)}. Max 40 MB total",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "template_id": {
+      "name": "template_id",
+      "type": "string",
+      "displayName": "Template ID",
+      "description": "ID or alias of a published Resend template. Do not combine with HTML or Text",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "template_variables": {
+      "name": "template_variables",
+      "type": "object",
+      "displayName": "Template variables",
+      "description": "Template variables as a JSON object",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "topic_id": {
+      "name": "topic_id",
+      "type": "string",
+      "displayName": "Topic ID",
+      "description": "Topic to scope the email to",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "idempotency_key": {
+      "name": "idempotency_key",
+      "type": "string",
+      "displayName": "Idempotency key",
+      "description": "Unique key (max 256 chars) so a retry does not send twice. Valid 24 hours",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "displayName": "Created at",
+      "description": "When the email was created",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "last_event": {
+      "name": "last_event",
+      "type": "string",
+      "displayName": "Last event",
+      "description": "Latest delivery event, for example delivered or bounced",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "message_id": {
+      "name": "message_id",
+      "type": "string",
+      "displayName": "Message ID",
+      "description": "SMTP Message-ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

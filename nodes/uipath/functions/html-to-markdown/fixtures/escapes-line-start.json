@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>- not a list</p><p>1. nor this</p><p># nor a heading</p>"
+  },
+  "output": {
+    "markdown": "\\- not a list\n\n1\\. nor this\n\n\\# nor a heading"
+  }
+}

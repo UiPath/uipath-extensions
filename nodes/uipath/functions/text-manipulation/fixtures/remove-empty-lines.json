@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "removeEmptyLines",
+    "text": "a\n\n  \nb\n"
+  },
+  "output": {
+    "operation": "removeEmptyLines",
+    "text": "a\nb\n",
+    "changed": true,
+    "count": 2
+  }
+}

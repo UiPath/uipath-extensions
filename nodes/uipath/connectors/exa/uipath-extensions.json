@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Exa",
+    "description": "Search the web, read pages and get sourced answers for your agents with Exa.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "artificial-intelligence",
+    "data-and-analytics",
+    "web-search"
+  ]
+}

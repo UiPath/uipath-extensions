@@ -1,0 +1,114 @@
+{
+  "name": "web_search",
+  "path": "/v1/tools/search",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Web Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Web Search",
+        "method": "POST",
+        "path": "/v1/tools/search",
+        "scriptRef": "webSearch"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "query": {
+      "name": "query",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Query",
+      "description": "1 to 128 characters. Supports site:, -site:, and quoted phrases",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "count": {
+      "name": "count",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Result count",
+      "description": "1 to 50. Default 10",
+      "custom": "no"
+    },
+    "ori_question": {
+      "name": "ori_question",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Original question",
+      "description": "The user's question, to improve ranking",
+      "custom": "no"
+    },
+    "localization": {
+      "name": "localization",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Localization IP",
+      "description": "IP address used to localize results",
+      "custom": "no"
+    },
+    "need_content": {
+      "name": "need_content",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Include page content",
+      "description": "The need_content",
+      "custom": "no"
+    },
+    "results": {
+      "name": "results",
+      "type": "array",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Results",
+      "description": "[{title, url, snippet, summary, content, site_name, date, rerank_score, authority}]",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    }
+  }
+}

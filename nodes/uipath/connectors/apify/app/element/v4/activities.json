@@ -1,0 +1,110 @@
+[
+  {
+    "name": "RunActor",
+    "displayName": "Run Actor",
+    "description": "Start an Actor run and answer at once with the run (or after up to 60 seconds with Wait For Finish). Poll with Get Run, then read the results with Get Dataset Items.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "runActor",
+    "methodName": "POST"
+  },
+  {
+    "name": "RunActorAndGetItems",
+    "displayName": "Run Actor and Get Items",
+    "description": "Run an Actor and wait for it to finish, then return the items of its dataset in one step. For jobs under 2 minutes. Use Run Actor for longer ones.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "runActorAndGetItems",
+    "methodName": "POST"
+  },
+  {
+    "name": "ScrapeUrl",
+    "displayName": "Scrape URL",
+    "description": "Read one web page with the Website Content Crawler Actor and get its text and Markdown. Uses Apify credit.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scrapeUrl",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetActor",
+    "displayName": "Get Actor",
+    "description": "Read the details of an Actor, including the example input it expects.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "actor",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetLastRun",
+    "displayName": "Get Last Run of Actor",
+    "description": "Get the most recent run of an Actor, optionally the latest one with a given status.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "actorLastRun",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "ListRuns",
+    "displayName": "List Runs",
+    "description": "List Actor runs, newest or oldest first. Set Actor to see only the runs of one Actor. Returns one page per call.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "runs",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetRun",
+    "displayName": "Get Run",
+    "description": "Get the status and details of one Actor run. Set Wait For Finish to wait up to 60 seconds for it to end.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "run",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "AbortRun",
+    "displayName": "Abort Run",
+    "description": "Stop a run that is still going. A run that already ended cannot be aborted.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "abortRun",
+    "methodName": "POST"
+  },
+  {
+    "name": "RunTask",
+    "displayName": "Run Task",
+    "description": "Start a saved Actor task and answer at once with the run (or after up to 60 seconds with Wait For Finish). Input you pass overrides the saved task input.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "runTask",
+    "methodName": "POST"
+  },
+  {
+    "name": "RunTaskAndGetItems",
+    "displayName": "Run Task and Get Items",
+    "description": "Run a saved Actor task and wait for it to finish, then return the items of its dataset. For jobs under 2 minutes. Use Run Task for longer ones.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "runTaskAndGetItems",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetDatasetItems",
+    "displayName": "Get Dataset Items",
+    "description": "Read items from a dataset, for example the results of a run. Reads up to 1000 items per call. Page with Offset and Next Offset.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasetItems",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetKeyValueStoreRecord",
+    "displayName": "Get Key-Value Store Record",
+    "description": "Read one record from a key-value store, for example the OUTPUT record of a run.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "storeRecord",
+    "methodName": "GETBYID"
+  }
+]

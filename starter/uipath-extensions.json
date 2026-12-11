@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Text Cleanup",
+    "description": "Trim, normalize and collapse the whitespace of a text value.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["text"],
+  "operations": [
+    {
+      "name": "cleanRecord",
+      "description": "Trim and normalize the text of one record."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+[project]
+name = "uipath-extensions.uipath.draft-reply"
+version = "1.0.3"
+description = "Drafts a reply to a customer message and flags the replies a person should check before they are sent."
+authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
+dependencies = [
+    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+]
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.uv]
+# Lock only releases at least 14 days old, the age the index gate accepts without review.
+# UiPath's own packages are exempt: no uipath-langchain 0.21 release is 14 days old yet.
+exclude-newer = "2026-11-21T00:00:00Z"
+exclude-newer-package = { uipath = "2026-12-05T00:00:00Z", uipath-langchain = "2026-12-05T00:00:00Z", uipath-platform = "2026-12-05T00:00:00Z" }

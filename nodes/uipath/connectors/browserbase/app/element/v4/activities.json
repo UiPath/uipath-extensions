@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ListSessions",
+    "displayName": "List Sessions",
+    "description": "List browser sessions, optionally by status or user metadata.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "sessions",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSession",
+    "displayName": "Get Session",
+    "description": "Read one browser session by ID, including its status and expiry.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "sessions",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateSession",
+    "displayName": "Create Session",
+    "description": "Start a cloud browser session and get the connect URL. The session bills until it ends by timeout or you release it, so run Release Session when you are done.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "sessions",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetSessionLogs",
+    "displayName": "Get Session Logs",
+    "description": "Read the browser protocol logs of a session.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "session_logs",
+    "methodName": "GET"
+  },
+  {
+    "name": "ReleaseSession",
+    "displayName": "Release Session",
+    "description": "End a browser session now. Use it before the timeout to stop billing.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "session_release",
+    "methodName": "POST"
+  },
+  {
+    "name": "SearchWeb",
+    "displayName": "Search the Web",
+    "description": "Search the web with Browserbase Search and get titles, URLs and optional excerpts. Billed per search.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "search",
+    "methodName": "POST"
+  },
+  {
+    "name": "FetchPage",
+    "displayName": "Fetch Page",
+    "description": "Fetch a page without a browser session and return it raw, as markdown, or as JSON extracted with a schema. It does not run JavaScript. Billed per call.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "fetch",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetProjectUsage",
+    "displayName": "Get Project Usage",
+    "description": "Read the browser minutes and proxy bytes used by a project.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "project_usage",
+    "methodName": "GET"
+  }
+]

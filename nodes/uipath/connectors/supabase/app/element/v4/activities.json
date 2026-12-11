@@ -1,0 +1,83 @@
+[
+  {
+    "name": "ListBuckets",
+    "displayName": "List Buckets",
+    "description": "Lists the Storage buckets of the project.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "list_buckets",
+    "methodName": "GET"
+  },
+  {
+    "name": "SelectRows",
+    "displayName": "Select Rows",
+    "description": "Reads rows from a table or view, with optional columns, filter and order.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "select_rows",
+    "methodName": "GET"
+  },
+  {
+    "name": "InsertRows",
+    "displayName": "Insert Rows",
+    "description": "Inserts one or more rows into a table and returns the inserted rows.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "insert_rows",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateRows",
+    "displayName": "Update Rows",
+    "description": "Updates the rows that match a filter and returns the updated rows.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "update_rows",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "DeleteRows",
+    "displayName": "Delete Rows",
+    "description": "Deletes the rows that match a filter and returns the deleted rows.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "delete_rows",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "UpsertRows",
+    "displayName": "Upsert Rows",
+    "description": "Inserts rows, or updates the ones that already exist, and returns the written rows.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upsert_rows",
+    "methodName": "POST"
+  },
+  {
+    "name": "CallDatabaseFunction",
+    "displayName": "Call Database Function",
+    "description": "Calls a Postgres function (RPC) and returns its result.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "call_function",
+    "methodName": "POST"
+  },
+  {
+    "name": "UploadFile",
+    "displayName": "Upload File",
+    "description": "Uploads a file to a Storage bucket.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upload_file",
+    "methodName": "POST"
+  },
+  {
+    "name": "DownloadFile",
+    "displayName": "Download File",
+    "description": "Downloads a file from a Storage bucket.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "download_file",
+    "methodName": "GETBYID"
+  }
+]

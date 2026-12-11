@@ -1,0 +1,234 @@
+{
+  "name": "songVideos",
+  "path": "/v1/tiktok/song/videos",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Videos Using Song",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Videos Using Song",
+        "method": "GET",
+        "path": "/v1/tiktok/song/videos",
+        "scriptRef": "listSongVideos",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "clipId",
+            "type": "query",
+            "required": true,
+            "description": "This is clipId.",
+            "displayName": "Clip ID"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "aweme_id"
+    ]
+  },
+  "fields": {
+    "aweme_id": {
+      "name": "aweme_id",
+      "type": "string",
+      "displayName": "Video ID",
+      "description": "Video ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "desc": {
+      "name": "desc",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "create_time": {
+      "name": "create_time",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.uid": {
+      "name": "author.uid",
+      "type": "string",
+      "displayName": "Author ID",
+      "description": "Author ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.unique_id": {
+      "name": "author.unique_id",
+      "type": "string",
+      "displayName": "Author Handle",
+      "description": "Author Handle",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.nickname": {
+      "name": "author.nickname",
+      "type": "string",
+      "displayName": "Author Name",
+      "description": "Author Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "statistics.play_count": {
+      "name": "statistics.play_count",
+      "type": "number",
+      "displayName": "Play Count",
+      "description": "Play Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "statistics.digg_count": {
+      "name": "statistics.digg_count",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "statistics.comment_count": {
+      "name": "statistics.comment_count",
+      "type": "number",
+      "displayName": "Comment Count",
+      "description": "Comment Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "statistics.share_count": {
+      "name": "statistics.share_count",
+      "type": "number",
+      "displayName": "Share Count",
+      "description": "Share Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "statistics.collect_count": {
+      "name": "statistics.collect_count",
+      "type": "number",
+      "displayName": "Save Count",
+      "description": "Save Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "video.duration": {
+      "name": "video.duration",
+      "type": "number",
+      "displayName": "Duration (ms)",
+      "description": "Duration (ms)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "video.cover.url_list": {
+      "name": "video.cover.url_list",
+      "type": "array",
+      "displayName": "Cover URLs",
+      "description": "Cover URLs",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

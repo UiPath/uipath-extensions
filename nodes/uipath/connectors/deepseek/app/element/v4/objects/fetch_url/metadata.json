@@ -1,0 +1,72 @@
+{
+  "name": "fetch_url",
+  "path": "/v1/tools/fetch",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Fetch URL",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Fetch URL",
+        "method": "POST",
+        "path": "/v1/tools/fetch",
+        "scriptRef": "fetchUrl"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "URL",
+      "description": "http or https URL to read",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Title",
+      "description": "The title",
+      "custom": "no"
+    },
+    "content": {
+      "name": "content",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Content (Markdown)",
+      "design": {
+        "position": "primary"
+      },
+      "description": "The content",
+      "custom": "no"
+    }
+  }
+}

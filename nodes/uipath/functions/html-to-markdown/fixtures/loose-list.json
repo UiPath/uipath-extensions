@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ul><li><p>one</p><p>two</p></li><li><p>three</p></li></ul>"
+  },
+  "output": {
+    "markdown": "- one\n\n  two\n\n- three"
+  }
+}

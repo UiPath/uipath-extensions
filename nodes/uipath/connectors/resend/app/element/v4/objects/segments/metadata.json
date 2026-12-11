@@ -1,0 +1,224 @@
+{
+  "name": "segments",
+  "path": "/segments",
+  "elementKey": "custom-community-resend",
+  "displayName": "Segments",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Segments",
+        "method": "GET",
+        "path": "/segments",
+        "scriptRef": "listSegments",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 100",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Segment by ID",
+        "method": "GET",
+        "path": "/segments/id",
+        "scriptRef": "getSegment",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Segment",
+            "description": "Segment to use",
+            "reference": {
+              "scriptRef": "listSegments",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Segment",
+        "method": "POST",
+        "path": "/segments",
+        "scriptRef": "createSegment"
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Segment by ID",
+        "method": "DELETE",
+        "path": "/segments/id",
+        "scriptRef": "deleteSegment",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Segment",
+            "description": "Segment to use",
+            "reference": {
+              "scriptRef": "listSegments",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Segment ID",
+      "description": "Resend segment ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always segment",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Segment name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "displayName": "Created at",
+      "description": "When the segment was created",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "description": "True when the segment was deleted",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

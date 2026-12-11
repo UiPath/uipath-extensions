@@ -1,0 +1,4 @@
+{
+  "operation": "dateTime",
+  "input": { "operation": "parse", "date": "2026-12-06" }
+}

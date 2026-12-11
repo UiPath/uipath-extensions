@@ -1,0 +1,83 @@
+[
+  {
+    "name": "UploadDocument",
+    "displayName": "Upload and Send Document",
+    "description": "Upload a file from the flow and send it to a chat as a document, up to 50 MB.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "documentUploads",
+    "methodName": "POST"
+  },
+  {
+    "name": "UploadVoice",
+    "displayName": "Upload and Send Voice Note",
+    "description": "Upload an audio file from the flow and send it to a chat as a voice note, up to 50 MB.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "voiceUploads",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetBotInfo",
+    "displayName": "Get Bot Info",
+    "description": "Read the profile of the bot that owns the token. Use it to check the connection.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "bot",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetUpdates",
+    "displayName": "Get Updates",
+    "description": "Read new messages sent to the bot. Telegram keeps them 24 hours. Fails with a conflict while a webhook is set.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "updates",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetWebhookInfo",
+    "displayName": "Get Webhook Info",
+    "description": "Check whether a webhook is set on the bot. A webhook blocks Get Updates.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "webhooks",
+    "methodName": "GET"
+  },
+  {
+    "name": "DeleteWebhook",
+    "displayName": "Delete Webhook",
+    "description": "Remove the webhook of the bot so that Get Updates works.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "webhookRemovals",
+    "methodName": "POST"
+  },
+  {
+    "name": "SendMessage",
+    "displayName": "Send Message",
+    "description": "Send a text message to a Telegram chat as the bot.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "messages",
+    "methodName": "POST"
+  },
+  {
+    "name": "SendDocument",
+    "displayName": "Send Document",
+    "description": "Send a file to a chat by Telegram file ID or public URL. By URL, Telegram fetches only PDF and ZIP files.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "documents",
+    "methodName": "POST"
+  },
+  {
+    "name": "SendVoice",
+    "displayName": "Send Voice Note",
+    "description": "Send a voice note to a chat by Telegram file ID or public URL. By URL, Telegram plays only an audio/ogg file up to 1 MB as a voice note and sends a 1 to 20 MB file as a plain file. Use Upload and Send Voice for MP3 or M4A files, or larger files.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "voices",
+    "methodName": "POST"
+  }
+]

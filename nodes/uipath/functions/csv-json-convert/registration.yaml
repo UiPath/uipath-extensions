@@ -1,0 +1,19 @@
+id: uipath/csv-json-convert
+package: uipath-extensions.uipath.csv-json-convert
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-06
+  - version: 1.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+  - version: 1.1.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
+maintainers:
+  - login: rliuup
+    id: 76539124

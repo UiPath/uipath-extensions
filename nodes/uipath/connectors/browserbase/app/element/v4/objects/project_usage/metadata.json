@@ -1,0 +1,67 @@
+{
+  "name": "project_usage",
+  "path": "/v1/projects/usage",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Project Usage",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Project Usage",
+        "method": "GET",
+        "path": "/v1/projects/usage",
+        "scriptRef": "getProjectUsage",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "projectId",
+            "type": "query",
+            "required": true,
+            "description": "ID of the project, from the Browserbase settings page.",
+            "displayName": "Project ID",
+            "sortOrder": 1
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "browserMinutes"
+    ]
+  },
+  "fields": {
+    "browserMinutes": {
+      "name": "browserMinutes",
+      "type": "integer",
+      "displayName": "Browser Minutes",
+      "description": "Browser minutes used in the current period.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no",
+      "primaryKey": true
+    },
+    "proxyBytes": {
+      "name": "proxyBytes",
+      "type": "integer",
+      "displayName": "Proxy Bytes",
+      "description": "Proxy bytes used in the current period.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "concat",
+    "text": "world",
+    "prefix": "hello ",
+    "suffix": "!"
+  },
+  "output": {
+    "operation": "concat",
+    "text": "hello world!",
+    "changed": true
+  }
+}

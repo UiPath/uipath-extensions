@@ -1,0 +1,15 @@
+[project]
+name = "uipath-extensions.uipath.judge-text"
+version = "1.1.0"
+description = "Scores a text against a rubric, with a rationale per criterion and a confidence."
+authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
+dependencies = [
+    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+]
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

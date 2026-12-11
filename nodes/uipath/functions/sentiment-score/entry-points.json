@@ -1,0 +1,131 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "score",
+            "uniqueId": "2052afd7-7bd1-4ccb-8bfe-cc6a1b192426",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "description": "The English text to score, up to 20,000 characters.",
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "bySentence": {
+                        "default": false,
+                        "description": "Also score each sentence of the text on its own.",
+                        "title": "Bysentence",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "text"
+                ],
+                "title": "ScoreIn"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "description": "positive, negative or neutral.",
+                        "title": "Label",
+                        "type": "string"
+                    },
+                    "compound": {
+                        "description": "The overall score, from -1 (most negative) to 1 (most positive).",
+                        "title": "Compound",
+                        "type": "number"
+                    },
+                    "positive": {
+                        "description": "The share of the text that is positive, from 0 to 1.",
+                        "title": "Positive",
+                        "type": "number"
+                    },
+                    "neutral": {
+                        "description": "The share of the text that is neutral, from 0 to 1.",
+                        "title": "Neutral",
+                        "type": "number"
+                    },
+                    "negative": {
+                        "description": "The share of the text that is negative, from 0 to 1.",
+                        "title": "Negative",
+                        "type": "number"
+                    },
+                    "sentences": {
+                        "default": [],
+                        "description": "One entry per sentence, when bySentence is true.",
+                        "items": {
+                            "properties": {
+                                "text": {
+                                    "description": "The sentence.",
+                                    "title": "Text",
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "description": "positive, negative or neutral.",
+                                    "title": "Label",
+                                    "type": "string"
+                                },
+                                "compound": {
+                                    "description": "The score of the sentence, from -1 to 1.",
+                                    "title": "Compound",
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "text",
+                                "label",
+                                "compound"
+                            ],
+                            "title": "SentenceScore",
+                            "type": "object"
+                        },
+                        "title": "Sentences",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "label",
+                    "compound",
+                    "positive",
+                    "neutral",
+                    "negative"
+                ],
+                "title": "ScoreOut"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:68",
+                        "name": "score",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:46",
+                        "name": "_label",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "main.py:68",
+                        "target": "main.py:46"
+                    },
+                    {
+                        "source": "main.py:68",
+                        "target": "main.py:46"
+                    }
+                ]
+            }
+        }
+    ]
+}

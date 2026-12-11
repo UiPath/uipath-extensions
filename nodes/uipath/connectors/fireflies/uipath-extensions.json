@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Fireflies.ai",
+    "description": "Read Fireflies.ai meeting transcripts, AI summaries and action items, upload audio for transcription and delete transcripts. Input for meeting follow-up agents.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "fireflies",
+    "meetings",
+    "transcripts",
+    "summaries",
+    "action-items",
+    "notetaker",
+    "ai"
+  ]
+}

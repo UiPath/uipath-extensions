@@ -1,0 +1,16 @@
+{
+  "id": "f664da09-b48f-4a7d-abb3-f8c413b8a212",
+  "functions": {
+    "score": "main.py:score"
+  },
+  "packOptions": {
+    "filesIncluded": [
+      "assets/icon.png",
+      "LICENSE"
+    ],
+    "includeUvLock": true,
+    "directoriesExcluded": [
+      "fixtures"
+    ]
+  }
+}

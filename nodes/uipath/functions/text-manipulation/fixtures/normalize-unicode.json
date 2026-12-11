@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "normalizeUnicode",
+    "text": "Café"
+  },
+  "output": {
+    "operation": "normalizeUnicode",
+    "text": "Café",
+    "changed": true
+  }
+}

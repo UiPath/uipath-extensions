@@ -1,0 +1,26 @@
+{
+  "operation": "score",
+  "input": {
+    "text": "I love this product. The delivery was terrible though!",
+    "bySentence": true
+  },
+  "output": {
+    "label": "positive",
+    "compound": 0.3382,
+    "positive": 0.308,
+    "neutral": 0.48,
+    "negative": 0.212,
+    "sentences": [
+      {
+        "text": "I love this product.",
+        "label": "positive",
+        "compound": 0.6369
+      },
+      {
+        "text": "The delivery was terrible though!",
+        "label": "negative",
+        "compound": -0.5255
+      }
+    ]
+  }
+}

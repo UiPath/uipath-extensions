@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>Caf&eacute; &amp; &lt;b&gt; &#169; &#x1F600; &copyright;</p>"
+  },
+  "output": {
+    "markdown": "Café & \\<b> © 😀 ©right;"
+  }
+}

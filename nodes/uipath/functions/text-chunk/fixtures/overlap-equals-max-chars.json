@@ -1,0 +1,12 @@
+{
+  "operation": "textchunk",
+  "input": {
+    "text": "Short text that will never be split.",
+    "maxChars": 60,
+    "overlap": 60
+  },
+  "error": {
+    "errorCode": "OVERLAP_TOO_LARGE",
+    "messageIncludes": ["overlap (60)", "maxChars (60)"]
+  }
+}

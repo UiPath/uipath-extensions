@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "changeCase",
+    "text": "XMLHttpRequest fooBar",
+    "caseType": "snake"
+  },
+  "output": {
+    "operation": "changeCase",
+    "text": "xml_http_request_foo_bar",
+    "changed": true
+  }
+}

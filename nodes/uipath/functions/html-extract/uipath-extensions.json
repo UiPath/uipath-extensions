@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Html Extract",
+    "description": "Extract text, HTML, attributes or table rows from HTML by CSS selector.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "html",
+    "scrape",
+    "extract",
+    "css",
+    "table"
+  ],
+  "operations": [
+    {
+      "name": "htmlExtract",
+      "description": "Extract text, HTML, attributes or table rows from HTML by CSS selector."
+    }
+  ]
+}

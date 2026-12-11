@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "decode",
+    "text": "&lt;b&gt; &eacute; &#x1F600; &amp;lt;",
+    "format": "html"
+  },
+  "output": {
+    "operation": "decode",
+    "text": "<b> é 😀 &lt;",
+    "changed": true
+  }
+}

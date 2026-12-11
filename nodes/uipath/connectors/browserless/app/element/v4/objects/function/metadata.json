@@ -1,0 +1,66 @@
+{
+  "name": "function",
+  "path": "/function",
+  "elementKey": "custom-community-browserless",
+  "displayName": "Function",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Run your own Puppeteer code in a hosted browser and return its JSON or text result.",
+        "method": "POST",
+        "path": "/function",
+        "scriptRef": "function"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "code": {
+      "name": "code",
+      "type": "string",
+      "displayName": "Code",
+      "description": "ES module that runs in the hosted browser, for example: export default async ({ page, context }) => { await page.goto(context.url); return { title: await page.title() }; }",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "context": {
+      "name": "context",
+      "type": "object",
+      "displayName": "Context",
+      "description": "JSON object that the code reads as context.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "result": {
+      "name": "result",
+      "type": "object",
+      "displayName": "Result",
+      "description": "What the code returned. JSON and text are supported, files are not.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "name": "account",
+  "path": "/account.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Get Account Information",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get plan, usage and remaining searches for the connected SerpApi account. Does not use a search credit.",
+        "method": "GET",
+        "path": "/account.json",
+        "scriptRef": "getAccount",
+        "responseDisplayName": "GetAccountInformation"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "account_id"
+    ]
+  },
+  "fields": {
+    "account_id": {
+      "name": "account_id",
+      "type": "string",
+      "displayName": "Account ID",
+      "description": "SerpApi account ID.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "account_email": {
+      "name": "account_email",
+      "type": "string",
+      "displayName": "Email",
+      "description": "Email of the account.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "account_status": {
+      "name": "account_status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Account status, e.g. Active.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "plan_id": {
+      "name": "plan_id",
+      "type": "string",
+      "displayName": "Plan ID",
+      "description": "ID of the plan.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "plan_name": {
+      "name": "plan_name",
+      "type": "string",
+      "displayName": "Plan",
+      "description": "Name of the plan.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "plan_monthly_price": {
+      "name": "plan_monthly_price",
+      "type": "number",
+      "displayName": "Monthly price",
+      "description": "Plan price per month, in USD.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "searches_per_month": {
+      "name": "searches_per_month",
+      "type": "integer",
+      "displayName": "Searches per month",
+      "description": "Searches the plan includes each month.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "plan_searches_left": {
+      "name": "plan_searches_left",
+      "type": "integer",
+      "displayName": "Plan searches left",
+      "description": "Searches left in the plan this month.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "extra_credits": {
+      "name": "extra_credits",
+      "type": "integer",
+      "displayName": "Extra credits",
+      "description": "Extra searches bought on top of the plan.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "total_searches_left": {
+      "name": "total_searches_left",
+      "type": "integer",
+      "displayName": "Total searches left",
+      "description": "Plan searches left plus extra credits.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "this_month_usage": {
+      "name": "this_month_usage",
+      "type": "integer",
+      "displayName": "This month usage",
+      "description": "Searches used this month.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "this_hour_searches": {
+      "name": "this_hour_searches",
+      "type": "integer",
+      "displayName": "This hour searches",
+      "description": "Searches made this hour.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "last_hour_searches": {
+      "name": "last_hour_searches",
+      "type": "integer",
+      "displayName": "Last hour searches",
+      "description": "Searches made in the last hour.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "account_rate_limit_per_hour": {
+      "name": "account_rate_limit_per_hour",
+      "type": "integer",
+      "displayName": "Hourly limit",
+      "description": "Most searches allowed per hour.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

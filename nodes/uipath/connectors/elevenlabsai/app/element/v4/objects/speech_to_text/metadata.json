@@ -1,0 +1,205 @@
+{
+  "name": "speech_to_text",
+  "path": "/v1/speech-to-text",
+  "elementKey": "custom-community-elevenlabsai",
+  "displayName": "Transcript from File",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Transcript from File",
+        "method": "POST",
+        "path": "/v1/speech-to-text",
+        "scriptRef": "createTranscript",
+        "parameters": [
+          {
+            "source": "request",
+            "name": "file",
+            "type": "multipart",
+            "dataType": "file",
+            "required": true,
+            "description": "The audio or video file to transcribe.",
+            "displayName": "File",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model_id": {
+      "name": "model_id",
+      "type": "string",
+      "description": "The transcription model, for example scribe_v2. Defaults to scribe_v2.",
+      "displayName": "Model ID",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "language_code": {
+      "name": "language_code",
+      "type": "string",
+      "description": "ISO 639-1 or ISO 639-3 code of the language spoken. Leave empty to detect it.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Language Code",
+      "custom": "no"
+    },
+    "diarize": {
+      "name": "diarize",
+      "type": "boolean",
+      "description": "Whether to mark which speaker is talking.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Diarize",
+      "custom": "no"
+    },
+    "num_speakers": {
+      "name": "num_speakers",
+      "type": "integer",
+      "description": "The maximum number of speakers in the recording, from 1 to 32.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Num Speakers",
+      "custom": "no"
+    },
+    "tag_audio_events": {
+      "name": "tag_audio_events",
+      "type": "boolean",
+      "description": "Whether to tag audio events such as (laughter). Defaults to true.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tag Audio Events",
+      "custom": "no"
+    },
+    "timestamps_granularity": {
+      "name": "timestamps_granularity",
+      "type": "string",
+      "description": "The granularity of the timestamps. Defaults to word.",
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "word"
+        },
+        {
+          "value": "character"
+        }
+      ],
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Timestamps Granularity",
+      "custom": "no"
+    },
+    "transcription_id": {
+      "name": "transcription_id",
+      "type": "string",
+      "description": "The ID of the transcript.",
+      "displayName": "Transcription ID",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "The full text of the transcript.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Text",
+      "custom": "no"
+    },
+    "language_probability": {
+      "name": "language_probability",
+      "type": "number",
+      "description": "The confidence of the language detection, from 0 to 1.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Language Probability",
+      "custom": "no"
+    },
+    "audio_duration_secs": {
+      "name": "audio_duration_secs",
+      "type": "number",
+      "description": "The duration of the transcribed audio, in seconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Audio Duration Secs",
+      "custom": "no"
+    },
+    "words": {
+      "name": "words",
+      "type": "array",
+      "description": "The words of the transcript, each with text, start, end, type and speaker_id.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Words",
+      "custom": "no"
+    }
+  }
+}

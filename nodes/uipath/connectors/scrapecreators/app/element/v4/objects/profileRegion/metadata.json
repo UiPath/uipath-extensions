@@ -1,0 +1,94 @@
+{
+  "name": "profileRegion",
+  "path": "/v1/tiktok/profile/region/{handle}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Profile Region",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Profile Region by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/profile/region/handle",
+        "scriptRef": "getProfileRegion",
+        "parameters": [
+          {
+            "name": "handle",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Handle",
+            "description": "TikTok handle"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "handle"
+    ]
+  },
+  "fields": {
+    "handle": {
+      "name": "handle",
+      "type": "string",
+      "displayName": "Handle",
+      "description": "Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "profile_url": {
+      "name": "profile_url",
+      "type": "string",
+      "displayName": "Profile URL",
+      "description": "Profile URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

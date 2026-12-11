@@ -1,0 +1,113 @@
+{
+  "name": "unlockPdf",
+  "path": "/v1/unlockPdf",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Unlock PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Remove the password from a PDF.",
+        "method": "POST",
+        "path": "/v1/unlockPdf",
+        "scriptRef": "unlockPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "URL of the encrypted PDF.",
+      "sampleValue": "https://example.com/locked.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "password": {
+      "name": "password",
+      "type": "string",
+      "displayName": "Password",
+      "description": "Password that unlocks the PDF.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output_name": {
+      "name": "output_name",
+      "type": "string",
+      "displayName": "Output file name",
+      "description": "Name for the output file, for example compressed.pdf.",
+      "sampleValue": "output.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "filename": {
+      "name": "filename",
+      "type": "string",
+      "displayName": "File name",
+      "description": "Name of the output file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output mode",
+      "description": "Output mode PdfMunk used. Always url.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

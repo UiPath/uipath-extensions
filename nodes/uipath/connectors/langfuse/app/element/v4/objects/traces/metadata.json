@@ -1,0 +1,657 @@
+{
+  "name": "traces",
+  "path": "/api/public/traces",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Traces",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Traces",
+        "method": "GET",
+        "path": "/api/public/traces",
+        "scriptRef": "searchTraces",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "name",
+            "type": "query",
+            "description": "Only traces with this name.",
+            "displayName": "Trace Name",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "userId",
+            "type": "query",
+            "description": "Only traces of this user.",
+            "displayName": "User ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sessionId",
+            "type": "query",
+            "description": "Only traces of this session.",
+            "displayName": "Session ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "tags",
+            "type": "query",
+            "description": "Comma-separated tags; a trace matches when it has any of them.",
+            "displayName": "Tags",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "environment",
+            "type": "query",
+            "description": "Only traces of this environment.",
+            "displayName": "Environment",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "version",
+            "type": "query",
+            "description": "Only traces with this version.",
+            "displayName": "Version",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fromTimestamp",
+            "type": "query",
+            "description": "Start time on or after this ISO 8601 date-time. Set a range to keep the search fast.",
+            "displayName": "From Timestamp",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "toTimestamp",
+            "type": "query",
+            "description": "Start time before this ISO 8601 date-time.",
+            "displayName": "To Timestamp",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 1000. Default 50",
+            "displayName": "Page size",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Trace by ID",
+        "method": "GET",
+        "path": "/api/public/traces/id",
+        "scriptRef": "getTrace",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Trace ID",
+            "description": "Id of the trace (32 hexadecimal characters).",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fromTimestamp",
+            "type": "query",
+            "description": "Optional: only observations that started on or after this ISO 8601 date-time.",
+            "displayName": "From Timestamp",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "toTimestamp",
+            "type": "query",
+            "description": "Optional: only observations that started before this ISO 8601 date-time.",
+            "displayName": "To Timestamp",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Trace",
+        "method": "POST",
+        "path": "/api/public/traces",
+        "scriptRef": "createTrace"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Trace ID",
+      "description": "Trace id: 32 hexadecimal characters. Leave empty on create to generate one.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "timestamp": {
+      "name": "timestamp",
+      "type": "date-time",
+      "displayName": "Timestamp",
+      "description": "Start time of the trace (ISO 8601). Defaults to now on create.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "endTimestamp": {
+      "name": "endTimestamp",
+      "type": "date-time",
+      "displayName": "End Timestamp",
+      "description": "End time of the root span (ISO 8601). Defaults to the timestamp.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "endTime": {
+      "name": "endTime",
+      "type": "date-time",
+      "displayName": "End Time",
+      "description": "End time of the trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "userId": {
+      "name": "userId",
+      "type": "string",
+      "displayName": "User ID",
+      "description": "End-user id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "sessionId": {
+      "name": "sessionId",
+      "type": "string",
+      "displayName": "Session ID",
+      "description": "Session id that groups traces.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "displayName": "Tags",
+      "description": "Tags of the trace. On create: a list or comma-separated text.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "release": {
+      "name": "release",
+      "type": "string",
+      "displayName": "Release",
+      "description": "Release of the application.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "version": {
+      "name": "version",
+      "type": "string",
+      "displayName": "Version",
+      "description": "Version of the trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "environment": {
+      "name": "environment",
+      "type": "string",
+      "displayName": "Environment",
+      "description": "Environment, for example production.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "public": {
+      "name": "public",
+      "type": "boolean",
+      "displayName": "Public",
+      "description": "Whether the trace can be shared by URL.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "input": {
+      "name": "input",
+      "type": "string",
+      "displayName": "Input",
+      "description": "Input of the trace (root observation). On create: text or JSON.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output",
+      "description": "Output of the trace (root observation). On create: text or JSON.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "Metadata object of the trace, for example {\"customer\":\"acme\"}. Get Trace returns each metadata value cut to 200 characters. For full values use Search Observations with expandMetadata.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "level": {
+      "name": "level",
+      "type": "string",
+      "displayName": "Level",
+      "description": "Level of the root observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "latency": {
+      "name": "latency",
+      "type": "number",
+      "displayName": "Latency",
+      "description": "Latency in seconds.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "rootObservationId": {
+      "name": "rootObservationId",
+      "type": "string",
+      "displayName": "Root Observation ID",
+      "description": "Id of the root observation (span id). Use it as parentObservationId.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "totalCost": {
+      "name": "totalCost",
+      "type": "number",
+      "displayName": "Total Cost",
+      "description": "Sum of the cost (USD) of all observations of the trace.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "observationCount": {
+      "name": "observationCount",
+      "type": "integer",
+      "displayName": "Observation Count",
+      "description": "Number of observations in the trace.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "observations": {
+      "name": "observations",
+      "type": "array",
+      "displayName": "Observations",
+      "description": "All observations of the trace.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+id: uipath/analyze-transcript
+package: uipath-extensions.uipath.analyze-transcript
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-04
+  - version: 1.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-05
+  - version: 1.0.2
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+  - version: 1.0.3
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
+maintainers:
+  - login: rge-uipath
+    id: 309897710

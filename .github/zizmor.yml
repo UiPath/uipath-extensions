@@ -1,0 +1,14 @@
+# workflow_run is the design of gate.yml, see "Workflows and policy" in AGENTS.md.
+# pr-status.yml uses it because it writes a comment after CI and after a review, and a run on the pull
+# request itself gets no write token that can be trusted. It checks out only the default branch, has no
+# secret and no environment, and downloads nothing from the run that started it.
+# cla.yml starts on issue_comment so that the cla status passes right after the author accepts the
+# agreement. Anyone who can comment can start it, so it checks out the default branch only, and its
+# steps read the pull request number and no other value of the event. claProblems in
+# tests/workflow-policy.ts fails the build if that changes.
+rules:
+  dangerous-triggers:
+    ignore:
+      - cla.yml
+      - gate.yml
+      - pr-status.yml

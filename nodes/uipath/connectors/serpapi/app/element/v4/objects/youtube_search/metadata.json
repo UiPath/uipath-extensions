@@ -1,0 +1,227 @@
+{
+  "name": "youtube_search",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "YouTube Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get YouTube video results for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "youtubeSearch",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search YouTube for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code for the search, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter interface language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 3
+          }
+        ],
+        "responseDisplayName": "YouTubeSearch",
+        "pagination": {
+          "maxPageSize": 20
+        }
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "link"
+    ]
+  },
+  "fields": {
+    "position_on_page": {
+      "name": "position_on_page",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the video on the page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the video.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "link": {
+      "name": "link",
+      "type": "string",
+      "displayName": "Link",
+      "description": "URL of the video.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "channel_name": {
+      "name": "channel_name",
+      "type": "string",
+      "displayName": "Channel",
+      "description": "Name of the channel.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "channel_link": {
+      "name": "channel_link",
+      "type": "string",
+      "displayName": "Channel link",
+      "description": "URL of the channel.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "channel_verified": {
+      "name": "channel_verified",
+      "type": "boolean",
+      "displayName": "Channel verified",
+      "description": "Whether the channel is verified.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "published_date": {
+      "name": "published_date",
+      "type": "string",
+      "displayName": "Published",
+      "description": "When it was published, e.g. '2 weeks ago'.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "views": {
+      "name": "views",
+      "type": "integer",
+      "displayName": "Views",
+      "description": "Number of views.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "length": {
+      "name": "length",
+      "type": "string",
+      "displayName": "Length",
+      "description": "Duration, e.g. 12:34.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description excerpt.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "thumbnail": {
+      "name": "thumbnail",
+      "type": "string",
+      "displayName": "Thumbnail",
+      "description": "URL of the thumbnail.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

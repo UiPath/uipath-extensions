@@ -1,0 +1,298 @@
+{
+  "name": "tasks",
+  "path": "/api/v4/tasks",
+  "elementKey": "custom-community-kommocrm",
+  "displayName": "Tasks",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Task",
+        "method": "POST",
+        "path": "/api/v4/tasks",
+        "scriptRef": "createTask"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "integer",
+      "displayName": "Task ID",
+      "description": "Kommo task ID",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "What the task is about",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "complete_till": {
+      "name": "complete_till",
+      "type": "date-time",
+      "displayName": "Due date",
+      "description": "When the task is due. ISO 8601 (2026-12-31T17:00:00Z) or Unix seconds. Output is ISO 8601.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "entity_type": {
+      "name": "entity_type",
+      "type": "string",
+      "displayName": "Entity type",
+      "description": "Type of record the task is attached to",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "leads"
+        },
+        {
+          "value": "contacts"
+        },
+        {
+          "value": "companies"
+        },
+        {
+          "value": "customers"
+        }
+      ],
+      "custom": "no"
+    },
+    "entity_id": {
+      "name": "entity_id",
+      "type": "integer",
+      "displayName": "Entity ID",
+      "description": "ID of the record the task is attached to",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "task_type_id": {
+      "name": "task_type_id",
+      "type": "integer",
+      "displayName": "Task type",
+      "description": "Task type. Defaults to Follow-up.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listTaskTypes",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "responsible_user_id": {
+      "name": "responsible_user_id",
+      "type": "integer",
+      "displayName": "Responsible user",
+      "description": "User responsible for the task",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listUsers",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Task duration in seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "is_completed": {
+      "name": "is_completed",
+      "type": "boolean",
+      "displayName": "Is completed",
+      "description": "Whether the task is done",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "result": {
+      "name": "result",
+      "type": "object",
+      "displayName": "Result",
+      "description": "Task result, when completed",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "group_id": {
+      "name": "group_id",
+      "type": "integer",
+      "displayName": "Group ID",
+      "description": "Group of the responsible user",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_by": {
+      "name": "created_by",
+      "type": "integer",
+      "displayName": "Created by",
+      "description": "ID of the user who created the task",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_by": {
+      "name": "updated_by",
+      "type": "integer",
+      "displayName": "Updated by",
+      "description": "ID of the user who last changed the task",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "integer",
+      "displayName": "Created at",
+      "description": "Creation time, Unix seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_at": {
+      "name": "updated_at",
+      "type": "integer",
+      "displayName": "Updated at",
+      "description": "Last change time, Unix seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "account_id": {
+      "name": "account_id",
+      "type": "integer",
+      "displayName": "Account ID",
+      "description": "Kommo account ID",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

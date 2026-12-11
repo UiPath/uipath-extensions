@@ -1,0 +1,16 @@
+{
+  "id": "979c19d0-d0a9-4f64-9b70-b8fcc2c96e48",
+  "functions": {
+    "pdf": "main.py:pdf"
+  },
+  "packOptions": {
+    "filesIncluded": [
+      "assets/icon.png",
+      "LICENSE"
+    ],
+    "includeUvLock": true,
+    "directoriesExcluded": [
+      "fixtures"
+    ]
+  }
+}

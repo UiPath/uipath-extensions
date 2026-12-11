@@ -1,0 +1,11 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "jsonToCsv",
+    "text": "[{\"=key\":\"=SUM(A1)\",\"tab\":\"\\t=1+1\",\"minus\":\"-1+2\",\"negative\":\"-5\",\"plain\":\"ok\"}]"
+  },
+  "output": {
+    "result": "'=key,tab,minus,negative,plain\n'=SUM(A1),'\t=1+1,'-1+2,-5,ok",
+    "rowCount": 1
+  }
+}

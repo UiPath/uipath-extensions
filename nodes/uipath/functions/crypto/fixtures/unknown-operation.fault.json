@@ -1,0 +1,7 @@
+{
+  "operation": "crypto",
+  "input": {
+    "operation": "encrypt",
+    "value": "hello"
+  }
+}

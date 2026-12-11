@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>snake_case_name and a*b and _x_ and foo_</p>"
+  },
+  "output": {
+    "markdown": "snake_case_name and a\\*b and \\_x\\_ and foo\\_"
+  }
+}

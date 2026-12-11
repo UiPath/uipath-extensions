@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<blockquote><p>q1</p><p>q2</p></blockquote>"
+  },
+  "output": {
+    "markdown": "> q1\n>\n> q2"
+  }
+}

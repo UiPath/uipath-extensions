@@ -1,0 +1,169 @@
+{
+  "name": "upload_file_base64",
+  "path": "/v1/file/upload/base64",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Upload File from Base64",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Upload base64-encoded content to PDF.co temporary storage and get a URL for the other activities. The file is deleted after 1 hour.",
+        "method": "POST",
+        "path": "/v1/file/upload/base64",
+        "scriptRef": "uploadFileBase64"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "file": {
+      "name": "file",
+      "type": "string",
+      "displayName": "Base64 Content",
+      "description": "File content, base64-encoded.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "File Name",
+      "description": "Name to store the file under, for example invoice.pdf.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "File URL",
+      "description": "Temporary URL of the uploaded file. Pass it to the other PDF.co activities. It is deleted after 1 hour.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

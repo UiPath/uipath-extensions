@@ -1,0 +1,9 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "split",
+    "text": "a,b",
+    "separator": ",",
+    "limit": -1
+  }
+}

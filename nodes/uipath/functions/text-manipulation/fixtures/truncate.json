@@ -1,0 +1,15 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "truncate",
+    "text": "The quick brown fox",
+    "maxLength": 14,
+    "wordBoundary": true
+  },
+  "output": {
+    "operation": "truncate",
+    "text": "The quick…",
+    "changed": true,
+    "truncated": true
+  }
+}

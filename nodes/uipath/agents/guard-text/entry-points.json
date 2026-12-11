@@ -1,0 +1,100 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "87ac29fc-628d-443a-a6ed-806af6974711",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "maxLength": 100000,
+                        "minLength": 1,
+                        "title": "Text",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "redacted_text": {
+                        "title": "Redacted Text",
+                        "type": "string"
+                    },
+                    "safe": {
+                        "title": "Safe",
+                        "type": "boolean"
+                    },
+                    "flags": {
+                        "items": {
+                            "enum": [
+                                "pii",
+                                "prompt_injection",
+                                "unsafe"
+                            ],
+                            "type": "string"
+                        },
+                        "title": "Flags",
+                        "type": "array"
+                    },
+                    "reasons": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Reasons",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "redacted_text",
+                    "safe",
+                    "flags",
+                    "reasons"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "guard",
+                        "name": "guard",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "guard",
+                        "label": null
+                    },
+                    {
+                        "source": "guard",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

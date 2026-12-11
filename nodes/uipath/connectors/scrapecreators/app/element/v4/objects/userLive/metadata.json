@@ -1,0 +1,248 @@
+{
+  "name": "userLive",
+  "path": "/v1/tiktok/user/live/{handle}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok User Live Status",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok User Live Status by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/user/live/handle",
+        "scriptRef": "getUserLive",
+        "parameters": [
+          {
+            "name": "handle",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Handle",
+            "description": "TikTok handle"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "liveRoomUserInfo.uniqueId"
+    ]
+  },
+  "fields": {
+    "liveRoomUserInfo.uniqueId": {
+      "name": "liveRoomUserInfo.uniqueId",
+      "type": "string",
+      "displayName": "Handle",
+      "description": "Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "is_live": {
+      "name": "is_live",
+      "type": "boolean",
+      "displayName": "Is Live",
+      "description": "Is Live",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.id": {
+      "name": "liveRoomUserInfo.id",
+      "type": "string",
+      "displayName": "User ID",
+      "description": "User ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.nickname": {
+      "name": "liveRoomUserInfo.nickname",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.roomId": {
+      "name": "liveRoomUserInfo.roomId",
+      "type": "string",
+      "displayName": "Room ID",
+      "description": "Room ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.verified": {
+      "name": "liveRoomUserInfo.verified",
+      "type": "boolean",
+      "displayName": "Verified",
+      "description": "Verified",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.followerCount": {
+      "name": "liveRoomUserInfo.followerCount",
+      "type": "number",
+      "displayName": "Follower Count",
+      "description": "Follower Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoomUserInfo.followingCount": {
+      "name": "liveRoomUserInfo.followingCount",
+      "type": "number",
+      "displayName": "Following Count",
+      "description": "Following Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.title": {
+      "name": "liveRoom.title",
+      "type": "string",
+      "displayName": "Live Title",
+      "description": "Live Title",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.startTime": {
+      "name": "liveRoom.startTime",
+      "type": "number",
+      "displayName": "Started At (Unix)",
+      "description": "Started At (Unix)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.status": {
+      "name": "liveRoom.status",
+      "type": "number",
+      "displayName": "Live Status",
+      "description": "Live Status",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.coverUrl": {
+      "name": "liveRoom.coverUrl",
+      "type": "string",
+      "displayName": "Cover URL",
+      "description": "Cover URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.liveRoomStats.userCount": {
+      "name": "liveRoom.liveRoomStats.userCount",
+      "type": "number",
+      "displayName": "Viewer Count",
+      "description": "Viewer Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "liveRoom.liveRoomStats.enterCount": {
+      "name": "liveRoom.liveRoomStats.enterCount",
+      "type": "number",
+      "displayName": "Total Viewers",
+      "description": "Total Viewers",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

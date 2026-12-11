@@ -1,0 +1,135 @@
+{
+  "name": "google_autocomplete",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Google Autocomplete",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get Google search suggestions for the start of a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "googleAutocomplete",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "Start of the text to get suggestions for, e.g. how to make.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "cp",
+            "type": "query",
+            "description": "Position of the cursor in the query, counted from 0. Defaults to the end.",
+            "displayName": "Cursor position",
+            "sortOrder": 4
+          }
+        ],
+        "responseDisplayName": "GoogleAutocomplete"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "position"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the suggestion.",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "value": {
+      "name": "value",
+      "type": "string",
+      "displayName": "Suggestion",
+      "description": "Suggested search text.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "relevance": {
+      "name": "relevance",
+      "type": "integer",
+      "displayName": "Relevance",
+      "description": "Relevance score Google gives the suggestion.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "Kind of suggestion, e.g. QUERY or ENTITY.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

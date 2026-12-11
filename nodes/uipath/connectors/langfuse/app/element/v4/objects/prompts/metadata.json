@@ -1,0 +1,467 @@
+{
+  "name": "prompts",
+  "path": "/api/public/v2/prompts",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Prompts",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Prompts",
+        "method": "GET",
+        "path": "/api/public/v2/prompts",
+        "scriptRef": "listPrompts",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "name",
+            "type": "query",
+            "description": "Only prompts with this name.",
+            "displayName": "Prompt Name",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "label",
+            "type": "query",
+            "description": "Only prompts with a version that has this label.",
+            "displayName": "Label",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "tag",
+            "type": "query",
+            "description": "Only prompts with this tag.",
+            "displayName": "Tag",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "version",
+            "type": "query",
+            "description": "Only prompts that have this version number.",
+            "displayName": "Version",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fromUpdatedAt",
+            "type": "query",
+            "description": "Versions updated on or after this ISO 8601 date-time.",
+            "displayName": "From Updated At",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "toUpdatedAt",
+            "type": "query",
+            "description": "Versions updated before this ISO 8601 date-time.",
+            "displayName": "To Updated At",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 50",
+            "displayName": "Page size",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Prompt by ID",
+        "method": "GET",
+        "path": "/api/public/v2/prompts/name",
+        "scriptRef": "getPrompt",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Prompt Name",
+            "description": "Name of the prompt, including its folder.",
+            "reference": {
+              "scriptRef": "listPrompts",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "version",
+            "type": "query",
+            "description": "Version to read. Leave empty to use the label.",
+            "displayName": "Version",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "label",
+            "type": "query",
+            "description": "Label to read, for example production (the default when version and label are empty).",
+            "displayName": "Label",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "resolve",
+            "type": "query",
+            "description": "false returns the stored prompt with dependency tags intact. Default true.",
+            "displayName": "Resolve Dependencies",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Prompt",
+        "method": "POST",
+        "path": "/api/public/v2/prompts",
+        "scriptRef": "createPromptVersion"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "name"
+    ]
+  },
+  "fields": {
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Prompt Name",
+      "description": "Name of the prompt, including its folder (for example folder/my-prompt).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "Prompt type: text or chat.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "text"
+        },
+        {
+          "value": "chat"
+        }
+      ],
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "displayName": "Tags",
+      "description": "Tags of the prompt (shared across versions).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "latestVersion": {
+      "name": "latestVersion",
+      "type": "integer",
+      "displayName": "Latest Version",
+      "description": "Latest version number.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "latestVersionCreatedAt": {
+      "name": "latestVersionCreatedAt",
+      "type": "date-time",
+      "displayName": "Latest Version Created At",
+      "description": "Creation time of the latest version.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "productionVersion": {
+      "name": "productionVersion",
+      "type": "integer",
+      "displayName": "Production Version",
+      "description": "Version with the production label.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "productionVersionCreatedAt": {
+      "name": "productionVersionCreatedAt",
+      "type": "date-time",
+      "displayName": "Production Version Created At",
+      "description": "Creation time of the production version.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "version": {
+      "name": "version",
+      "type": "integer",
+      "displayName": "Version",
+      "description": "Version number of the prompt.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "promptText": {
+      "name": "promptText",
+      "type": "string",
+      "displayName": "Prompt Text",
+      "description": "Prompt text (text prompts).",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "promptMessages": {
+      "name": "promptMessages",
+      "type": "array",
+      "displayName": "Prompt Messages",
+      "description": "Chat messages (chat prompts), for example [{\"role\":\"system\",\"content\":\"You are helpful\"}].",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "config": {
+      "name": "config",
+      "type": "object",
+      "displayName": "Config",
+      "description": "Config object, for example {\"model\":\"gpt-4o\",\"temperature\":0.2}.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "labels": {
+      "name": "labels",
+      "type": "array",
+      "displayName": "Labels",
+      "description": "Deployment labels of this version, for example [\"production\"].",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "commitMessage": {
+      "name": "commitMessage",
+      "type": "string",
+      "displayName": "Commit Message",
+      "description": "Commit message of this version.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "resolutionGraph": {
+      "name": "resolutionGraph",
+      "type": "object",
+      "displayName": "Resolution Graph",
+      "description": "Dependency resolution graph, when the prompt references others.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

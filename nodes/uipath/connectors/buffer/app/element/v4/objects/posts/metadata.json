@@ -1,0 +1,1000 @@
+{
+  "name": "posts",
+  "path": "/posts",
+  "elementKey": "custom-community-buffer",
+  "displayName": "Post",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Posts",
+        "method": "GET",
+        "path": "/posts",
+        "scriptRef": "listPosts",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "organizationId",
+            "type": "query",
+            "description": "ID of the organization. Leave empty when the account has one organization.",
+            "displayName": "Organization ID",
+            "reference": {
+              "scriptRef": "listOrganizations",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "channelIds",
+            "type": "query",
+            "description": "Only posts of these channels. Comma separated IDs from List Channels.",
+            "displayName": "Channel IDs"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "status",
+            "type": "query",
+            "description": "Only posts in these states. Comma separated from draft, needs_approval, scheduled, sending, sent, error.",
+            "displayName": "Status"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "tagIds",
+            "type": "query",
+            "description": "Only posts with one of these tags. Comma separated tag IDs.",
+            "displayName": "Tag IDs"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "startDate",
+            "type": "query",
+            "description": "Only posts created or due on or after this time, in ISO 8601.",
+            "displayName": "Created or due from"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "endDate",
+            "type": "query",
+            "description": "Only posts created or due on or before this time, in ISO 8601.",
+            "displayName": "Created or due until"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "dueAfter",
+            "type": "query",
+            "description": "Only posts due on or after this time, in ISO 8601.",
+            "displayName": "Due after"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "dueBefore",
+            "type": "query",
+            "description": "Only posts due on or before this time, in ISO 8601.",
+            "displayName": "Due before"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortBy",
+            "type": "query",
+            "description": "Sort the posts by dueAt or createdAt.",
+            "displayName": "Sort by",
+            "enum": [
+              {
+                "value": "dueAt"
+              },
+              {
+                "value": "createdAt"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortDirection",
+            "type": "query",
+            "description": "asc or desc. Default desc. Used only with Sort by.",
+            "displayName": "Sort direction",
+            "enum": [
+              {
+                "value": "asc"
+              },
+              {
+                "value": "desc"
+              }
+            ]
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, from 1 to 100. Default 20.",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page.",
+            "displayName": "Next page token"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Get a Post by ID",
+        "method": "GET",
+        "path": "/posts/id",
+        "scriptRef": "getPost",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Post ID",
+            "description": "ID of the post, from List Posts or Create Post."
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Post",
+        "method": "POST",
+        "path": "/posts",
+        "scriptRef": "createPost"
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Post by ID",
+        "method": "DELETE",
+        "path": "/posts/id",
+        "scriptRef": "deletePost",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Post ID",
+            "description": "ID of the post to delete. A post that is sending or already sent cannot be deleted in Buffer."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the post.",
+      "displayName": "Post ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "Where the post is in its life: draft, needs_approval, scheduled, sending, sent or error.",
+      "displayName": "Status",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "Text of the post.",
+      "displayName": "Text",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "dueAt": {
+      "name": "dueAt",
+      "type": "string",
+      "description": "When the post is due to be published, in ISO 8601. Empty for a draft.",
+      "displayName": "Due at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "sentAt": {
+      "name": "sentAt",
+      "type": "string",
+      "description": "When the post was published, in ISO 8601. Empty until it is sent.",
+      "displayName": "Sent at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "description": "When the post was created, in ISO 8601.",
+      "displayName": "Created at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "string",
+      "description": "When the post was last changed, in ISO 8601.",
+      "displayName": "Updated at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "channelId": {
+      "name": "channelId",
+      "type": "string",
+      "description": "ID of the channel of the post.",
+      "displayName": "Channel ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "reference": {
+        "scriptRef": "listChannels",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name",
+          "service"
+        ]
+      },
+      "custom": "no"
+    },
+    "channelService": {
+      "name": "channelService",
+      "type": "string",
+      "description": "Social network of the channel, for example twitter or instagram.",
+      "displayName": "Channel service",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "shareMode": {
+      "name": "shareMode",
+      "type": "string",
+      "description": "How the post was scheduled: addToQueue, shareNext, shareNow or customScheduled.",
+      "displayName": "Share mode",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "schedulingType": {
+      "name": "schedulingType",
+      "type": "string",
+      "description": "automatic when Buffer publishes the post, notification when Buffer reminds someone to publish it by hand.",
+      "displayName": "Scheduling type",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "automatic"
+        },
+        {
+          "value": "notification"
+        }
+      ],
+      "custom": "no"
+    },
+    "notificationStatus": {
+      "name": "notificationStatus",
+      "type": "string",
+      "description": "For a notification post, notified when the reminder went out and markedAsPublished when someone published it.",
+      "displayName": "Notification status",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isCustomScheduled": {
+      "name": "isCustomScheduled",
+      "type": "boolean",
+      "description": "True when the time was chosen by hand and not taken from the queue.",
+      "displayName": "Custom scheduled",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "externalLink": {
+      "name": "externalLink",
+      "type": "string",
+      "description": "Address of the post on the social network. Empty until it is published.",
+      "displayName": "Post URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "ideaId": {
+      "name": "ideaId",
+      "type": "string",
+      "description": "ID of the idea the post was made from, when there is one.",
+      "displayName": "Idea ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "via": {
+      "name": "via",
+      "type": "string",
+      "description": "How the post was created: api, buffer or network.",
+      "displayName": "Created via",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "errorMessage": {
+      "name": "errorMessage",
+      "type": "string",
+      "description": "Why Buffer could not publish the post. Empty when there was no error.",
+      "displayName": "Error message",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "errorSupportUrl": {
+      "name": "errorSupportUrl",
+      "type": "string",
+      "description": "Link to a Buffer help article about the error, when there is one.",
+      "displayName": "Error help link",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "description": "Tags on the post.",
+      "displayName": "Tags",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags[*].id": {
+      "name": "tags[*].id",
+      "type": "string",
+      "description": "ID of the tag.",
+      "displayName": "Tag ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags[*].name": {
+      "name": "tags[*].name",
+      "type": "string",
+      "description": "Name of the tag.",
+      "displayName": "Tag name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets": {
+      "name": "assets",
+      "type": "array",
+      "description": "Images and videos on the post.",
+      "displayName": "Media",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets[*].id": {
+      "name": "assets[*].id",
+      "type": "string",
+      "description": "ID of the media item.",
+      "displayName": "Media ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets[*].type": {
+      "name": "assets[*].type",
+      "type": "string",
+      "description": "image, video or document.",
+      "displayName": "Media type",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets[*].mimeType": {
+      "name": "assets[*].mimeType",
+      "type": "string",
+      "description": "MIME type of the file, for example image/png.",
+      "displayName": "Media MIME type",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets[*].source": {
+      "name": "assets[*].source",
+      "type": "string",
+      "description": "Link to the file.",
+      "displayName": "Media URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "assets[*].thumbnail": {
+      "name": "assets[*].thumbnail",
+      "type": "string",
+      "description": "Link to a still preview of the file.",
+      "displayName": "Media thumbnail URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "description": "True when Buffer deleted the post.",
+      "displayName": "Deleted",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "mode": {
+      "name": "mode",
+      "type": "string",
+      "description": "How to schedule the post. addToQueue (default) uses the next free queue slot, shareNext puts it at the top of the queue, shareNow publishes right away, customScheduled uses Due at.",
+      "displayName": "Mode",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "addToQueue"
+        },
+        {
+          "value": "shareNext"
+        },
+        {
+          "value": "shareNow"
+        },
+        {
+          "value": "customScheduled"
+        }
+      ],
+      "custom": "no"
+    },
+    "saveToDraft": {
+      "name": "saveToDraft",
+      "type": "boolean",
+      "description": "Turn on to save the post as a draft. It is not published until you schedule it in Buffer.",
+      "displayName": "Save as draft",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "imageUrls": {
+      "name": "imageUrls",
+      "type": "array",
+      "description": "Links to the images to attach, in order. Each must be a public https link.",
+      "displayName": "Image URLs",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "imageAltText": {
+      "name": "imageAltText",
+      "type": "string",
+      "description": "Alternative text for the first image.",
+      "displayName": "Image alt text",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "videoUrl": {
+      "name": "videoUrl",
+      "type": "string",
+      "description": "Link to a video to attach. It must be a public https link.",
+      "displayName": "Video URL",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tagIds": {
+      "name": "tagIds",
+      "type": "array",
+      "description": "IDs of the Buffer tags to put on the post.",
+      "displayName": "Tag IDs",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "description": "Options for one network, in the shape of the Buffer PostInputMetaData type. For example {\"instagram\":{\"type\":\"reel\"}} or {\"linkedin\":{\"firstComment\":\"Link below\"}}.",
+      "displayName": "Network options",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

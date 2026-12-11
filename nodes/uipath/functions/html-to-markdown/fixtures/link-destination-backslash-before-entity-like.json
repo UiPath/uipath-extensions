@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<a href=\"http://x/?q=a\\&amp;amp;b\">l</a>"
+  },
+  "output": {
+    "markdown": "[l](http://x/?q=a\\\\\\&amp;b)"
+  }
+}

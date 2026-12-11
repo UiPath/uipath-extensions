@@ -1,0 +1,8 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "trim",
+    "text": "a",
+    "mode": "both"
+  }
+}

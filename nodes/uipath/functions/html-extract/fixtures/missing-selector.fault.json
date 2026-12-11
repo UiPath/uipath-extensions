@@ -1,0 +1,6 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<p>Hello</p>"
+  }
+}

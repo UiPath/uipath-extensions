@@ -1,0 +1,21 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "length": 20,
+    "count": 3,
+    "minUppercase": 3,
+    "minLowercase": 3,
+    "minDigits": 4,
+    "minSymbols": 2
+  },
+  "output": {
+    "passwords": [
+      ".6qlXmQ*0!d7NxU7M#a&",
+      "98MZ1+26mY+Ly9E:b1P@",
+      "w8M%r}X8b9$9r,r6Qp9S"
+    ],
+    "length": 20,
+    "poolSize": 85,
+    "entropyBits": 128.2
+  }
+}

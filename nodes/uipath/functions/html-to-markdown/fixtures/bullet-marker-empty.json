@@ -1,0 +1,10 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ul><li>a</li></ul>",
+    "bulletMarker": ""
+  },
+  "output": {
+    "markdown": "- a"
+  }
+}

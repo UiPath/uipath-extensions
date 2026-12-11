@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<table><thead><tr><th>h<th>i<tbody><tr><td>a<td>b<tr><td>c<td>d</table>"
+  },
+  "output": {
+    "markdown": "| h | i |\n| --- | --- |\n| a | b |\n| c | d |"
+  }
+}

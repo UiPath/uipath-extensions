@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Telegram",
+    "description": "Send text, files and voice notes to Telegram chats as a bot, and read the messages people send to the bot."
+  },
+  "tags": ["messaging", "telegram", "chat", "bot", "voice", "files"]
+}

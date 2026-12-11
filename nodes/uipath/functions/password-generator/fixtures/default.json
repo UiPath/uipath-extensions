@@ -1,0 +1,12 @@
+{
+  "operation": "passwordGenerator",
+  "input": {},
+  "output": {
+    "passwords": [
+      ".Oq3Ln7h:Vfv^Q]H"
+    ],
+    "length": 16,
+    "poolSize": 85,
+    "entropyBits": 102.6
+  }
+}

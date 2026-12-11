@@ -1,0 +1,22 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "count",
+    "text": "Hello world. Bye!\nok",
+    "search": "o"
+  },
+  "output": {
+    "operation": "count",
+    "counts": {
+      "characters": 20,
+      "codePoints": 20,
+      "utf16Units": 20,
+      "bytes": 20,
+      "words": 4,
+      "sentences": 3,
+      "lines": 2,
+      "paragraphs": 1,
+      "occurrences": 3
+    }
+  }
+}

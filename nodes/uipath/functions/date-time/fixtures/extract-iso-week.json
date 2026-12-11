@@ -1,0 +1,5 @@
+{
+  "operation": "dateTime",
+  "input": { "operation": "extract", "date": "2026-12-31", "part": "week" },
+  "output": { "result": "53", "value": 53 }
+}

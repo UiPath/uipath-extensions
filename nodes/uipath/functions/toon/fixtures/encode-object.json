@@ -1,0 +1,5 @@
+{
+  "operation": "convert",
+  "input": { "mode": "encode", "text": "{\"id\":123,\"name\":\"Ada\",\"active\":true}" },
+  "output": { "text": "id: 123\nname: Ada\nactive: true" }
+}

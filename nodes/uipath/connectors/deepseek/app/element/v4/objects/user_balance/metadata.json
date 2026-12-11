@@ -1,0 +1,97 @@
+{
+  "name": "user_balance",
+  "path": "/user/balance",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Account Balance",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Account Balance",
+        "method": "GET",
+        "path": "/user/balance",
+        "scriptRef": "getUserBalance"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "currency"
+    ]
+  },
+  "fields": {
+    "currency": {
+      "name": "currency",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Currency",
+      "primaryKey": true,
+      "description": "The currency",
+      "custom": "no"
+    },
+    "total_balance": {
+      "name": "total_balance",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Total balance",
+      "description": "The total_balance",
+      "custom": "no"
+    },
+    "granted_balance": {
+      "name": "granted_balance",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Granted balance",
+      "description": "The granted_balance",
+      "custom": "no"
+    },
+    "topped_up_balance": {
+      "name": "topped_up_balance",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Topped-up balance",
+      "description": "The topped_up_balance",
+      "custom": "no"
+    },
+    "is_available": {
+      "name": "is_available",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Balance available",
+      "description": "The is_available",
+      "custom": "no"
+    }
+  }
+}

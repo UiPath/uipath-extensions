@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ul><li><input type=\"checkbox\" checked disabled> done</li><li><input type=\"checkbox\"> todo</li></ul>"
+  },
+  "output": {
+    "markdown": "- [x] done\n- [ ] todo"
+  }
+}

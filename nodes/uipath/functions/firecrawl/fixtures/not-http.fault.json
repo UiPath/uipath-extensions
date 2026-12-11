@@ -1,0 +1,7 @@
+{
+  "operation": "scrape",
+  "input": {
+    "connection": "my-firecrawl-connection",
+    "url": "file:///etc/passwd"
+  }
+}

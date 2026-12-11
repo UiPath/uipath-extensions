@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>~a~ and ~~b~~</p>"
+  },
+  "output": {
+    "markdown": "\\~a\\~ and \\~\\~b\\~\\~"
+  }
+}

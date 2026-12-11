@@ -1,0 +1,585 @@
+{
+  "name": "transcripts",
+  "path": "/transcripts",
+  "elementKey": "custom-community-fireflies",
+  "displayName": "Transcripts",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Transcripts",
+        "method": "GET",
+        "path": "/transcripts",
+        "scriptRef": "listTranscripts",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "keyword",
+            "type": "query",
+            "description": "Search words in the meeting title, or in the spoken words when Scope says so. Up to 255 characters.",
+            "displayName": "Keyword"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "scope",
+            "type": "query",
+            "description": "Where Keyword is searched. title (default), sentences or all. Needs a Keyword.",
+            "displayName": "Scope",
+            "enum": [
+              {
+                "value": "title"
+              },
+              {
+                "value": "sentences"
+              },
+              {
+                "value": "all"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fromDate",
+            "type": "query",
+            "description": "Only meetings after this time, in ISO 8601, for example 2026-03-10T15:00:00Z.",
+            "displayName": "From date"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "toDate",
+            "type": "query",
+            "description": "Only meetings before this time, in ISO 8601.",
+            "displayName": "To date"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "mine",
+            "type": "query",
+            "description": "True returns only meetings that the owner of the API key organized.",
+            "displayName": "Only mine"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hostEmail",
+            "type": "query",
+            "description": "Only meetings that this email hosts.",
+            "displayName": "Host email"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "organizers",
+            "type": "query",
+            "description": "Only meetings organized by any of these emails. Comma separated.",
+            "displayName": "Organizer emails"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "participants",
+            "type": "query",
+            "description": "Only meetings that any of these emails attended. Comma separated.",
+            "displayName": "Participant emails"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "userId",
+            "type": "query",
+            "description": "Only meetings where this user is the organizer or a participant. Run Retrieve User with an empty ID to get your own user ID.",
+            "displayName": "User ID"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "channelId",
+            "type": "query",
+            "description": "Only meetings in this channel.",
+            "displayName": "Channel ID"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Number of transcripts per page. Default 25, at most 50.",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Page token from the previous call. Leave empty for the first page.",
+            "displayName": "Next page"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Transcript by ID",
+        "method": "GET",
+        "path": "/transcripts/id",
+        "scriptRef": "getTranscript",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Transcript ID",
+            "description": "ID of the transcript. Use an ID from List Transcripts."
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "includeSentences",
+            "type": "query",
+            "description": "True adds the Sentences array with timing for each sentence. The Transcript text field always holds the same words as plain text.",
+            "displayName": "Include sentences"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "includeMediaUrls",
+            "type": "query",
+            "description": "True adds Audio URL and Video URL. Fireflies needs a Pro or higher plan for them, and this activity fails the whole call when Fireflies refuses them, so leave it false unless you need them.",
+            "displayName": "Include media URLs"
+          }
+        ]
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Transcript by ID",
+        "method": "DELETE",
+        "path": "/transcripts",
+        "scriptRef": "deleteTranscript",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Transcript ID",
+            "description": "ID of the transcript. Use an ID from List Transcripts."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the transcript.",
+      "displayName": "Transcript ID",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "description": "Title of the meeting.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Title",
+      "custom": "no"
+    },
+    "dateString": {
+      "name": "dateString",
+      "type": "string",
+      "description": "When the meeting took place, as an ISO 8601 date and time.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "DateString",
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "number",
+      "description": "When the meeting took place, in epoch milliseconds.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Date",
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "number",
+      "description": "Length of the meeting in minutes.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Duration",
+      "custom": "no"
+    },
+    "hostEmail": {
+      "name": "hostEmail",
+      "type": "string",
+      "description": "Email of the host.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "HostEmail",
+      "custom": "no"
+    },
+    "organizerEmail": {
+      "name": "organizerEmail",
+      "type": "string",
+      "description": "Email of the organizer.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "OrganizerEmail",
+      "custom": "no"
+    },
+    "participants": {
+      "name": "participants",
+      "type": "array",
+      "description": "Emails of the participants.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Participants",
+      "custom": "no"
+    },
+    "transcriptUrl": {
+      "name": "transcriptUrl",
+      "type": "string",
+      "description": "Link to the transcript in the Fireflies web app.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "TranscriptUrl",
+      "custom": "no"
+    },
+    "meetingLink": {
+      "name": "meetingLink",
+      "type": "string",
+      "description": "Link of the original meeting.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "MeetingLink",
+      "custom": "no"
+    },
+    "isLive": {
+      "name": "isLive",
+      "type": "boolean",
+      "description": "True while the meeting is still running.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "IsLive",
+      "custom": "no"
+    },
+    "summaryStatus": {
+      "name": "summaryStatus",
+      "type": "string",
+      "description": "State of the AI summary: processing, processed, failed or skipped.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "SummaryStatus",
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "description": "True when Fireflies accepted the delete. For a meeting with several owners, Fireflies may only remove it from your own account and gives the same answer.",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Deleted",
+      "custom": "no"
+    },
+    "firefliesUsers": {
+      "name": "firefliesUsers",
+      "type": "array",
+      "description": "Emails of the participants who have a Fireflies account.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "FirefliesUsers",
+      "custom": "no"
+    },
+    "privacy": {
+      "name": "privacy",
+      "type": "string",
+      "description": "Who can open the transcript.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Privacy",
+      "custom": "no"
+    },
+    "speakers": {
+      "name": "speakers",
+      "type": "array",
+      "description": "Speakers of the meeting, each with id and name.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Speakers",
+      "custom": "no"
+    },
+    "attendees": {
+      "name": "attendees",
+      "type": "array",
+      "description": "Attendees from the calendar event, each with displayName, email and name.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Attendees",
+      "custom": "no"
+    },
+    "summary": {
+      "name": "summary",
+      "type": "object",
+      "description": "AI summary: overview, short_summary, gist, bullet_gist, shorthand_bullet, outline, action_items, keywords, meeting_type and topics_discussed.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Summary",
+      "custom": "no"
+    },
+    "transcriptText": {
+      "name": "transcriptText",
+      "type": "string",
+      "description": "The whole transcript as text, one line per sentence in the form 'Speaker: text'.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "TranscriptText",
+      "custom": "no"
+    },
+    "sentenceCount": {
+      "name": "sentenceCount",
+      "type": "integer",
+      "description": "Number of sentences in the transcript.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "SentenceCount",
+      "custom": "no"
+    },
+    "sentences": {
+      "name": "sentences",
+      "type": "array",
+      "description": "Sentences with index, speakerName, text, startTime and endTime. Only filled when Include sentences is true.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Sentences",
+      "custom": "no"
+    },
+    "audioUrl": {
+      "name": "audioUrl",
+      "type": "string",
+      "description": "Temporary link to the audio. Only filled when Include media URLs is true.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "AudioUrl",
+      "custom": "no"
+    },
+    "videoUrl": {
+      "name": "videoUrl",
+      "type": "string",
+      "description": "Temporary link to the video. Only filled when Include media URLs is true.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "VideoUrl",
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "reverse",
+    "text": "aéb"
+  },
+  "output": {
+    "operation": "reverse",
+    "text": "béa",
+    "changed": true
+  }
+}

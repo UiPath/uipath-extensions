@@ -1,0 +1,290 @@
+{
+  "name": "screenshot",
+  "path": "/screenshot",
+  "elementKey": "custom-community-browserless",
+  "displayName": "Screenshot",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Capture a PNG, JPEG or WebP screenshot of a web page or of HTML, as a file.",
+        "method": "POST",
+        "path": "/screenshot",
+        "scriptRef": "screenshot"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "Page to open. Set either Page URL or HTML, not both.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "https://example.com",
+      "custom": "no"
+    },
+    "html": {
+      "name": "html",
+      "type": "string",
+      "displayName": "HTML",
+      "description": "HTML to render instead of a URL. Set either Page URL or HTML, not both.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "fullPage": {
+      "name": "fullPage",
+      "type": "boolean",
+      "displayName": "Full page",
+      "description": "Capture the whole scrollable page, not only the viewport.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "imageType": {
+      "name": "imageType",
+      "type": "string",
+      "displayName": "Image type",
+      "description": "Image format. The default is png.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "png"
+        },
+        {
+          "value": "jpeg"
+        },
+        {
+          "value": "webp"
+        }
+      ],
+      "custom": "no"
+    },
+    "quality": {
+      "name": "quality",
+      "type": "integer",
+      "displayName": "Quality",
+      "description": "Image quality from 0 to 100. Works only for jpeg and webp.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "selector": {
+      "name": "selector",
+      "type": "string",
+      "displayName": "Element selector",
+      "description": "CSS selector. Capture only the first matching element.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "scrollPage": {
+      "name": "scrollPage",
+      "type": "boolean",
+      "displayName": "Scroll page",
+      "description": "Scroll to the bottom first so lazy content loads. Use with Full page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "viewportWidth": {
+      "name": "viewportWidth",
+      "type": "integer",
+      "displayName": "Viewport width",
+      "description": "Browser width in pixels. Set it together with Viewport height.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1280",
+      "custom": "no"
+    },
+    "viewportHeight": {
+      "name": "viewportHeight",
+      "type": "integer",
+      "displayName": "Viewport height",
+      "description": "Browser height in pixels. Set it together with Viewport width.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "800",
+      "custom": "no"
+    },
+    "deviceScaleFactor": {
+      "name": "deviceScaleFactor",
+      "type": "number",
+      "displayName": "Device scale factor",
+      "description": "Pixel ratio. Use 2 for a sharper image. Needs Viewport width and Viewport height.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1",
+      "custom": "no"
+    },
+    "waitForSelector": {
+      "name": "waitForSelector",
+      "type": "string",
+      "displayName": "Wait for selector",
+      "description": "CSS selector to wait for before the page is used. The call fails if it never appears, unless Best attempt is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForTimeout": {
+      "name": "waitForTimeout",
+      "type": "integer",
+      "displayName": "Wait (ms)",
+      "description": "Extra time to wait, in milliseconds, after the page loads.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitUntil": {
+      "name": "waitUntil",
+      "type": "string",
+      "displayName": "Wait until",
+      "description": "Navigation event that ends the page load.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "load"
+        },
+        {
+          "value": "domcontentloaded"
+        },
+        {
+          "value": "networkidle0"
+        },
+        {
+          "value": "networkidle2"
+        }
+      ],
+      "custom": "no"
+    },
+    "bestAttempt": {
+      "name": "bestAttempt",
+      "type": "boolean",
+      "displayName": "Best attempt",
+      "description": "Carry on when a wait or a navigation step fails, and use the page as it is.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "blockConsentModals": {
+      "name": "blockConsentModals",
+      "type": "boolean",
+      "displayName": "Block consent pop-ups",
+      "description": "Hide cookie and consent banners before the page is used.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "stealth": {
+      "name": "stealth",
+      "type": "boolean",
+      "displayName": "Stealth",
+      "description": "Run the browser in stealth mode to reduce bot detection.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "Image",
+      "description": "The screenshot as a file.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

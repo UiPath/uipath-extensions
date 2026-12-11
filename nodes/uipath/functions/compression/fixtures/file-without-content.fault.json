@@ -1,0 +1,11 @@
+{
+  "operation": "compression",
+  "input": {
+    "operation": "zip",
+    "files": [
+      {
+        "name": "a.txt"
+      }
+    ]
+  }
+}

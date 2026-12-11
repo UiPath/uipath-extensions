@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "HTML to Markdown",
+    "description": "Convert HTML text to Markdown.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["html", "markdown", "text", "convert"],
+  "operations": [
+    {
+      "name": "htmlToMarkdown",
+      "description": "Convert an HTML string to Markdown. Keeps only http, https, mailto, tel and relative links. Fails with OUTPUT_TOO_LARGE when the Markdown would pass 4,000,000 characters."
+    }
+  ]
+}

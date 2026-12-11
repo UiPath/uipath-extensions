@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>Hi!<a href=\"/x\">l</a> and Hi! there!</p>"
+  },
+  "output": {
+    "markdown": "Hi\\![l](/x) and Hi! there!"
+  }
+}

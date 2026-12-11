@@ -1,0 +1,260 @@
+{
+  "name": "answer",
+  "path": "/answer",
+  "elementKey": "custom-community-exa",
+  "displayName": "Answer",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Ask a question and get an answer written from live web results, with the pages it cites.",
+        "method": "POST",
+        "path": "/answer",
+        "scriptRef": "answer"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "query": {
+      "name": "query",
+      "type": "string",
+      "displayName": "Query",
+      "description": "The question to answer, or instructions for the answer.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "Model that writes the answer. Leave empty for the default, exa.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "exa"
+        },
+        {
+          "value": "exa-pro"
+        },
+        {
+          "value": "exa-research"
+        },
+        {
+          "value": "exa-fast"
+        }
+      ],
+      "custom": "no"
+    },
+    "includeSourceText": {
+      "name": "includeSourceText",
+      "type": "boolean",
+      "displayName": "Include source text",
+      "description": "Return the full text of each source in the citations.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "systemPrompt": {
+      "name": "systemPrompt",
+      "type": "string",
+      "displayName": "Instructions",
+      "description": "Extra instructions about sources to prefer or how to word the answer. Write these yourself. Do not pass text from a web page, email or model output, because Exa treats this field as instructions.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "userLocation": {
+      "name": "userLocation",
+      "type": "string",
+      "displayName": "Country",
+      "description": "Two-letter country code that localizes the results, such as US or DE.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "outputSchema": {
+      "name": "outputSchema",
+      "type": "object",
+      "displayName": "Output schema",
+      "description": "JSON Schema for a structured answer. Leave empty to get the answer as plain text.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestId": {
+      "name": "requestId",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "Exa request ID. Quote it when you contact Exa support.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "answer": {
+      "name": "answer",
+      "type": "string",
+      "displayName": "Answer",
+      "description": "The answer as text. When the output schema gave an object, this is that object written as a JSON string, and the object itself is in Answer as JSON.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations": {
+      "name": "citations",
+      "type": "array",
+      "displayName": "Citations",
+      "description": "Pages the answer is based on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations[*].title": {
+      "name": "citations[*].title",
+      "type": "string",
+      "displayName": "Citation title",
+      "description": "Title of the source page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations[*].url": {
+      "name": "citations[*].url",
+      "type": "string",
+      "displayName": "Citation URL",
+      "description": "Address of the source page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations[*].publishedDate": {
+      "name": "citations[*].publishedDate",
+      "type": "string",
+      "displayName": "Citation published date",
+      "description": "Estimated publication date of the source page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations[*].author": {
+      "name": "citations[*].author",
+      "type": "string",
+      "displayName": "Citation author",
+      "description": "Author of the source page, when known.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "citations[*].text": {
+      "name": "citations[*].text",
+      "type": "string",
+      "displayName": "Citation text",
+      "description": "Full text of the source. Present when source text was requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "costTotal": {
+      "name": "costTotal",
+      "type": "number",
+      "displayName": "Cost",
+      "description": "Estimated cost of the call in US dollars.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "answerJson": {
+      "name": "answerJson",
+      "type": "object",
+      "displayName": "Answer as JSON",
+      "description": "The answer as an object. Present only when an output schema was given.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

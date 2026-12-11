@@ -1,0 +1,110 @@
+{
+  "name": "deletePoints",
+  "path": "/collections/{collectionName}/points/delete",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Delete Points",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Delete Point",
+        "method": "POST",
+        "path": "/collections/points/delete",
+        "scriptRef": "deletePoints",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "wait",
+            "type": "query",
+            "description": "Wait until Qdrant has applied the change before answering. Default true. Turn it off for faster writes that a search may not see yet.",
+            "displayName": "Wait",
+            "sortOrder": 2
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "ids": {
+      "name": "ids",
+      "type": "array",
+      "description": "Ids of the points to delete, as a JSON array of unsigned integers or UUIDs. Set Ids or Filter, not both.",
+      "displayName": "Ids",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "filter": {
+      "name": "filter",
+      "type": "object",
+      "description": "Delete every point that matches this Qdrant filter. Set Ids or Filter, not both.",
+      "displayName": "Filter",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "completed when Qdrant applied the change, acknowledged when it only queued it (Wait is off).",
+      "displayName": "Status",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "operationId": {
+      "name": "operationId",
+      "type": "integer",
+      "description": "Id of the write operation in the Qdrant log.",
+      "displayName": "Operation Id",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

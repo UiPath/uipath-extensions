@@ -1,0 +1,7 @@
+{
+  "operation": "compression",
+  "input": {
+    "operation": "rar",
+    "contentBase64": "aGVsbG8gd29ybGQK"
+  }
+}

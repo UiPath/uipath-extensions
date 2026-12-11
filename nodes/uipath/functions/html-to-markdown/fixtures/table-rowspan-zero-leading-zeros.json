@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=\"00\">1</td><td>x</td></tr><tr><td>y</td></tr></table>"
+  },
+  "output": {
+    "markdown": "| A | B |\n| --- | --- |\n| 1 | x |\n|  | y |"
+  }
+}

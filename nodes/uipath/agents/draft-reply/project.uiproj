@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.draft-reply",
+  "Description": "Drafts a reply to a customer message and flags the replies a person should check before they are sent.",
+  "MainFile": null
+}

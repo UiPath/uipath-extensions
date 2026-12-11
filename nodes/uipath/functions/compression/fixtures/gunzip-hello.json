@@ -1,0 +1,12 @@
+{
+  "operation": "compression",
+  "input": {
+    "operation": "gunzip",
+    "contentBase64": "H4sIAAAAAAAC/8tIzcnJVyjPL8pJ4QIALTsIrwwAAAA="
+  },
+  "output": {
+    "contentBase64": "aGVsbG8gd29ybGQK",
+    "size": 12,
+    "files": []
+  }
+}

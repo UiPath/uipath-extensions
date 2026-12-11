@@ -1,0 +1,10 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<h1>- item</h1><h2>1. step</h2>",
+    "headingStyle": "setext"
+  },
+  "output": {
+    "markdown": "\\- item\n=======\n\n1\\. step\n--------"
+  }
+}

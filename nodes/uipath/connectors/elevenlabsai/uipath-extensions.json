@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "ElevenLabs",
+    "description": "Generate speech from text, transcribe audio and video, and manage voices with the ElevenLabs AI audio platform."
+  },
+  "tags": [
+    "artificial-intelligence",
+    "generative-ai"
+  ]
+}

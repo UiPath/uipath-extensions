@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "decode",
+    "text": "aMOpbGxv",
+    "format": "base64"
+  },
+  "output": {
+    "operation": "decode",
+    "text": "héllo",
+    "changed": true
+  }
+}

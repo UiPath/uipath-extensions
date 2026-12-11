@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>a</p><script>x</script ><p>b</p>"
+  },
+  "output": {
+    "markdown": "a"
+  }
+}

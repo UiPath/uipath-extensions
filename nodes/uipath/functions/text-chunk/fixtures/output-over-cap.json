@@ -1,0 +1,13 @@
+{
+  "operation": "textchunk",
+  "textRepeat": { "unit": "abcdefghi ", "times": 3000 },
+  "input": {
+    "text": "placeholder replaced by the textRepeat expansion in tests/fixtures.test.ts",
+    "maxChars": 50,
+    "overlap": 49
+  },
+  "error": {
+    "errorCode": "OUTPUT_TOO_LARGE",
+    "messageIncludes": ["more than 1000000 characters"]
+  }
+}

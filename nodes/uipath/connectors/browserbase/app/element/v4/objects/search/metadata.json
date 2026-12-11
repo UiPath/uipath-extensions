@@ -1,0 +1,297 @@
+{
+  "name": "search",
+  "path": "/v1/search",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Search the Web",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Search the Web",
+        "method": "POST",
+        "path": "/v1/search",
+        "scriptRef": "search"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "query": {
+      "name": "query",
+      "type": "string",
+      "displayName": "Query",
+      "description": "The search query, 1 to 200 characters.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "required": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": false,
+      "custom": "no"
+    },
+    "numResults": {
+      "name": "numResults",
+      "type": "integer",
+      "displayName": "Num Results",
+      "description": "How many results to return, 1 to 25. Default is 10.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "includeDomains": {
+      "name": "includeDomains",
+      "type": "string",
+      "displayName": "Include Domains",
+      "description": "Comma separated domains to keep. Accepts example.com, example.com/docs or *.example.com.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "excludeDomains": {
+      "name": "excludeDomains",
+      "type": "string",
+      "displayName": "Exclude Domains",
+      "description": "Comma separated domains to drop. Same formats as the include list.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "startPublishedDate": {
+      "name": "startPublishedDate",
+      "type": "string",
+      "displayName": "Start Published Date",
+      "description": "Only results published after this date and time, RFC 3339.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "endPublishedDate": {
+      "name": "endPublishedDate",
+      "type": "string",
+      "displayName": "End Published Date",
+      "description": "Only results published before this date and time, RFC 3339. Only the exa provider supports it.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "category": {
+      "name": "category",
+      "type": "string",
+      "displayName": "Category",
+      "description": "Focus on a kind of content. Only the exa provider supports it.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "company"
+        },
+        {
+          "value": "publication"
+        },
+        {
+          "value": "news"
+        },
+        {
+          "value": "personal site"
+        },
+        {
+          "value": "financial report"
+        },
+        {
+          "value": "people"
+        }
+      ],
+      "custom": "no"
+    },
+    "userLocation": {
+      "name": "userLocation",
+      "type": "string",
+      "displayName": "User Location",
+      "description": "Two letter country code of the end user, for example US.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "moderation": {
+      "name": "moderation",
+      "type": "boolean",
+      "displayName": "Moderation",
+      "description": "Filter unsafe content. Only the exa provider supports true.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "objective": {
+      "name": "objective",
+      "type": "string",
+      "displayName": "Objective",
+      "description": "The task intent in plain language. It adds context to the query.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "maxAgeHours": {
+      "name": "maxAgeHours",
+      "type": "integer",
+      "displayName": "Max Age Hours",
+      "description": "Refetch pages whose cached copy is older than this many hours, 1 to 720.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "excerpts": {
+      "name": "excerpts",
+      "type": "boolean",
+      "displayName": "Excerpts",
+      "description": "Return the passages of each page that best match the query.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "provider": {
+      "name": "provider",
+      "type": "string",
+      "displayName": "Provider",
+      "description": "Search provider. Default is parallel. If it cannot apply a filter, exa may serve the request at exa pricing.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "parallel"
+        },
+        {
+          "value": "exa"
+        }
+      ],
+      "custom": "no"
+    },
+    "mode": {
+      "name": "mode",
+      "type": "string",
+      "displayName": "Mode",
+      "description": "Search mode of the provider.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "fast"
+        },
+        {
+          "value": "advanced"
+        },
+        {
+          "value": "deep-lite"
+        },
+        {
+          "value": "deep"
+        }
+      ],
+      "custom": "no"
+    },
+    "requestId": {
+      "name": "requestId",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "ID of the search request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "results": {
+      "name": "results",
+      "type": "array",
+      "displayName": "Results",
+      "description": "The search results. Each has id, url, title, author, publishedDate, image, favicon and excerpts.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

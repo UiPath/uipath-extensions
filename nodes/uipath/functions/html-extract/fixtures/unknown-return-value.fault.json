@@ -1,0 +1,8 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<p>Hello</p>",
+    "selector": "p",
+    "returnValue": "json"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Rewrite for Channel",
+    "description": "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel.",
+    "icon": "assets/rewrite-for-channel.png"
+  },
+  "tags": [],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Returns the rewritten text and its length in characters."
+    }
+  ]
+}

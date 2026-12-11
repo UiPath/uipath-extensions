@@ -1,0 +1,14 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "changeCase",
+    "text": "istanbul",
+    "caseType": "localeUpper",
+    "locale": "tr"
+  },
+  "output": {
+    "operation": "changeCase",
+    "text": "İSTANBUL",
+    "changed": true
+  }
+}

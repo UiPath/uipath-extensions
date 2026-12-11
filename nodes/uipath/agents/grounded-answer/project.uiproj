@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.grounded-answer",
+  "Description": "Answers a question only from the source texts you give it, with the numbers of the sources it used.",
+  "MainFile": null
+}

@@ -1,0 +1,196 @@
+{
+  "name": "google_news",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Google News Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get Google News articles for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "googleNews",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search Google News for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code for the search, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter interface language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 3
+          }
+        ],
+        "responseDisplayName": "GoogleNewsSearch"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "position"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the article.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Headline of the article.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "link": {
+      "name": "link",
+      "type": "string",
+      "displayName": "Link",
+      "description": "URL of the article.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "source_name": {
+      "name": "source_name",
+      "type": "string",
+      "displayName": "Source",
+      "description": "Name of the publisher.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "source_icon": {
+      "name": "source_icon",
+      "type": "string",
+      "displayName": "Source icon",
+      "description": "URL of the publisher icon.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "authors": {
+      "name": "authors",
+      "type": "string",
+      "displayName": "Authors",
+      "description": "Authors, comma-separated.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "string",
+      "displayName": "Date",
+      "description": "Publication date as Google News shows it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "iso_date": {
+      "name": "iso_date",
+      "type": "string",
+      "displayName": "ISO date",
+      "description": "Publication date in ISO 8601.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "thumbnail": {
+      "name": "thumbnail",
+      "type": "string",
+      "displayName": "Thumbnail",
+      "description": "URL of the article image.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

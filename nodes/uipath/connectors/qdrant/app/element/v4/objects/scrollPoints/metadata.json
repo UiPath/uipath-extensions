@@ -1,0 +1,160 @@
+{
+  "name": "scrollPoints",
+  "path": "/collections/{collectionName}/points/scroll",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Scroll Points",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Scroll Point",
+        "method": "POST",
+        "path": "/collections/points/scroll",
+        "scriptRef": "scrollPoints",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "filter": {
+      "name": "filter",
+      "type": "object",
+      "description": "Qdrant filter as a JSON object. Leave empty to read every point.",
+      "displayName": "Filter",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "limit": {
+      "name": "limit",
+      "type": "integer",
+      "description": "Number of points per page. Default 10, largest 10000.",
+      "displayName": "Limit",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "10",
+      "custom": "no"
+    },
+    "offset": {
+      "name": "offset",
+      "type": "string",
+      "description": "Id of the first point of the page. Use the Next Page Offset of the previous call. Leave empty for the first page. An integer id above 9007199254740991 is not supported.",
+      "displayName": "Offset",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "orderBy": {
+      "name": "orderBy",
+      "type": "object",
+      "description": "Sort by a payload key, as a JSON object such as {\"key\":\"timestamp\",\"direction\":\"desc\"}. The key needs a payload index.",
+      "displayName": "Order By",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "withPayload": {
+      "name": "withPayload",
+      "type": "boolean",
+      "description": "Return the payload of each point. Default true.",
+      "displayName": "With Payload",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "true",
+      "custom": "no"
+    },
+    "withVector": {
+      "name": "withVector",
+      "type": "boolean",
+      "description": "Return the stored vector of each point. Default false.",
+      "displayName": "With Vector",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "false",
+      "custom": "no"
+    },
+    "points": {
+      "name": "points",
+      "type": "array",
+      "description": "The points of this page.",
+      "displayName": "Points",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "nextPageOffset": {
+      "name": "nextPageOffset",
+      "type": "string",
+      "description": "Pass this as Offset to read the next page. Empty on the last page.",
+      "displayName": "Next Page Offset",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

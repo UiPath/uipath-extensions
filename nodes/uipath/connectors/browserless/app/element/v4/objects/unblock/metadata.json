@@ -1,0 +1,244 @@
+{
+  "name": "unblock",
+  "path": "/unblock",
+  "elementKey": "custom-community-browserless",
+  "displayName": "Unblock",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Load a page that blocks bots, and return its HTML, cookies or a screenshot.",
+        "method": "POST",
+        "path": "/unblock",
+        "scriptRef": "unblock"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "Page to open past bot checks.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "sampleValue": "https://example.com",
+      "custom": "no"
+    },
+    "includeContent": {
+      "name": "includeContent",
+      "type": "boolean",
+      "displayName": "Include content",
+      "description": "Return the page HTML. Turn on at least one of Include content, Include cookies or Include screenshot.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeCookies": {
+      "name": "includeCookies",
+      "type": "boolean",
+      "displayName": "Include cookies",
+      "description": "Return the cookies that the page set.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeScreenshot": {
+      "name": "includeScreenshot",
+      "type": "boolean",
+      "displayName": "Include screenshot",
+      "description": "Return a full-page JPEG screenshot as base64 text.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "proxy": {
+      "name": "proxy",
+      "type": "string",
+      "displayName": "Proxy",
+      "description": "Proxy type. Residential works best and costs 6 units per MB.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "residential"
+        },
+        {
+          "value": "datacenter"
+        }
+      ],
+      "custom": "no"
+    },
+    "proxyCountry": {
+      "name": "proxyCountry",
+      "type": "string",
+      "displayName": "Proxy country",
+      "description": "Two-letter country code for the proxy.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "us",
+      "custom": "no"
+    },
+    "waitForSelector": {
+      "name": "waitForSelector",
+      "type": "string",
+      "displayName": "Wait for selector",
+      "description": "CSS selector to wait for before the page is used. The call fails if it never appears, unless Best attempt is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForTimeout": {
+      "name": "waitForTimeout",
+      "type": "integer",
+      "displayName": "Wait (ms)",
+      "description": "Extra time to wait, in milliseconds, after the page loads.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitUntil": {
+      "name": "waitUntil",
+      "type": "string",
+      "displayName": "Wait until",
+      "description": "Navigation event that ends the page load.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "load"
+        },
+        {
+          "value": "domcontentloaded"
+        },
+        {
+          "value": "networkidle0"
+        },
+        {
+          "value": "networkidle2"
+        }
+      ],
+      "custom": "no"
+    },
+    "bestAttempt": {
+      "name": "bestAttempt",
+      "type": "boolean",
+      "displayName": "Best attempt",
+      "description": "Carry on when a wait or a navigation step fails, and use the page as it is.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "content": {
+      "name": "content",
+      "type": "string",
+      "displayName": "HTML content",
+      "description": "The page HTML. Null when Include content is off.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "cookies": {
+      "name": "cookies",
+      "type": "array",
+      "displayName": "Cookies",
+      "description": "Cookies that the page set.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "screenshot": {
+      "name": "screenshot",
+      "type": "string",
+      "displayName": "Screenshot",
+      "description": "Base64 full-page JPEG. Null when Include screenshot is off.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "solved": {
+      "name": "solved",
+      "type": "boolean",
+      "displayName": "Challenge solved",
+      "description": "Whether a detected anti-bot challenge was solved. False when none was present or it could not be solved.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

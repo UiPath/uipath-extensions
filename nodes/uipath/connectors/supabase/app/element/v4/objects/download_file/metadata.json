@@ -1,0 +1,92 @@
+{
+  "name": "download_file",
+  "path": "/storage/v1/object/{bucket}/{path}",
+  "elementKey": "custom-community-supabase",
+  "displayName": "Download File",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Downloads a file from a Storage bucket.",
+        "method": "GET",
+        "path": "/storage/v1/object/bucket/path",
+        "scriptRef": "downloadFile",
+        "parameters": [
+          {
+            "name": "bucket",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Bucket",
+            "description": "The Storage bucket.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBuckets",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "path",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "File Path",
+            "description": "The path of the file in the bucket, for example reports/2026/summary.pdf.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "The unique identifier of the Download File",
+      "sampleValue": "12345",
+      "primaryKey": true,
+      "custom": "no",
+      "method": {
+        "GET": {
+          "response": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "name": "GETBYID"
+        }
+      }
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "File",
+      "description": "The file content",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

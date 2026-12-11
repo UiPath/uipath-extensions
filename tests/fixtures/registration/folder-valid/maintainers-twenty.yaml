@@ -1,0 +1,50 @@
+id: acme/data-cleanup
+package: uipath-extensions.acme.data-cleanup
+security_contact: security@acme.example
+maintainers:
+  - login: user0
+    id: 1000
+  - login: user1
+    id: 1001
+  - login: user2
+    id: 1002
+  - login: user3
+    id: 1003
+  - login: user4
+    id: 1004
+  - login: user5
+    id: 1005
+  - login: user6
+    id: 1006
+  - login: user7
+    id: 1007
+  - login: user8
+    id: 1008
+  - login: user9
+    id: 1009
+  - login: user10
+    id: 1010
+  - login: user11
+    id: 1011
+  - login: user12
+    id: 1012
+  - login: user13
+    id: 1013
+  - login: user14
+    id: 1014
+  - login: user15
+    id: 1015
+  - login: user16
+    id: 1016
+  - login: user17
+    id: 1017
+  - login: user18
+    id: 1018
+  - login: user19
+    id: 1019
+deprecated: null
+approved:
+  - version: 0.1.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-02

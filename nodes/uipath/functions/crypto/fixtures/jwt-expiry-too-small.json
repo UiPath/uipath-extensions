@@ -1,0 +1,18 @@
+{
+  "operation": "crypto",
+  "input": {
+    "operation": "jwtDecode",
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOi05MDA3MTk5MjU0NzQwOTkxfQ.example"
+  },
+  "output": {
+    "result": "",
+    "valid": false,
+    "header": {
+      "alg": "HS256"
+    },
+    "payload": {
+      "exp": -9007199254740991
+    },
+    "expiresAt": ""
+  }
+}

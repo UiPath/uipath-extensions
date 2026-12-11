@@ -1,0 +1,101 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "7ea3f826-a106-4084-9700-eacb6b63b641",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "transcript": {
+                        "maxLength": 200000,
+                        "minLength": 1,
+                        "title": "Transcript",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "transcript"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "summary": {
+                        "title": "Summary",
+                        "type": "string"
+                    },
+                    "action_items": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Action Items",
+                        "type": "array"
+                    },
+                    "decisions": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Decisions",
+                        "type": "array"
+                    },
+                    "sentiment": {
+                        "enum": [
+                            "positive",
+                            "neutral",
+                            "negative",
+                            "mixed"
+                        ],
+                        "title": "Sentiment",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "summary",
+                    "action_items",
+                    "decisions",
+                    "sentiment"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "analyze",
+                        "name": "analyze",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "analyze",
+                        "label": null
+                    },
+                    {
+                        "source": "analyze",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

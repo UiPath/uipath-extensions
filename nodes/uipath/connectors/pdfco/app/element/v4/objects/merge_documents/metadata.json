@@ -1,0 +1,199 @@
+{
+  "name": "merge_documents",
+  "path": "/v1/pdf/merge2",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Merge Documents",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Merge PDFs, Office documents, images and ZIP archives into one PDF.",
+        "method": "POST",
+        "path": "/v1/pdf/merge2",
+        "scriptRef": "mergeDocuments"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "File URLs",
+      "description": "For a request: the URLs of the files to merge, comma-separated, in order (PDF, DOC, XLS, images, ZIP). In the response: the temporary URL of the merged PDF.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "async": {
+      "name": "async",
+      "type": "boolean",
+      "displayName": "Run Asynchronously",
+      "description": "Run as a background job and return a jobId at once. Use it for large files: a synchronous request fails after 30 seconds. Read the result with Check Job Status.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Output File Name",
+      "description": "Name of the output file, for example result.pdf.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "expiration": {
+      "name": "expiration",
+      "type": "integer",
+      "displayName": "Output Link Expiration",
+      "description": "Minutes the output link stays valid. Default 60.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID of the background job. Returned when Run Asynchronously is true; pass it to Check Job Status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

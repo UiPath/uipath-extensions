@@ -1,0 +1,152 @@
+{
+  "name": "audio",
+  "path": "/audio",
+  "elementKey": "custom-community-fireflies",
+  "displayName": "Audio",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Audio",
+        "method": "POST",
+        "path": "/audio",
+        "scriptRef": "uploadAudio"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "description": "Public https link to an mp3, mp4, wav, m4a or ogg file. Fireflies downloads it, so a preview link does not work.",
+      "displayName": "Media URL",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "description": "Title of the meeting. Fireflies names the transcript with it.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Title",
+      "custom": "no"
+    },
+    "webhook": {
+      "name": "webhook",
+      "type": "string",
+      "description": "https URL that Fireflies calls when the transcript is ready.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "displayName": "Webhook",
+      "custom": "no"
+    },
+    "customLanguage": {
+      "name": "customLanguage",
+      "type": "string",
+      "description": "Language code of the recording, for example es or de. Empty means automatic.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "displayName": "CustomLanguage",
+      "custom": "no"
+    },
+    "saveVideo": {
+      "name": "saveVideo",
+      "type": "boolean",
+      "description": "True keeps the video of an mp4 file.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "displayName": "SaveVideo",
+      "custom": "no"
+    },
+    "clientReferenceId": {
+      "name": "clientReferenceId",
+      "type": "string",
+      "description": "Your own ID. Fireflies repeats it in the webhook call.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "displayName": "ClientReferenceId",
+      "custom": "no"
+    },
+    "meetingDate": {
+      "name": "meetingDate",
+      "type": "string",
+      "description": "When the meeting took place, in ISO 8601. Use it for old recordings. It must not be in the future.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "displayName": "MeetingDate",
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "description": "True when Fireflies accepted the file.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Success",
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "description": "Message of Fireflies about the upload.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Message",
+      "custom": "no"
+    }
+  }
+}

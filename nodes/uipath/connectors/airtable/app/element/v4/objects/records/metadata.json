@@ -1,0 +1,724 @@
+{
+  "name": "records",
+  "path": "/{baseId}/{tableId}",
+  "elementKey": "custom-community-airtable",
+  "displayName": "Records",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Records",
+        "method": "GET",
+        "path": "/",
+        "scriptRef": "listRecords",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "filterByFormula",
+            "type": "query",
+            "description": "Airtable formula that keeps a record when it gives a true value, for example {Status}='Open' or AND({Score}>50,{Email}!=''). Use single quotes for text. Test it in a formula field first.",
+            "displayName": "Filter Formula",
+            "sortOrder": 3,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "view",
+            "type": "query",
+            "description": "Name or ID of a view. Only the records in that view are returned, in the order of the view.",
+            "displayName": "View",
+            "sortOrder": 4,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortField",
+            "type": "query",
+            "description": "Name of the field to sort by.",
+            "displayName": "Sort Field",
+            "sortOrder": 5,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortDirection",
+            "type": "query",
+            "description": "Sort direction. The default is ascending.",
+            "displayName": "Sort Direction",
+            "sortOrder": 6,
+            "enhancedEnum": [
+              {
+                "name": "Ascending",
+                "value": "asc"
+              },
+              {
+                "name": "Descending",
+                "value": "desc"
+              }
+            ],
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fields",
+            "type": "query",
+            "description": "Comma separated names of the fields to return, for example Name,Email. Leave empty to return every field.",
+            "displayName": "Fields to Return",
+            "sortOrder": 7,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "maxRecords",
+            "type": "query",
+            "description": "Stop after this many records in total, across all pages.",
+            "displayName": "Max Records",
+            "sortOrder": 8,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. The default is 100.",
+            "displayName": "Page Size",
+            "sortOrder": 9,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "returnFieldsByFieldId",
+            "type": "query",
+            "description": "Key the cells by field ID instead of field name. A field ID stays the same if the field is renamed.",
+            "displayName": "Key Fields by ID",
+            "sortOrder": 10,
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Record by ID",
+        "method": "GET",
+        "path": "/id",
+        "scriptRef": "getRecord",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "id",
+            "type": "query",
+            "required": true,
+            "description": "ID of the record to read. It starts with rec.",
+            "displayName": "Record ID",
+            "sortOrder": 3,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "returnFieldsByFieldId",
+            "type": "query",
+            "description": "Key the cells by field ID instead of field name. A field ID stays the same if the field is renamed.",
+            "displayName": "Key Fields by ID",
+            "sortOrder": 4,
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create Records",
+        "method": "POST",
+        "path": "/",
+        "scriptRef": "createRecords",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update Records",
+        "method": "PATCH",
+        "path": "/",
+        "scriptRef": "updateRecords",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete Records by ID",
+        "method": "DELETE",
+        "path": "/",
+        "scriptRef": "deleteRecords",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "recordIds",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Record IDs",
+            "description": "IDs of the records to delete, separated by commas, at most 10. Each one starts with rec.",
+            "sortOrder": 3,
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Record ID",
+      "description": "ID of the record. It starts with rec. In a create, update, upsert or delete response it is filled only when the call returns one record; for several records, read Records.",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "createdTime": {
+      "name": "createdTime",
+      "type": "string",
+      "displayName": "Created Time",
+      "description": "When the record was created, as an ISO 8601 timestamp. In a create, update, upsert or delete response it is filled only when the call returns one record; for several records, read Records.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "fields": {
+      "name": "fields",
+      "type": "object",
+      "displayName": "Fields",
+      "description": "Cell values, keyed by field name. In a response, Airtable leaves out empty cells. A choice field gives its text, a linked record field gives an array of record IDs, an attachment field gives an array of objects with url and filename. In a request, give the cells to write for one record.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "records": {
+      "name": "records",
+      "type": "array",
+      "displayName": "Records",
+      "description": "In a request, several records in one call, at most 10. Create: each item looks like {\"fields\":{\"Name\":\"Ada\"}}. Update: each item also has an id, like {\"id\":\"rec123\",\"fields\":{\"Status\":\"Done\"}}. In a response, the records that were created, updated or deleted.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        },
+        "DELETE": {
+          "response": true,
+          "responseCurated": true,
+          "name": "DELETE"
+        }
+      },
+      "custom": "no"
+    },
+    "recordId": {
+      "name": "recordId",
+      "type": "string",
+      "displayName": "Record ID to update",
+      "description": "ID of one record to update. Use it with Fields. To update several records, use Records.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "typecast": {
+      "name": "typecast",
+      "type": "boolean",
+      "displayName": "Typecast",
+      "description": "Let Airtable convert text to the type of the field, and create new choice options for single and multiple select fields. Off by default, so a wrong value fails instead of being changed.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "description": "True when Airtable deleted the record. It is filled only when the call deletes one record; for several records, read Records.",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "details": {
+      "name": "details",
+      "type": "object",
+      "displayName": "Details",
+      "description": "Only present when Airtable reports a partial result. message is partialSuccess (for example an attachment failed to upload) or cellsRedactedDueToLimitedPermissions (some cells are hidden from the token), and reasons lists why. Check it before you trust the records.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

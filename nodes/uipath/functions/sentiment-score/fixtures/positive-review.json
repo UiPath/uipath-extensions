@@ -1,0 +1,14 @@
+{
+  "operation": "score",
+  "input": {
+    "text": "I love this product, the support team was great!"
+  },
+  "output": {
+    "label": "positive",
+    "compound": 0.906,
+    "positive": 0.653,
+    "neutral": 0.347,
+    "negative": 0.0,
+    "sentences": []
+  }
+}

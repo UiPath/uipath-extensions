@@ -1,0 +1,236 @@
+[
+  {
+    "name": "GetProfileByProfileId",
+    "displayName": "Get TikTok Profile",
+    "description": "Get a TikTok user profile and its stats by handle",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "profile",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetProfileRegionByProfileRegionId",
+    "displayName": "Get TikTok Profile Region",
+    "description": "Get the country a TikTok profile is registered in",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "profileRegion",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetAudience",
+    "displayName": "List TikTok Audience Locations",
+    "description": "List the countries a TikTok user's audience is in",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "audience",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetCollectionVideos",
+    "displayName": "List TikTok Collection Videos",
+    "description": "List the videos in a public TikTok collection",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "collectionVideos",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetProfileVideos",
+    "displayName": "List TikTok Profile Videos",
+    "description": "List the videos on a TikTok user's profile",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "profileVideos",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetVideoByVideoId",
+    "displayName": "Get TikTok Video",
+    "description": "Get a TikTok video or photo post by URL",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "video",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetTranscriptByTranscriptId",
+    "displayName": "Get TikTok Video Transcript",
+    "description": "Get the transcript of a TikTok video",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "transcript",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetUserLiveByUserLiveId",
+    "displayName": "Get TikTok User Live Status",
+    "description": "Check whether a TikTok user is live, with their live room details",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "userLive",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetLiveRoomByLiveRoomId",
+    "displayName": "Get TikTok Live Room",
+    "description": "Get the viewer count, likes and status of a TikTok live room",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "liveRoom",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetComments",
+    "displayName": "List TikTok Video Comments",
+    "description": "List the comments on a TikTok video",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "comments",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetCommentReplies",
+    "displayName": "List TikTok Comment Replies",
+    "description": "List the replies to a comment on a TikTok video",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "commentReplies",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetFollowing",
+    "displayName": "List TikTok Following",
+    "description": "List the accounts a TikTok user follows",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "following",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetFollowers",
+    "displayName": "List TikTok Followers",
+    "description": "List a TikTok user's followers. Pass a handle or a user ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "followers",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSearchUsers",
+    "displayName": "Search TikTok Users",
+    "description": "Search TikTok users by keyword",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searchUsers",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSearchSuggestions",
+    "displayName": "List TikTok Search Suggestions",
+    "description": "List the search suggestions TikTok shows for a query",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searchSuggestions",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSearchHashtag",
+    "displayName": "Search TikTok by Hashtag",
+    "description": "Search TikTok videos by hashtag",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searchHashtag",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSearchKeyword",
+    "displayName": "Search TikTok by Keyword",
+    "description": "Search TikTok videos by keyword",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searchKeyword",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSearchTop",
+    "displayName": "Search TikTok Top Results",
+    "description": "Get the Top tab of TikTok search results for a keyword",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "searchTop",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSongBySongId",
+    "displayName": "Get TikTok Song",
+    "description": "Get the details of a TikTok song (sound) by clip ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "song",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetSongVideos",
+    "displayName": "List TikTok Videos Using Song",
+    "description": "List the TikTok videos that use a song",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "songVideos",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetTrendingFeed",
+    "displayName": "List TikTok Trending Feed",
+    "description": "List the videos trending on TikTok in a region",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "trendingFeed",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetShopSearch",
+    "displayName": "Search TikTok Shop Products",
+    "description": "Search TikTok Shop products by keyword",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "shopSearch",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetShopProducts",
+    "displayName": "List TikTok Shop Products",
+    "description": "List the products in a TikTok Shop store",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "shopProducts",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetProductByProductId",
+    "displayName": "Get TikTok Shop Product",
+    "description": "Get the details of a TikTok Shop product by URL",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "product",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetProductReviews",
+    "displayName": "List TikTok Shop Product Reviews",
+    "description": "List the reviews of a TikTok Shop product. Pass a product URL or ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "productReviews",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetShowcase",
+    "displayName": "List TikTok User Showcase Products",
+    "description": "List the products in a TikTok user's showcase",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "showcase",
+    "methodName": "GET"
+  }
+]

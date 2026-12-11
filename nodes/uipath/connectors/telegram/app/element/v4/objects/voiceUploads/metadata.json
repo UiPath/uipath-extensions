@@ -1,0 +1,278 @@
+{
+  "name": "voiceUploads",
+  "path": "/voiceUploads",
+  "elementKey": "custom-community-telegram",
+  "displayName": "Voice uploads",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Voice upload",
+        "method": "POST",
+        "path": "/voiceUploads",
+        "scriptRef": "uploadVoice",
+        "parameters": [
+          {
+            "dataType": "file",
+            "source": "request",
+            "name": "voice",
+            "type": "multipart",
+            "required": true,
+            "description": "Audio file to send as a voice note, up to 50 MB. Telegram plays OGG with OPUS, MP3 and M4A files as voice notes.",
+            "displayName": "Voice file",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "chat_id",
+            "type": "query",
+            "required": true,
+            "description": "Numeric ID of the chat, or @channelusername for a public channel.",
+            "displayName": "Chat ID",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "caption",
+            "type": "query",
+            "description": "Caption under the file, up to 1024 characters.",
+            "displayName": "Caption",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "parse_mode",
+            "type": "query",
+            "description": "How Telegram reads formatting in the caption. Leave empty for plain text.",
+            "displayName": "Parse mode",
+            "enum": [
+              {
+                "value": "HTML"
+              },
+              {
+                "value": "MarkdownV2"
+              }
+            ],
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "disable_notification",
+            "type": "query",
+            "description": "True to send without a notification sound.",
+            "displayName": "Send silently",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "protect_content",
+            "type": "query",
+            "description": "True to stop recipients from forwarding or saving the message.",
+            "displayName": "Protect content",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "message_thread_id",
+            "type": "query",
+            "description": "ID of the forum topic to post in, for groups that have topics.",
+            "displayName": "Topic ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "reply_to_message_id",
+            "type": "query",
+            "description": "ID of a message in the same chat to reply to. The message must exist, or Telegram refuses the request and nothing is sent.",
+            "displayName": "Reply to message ID",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "message_id": {
+      "name": "message_id",
+      "type": "integer",
+      "displayName": "Message ID",
+      "description": "ID of the sent message in its chat.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "chat_id": {
+      "name": "chat_id",
+      "type": "string",
+      "displayName": "Chat ID",
+      "description": "ID of the chat the message went to.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "integer",
+      "displayName": "Sent at",
+      "description": "Unix time in seconds when Telegram sent the message.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Text of the sent message. Empty for files.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "caption": {
+      "name": "caption",
+      "type": "string",
+      "displayName": "Caption",
+      "description": "Caption of the sent file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_id": {
+      "name": "file_id",
+      "type": "string",
+      "displayName": "File ID",
+      "description": "Telegram file ID. Send it again to the same bot without uploading the file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_unique_id": {
+      "name": "file_unique_id",
+      "type": "string",
+      "displayName": "File unique ID",
+      "description": "Stable ID of the file. It is the same for every bot.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_name": {
+      "name": "file_name",
+      "type": "string",
+      "displayName": "File name",
+      "description": "Name of the file, for documents.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "mime_type": {
+      "name": "mime_type",
+      "type": "string",
+      "displayName": "MIME type",
+      "description": "MIME type that Telegram stored for the file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_size": {
+      "name": "file_size",
+      "type": "integer",
+      "displayName": "File size",
+      "description": "Size of the file in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Voice duration",
+      "description": "Length of the sent voice note in seconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "operation": "docxToMarkdown",
+  "input": {
+    "contentBase64": ""
+  },
+  "error": "contentBase64 is empty."
+}

@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "encode",
+    "text": "a b&c=d/é",
+    "format": "url"
+  },
+  "output": {
+    "operation": "encode",
+    "text": "a%20b%26c%3Dd%2F%C3%A9",
+    "changed": true
+  }
+}

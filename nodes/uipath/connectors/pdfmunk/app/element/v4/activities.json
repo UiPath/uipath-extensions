@@ -1,0 +1,83 @@
+[
+  {
+    "name": "CreateGenerateImage",
+    "displayName": "Generate Image",
+    "description": "Render a web page or HTML into a PNG image.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "generateImage",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateGeneratePdf",
+    "displayName": "Generate PDF",
+    "description": "Render a web page or HTML into a PDF.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "generatePdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateMergePdf",
+    "displayName": "Merge PDFs",
+    "description": "Merge 2 to 15 PDFs into one.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "mergePdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateSplitPdf",
+    "displayName": "Split PDF",
+    "description": "Split a PDF into several files or extract pages from it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "splitPdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateCompressPdf",
+    "displayName": "Compress PDF",
+    "description": "Reduce the file size of a PDF.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "compressPdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateLockPdf",
+    "displayName": "Lock PDF",
+    "description": "Protect a PDF with a password.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "lockPdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateUnlockPdf",
+    "displayName": "Unlock PDF",
+    "description": "Remove the password from a PDF.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "unlockPdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateParsePdf",
+    "displayName": "Parse PDF",
+    "description": "Extract text, layout blocks and images from a PDF as JSON.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "parsePdf",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateWatermark",
+    "displayName": "Add Watermark",
+    "description": "Add a diagonal text watermark to a PDF or image.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "watermark",
+    "methodName": "POST"
+  }
+]

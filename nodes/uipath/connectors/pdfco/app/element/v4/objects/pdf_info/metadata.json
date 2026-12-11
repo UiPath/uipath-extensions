@@ -1,0 +1,321 @@
+{
+  "name": "pdf_info",
+  "path": "/v1/pdf/info",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Get PDF Info",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Read the page count, properties and security permissions of a PDF.",
+        "method": "POST",
+        "path": "/v1/pdf/info",
+        "scriptRef": "getPdfInfo"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "File URL",
+      "description": "URL of the PDF to inspect.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "password": {
+      "name": "password",
+      "type": "string",
+      "displayName": "PDF Password",
+      "description": "Password of the PDF, if it is protected.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "async": {
+      "name": "async",
+      "type": "boolean",
+      "displayName": "Run Asynchronously",
+      "description": "Run as a background job and return a jobId at once. Use it for large files: a synchronous request fails after 30 seconds. Read the result with Check Job Status.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info": {
+      "name": "info",
+      "type": "object",
+      "displayName": "Info",
+      "description": "Properties and security permissions of the PDF.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.PageCount": {
+      "name": "info.PageCount",
+      "type": "integer",
+      "displayName": "Page Count",
+      "description": "Number of pages.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Title": {
+      "name": "info.Title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Document title.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Author": {
+      "name": "info.Author",
+      "type": "string",
+      "displayName": "Author",
+      "description": "Document author.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Subject": {
+      "name": "info.Subject",
+      "type": "string",
+      "displayName": "Subject",
+      "description": "Document subject.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Keywords": {
+      "name": "info.Keywords",
+      "type": "string",
+      "displayName": "Keywords",
+      "description": "Document keywords.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Creator": {
+      "name": "info.Creator",
+      "type": "string",
+      "displayName": "Creator",
+      "description": "Application that created the document.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Producer": {
+      "name": "info.Producer",
+      "type": "string",
+      "displayName": "Producer",
+      "description": "Application that produced the PDF.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.CreationDate": {
+      "name": "info.CreationDate",
+      "type": "string",
+      "displayName": "Creation Date",
+      "description": "When the document was created.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.ModificationDate": {
+      "name": "info.ModificationDate",
+      "type": "string",
+      "displayName": "Modification Date",
+      "description": "When the document was last modified.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "info.Encrypted": {
+      "name": "info.Encrypted",
+      "type": "boolean",
+      "displayName": "Encrypted",
+      "description": "True when the PDF is encrypted.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID of the background job. Returned when Run Asynchronously is true; pass it to Check Job Status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

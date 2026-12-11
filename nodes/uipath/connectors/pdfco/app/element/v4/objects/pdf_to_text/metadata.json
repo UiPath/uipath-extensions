@@ -1,0 +1,292 @@
+{
+  "name": "pdf_to_text",
+  "path": "/v1/pdf/convert/to/text-simple",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Convert PDF to Text",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Extract the plain text of a text-based PDF, without OCR.",
+        "method": "POST",
+        "path": "/v1/pdf/convert/to/text-simple",
+        "scriptRef": "convertPdfToText"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "File URL",
+      "description": "URL of the PDF to read. For a request it is the source file; in the response it is the output file.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "pages": {
+      "name": "pages",
+      "type": "string",
+      "displayName": "Pages",
+      "description": "Pages or page ranges to use, comma-separated, for example 0,2,5-10. The first page is 0. Leave empty for all pages.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "inline": {
+      "name": "inline",
+      "type": "boolean",
+      "displayName": "Return Text Inline",
+      "description": "Return the text in Text (default). Set to false to get a link to a text file instead.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "defaultValue": true,
+      "custom": "no"
+    },
+    "async": {
+      "name": "async",
+      "type": "boolean",
+      "displayName": "Run Asynchronously",
+      "description": "Run as a background job and return a jobId at once. Use it for large files: a synchronous request fails after 30 seconds. Read the result with Check Job Status.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Output File Name",
+      "description": "Name of the output file, for example result.txt.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "password": {
+      "name": "password",
+      "type": "string",
+      "displayName": "PDF Password",
+      "description": "Password of the PDF, if it is protected.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "lineending": {
+      "name": "lineending",
+      "type": "string",
+      "displayName": "Line Ending",
+      "description": "Line ending used in the text.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "CRLF"
+        },
+        {
+          "value": "LF"
+        }
+      ],
+      "custom": "no"
+    },
+    "expiration": {
+      "name": "expiration",
+      "type": "integer",
+      "displayName": "Output Link Expiration",
+      "description": "Minutes the output link stays valid. Default 60.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "body": {
+      "name": "body",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Extracted text, when Return Text Inline is true.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pageCount": {
+      "name": "pageCount",
+      "type": "integer",
+      "displayName": "Page Count",
+      "description": "Number of pages processed.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID of the background job. Returned when Run Asynchronously is true; pass it to Check Job Status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

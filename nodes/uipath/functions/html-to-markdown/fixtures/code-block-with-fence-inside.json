@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<pre><code>```\nx\n```</code></pre>"
+  },
+  "output": {
+    "markdown": "````\n```\nx\n```\n````"
+  }
+}

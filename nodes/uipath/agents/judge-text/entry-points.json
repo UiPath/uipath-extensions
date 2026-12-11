@@ -1,0 +1,214 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "6d3ad55e-179d-468f-9242-04dd78f7575b",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "description": "The text to judge.",
+                        "maxLength": 100000,
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "rubric": {
+                        "description": "The criteria to score.",
+                        "items": {
+                            "description": "One thing to score the text on.",
+                            "properties": {
+                                "name": {
+                                    "description": "Short unique name, such as accuracy.",
+                                    "maxLength": 100,
+                                    "minLength": 1,
+                                    "title": "Name",
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "description": "What a high score means for this criterion.",
+                                    "maxLength": 1000,
+                                    "minLength": 1,
+                                    "title": "Description",
+                                    "type": "string"
+                                },
+                                "scale": {
+                                    "description": "Score range of one criterion, 1 to 5 when left out.",
+                                    "properties": {
+                                        "min": {
+                                            "default": 1.0,
+                                            "description": "Lowest score.",
+                                            "title": "Min",
+                                            "type": "number"
+                                        },
+                                        "max": {
+                                            "default": 5.0,
+                                            "description": "Highest score.",
+                                            "title": "Max",
+                                            "type": "number"
+                                        }
+                                    },
+                                    "title": "Scale",
+                                    "type": "object"
+                                },
+                                "weight": {
+                                    "default": 1.0,
+                                    "description": "Share of the overall score, 1 by default.",
+                                    "exclusiveMinimum": 0,
+                                    "title": "Weight",
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "description"
+                            ],
+                            "title": "Criterion",
+                            "type": "object"
+                        },
+                        "maxItems": 20,
+                        "minItems": 1,
+                        "title": "Rubric",
+                        "type": "array"
+                    },
+                    "threshold": {
+                        "description": "Overall score from 0 to 1 that counts as a pass. The verdict is fail below it.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "title": "Threshold",
+                        "type": "number"
+                    },
+                    "samples": {
+                        "default": 1,
+                        "description": "Judgements to average, 1 to 3. More than 1 measures agreement.",
+                        "maximum": 3,
+                        "minimum": 1,
+                        "title": "Samples",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "text",
+                    "rubric",
+                    "threshold"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "criteria": {
+                        "description": "One result per rubric criterion, in rubric order.",
+                        "items": {
+                            "properties": {
+                                "name": {
+                                    "description": "The criterion name, as in the rubric.",
+                                    "title": "Name",
+                                    "type": "string"
+                                },
+                                "score": {
+                                    "description": "Score on the criterion's own scale.",
+                                    "title": "Score",
+                                    "type": "number"
+                                },
+                                "normalized_score": {
+                                    "description": "Score rescaled to 0 (scale min) through 1 (scale max).",
+                                    "title": "Normalized Score",
+                                    "type": "number"
+                                },
+                                "rationale": {
+                                    "description": "One or two sentences on why, 500 characters at most.",
+                                    "title": "Rationale",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "score",
+                                "normalized_score",
+                                "rationale"
+                            ],
+                            "title": "CriterionResult",
+                            "type": "object"
+                        },
+                        "title": "Criteria",
+                        "type": "array"
+                    },
+                    "overall_score": {
+                        "description": "Weighted mean of the normalized scores, 0 to 1.",
+                        "title": "Overall Score",
+                        "type": "number"
+                    },
+                    "confidence": {
+                        "description": "0 to 1. See confidence_basis for how it was measured.",
+                        "title": "Confidence",
+                        "type": "number"
+                    },
+                    "confidence_basis": {
+                        "description": "self_reported for one sample, agreement between the samples for more.",
+                        "enum": [
+                            "self_reported",
+                            "agreement"
+                        ],
+                        "title": "Confidence Basis",
+                        "type": "string"
+                    },
+                    "verdict": {
+                        "description": "pass when the overall score reaches the threshold, fail otherwise. The scores come from a model, so treat the verdict as a filter, not as the only control.",
+                        "enum": [
+                            "pass",
+                            "fail"
+                        ],
+                        "title": "Verdict",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "criteria",
+                    "overall_score",
+                    "confidence",
+                    "confidence_basis",
+                    "verdict"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "judge",
+                        "name": "judge",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "judge",
+                        "label": null
+                    },
+                    {
+                        "source": "judge",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Analyze Transcript",
+    "description": "Turns a call or meeting transcript into a summary, action items, decisions and the overall sentiment.",
+    "icon": "assets/analyze-transcript.png"
+  },
+  "tags": [],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Returns the summary, the action items as \"Owner: task\", the decisions and the sentiment."
+    }
+  ]
+}

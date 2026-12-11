@@ -1,0 +1,5 @@
+{
+  "operation": "docxToMarkdown",
+  "input": {},
+  "error": "contentBase64 must be a string with the Base64 content of a .docx file."
+}

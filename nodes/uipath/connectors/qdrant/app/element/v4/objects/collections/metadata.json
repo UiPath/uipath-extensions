@@ -1,0 +1,461 @@
+{
+  "name": "collections",
+  "path": "/collections",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Collections",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Collections",
+        "method": "GET",
+        "path": "/collections",
+        "scriptRef": "listCollections"
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Collection by ID",
+        "method": "GET",
+        "path": "/collections",
+        "scriptRef": "getCollection",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to use. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Collection",
+        "method": "POST",
+        "path": "/collections",
+        "scriptRef": "createCollection"
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Collection by ID",
+        "method": "DELETE",
+        "path": "/collections",
+        "scriptRef": "deleteCollection",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to use. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "name"
+    ]
+  },
+  "fields": {
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Name of the collection.",
+      "displayName": "Name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "vectorSize": {
+      "name": "vectorSize",
+      "type": "integer",
+      "description": "Length of every vector in the collection. It must match your embedding model, for example 1536 for text-embedding-3-small.",
+      "displayName": "Vector Size",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "distance": {
+      "name": "distance",
+      "type": "string",
+      "description": "How Qdrant scores the closeness of two vectors. Cosine is the usual choice for text embeddings.",
+      "displayName": "Distance",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "defaultValue": "Cosine",
+      "enhancedEnum": [
+        {
+          "name": "Cosine",
+          "value": "Cosine"
+        },
+        {
+          "name": "Euclid",
+          "value": "Euclid"
+        },
+        {
+          "name": "Dot",
+          "value": "Dot"
+        },
+        {
+          "name": "Manhattan",
+          "value": "Manhattan"
+        }
+      ],
+      "custom": "no"
+    },
+    "onDiskPayload": {
+      "name": "onDiskPayload",
+      "type": "boolean",
+      "description": "Store the point payloads on disk instead of in memory. Saves memory for large payloads and is slower to read.",
+      "displayName": "Payload On Disk",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "created": {
+      "name": "created",
+      "type": "boolean",
+      "description": "True when Qdrant created the collection.",
+      "displayName": "Created",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "description": "True when Qdrant deleted the collection.",
+      "displayName": "Deleted",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "Health of the collection: green, yellow, grey or red.",
+      "displayName": "Status",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "optimizerStatus": {
+      "name": "optimizerStatus",
+      "type": "string",
+      "description": "ok, or the error the optimizer reported.",
+      "displayName": "Optimizer Status",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "pointsCount": {
+      "name": "pointsCount",
+      "type": "integer",
+      "description": "Number of points stored in the collection.",
+      "displayName": "Points Count",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "indexedVectorsCount": {
+      "name": "indexedVectorsCount",
+      "type": "integer",
+      "description": "Number of vectors that are already indexed for search.",
+      "displayName": "Indexed Vectors Count",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "segmentsCount": {
+      "name": "segmentsCount",
+      "type": "integer",
+      "description": "Number of storage segments of the collection.",
+      "displayName": "Segments Count",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "config": {
+      "name": "config",
+      "type": "object",
+      "description": "The collection settings as Qdrant returns them: vector parameters, HNSW and optimizer settings.",
+      "displayName": "Config",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

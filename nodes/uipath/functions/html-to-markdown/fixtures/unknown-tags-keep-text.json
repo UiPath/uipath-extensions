@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<custom-el>x</custom-el><font color=\"red\">y</font>"
+  },
+  "output": {
+    "markdown": "xy"
+  }
+}

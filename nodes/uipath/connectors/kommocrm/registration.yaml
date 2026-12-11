@@ -1,0 +1,19 @@
+id: uipath/kommocrm
+package: uipath-extensions.uipath.kommocrm
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-04
+  - version: 2.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
+  - version: 2.1.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
+maintainers:
+  - login: mukundbayyaram
+    id: 19514673

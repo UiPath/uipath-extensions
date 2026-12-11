@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<pre>a<br>b</pre>"
+  },
+  "output": {
+    "markdown": "```\na\nb\n```"
+  }
+}

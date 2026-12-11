@@ -1,0 +1,10 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<h1>Title</h1><h2>Sub</h2><h3>Third</h3>",
+    "headingStyle": "setext"
+  },
+  "output": {
+    "markdown": "Title\n=====\n\nSub\n---\n\n### Third"
+  }
+}

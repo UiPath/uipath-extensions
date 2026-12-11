@@ -1,0 +1,14 @@
+[project]
+name = "uipath-extensions.uipath.sentiment-score"
+version = "1.0.1"
+description = "Scores how positive or negative English text is, offline and without a model."
+authors = [{ name = "UiPath" }]
+dependencies = [
+    "pydantic>=2.14.4",
+    "uipath>=2.15.15, <2.16.0",
+    "vadersentiment>=3.3.2",
+]
+requires-python = ">=3.11"
+
+[tool.uipath-extensions]
+kind = "function"

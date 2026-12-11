@@ -1,0 +1,111 @@
+{
+  "name": "webhooks",
+  "path": "/webhooks",
+  "elementKey": "custom-community-telegram",
+  "displayName": "Webhooks",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Webhooks",
+        "method": "GET",
+        "path": "/webhooks",
+        "scriptRef": "getWebhookInfo"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "webhook_set"
+    ]
+  },
+  "fields": {
+    "webhook_set": {
+      "name": "webhook_set",
+      "type": "boolean",
+      "displayName": "Webhook set",
+      "description": "True when a webhook is set. While it is set, Get Updates fails with a conflict.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "pending_update_count": {
+      "name": "pending_update_count",
+      "type": "integer",
+      "displayName": "Pending updates",
+      "description": "Number of updates waiting for delivery.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "last_error_date": {
+      "name": "last_error_date",
+      "type": "integer",
+      "displayName": "Last error at",
+      "description": "Unix time of the last delivery error.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "last_error_message": {
+      "name": "last_error_message",
+      "type": "string",
+      "displayName": "Last error",
+      "description": "Text of the last delivery error.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "max_connections": {
+      "name": "max_connections",
+      "type": "integer",
+      "displayName": "Max connections",
+      "description": "Maximum simultaneous webhook connections.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "allowed_updates": {
+      "name": "allowed_updates",
+      "type": "string",
+      "displayName": "Allowed updates",
+      "description": "Comma list of update types the webhook receives.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

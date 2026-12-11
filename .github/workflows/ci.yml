@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install actionlint
+        env:
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 --retry-delay 2 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "$ACTIONLINT_SHA256  actionlint_1.7.12_linux_amd64.tar.gz" | sha256sum -c -
+          mkdir bin
+          tar -xzf actionlint_1.7.12_linux_amd64.tar.gz -C bin actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: actionlint
+      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        with:
+          version: v1.31.1
+          advanced-security: false
+          online-audits: false
+          min-severity: medium
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the root lockfile before any install from it
+        run: node --experimental-strip-types scripts/check-root-lockfile.ts
+      - name: Install commitlint
+        run: npm ci --prefix scripts/commit-tooling --ignore-scripts --no-audit --no-fund
+      - name: Fetch the pull request commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/fetch-history.ts --doc-markers
+      - name: Lint commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          : "${BASE_SHA:?the base sha is empty}" "${HEAD_SHA:?the head sha is empty}"
+          scripts/commit-tooling/node_modules/.bin/commitlint --config commitlint.config.mjs --cwd "$GITHUB_WORKSPACE" --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+      - name: Lint pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$PR_TITLE" | scripts/commit-tooling/node_modules/.bin/commitlint --config commitlint.config.mjs --cwd "$GITHUB_WORKSPACE"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.4"
+          enable-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Link the installed gate library
+        run: mkdir -p "$RUNNER_TEMP/library/packages" && ln -s "$GITHUB_WORKSPACE/node_modules/@uipath/uipath-extensions-gates" "$RUNNER_TEMP/library/packages/gates"
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest.json"
+        env:
+          GATE_LIBRARY_DIR: ${{ runner.temp }}/library
+      - run: node --experimental-strip-types scripts/check-skips.ts "$RUNNER_TEMP/vitest.json" scripts/skips.allowlist.txt
+      - run: npm run docs:check
+        env:
+          GATE_LIBRARY_DIR: ${{ runner.temp }}/library
+
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Check the root lockfile before any install from it
+        run: node --experimental-strip-types scripts/check-root-lockfile.ts
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Fetch the commits for the node diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/fetch-history.ts
+      - name: Select the node folder
+        id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node --experimental-strip-types scripts/pack-node.ts plan
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.4"
+          enable-cache: false
+      - name: Install the packing tools and the node dependencies
+        run: node --experimental-strip-types scripts/pack-node.ts install
+      - name: Pack the node
+        id: pack
+        run: node --experimental-strip-types scripts/pack-node.ts pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.pack.outputs.packed == 'true'
+        with:
+          name: node-pack
+          path: ${{ runner.temp }}/node-pack
+          if-no-files-found: error
+          retention-days: 7
+
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check the root lockfile before any install from it
+        run: node --experimental-strip-types scripts/check-root-lockfile.ts
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Fetch the commits for the node diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/fetch-history.ts
+      - name: Select the node folder
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node --experimental-strip-types scripts/pack-node.ts plan
+      - name: Run the node tests
+        run: node --experimental-strip-types scripts/pack-node.ts test
+
+  starter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check the root lockfile before any install from it
+        run: node --experimental-strip-types scripts/check-root-lockfile.ts
+      - run: npm ci --ignore-scripts
+        working-directory: starter
+      - run: npm run lint
+        working-directory: starter
+      - run: npm run typecheck
+        working-directory: starter
+      - run: npm test
+        working-directory: starter

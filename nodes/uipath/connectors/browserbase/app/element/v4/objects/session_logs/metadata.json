@@ -1,0 +1,151 @@
+{
+  "name": "session_logs",
+  "path": "/v1/sessions/logs",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Session Logs",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Session Logs",
+        "method": "GET",
+        "path": "/v1/sessions/logs",
+        "scriptRef": "getSessionLogs",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "id",
+            "type": "query",
+            "required": true,
+            "description": "ID of the session whose logs to read.",
+            "displayName": "Session ID",
+            "sortOrder": 1
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "sessionId"
+    ]
+  },
+  "fields": {
+    "method": {
+      "name": "method",
+      "type": "string",
+      "displayName": "Method",
+      "description": "Name of the browser protocol call.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "pageId": {
+      "name": "pageId",
+      "type": "integer",
+      "displayName": "Page ID",
+      "description": "ID of the page the call belongs to.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "sessionId": {
+      "name": "sessionId",
+      "type": "string",
+      "displayName": "Session ID",
+      "description": "ID of the session.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no",
+      "primaryKey": true
+    },
+    "timestamp": {
+      "name": "timestamp",
+      "type": "integer",
+      "displayName": "Timestamp",
+      "description": "Milliseconds since the UNIX epoch.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "frameId": {
+      "name": "frameId",
+      "type": "string",
+      "displayName": "Frame ID",
+      "description": "ID of the frame.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "loaderId": {
+      "name": "loaderId",
+      "type": "string",
+      "displayName": "Loader ID",
+      "description": "ID of the loader.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "request": {
+      "name": "request",
+      "type": "object",
+      "displayName": "Request",
+      "description": "The request side of the call.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "response": {
+      "name": "response",
+      "type": "object",
+      "displayName": "Response",
+      "description": "The response side of the call.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

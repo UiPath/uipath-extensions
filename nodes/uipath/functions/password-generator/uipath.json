@@ -1,0 +1,20 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      ".env.example",
+      ".DS_Store",
+      "FRICTION.md"
+    ],
+    "directoriesExcluded": [
+      "tests",
+      "evidence"
+    ]
+  },
+  "functions": {
+    "passwordGenerator": "functions/passwordGenerator.ts:default"
+  }
+}

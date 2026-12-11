@@ -1,0 +1,10 @@
+# PyPI packages whose release has no usable license metadata (no license_expression,
+# no SPDX license field, and no single OSI classifier), mapped to the SPDX id of the
+# license in their source repository. Applies to every version of the package.
+uipath: MIT # github.com/UiPath/uipath-python
+uipath-core: MIT # github.com/UiPath/uipath-python
+uipath-platform: MIT # github.com/UiPath/uipath-python
+uipath-runtime: MIT # github.com/UiPath/uipath-runtime-python
+uipath-ipc: MIT # github.com/UiPath/coreipc
+sqlparse: BSD-3-Clause # github.com/andialbrecht/sqlparse; PyPI has only the generic BSD classifier
+vadersentiment: MIT # github.com/cjhutto/vaderSentiment; PyPI says "MIT License"

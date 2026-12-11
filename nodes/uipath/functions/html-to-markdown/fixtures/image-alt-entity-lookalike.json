@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<img src=\"/x\" alt=\"&amp;copy; a\">"
+  },
+  "output": {
+    "markdown": "![\\&copy; a](/x)"
+  }
+}

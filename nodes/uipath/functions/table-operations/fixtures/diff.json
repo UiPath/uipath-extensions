@@ -1,0 +1,154 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "diff",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "otherRows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5400",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cyrus",
+        "dept": "ops",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 6,
+        "name": "Fay",
+        "dept": "hr",
+        "salary": 5000,
+        "joined": "2024-02-01"
+      }
+    ],
+    "keys": [
+      "id"
+    ]
+  },
+  "output": {
+    "operation": "diff",
+    "count": 4,
+    "inputCount": 5,
+    "added": [
+      {
+        "id": 6,
+        "name": "Fay",
+        "dept": "hr",
+        "salary": 5000,
+        "joined": "2024-02-01"
+      }
+    ],
+    "removed": [
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "changed": [
+      {
+        "key": {
+          "id": 1
+        },
+        "changedColumns": [
+          "salary"
+        ],
+        "before": {
+          "id": 1,
+          "name": "Bea",
+          "dept": "ops",
+          "salary": "5200",
+          "joined": "2021-03-01"
+        },
+        "after": {
+          "id": 1,
+          "name": "Bea",
+          "dept": "ops",
+          "salary": "5400",
+          "joined": "2021-03-01"
+        }
+      },
+      {
+        "key": {
+          "id": 3
+        },
+        "changedColumns": [
+          "name",
+          "dept"
+        ],
+        "before": {
+          "id": 3,
+          "name": "Cy",
+          "dept": "dev",
+          "salary": null,
+          "joined": "2023-01-09"
+        },
+        "after": {
+          "id": 3,
+          "name": "Cyrus",
+          "dept": "ops",
+          "salary": null,
+          "joined": "2023-01-09"
+        }
+      }
+    ],
+    "unchangedCount": 2
+  }
+}

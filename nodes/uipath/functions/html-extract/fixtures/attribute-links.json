@@ -1,0 +1,15 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<a href=\"/docs?a=1&amp;b=2\">Docs</a><a name=\"top\">Top</a><a href=\"https://example.com\">Ex</a>",
+    "selector": "a",
+    "returnValue": "attribute",
+    "attribute": "href"
+  },
+  "output": {
+    "value": "/docs?a=1&b=2",
+    "values": ["/docs?a=1&b=2", "https://example.com"],
+    "count": 3,
+    "rows": []
+  }
+}

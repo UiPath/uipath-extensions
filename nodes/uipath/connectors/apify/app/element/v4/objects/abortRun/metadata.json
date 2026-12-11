@@ -1,0 +1,355 @@
+{
+  "name": "abortRun",
+  "path": "/v2/actor-runs/{runId}/abort",
+  "elementKey": "custom-community-apify",
+  "displayName": "Abort Run",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Stop a run that is still going. A run that already ended cannot be aborted.",
+        "method": "POST",
+        "path": "/v2/actor-runs/abort",
+        "scriptRef": "abortRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Run ID",
+            "description": "ID of the Actor run, for example the Run ID output of Run Actor.",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "gracefully",
+            "type": "query",
+            "description": "Let the Actor save its state before it stops. Default off, which stops it at once.",
+            "displayName": "Gracefully"
+          }
+        ],
+        "responseDisplayName": "AbortRunResponse"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Run ID",
+      "description": "ID of the Actor run. Pass it to Get Run or Abort Run.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "actorId": {
+      "name": "actorId",
+      "type": "string",
+      "displayName": "Actor ID",
+      "description": "ID of the Actor that ran.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "taskId": {
+      "name": "taskId",
+      "type": "string",
+      "displayName": "Task ID",
+      "description": "ID of the saved task that started the run. Empty when the run did not come from a task.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "READY, RUNNING, SUCCEEDED, FAILED, TIMING-OUT, TIMED-OUT, ABORTING or ABORTED.",
+      "enum": [
+        {
+          "value": "READY"
+        },
+        {
+          "value": "RUNNING"
+        },
+        {
+          "value": "SUCCEEDED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "TIMING-OUT"
+        },
+        {
+          "value": "TIMED-OUT"
+        },
+        {
+          "value": "ABORTING"
+        },
+        {
+          "value": "ABORTED"
+        }
+      ],
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isFinished": {
+      "name": "isFinished",
+      "type": "boolean",
+      "displayName": "Is Finished",
+      "description": "True when the run reached a final status: SUCCEEDED, FAILED, TIMED-OUT or ABORTED. Use it as the exit test of a polling loop.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "statusMessage": {
+      "name": "statusMessage",
+      "type": "string",
+      "displayName": "Status Message",
+      "description": "Detail about the status, as the Actor reports it.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "startedAt": {
+      "name": "startedAt",
+      "type": "string",
+      "displayName": "Started At",
+      "description": "When the run started.",
+      "format": "date-time",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "finishedAt": {
+      "name": "finishedAt",
+      "type": "string",
+      "displayName": "Finished At",
+      "description": "When the run finished. Empty while the run is still going.",
+      "format": "date-time",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "buildId": {
+      "name": "buildId",
+      "type": "string",
+      "displayName": "Build ID",
+      "description": "ID of the Actor build that the run used.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "buildNumber": {
+      "name": "buildNumber",
+      "type": "string",
+      "displayName": "Build Number",
+      "description": "Number of the Actor build that the run used.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "exitCode": {
+      "name": "exitCode",
+      "type": "integer",
+      "displayName": "Exit Code",
+      "description": "Exit code of the Actor process. Empty until the run ends.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "origin": {
+      "name": "origin",
+      "type": "string",
+      "displayName": "Origin",
+      "description": "How the run was started, for example API, WEB, SCHEDULER or WEBHOOK.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "datasetId": {
+      "name": "datasetId",
+      "type": "string",
+      "displayName": "Dataset ID",
+      "description": "ID of the default dataset of the run. Pass it to Get Dataset Items to read the results.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "keyValueStoreId": {
+      "name": "keyValueStoreId",
+      "type": "string",
+      "displayName": "Key-Value Store ID",
+      "description": "ID of the default key-value store of the run. Pass it to Get Key-Value Store Record.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestQueueId": {
+      "name": "requestQueueId",
+      "type": "string",
+      "displayName": "Request Queue ID",
+      "description": "ID of the default request queue of the run.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "containerUrl": {
+      "name": "containerUrl",
+      "type": "string",
+      "displayName": "Container URL",
+      "description": "URL of the container that runs the Actor.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "consoleUrl": {
+      "name": "consoleUrl",
+      "type": "string",
+      "displayName": "Console URL",
+      "description": "Link to the run in Apify Console.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "usageTotalUsd": {
+      "name": "usageTotalUsd",
+      "type": "number",
+      "displayName": "Total Cost (USD)",
+      "description": "Total cost of the run in US dollars.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "stats": {
+      "name": "stats",
+      "type": "object",
+      "displayName": "Stats",
+      "description": "Run statistics: duration, memory, CPU and compute units.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "options": {
+      "name": "options",
+      "type": "object",
+      "displayName": "Options",
+      "description": "Run options that applied: build, timeout, memory, disk, max items and max charge.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

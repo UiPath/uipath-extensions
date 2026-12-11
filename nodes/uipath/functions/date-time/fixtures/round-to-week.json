@@ -1,0 +1,5 @@
+{
+  "operation": "dateTime",
+  "input": { "operation": "round", "date": "2026-12-06T14:30:05Z", "unit": "week" },
+  "output": { "result": "2026-11-30T00:00:00.000Z", "value": 1795996800000 }
+}

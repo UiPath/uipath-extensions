@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Apify",
+    "description": "Run Apify Actors and tasks, then read their runs, datasets and stored records.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "data-and-analytics",
+    "developer"
+  ]
+}

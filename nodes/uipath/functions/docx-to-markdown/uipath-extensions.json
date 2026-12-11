@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "DOCX to Markdown",
+    "description": "Convert a Word DOCX file to Markdown or plain text. Keeps headings, lists, tables, links, images and footnotes.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["docx", "word", "markdown", "text", "convert", "document"],
+  "operations": [
+    {
+      "name": "docxToMarkdown",
+      "description": "Convert a DOCX file, given as Base64, to GitHub flavored Markdown or plain text, and report its title, word count and images."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "normalizeWhitespace",
+    "text": "  a \t b  c\n",
+    "whitespaceMode": "collapse"
+  },
+  "output": {
+    "operation": "normalizeWhitespace",
+    "text": "a b c",
+    "changed": true
+  }
+}

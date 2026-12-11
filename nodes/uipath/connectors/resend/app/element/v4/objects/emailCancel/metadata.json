@@ -1,0 +1,66 @@
+{
+  "name": "emailCancel",
+  "path": "/emails/{email_id}/cancel",
+  "elementKey": "custom-community-resend",
+  "displayName": "Email Cancel",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Email Cancel",
+        "method": "POST",
+        "path": "/emails/email_id/cancel",
+        "scriptRef": "cancelEmail",
+        "parameters": [
+          {
+            "name": "email_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Email ID",
+            "description": "ID of the scheduled email",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Email ID",
+      "description": "ID of the cancelled email",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always email",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

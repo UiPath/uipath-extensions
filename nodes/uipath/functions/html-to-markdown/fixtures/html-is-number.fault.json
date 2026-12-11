@@ -1,0 +1,7 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": 42
+  },
+  "error": "html must be a string"
+}

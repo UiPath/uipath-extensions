@@ -1,0 +1,220 @@
+{
+  "name": "collectionVideos",
+  "path": "/v1/tiktok/collection/videos",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Collection Videos",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Collection Videos",
+        "method": "GET",
+        "path": "/v1/tiktok/collection/videos",
+        "scriptRef": "listCollectionVideos",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "url",
+            "type": "query",
+            "required": true,
+            "description": "Public TikTok collection URL",
+            "displayName": "URL"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Video ID",
+      "description": "Video ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "desc": {
+      "name": "desc",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "createTime": {
+      "name": "createTime",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.id": {
+      "name": "author.id",
+      "type": "string",
+      "displayName": "Author ID",
+      "description": "Author ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.uniqueId": {
+      "name": "author.uniqueId",
+      "type": "string",
+      "displayName": "Author Handle",
+      "description": "Author Handle",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "author.nickname": {
+      "name": "author.nickname",
+      "type": "string",
+      "displayName": "Author Name",
+      "description": "Author Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.playCount": {
+      "name": "stats.playCount",
+      "type": "number",
+      "displayName": "Play Count",
+      "description": "Play Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.diggCount": {
+      "name": "stats.diggCount",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.commentCount": {
+      "name": "stats.commentCount",
+      "type": "number",
+      "displayName": "Comment Count",
+      "description": "Comment Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.shareCount": {
+      "name": "stats.shareCount",
+      "type": "number",
+      "displayName": "Share Count",
+      "description": "Share Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.collectCount": {
+      "name": "stats.collectCount",
+      "type": "number",
+      "displayName": "Save Count",
+      "description": "Save Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "video.duration": {
+      "name": "video.duration",
+      "type": "number",
+      "displayName": "Duration (s)",
+      "description": "Duration (s)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "video.cover": {
+      "name": "video.cover",
+      "type": "string",
+      "displayName": "Cover URL",
+      "description": "Cover URL",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

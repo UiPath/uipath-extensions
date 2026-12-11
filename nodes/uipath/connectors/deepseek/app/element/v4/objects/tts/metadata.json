@@ -1,0 +1,111 @@
+{
+  "name": "tts",
+  "path": "/v1/tools/tts",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Text to Speech",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Text to Speech",
+        "method": "POST",
+        "path": "/v1/tools/tts",
+        "scriptRef": "textToSpeech"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "text": {
+      "name": "text",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Text",
+      "description": "Text to speak",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "voice_id": {
+      "name": "voice_id",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Voice",
+      "description": "stella (female) or tide (male). Default stella",
+      "enum": [
+        {
+          "value": "stella"
+        },
+        {
+          "value": "tide"
+        }
+      ],
+      "custom": "no"
+    },
+    "format": {
+      "name": "format",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Audio format",
+      "description": "wav, or raw 16-bit mono PCM at 24 kHz. Default wav",
+      "enum": [
+        {
+          "value": "wav"
+        },
+        {
+          "value": "pcm"
+        }
+      ],
+      "custom": "no"
+    },
+    "filter_markdown": {
+      "name": "filter_markdown",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Filter Markdown",
+      "description": "Remove Markdown before speaking. Default true",
+      "custom": "no"
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "File",
+      "description": "The file content",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

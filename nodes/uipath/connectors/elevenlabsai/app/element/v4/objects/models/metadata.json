@@ -1,0 +1,209 @@
+{
+  "name": "models",
+  "path": "/v1/models",
+  "elementKey": "custom-community-elevenlabsai",
+  "displayName": "Model",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Model",
+        "method": "GET",
+        "path": "/v1/models",
+        "scriptRef": "listModels"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "model_id"
+    ]
+  },
+  "fields": {
+    "model_id": {
+      "name": "model_id",
+      "type": "string",
+      "description": "The unique identifier of the model.",
+      "displayName": "Model ID",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "The name of the model.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Name",
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "description": "The description of the model.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Description",
+      "custom": "no"
+    },
+    "can_do_text_to_speech": {
+      "name": "can_do_text_to_speech",
+      "type": "boolean",
+      "description": "Whether the model can do text to speech.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Can Do Text To Speech",
+      "custom": "no"
+    },
+    "can_do_voice_conversion": {
+      "name": "can_do_voice_conversion",
+      "type": "boolean",
+      "description": "Whether the model can do voice conversion.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Can Do Voice Conversion",
+      "custom": "no"
+    },
+    "can_be_finetuned": {
+      "name": "can_be_finetuned",
+      "type": "boolean",
+      "description": "Whether the model can be fine-tuned.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Can Be Finetuned",
+      "custom": "no"
+    },
+    "can_use_style": {
+      "name": "can_use_style",
+      "type": "boolean",
+      "description": "Whether the model can use style.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Can Use Style",
+      "custom": "no"
+    },
+    "can_use_speaker_boost": {
+      "name": "can_use_speaker_boost",
+      "type": "boolean",
+      "description": "Whether the model can use speaker boost.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Can Use Speaker Boost",
+      "custom": "no"
+    },
+    "serves_pro_voices": {
+      "name": "serves_pro_voices",
+      "type": "boolean",
+      "description": "Whether the model serves professional voices.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Serves Pro Voices",
+      "custom": "no"
+    },
+    "token_cost_factor": {
+      "name": "token_cost_factor",
+      "type": "number",
+      "description": "The cost factor of the model.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Token Cost Factor",
+      "custom": "no"
+    },
+    "maximum_text_length_per_request": {
+      "name": "maximum_text_length_per_request",
+      "type": "integer",
+      "description": "The maximum number of input characters the model accepts in one request.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Maximum Text Length Per Request",
+      "custom": "no"
+    },
+    "languages": {
+      "name": "languages",
+      "type": "array",
+      "description": "The languages the model supports, each with language_id and name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Languages",
+      "custom": "no"
+    },
+    "concurrency_group": {
+      "name": "concurrency_group",
+      "type": "string",
+      "description": "The concurrency group of the model.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Concurrency Group",
+      "custom": "no"
+    }
+  }
+}

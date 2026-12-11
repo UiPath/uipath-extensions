@@ -1,0 +1,83 @@
+[
+  {
+    "name": "ListOrganizations",
+    "displayName": "List Organizations",
+    "description": "List the Buffer organizations of the account, with their IDs. Use an organization ID to read channels, posts and ideas.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "organizations",
+    "methodName": "GET"
+  },
+  {
+    "name": "ListChannels",
+    "displayName": "List Channels",
+    "description": "List the connected social media channels of an organization, with their IDs, networks and state.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "channels",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetChannel",
+    "displayName": "Get Channel",
+    "description": "Get one connected social media channel by its ID.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "channels",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "ListPosts",
+    "displayName": "List Posts",
+    "description": "List the posts of an organization. Filter by channel, status, tag or date. Results come in pages.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "posts",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetPost",
+    "displayName": "Get Post",
+    "description": "Get one post by its ID, with its status, schedule and media.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "posts",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreatePost",
+    "displayName": "Create Post",
+    "description": "Create a post on a channel. Add it to the queue, publish it now, or schedule it for a time. Text, images and a video are supported.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "posts",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeletePost",
+    "displayName": "Delete Post",
+    "description": "Delete a post by its ID. It does not remove a post already published on the social network.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "posts",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "ListIdeas",
+    "displayName": "List Ideas",
+    "description": "List the content ideas of an organization. Results come in pages.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "ideas",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreateIdea",
+    "displayName": "Create Idea",
+    "description": "Save a content idea in an organization, to turn into a post later.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "ideas",
+    "methodName": "POST"
+  }
+]

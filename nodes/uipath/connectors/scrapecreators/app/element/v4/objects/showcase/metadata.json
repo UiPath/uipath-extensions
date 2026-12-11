@@ -1,0 +1,228 @@
+{
+  "name": "showcase",
+  "path": "/v1/tiktok/user/showcase",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok User Showcase Products",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok User Showcase Products",
+        "method": "GET",
+        "path": "/v1/tiktok/user/showcase",
+        "scriptRef": "listShowcaseProducts",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "handle",
+            "type": "query",
+            "required": true,
+            "description": "The handle of the user",
+            "displayName": "Handle"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "region",
+            "type": "query",
+            "description": "Region to put the proxy in.",
+            "displayName": "Region"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "product_id"
+    ]
+  },
+  "fields": {
+    "product_id": {
+      "name": "product_id",
+      "type": "string",
+      "displayName": "Product ID",
+      "description": "Product ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_price_info.sale_price_format": {
+      "name": "product_price_info.sale_price_format",
+      "type": "string",
+      "displayName": "Sale Price",
+      "description": "Sale Price",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_price_info.sale_price_decimal": {
+      "name": "product_price_info.sale_price_decimal",
+      "type": "string",
+      "displayName": "Sale Price (Decimal)",
+      "description": "Sale Price (Decimal)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_price_info.origin_price_format": {
+      "name": "product_price_info.origin_price_format",
+      "type": "string",
+      "displayName": "Original Price",
+      "description": "Original Price",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_price_info.discount_format": {
+      "name": "product_price_info.discount_format",
+      "type": "string",
+      "displayName": "Discount",
+      "description": "Discount",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_price_info.currency_name": {
+      "name": "product_price_info.currency_name",
+      "type": "string",
+      "displayName": "Currency",
+      "description": "Currency",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "rate_info.score": {
+      "name": "rate_info.score",
+      "type": "number",
+      "displayName": "Rating",
+      "description": "Rating",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "rate_info.review_count": {
+      "name": "rate_info.review_count",
+      "type": "number",
+      "displayName": "Review Count",
+      "description": "Review Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "sold_info.sold_count": {
+      "name": "sold_info.sold_count",
+      "type": "number",
+      "displayName": "Sold Count",
+      "description": "Sold Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "seller_info.seller_id": {
+      "name": "seller_info.seller_id",
+      "type": "string",
+      "displayName": "Seller ID",
+      "description": "Seller ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "seo_url.canonical_url": {
+      "name": "seo_url.canonical_url",
+      "type": "string",
+      "displayName": "Product URL",
+      "description": "Product URL",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "image.url_list": {
+      "name": "image.url_list",
+      "type": "array",
+      "displayName": "Image URLs",
+      "description": "Image URLs",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

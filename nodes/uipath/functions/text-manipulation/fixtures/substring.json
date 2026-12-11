@@ -1,0 +1,14 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "substring",
+    "text": "👨‍👩‍👧abc",
+    "start": 0,
+    "length": 2
+  },
+  "output": {
+    "operation": "substring",
+    "text": "👨‍👩‍👧a",
+    "changed": true
+  }
+}

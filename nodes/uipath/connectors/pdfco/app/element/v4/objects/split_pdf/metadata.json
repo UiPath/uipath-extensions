@@ -1,0 +1,253 @@
+{
+  "name": "split_pdf",
+  "path": "/v1/pdf/split",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Split PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Split a PDF into several PDFs by page ranges.",
+        "method": "POST",
+        "path": "/v1/pdf/split",
+        "scriptRef": "splitPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "File URL",
+      "description": "URL of the PDF to split.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "pages": {
+      "name": "pages",
+      "type": "string",
+      "displayName": "Pages",
+      "description": "Pages or page ranges, comma-separated; each item becomes one output file, for example 1-2,3-. The first page is 1. Leave empty to split into single pages.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "async": {
+      "name": "async",
+      "type": "boolean",
+      "displayName": "Run Asynchronously",
+      "description": "Run as a background job and return a jobId at once. Use it for large files: a synchronous request fails after 30 seconds. Read the result with Check Job Status.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Output File Name",
+      "description": "Name of the output file, for example result.pdf.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "password": {
+      "name": "password",
+      "type": "string",
+      "displayName": "PDF Password",
+      "description": "Password of the PDF, if it is protected.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "expiration": {
+      "name": "expiration",
+      "type": "integer",
+      "displayName": "Output Link Expiration",
+      "description": "Minutes the output link stays valid. Default 60.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "urls": {
+      "name": "urls",
+      "type": "array",
+      "displayName": "PDF URLs",
+      "description": "Temporary URLs of the output PDFs, one per item in Pages.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pageCount": {
+      "name": "pageCount",
+      "type": "integer",
+      "displayName": "Page Count",
+      "description": "Number of pages processed.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID of the background job. Returned when Run Asynchronously is true; pass it to Check Job Status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

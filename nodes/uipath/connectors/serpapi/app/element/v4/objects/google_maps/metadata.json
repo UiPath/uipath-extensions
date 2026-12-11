@@ -1,0 +1,315 @@
+{
+  "name": "google_maps",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Google Maps Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Find places on Google Maps for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "googleMaps",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search Google Maps for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "location",
+            "type": "query",
+            "description": "Place to center the map on, e.g. Austin, Texas. Use this or Map center; Search Locations lists the names SerpApi knows.",
+            "displayName": "Location",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "ll",
+            "type": "query",
+            "description": "Map center and zoom as @latitude,longitude,zoom, e.g. @40.7455096,-74.0083012,14z. Use this or Location.",
+            "displayName": "Map center",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code for the search, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 4
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter interface language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 5
+          }
+        ],
+        "responseDisplayName": "GoogleMapsSearch",
+        "pagination": {
+          "maxPageSize": 20
+        }
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "place_id"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "place_id": {
+      "name": "place_id",
+      "type": "string",
+      "displayName": "Place ID",
+      "description": "Google place ID.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "data_id": {
+      "name": "data_id",
+      "type": "string",
+      "displayName": "Data ID",
+      "description": "Google Maps data ID, used by other SerpApi Maps engines.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "address": {
+      "name": "address",
+      "type": "string",
+      "displayName": "Address",
+      "description": "Street address.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "phone": {
+      "name": "phone",
+      "type": "string",
+      "displayName": "Phone",
+      "description": "Phone number.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "website": {
+      "name": "website",
+      "type": "string",
+      "displayName": "Website",
+      "description": "Website URL.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "rating": {
+      "name": "rating",
+      "type": "number",
+      "displayName": "Rating",
+      "description": "Average rating, 1 to 5.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "reviews": {
+      "name": "reviews",
+      "type": "integer",
+      "displayName": "Reviews",
+      "description": "Number of reviews.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "price": {
+      "name": "price",
+      "type": "string",
+      "displayName": "Price",
+      "description": "Price level, e.g. $$.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "Main category of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "types": {
+      "name": "types",
+      "type": "array",
+      "displayName": "Types",
+      "description": "All categories of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "open_state": {
+      "name": "open_state",
+      "type": "string",
+      "displayName": "Open state",
+      "description": "Opening status, e.g. Open ⋅ Closes 10 PM.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "latitude": {
+      "name": "latitude",
+      "type": "number",
+      "displayName": "Latitude",
+      "description": "Latitude of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "longitude": {
+      "name": "longitude",
+      "type": "number",
+      "displayName": "Longitude",
+      "description": "Longitude of the place.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "thumbnail": {
+      "name": "thumbnail",
+      "type": "string",
+      "displayName": "Thumbnail",
+      "description": "URL of the place photo.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

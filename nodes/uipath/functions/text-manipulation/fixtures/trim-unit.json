@@ -1,0 +1,13 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "trim",
+    "text": "ababXab",
+    "trimString": "ab"
+  },
+  "output": {
+    "operation": "trim",
+    "text": "X",
+    "changed": true
+  }
+}

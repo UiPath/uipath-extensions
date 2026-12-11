@@ -1,0 +1,5 @@
+{
+  "operation": "convert",
+  "input": { "mode": "encode", "text": "{\"user\":{\"id\":1,\"name\":\"Ada\"}}" },
+  "output": { "text": "user:\n  id: 1\n  name: Ada" }
+}

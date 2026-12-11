@@ -1,0 +1,111 @@
+{
+  "name": "upload_file",
+  "path": "/storage/v1/object/{bucket}/{path}",
+  "elementKey": "custom-community-supabase",
+  "displayName": "Upload File",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Uploads a file to a Storage bucket.",
+        "method": "POST",
+        "path": "/storage/v1/object/bucket/path",
+        "scriptRef": "uploadFile",
+        "parameters": [
+          {
+            "name": "bucket",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Bucket",
+            "description": "The Storage bucket.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBuckets",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "path",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "File Path",
+            "description": "The path of the file in the bucket, for example reports/2026/summary.pdf.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "upsert",
+            "type": "query",
+            "description": "Replace the file when one already exists at this path.",
+            "displayName": "Overwrite",
+            "sortOrder": 4,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "source": "request",
+            "name": "file",
+            "type": "multipart",
+            "dataType": "file",
+            "required": true,
+            "sortOrder": 3,
+            "displayName": "File",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "Key": {
+      "name": "Key",
+      "type": "string",
+      "displayName": "Key",
+      "description": "The bucket name and path of the uploaded file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "Id": {
+      "name": "Id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "The ID of the uploaded file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

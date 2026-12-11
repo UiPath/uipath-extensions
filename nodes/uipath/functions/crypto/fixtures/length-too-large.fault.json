@@ -1,0 +1,7 @@
+{
+  "operation": "crypto",
+  "input": {
+    "operation": "randomBytes",
+    "length": 4096
+  }
+}

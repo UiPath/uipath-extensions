@@ -1,0 +1,124 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "join",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "otherRows": [
+      {
+        "dept": "dev",
+        "floor": 3,
+        "name": "Development"
+      },
+      {
+        "dept": "ops",
+        "floor": 1,
+        "name": "Operations"
+      },
+      {
+        "dept": "hr",
+        "floor": 2,
+        "name": "People"
+      }
+    ],
+    "keys": [
+      "dept"
+    ]
+  },
+  "output": {
+    "operation": "join",
+    "count": 5,
+    "inputCount": 5,
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01",
+        "floor": 1,
+        "name_right": "Operations"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15",
+        "floor": 3,
+        "name_right": "Development"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09",
+        "floor": 3,
+        "name_right": "Development"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30",
+        "floor": 1,
+        "name_right": "Operations"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18",
+        "floor": 3,
+        "name_right": "Development"
+      }
+    ],
+    "columns": [
+      "id",
+      "name",
+      "dept",
+      "salary",
+      "joined",
+      "floor",
+      "name_right"
+    ]
+  }
+}

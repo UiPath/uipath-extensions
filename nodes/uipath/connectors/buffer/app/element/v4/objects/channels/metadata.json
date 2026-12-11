@@ -1,0 +1,407 @@
+{
+  "name": "channels",
+  "path": "/channels",
+  "elementKey": "custom-community-buffer",
+  "displayName": "Channel",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Channels",
+        "method": "GET",
+        "path": "/channels",
+        "scriptRef": "listChannels",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "organizationId",
+            "type": "query",
+            "description": "ID of the organization. Leave empty when the account has one organization.",
+            "displayName": "Organization ID",
+            "reference": {
+              "scriptRef": "listOrganizations",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "isLocked",
+            "type": "query",
+            "description": "Turn on to list only locked channels, off to list only channels you can post to. Leave empty for all.",
+            "displayName": "Locked"
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Get a Channel by ID",
+        "method": "GET",
+        "path": "/channels/id",
+        "scriptRef": "getChannel",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Channel ID",
+            "description": "ID of the channel, from List Channels."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the channel. Pass it as Channel ID to Create Post.",
+      "displayName": "Channel ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Handle or username of the channel on the social network.",
+      "displayName": "Name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "displayName": {
+      "name": "displayName",
+      "type": "string",
+      "description": "Display name of the channel, when the network gives one.",
+      "displayName": "Display name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "service": {
+      "name": "service",
+      "type": "string",
+      "description": "Social network of the channel, for example twitter, instagram, linkedin or facebook.",
+      "displayName": "Service",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "description": "Kind of channel on that network: page, profile, business, group, account or channel.",
+      "displayName": "Type",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "descriptor": {
+      "name": "descriptor",
+      "type": "string",
+      "description": "Service and type in words, for example Instagram Profile or Facebook Page.",
+      "displayName": "Descriptor",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "avatar": {
+      "name": "avatar",
+      "type": "string",
+      "description": "Link to the channel picture.",
+      "displayName": "Avatar URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "timezone": {
+      "name": "timezone",
+      "type": "string",
+      "description": "Timezone of the channel, for example Europe/London. Scheduled times use it for the queue.",
+      "displayName": "Timezone",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "organizationId": {
+      "name": "organizationId",
+      "type": "string",
+      "description": "ID of the organization that owns the channel.",
+      "displayName": "Organization ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "serviceId": {
+      "name": "serviceId",
+      "type": "string",
+      "description": "ID of the channel on the social network.",
+      "displayName": "Service ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "externalLink": {
+      "name": "externalLink",
+      "type": "string",
+      "description": "Address of the channel on the social network. Empty when Buffer has none.",
+      "displayName": "Channel URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isDisconnected": {
+      "name": "isDisconnected",
+      "type": "boolean",
+      "description": "True when the channel lost its link to Buffer. Reconnect it in Buffer before you post.",
+      "displayName": "Disconnected",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isLocked": {
+      "name": "isLocked",
+      "type": "boolean",
+      "description": "True when the channel cannot be used for posting, for example after a plan downgrade.",
+      "displayName": "Locked",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isQueuePaused": {
+      "name": "isQueuePaused",
+      "type": "boolean",
+      "description": "True when the queue of the channel is paused, so scheduled posts are not published.",
+      "displayName": "Queue paused",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "hasActiveMemberDevice": {
+      "name": "hasActiveMemberDevice",
+      "type": "boolean",
+      "description": "True when a member can receive a Buffer mobile reminder. Notification posts need it.",
+      "displayName": "Has notification device",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "description": "When the channel was connected, in ISO 8601.",
+      "displayName": "Created at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "string",
+      "description": "When the channel was last changed, in ISO 8601.",
+      "displayName": "Updated at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "scopes": {
+      "name": "scopes",
+      "type": "array",
+      "description": "Permissions Buffer holds on the channel. Empty when Buffer does not track them.",
+      "displayName": "Scopes",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

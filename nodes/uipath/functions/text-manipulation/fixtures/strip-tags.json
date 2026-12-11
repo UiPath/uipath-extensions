@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "stripTags",
+    "text": "<p>Hi <b>there</b> &amp; you</p><script>x()</script><p>Bye</p>"
+  },
+  "output": {
+    "operation": "stripTags",
+    "text": "Hi there & you\nBye\n",
+    "changed": true
+  }
+}

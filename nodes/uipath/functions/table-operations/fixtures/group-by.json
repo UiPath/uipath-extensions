@@ -1,0 +1,99 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "groupBy",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "keys": [
+      "dept"
+    ],
+    "aggregates": [
+      {
+        "function": "count"
+      },
+      {
+        "function": "sum",
+        "column": "salary"
+      },
+      {
+        "function": "avg",
+        "column": "salary",
+        "as": "avgSalary"
+      },
+      {
+        "function": "max",
+        "column": "joined"
+      },
+      {
+        "function": "distinctCount",
+        "column": "name"
+      }
+    ]
+  },
+  "output": {
+    "operation": "groupBy",
+    "count": 2,
+    "inputCount": 5,
+    "rows": [
+      {
+        "dept": "ops",
+        "count": 2,
+        "sum_salary": 10000.5,
+        "avgSalary": 5000.25,
+        "max_joined": "2021-03-01",
+        "distinctCount_name": 2
+      },
+      {
+        "dept": "dev",
+        "count": 3,
+        "sum_salary": 13100,
+        "avgSalary": 6550,
+        "max_joined": "2023-01-09",
+        "distinctCount_name": 3
+      }
+    ],
+    "columns": [
+      "dept",
+      "count",
+      "sum_salary",
+      "avgSalary",
+      "max_joined",
+      "distinctCount_name"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ol start=\"3\"><li>a</li><li>b</li></ol>"
+  },
+  "output": {
+    "markdown": "3. a\n4. b"
+  }
+}

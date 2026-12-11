@@ -1,0 +1,101 @@
+[
+  {
+    "name": "GenerateChatCompletion",
+    "displayName": "Generate Chat Completion",
+    "description": "Send a prompt or conversation to a DeepSeek model and get the reply, with optional thinking, JSON output, and tool calls",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "chat_completions",
+    "methodName": "POST"
+  },
+  {
+    "name": "GenerateFimCompletion",
+    "displayName": "Generate Code Completion (FIM)",
+    "description": "Fill in the middle between a prompt and a suffix, for code completion",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "fim_completions",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateResponse",
+    "displayName": "Create Response",
+    "description": "Generate a reply with the Responses API format",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "responses",
+    "methodName": "POST"
+  },
+  {
+    "name": "ListModels",
+    "displayName": "List Models",
+    "description": "List the DeepSeek models available to the API key",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "models",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetAccountBalance",
+    "displayName": "Get Account Balance",
+    "description": "Get the account balance for each currency",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "user_balance",
+    "methodName": "GET"
+  },
+  {
+    "name": "ListFiles",
+    "displayName": "List Files",
+    "description": "List files uploaded to DeepSeek",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "files",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetFile",
+    "displayName": "Get File",
+    "description": "Get the details of an uploaded file",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "files",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "DeleteFile",
+    "displayName": "Delete File",
+    "description": "Delete an uploaded file",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "files",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "WebSearch",
+    "displayName": "Web Search",
+    "description": "Search the web with DeepSeek search",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "web_search",
+    "methodName": "POST"
+  },
+  {
+    "name": "FetchWebPage",
+    "displayName": "Fetch Web Page",
+    "description": "Read a web page and get its content as Markdown",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "fetch_url",
+    "methodName": "POST"
+  },
+  {
+    "name": "TextToSpeech",
+    "displayName": "Text to Speech",
+    "description": "Convert text to spoken audio (WAV or PCM)",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "tts",
+    "methodName": "POST"
+  }
+]

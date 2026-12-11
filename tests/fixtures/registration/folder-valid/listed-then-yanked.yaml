@@ -1,0 +1,13 @@
+id: acme/data-cleanup
+package: uipath-extensions.acme.data-cleanup
+security_contact: security@acme.example
+deprecated: null
+approved:
+  - version: 0.1.0
+    status: yanked
+    status_reason: Leaks the request body.
+    status_date: 2026-12-03
+  - version: 0.1.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-04

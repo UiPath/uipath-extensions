@@ -1,0 +1,4 @@
+{
+  "operation": "convert",
+  "input": { "mode": "decode", "text": "tags[3]: a,b", "strict": "yes" }
+}

@@ -1,0 +1,7 @@
+id: acme/python-echo
+package: uipath-extensions.acme.python-echo
+security_contact: security@acme.example
+deprecated: null
+kind: function
+tier: community
+approved: []

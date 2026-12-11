@@ -1,0 +1,14 @@
+{
+  "operation": "textchunk",
+  "input": {
+    "text": "First paragraph about cats.\n\nSecond paragraph about dogs and their long walks in the park today.",
+    "maxChars": 60
+  },
+  "output": {
+    "chunks": [
+      "First paragraph about cats.\n\nSecond paragraph about dogs",
+      "and their long walks in the park today."
+    ],
+    "count": 2
+  }
+}

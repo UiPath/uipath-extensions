@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "CSV JSON Convert",
+    "description": "Converts CSV text to JSON text, or JSON text to CSV text.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "csv",
+    "json",
+    "data"
+  ],
+  "operations": [
+    {
+      "name": "csvjsonconvert",
+      "description": "Converts in one direction and returns the converted text and the row count."
+    }
+  ]
+}

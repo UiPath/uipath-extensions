@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Text Chunk",
+    "description": "Splits text into chunks of at most a given number of characters.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "text",
+    "rag"
+  ],
+  "operations": [
+    {
+      "name": "textchunk",
+      "description": "Returns the chunks in reading order, split at paragraph, line, sentence or word breaks."
+    }
+  ]
+}

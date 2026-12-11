@@ -1,0 +1,292 @@
+{
+  "name": "files",
+  "path": "/files",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "File",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List File",
+        "method": "GET",
+        "path": "/files",
+        "scriptRef": "listFiles",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "purpose",
+            "type": "query",
+            "description": "Return only files with this purpose",
+            "displayName": "Purpose",
+            "enum": [
+              {
+                "value": "user_data"
+              },
+              {
+                "value": "text_recognition"
+              },
+              {
+                "value": "rich_layout_recognition"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "order",
+            "type": "query",
+            "description": "Sort by creation time. Default asc",
+            "displayName": "Sort order",
+            "enum": [
+              {
+                "value": "asc"
+              },
+              {
+                "value": "desc"
+              }
+            ]
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a File by ID",
+        "method": "GET",
+        "path": "/files/id",
+        "scriptRef": "getFile",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "File",
+            "description": "File to read. Pick one from the list, or type a file ID.",
+            "reference": {
+              "scriptRef": "listFiles",
+              "lookupValue": "id",
+              "lookupNames": [
+                "filename",
+                "id"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          }
+        ]
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a File by ID",
+        "method": "DELETE",
+        "path": "/files/id",
+        "scriptRef": "deleteFile",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "File",
+            "description": "File to delete. Pick one from the list, or type a file ID.",
+            "reference": {
+              "scriptRef": "listFiles",
+              "lookupValue": "id",
+              "lookupNames": [
+                "filename",
+                "id"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "File ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "response": true,
+          "responseCurated": true,
+          "name": "DELETE"
+        }
+      },
+      "primaryKey": true,
+      "description": "The id",
+      "custom": "no"
+    },
+    "filename": {
+      "name": "filename",
+      "type": "string",
+      "displayName": "File name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The filename",
+      "custom": "no"
+    },
+    "bytes": {
+      "name": "bytes",
+      "type": "integer",
+      "displayName": "Size (bytes)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The bytes",
+      "custom": "no"
+    },
+    "purpose": {
+      "name": "purpose",
+      "type": "string",
+      "displayName": "Purpose",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The purpose",
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "integer",
+      "displayName": "Created (Unix time)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The created_at",
+      "custom": "no"
+    },
+    "expires_at": {
+      "name": "expires_at",
+      "type": "integer",
+      "displayName": "Expires (Unix time)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The expires_at",
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "method": {
+        "DELETE": {
+          "response": true,
+          "responseCurated": true,
+          "name": "DELETE"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "description": "The deleted",
+      "custom": "no"
+    }
+  }
+}

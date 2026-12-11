@@ -1,0 +1,268 @@
+{
+  "name": "google_search",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Google Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get Google organic search results for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "googleSearch",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search Google for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "location",
+            "type": "query",
+            "description": "Where the search should originate, e.g. 'Austin, Texas, United States'. Use Search Locations to find the exact name.",
+            "displayName": "Location",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "google_domain",
+            "type": "query",
+            "description": "Google domain to use, e.g. google.co.uk. Defaults to google.com.",
+            "displayName": "Google domain",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "gl",
+            "type": "query",
+            "description": "Two-letter country code for the search, e.g. us, gb, de.",
+            "displayName": "Country",
+            "sortOrder": 4
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "hl",
+            "type": "query",
+            "description": "Two-letter interface language code, e.g. en, es, fr.",
+            "displayName": "Language",
+            "sortOrder": 5
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "safe",
+            "type": "query",
+            "description": "Filter adult content.",
+            "displayName": "Safe search",
+            "sortOrder": 6,
+            "enhancedEnum": [
+              {
+                "name": "Active",
+                "value": "active"
+              },
+              {
+                "name": "Off",
+                "value": "off"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "device",
+            "type": "query",
+            "description": "Device to emulate.",
+            "displayName": "Device",
+            "sortOrder": 7,
+            "enhancedEnum": [
+              {
+                "name": "Desktop",
+                "value": "desktop"
+              },
+              {
+                "name": "Tablet",
+                "value": "tablet"
+              },
+              {
+                "name": "Mobile",
+                "value": "mobile"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "tbs",
+            "type": "query",
+            "description": "Google 'tbs' filter string, e.g. qdr:d for the past day.",
+            "displayName": "Advanced filters",
+            "sortOrder": 8
+          }
+        ],
+        "responseDisplayName": "GoogleSearch",
+        "pagination": {
+          "maxPageSize": 10
+        }
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "position"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the result on the page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "link": {
+      "name": "link",
+      "type": "string",
+      "displayName": "Link",
+      "description": "URL of the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "displayed_link": {
+      "name": "displayed_link",
+      "type": "string",
+      "displayName": "Displayed link",
+      "description": "URL as Google shows it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "snippet": {
+      "name": "snippet",
+      "type": "string",
+      "displayName": "Snippet",
+      "description": "Text excerpt shown under the title.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "string",
+      "displayName": "Date",
+      "description": "Publication date Google shows, when there is one.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "source": {
+      "name": "source",
+      "type": "string",
+      "displayName": "Source",
+      "description": "Name of the website.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "favicon": {
+      "name": "favicon",
+      "type": "string",
+      "displayName": "Favicon",
+      "description": "URL of the site icon.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "redirect_link": {
+      "name": "redirect_link",
+      "type": "string",
+      "displayName": "Redirect link",
+      "description": "Google redirect URL for the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

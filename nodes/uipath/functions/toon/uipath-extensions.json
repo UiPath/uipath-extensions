@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "TOON",
+    "description": "Convert JSON to TOON and back, a compact format that uses fewer tokens in LLM prompts.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "llm",
+    "format",
+    "json",
+    "tokens"
+  ],
+  "operations": [
+    {
+      "name": "convert",
+      "description": "Encode JSON text as TOON, or decode TOON text to JSON."
+    }
+  ]
+}

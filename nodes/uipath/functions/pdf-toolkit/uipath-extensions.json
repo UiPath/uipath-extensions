@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Pdf Toolkit",
+    "description": "Reads, splits, merges and rotates PDF files without an outside service.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "pdf",
+    "document"
+  ],
+  "operations": [
+    {
+      "name": "pdf",
+      "description": "Returns the page count and metadata, the text of each page, or a new PDF with the selected, merged or rotated pages."
+    }
+  ]
+}

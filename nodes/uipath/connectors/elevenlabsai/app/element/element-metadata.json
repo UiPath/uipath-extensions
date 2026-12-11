@@ -1,0 +1,36 @@
+{
+  "name": "ElevenLabs",
+  "key": "custom-community-elevenlabsai",
+  "isActive": true,
+  "image": "/elements/design-community-elevenlabsai/image",
+  "documentationUrl": "",
+  "description": "Generate speech from text, transcribe audio and video, and manage voices with the ElevenLabs AI audio platform.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "ElevenLabs",
+  "vendorName": "ElevenLabs",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Artificial intelligence",
+    "Generative AI"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

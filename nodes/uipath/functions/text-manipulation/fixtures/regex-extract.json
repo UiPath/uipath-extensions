@@ -1,0 +1,20 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "regexExtract",
+    "text": "id=42 id=7",
+    "pattern": "id=(?<id>\\d+)",
+    "extractAll": true,
+    "groupName": "id"
+  },
+  "output": {
+    "operation": "regexExtract",
+    "matched": true,
+    "count": 2,
+    "items": [
+      "42",
+      "7"
+    ],
+    "text": "42"
+  }
+}

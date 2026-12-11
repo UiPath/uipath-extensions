@@ -1,0 +1,16 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "length": 12,
+    "excludeAmbiguous": true,
+    "excludeCharacters": "\"'`\\"
+  },
+  "output": {
+    "passwords": [
+      "-QG)H5wLuJs8"
+    ],
+    "length": 12,
+    "poolSize": 79,
+    "entropyBits": 75.6
+  }
+}

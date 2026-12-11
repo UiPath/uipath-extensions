@@ -1,0 +1,135 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "join",
+    "rows": [
+      {
+        "dept": "dev",
+        "floor": 3,
+        "name": "Development"
+      },
+      {
+        "dept": "ops",
+        "floor": 1,
+        "name": "Operations"
+      },
+      {
+        "dept": "hr",
+        "floor": 2,
+        "name": "People"
+      }
+    ],
+    "otherRows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "id": 3,
+        "name": "Cy",
+        "dept": "dev",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "id": 4,
+        "name": "Dee",
+        "dept": "ops",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "id": 5,
+        "name": "Eli",
+        "dept": "dev",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      }
+    ],
+    "keys": [
+      "dept"
+    ],
+    "joinType": "left",
+    "rightSuffix": "_person"
+  },
+  "output": {
+    "operation": "join",
+    "count": 6,
+    "inputCount": 3,
+    "rows": [
+      {
+        "dept": "dev",
+        "floor": 3,
+        "name": "Development",
+        "id": 2,
+        "name_person": "adam",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      },
+      {
+        "dept": "dev",
+        "floor": 3,
+        "name": "Development",
+        "id": 3,
+        "name_person": "Cy",
+        "salary": null,
+        "joined": "2023-01-09"
+      },
+      {
+        "dept": "dev",
+        "floor": 3,
+        "name": "Development",
+        "id": 5,
+        "name_person": "Eli",
+        "salary": 7000,
+        "joined": "2022-05-18"
+      },
+      {
+        "dept": "ops",
+        "floor": 1,
+        "name": "Operations",
+        "id": 1,
+        "name_person": "Bea",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "dept": "ops",
+        "floor": 1,
+        "name": "Operations",
+        "id": 4,
+        "name_person": "Dee",
+        "salary": "4800.50",
+        "joined": "2020-11-30"
+      },
+      {
+        "dept": "hr",
+        "floor": 2,
+        "name": "People",
+        "id": null,
+        "name_person": null,
+        "salary": null,
+        "joined": null
+      }
+    ],
+    "columns": [
+      "dept",
+      "floor",
+      "name",
+      "id",
+      "name_person",
+      "salary",
+      "joined"
+    ]
+  }
+}

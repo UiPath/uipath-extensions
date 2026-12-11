@@ -1,0 +1,73 @@
+{
+  "name": "domainVerify",
+  "path": "/domains/{domain_id}/verify",
+  "elementKey": "custom-community-resend",
+  "displayName": "Domain Verify",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Domain Verify",
+        "method": "POST",
+        "path": "/domains/domain_id/verify",
+        "scriptRef": "verifyDomain",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Domain",
+            "description": "Domain to verify",
+            "reference": {
+              "scriptRef": "listDomains",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Domain ID",
+      "description": "ID of the domain being verified",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always domain",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

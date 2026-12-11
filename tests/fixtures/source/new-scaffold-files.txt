@@ -1,0 +1,10 @@
+.gitignore
+fixtures/example.json
+functions/hello.ts
+uipath-extensions.json
+maestro/connection.ts
+package-lock.json
+package.json
+project.uiproj
+tsconfig.json
+uipath.json

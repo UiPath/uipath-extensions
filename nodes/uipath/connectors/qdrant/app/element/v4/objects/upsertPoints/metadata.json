@@ -1,0 +1,125 @@
+{
+  "name": "upsertPoints",
+  "path": "/collections/{collectionName}/points/",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Upsert Points",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Upsert Point",
+        "method": "POST",
+        "path": "/collections/points/",
+        "scriptRef": "upsertPoints",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "wait",
+            "type": "query",
+            "description": "Wait until Qdrant has applied the change before answering. Default true. Turn it off for faster writes that a search may not see yet.",
+            "displayName": "Wait",
+            "sortOrder": 2
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "points": {
+      "name": "points",
+      "type": "array",
+      "description": "Points to write, as a JSON array. Each point is an object with an id (unsigned integer or UUID), a vector (array of numbers) and an optional payload object.",
+      "displayName": "Points",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "updateMode": {
+      "name": "updateMode",
+      "type": "string",
+      "description": "upsert writes every point. insert_only skips ids that exist. update_only skips ids that do not exist. Leave empty for upsert. insert_only and update_only need Qdrant 1.17 or later, and the connector refuses them on an older version.",
+      "displayName": "Update Mode",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enhancedEnum": [
+        {
+          "name": "Upsert",
+          "value": "upsert"
+        },
+        {
+          "name": "Insert only",
+          "value": "insert_only"
+        },
+        {
+          "name": "Update only",
+          "value": "update_only"
+        }
+      ],
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "completed when Qdrant applied the change, acknowledged when it only queued it (Wait is off).",
+      "displayName": "Status",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "operationId": {
+      "name": "operationId",
+      "type": "integer",
+      "description": "Id of the write operation in the Qdrant log.",
+      "displayName": "Operation Id",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

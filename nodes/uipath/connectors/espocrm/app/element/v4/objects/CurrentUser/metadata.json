@@ -1,0 +1,377 @@
+{
+  "name": "CurrentUser",
+  "path": "/App/user",
+  "elementKey": "custom-community-espocrm",
+  "displayName": "Current User",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "Retrieve",
+        "description": "Get the EspoCRM user that the connection API key belongs to",
+        "method": "GET",
+        "path": "/App/user",
+        "scriptRef": "getCurrentUser"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "An ID.",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Id",
+      "custom": "no"
+    },
+    "userName": {
+      "name": "userName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "UserName",
+      "description": "The userName",
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Full name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Name",
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: regular, admin, portal, system, super-admin, api.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Type",
+      "custom": "no"
+    },
+    "isActive": {
+      "name": "isActive",
+      "type": "boolean",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "IsActive",
+      "description": "The isActive",
+      "custom": "no"
+    },
+    "salutationName": {
+      "name": "salutationName",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: Mr., Ms., Mrs., Dr..",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "SalutationName",
+      "custom": "no"
+    },
+    "firstName": {
+      "name": "firstName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "FirstName",
+      "description": "The firstName",
+      "custom": "no"
+    },
+    "middleName": {
+      "name": "middleName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "MiddleName",
+      "description": "The middleName",
+      "custom": "no"
+    },
+    "lastName": {
+      "name": "lastName",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "LastName",
+      "description": "The lastName",
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Title",
+      "description": "The title",
+      "custom": "no"
+    },
+    "emailAddress": {
+      "name": "emailAddress",
+      "type": "string",
+      "description": "A primary email address.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "EmailAddress",
+      "custom": "no"
+    },
+    "phoneNumber": {
+      "name": "phoneNumber",
+      "type": "string",
+      "description": "A primary phone number.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "PhoneNumber",
+      "custom": "no"
+    },
+    "defaultTeamId": {
+      "name": "defaultTeamId",
+      "type": "string",
+      "description": "An ID of the record of the Team type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "DefaultTeamId",
+      "custom": "no"
+    },
+    "defaultTeamName": {
+      "name": "defaultTeamName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "DefaultTeamName",
+      "custom": "no"
+    },
+    "teamsIds": {
+      "name": "teamsIds",
+      "type": "array",
+      "description": "IDs of records of the Team type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "TeamsIds",
+      "custom": "no"
+    },
+    "teamsNames": {
+      "name": "teamsNames",
+      "type": "object",
+      "description": "An {ID => record name} map.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "TeamsNames",
+      "custom": "no"
+    },
+    "rolesIds": {
+      "name": "rolesIds",
+      "type": "array",
+      "description": "IDs of records of the Role type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "RolesIds",
+      "custom": "no"
+    },
+    "rolesNames": {
+      "name": "rolesNames",
+      "type": "object",
+      "description": "An {ID => record name} map.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "RolesNames",
+      "custom": "no"
+    },
+    "contactId": {
+      "name": "contactId",
+      "type": "string",
+      "description": "An ID of the record of the Contact type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "ContactId",
+      "custom": "no"
+    },
+    "contactName": {
+      "name": "contactName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "ContactName",
+      "custom": "no"
+    },
+    "accountId": {
+      "name": "accountId",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "AccountId",
+      "description": "The accountId",
+      "custom": "no"
+    },
+    "accountName": {
+      "name": "accountName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "AccountName",
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "CreatedAt",
+      "custom": "no"
+    },
+    "modifiedAt": {
+      "name": "modifiedAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "ModifiedAt",
+      "custom": "no"
+    },
+    "lastAccess": {
+      "name": "lastAccess",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "LastAccess",
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,191 @@
+[
+  {
+    "name": "ListEmails",
+    "displayName": "List Emails",
+    "description": "List sent emails, newest first",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emails",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetEmail",
+    "displayName": "Get Email",
+    "description": "Get one sent email by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emails",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "SendEmail",
+    "displayName": "Send Email",
+    "description": "Send an email now or at a scheduled time",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emails",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateScheduledEmail",
+    "displayName": "Update Scheduled Email",
+    "description": "Change the send time of a scheduled email",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emails",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "SendBatchEmails",
+    "displayName": "Send Batch Emails",
+    "description": "Send up to 100 emails in one call",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emailBatch",
+    "methodName": "POST"
+  },
+  {
+    "name": "CancelScheduledEmail",
+    "displayName": "Cancel Scheduled Email",
+    "description": "Cancel an email that is scheduled and not yet sent",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "emailCancel",
+    "methodName": "POST"
+  },
+  {
+    "name": "ListContacts",
+    "displayName": "List Contacts",
+    "description": "List contacts, optionally in one segment. A segment that does not exist is an error",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetContact",
+    "displayName": "Get Contact",
+    "description": "Get one contact by ID or email",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateContact",
+    "displayName": "Create Contact",
+    "description": "Create a contact, optionally in segments. An email that already exists returns the existing contact",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateContact",
+    "displayName": "Update Contact",
+    "description": "Update a contact by ID or email",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "DeleteContact",
+    "displayName": "Delete Contact",
+    "description": "Delete a contact by ID or email",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "ListSegments",
+    "displayName": "List Segments",
+    "description": "List segments",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "segments",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetSegment",
+    "displayName": "Get Segment",
+    "description": "Get one segment by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "segments",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateSegment",
+    "displayName": "Create Segment",
+    "description": "Create a segment",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "segments",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeleteSegment",
+    "displayName": "Delete Segment",
+    "description": "Delete a segment",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "segments",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "ListDomains",
+    "displayName": "List Domains",
+    "description": "List domains",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domains",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetDomain",
+    "displayName": "Get Domain",
+    "description": "Get one domain with its DNS records",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domains",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateDomain",
+    "displayName": "Create Domain",
+    "description": "Add a domain and get the DNS records to set. A name that already exists is refused",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domains",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateDomain",
+    "displayName": "Update Domain",
+    "description": "Change tracking, TLS or capabilities of a domain",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domains",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "DeleteDomain",
+    "displayName": "Delete Domain",
+    "description": "Delete a domain",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domains",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "VerifyDomain",
+    "displayName": "Verify Domain",
+    "description": "Start DNS verification of a domain",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "domainVerify",
+    "methodName": "POST"
+  }
+]

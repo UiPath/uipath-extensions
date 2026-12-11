@@ -1,0 +1,490 @@
+{
+  "name": "datasetItems",
+  "path": "/api/public/dataset-items",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Dataset Items",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Dataset Items",
+        "method": "GET",
+        "path": "/api/public/dataset-items",
+        "scriptRef": "listDatasetItems",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "datasetName",
+            "type": "query",
+            "description": "Only items of this dataset.",
+            "displayName": "Dataset Name",
+            "reference": {
+              "scriptRef": "listDatasets",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sourceTraceId",
+            "type": "query",
+            "description": "Only items created from this trace.",
+            "displayName": "Source Trace ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sourceObservationId",
+            "type": "query",
+            "description": "Only items created from this observation.",
+            "displayName": "Source Observation ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "version",
+            "type": "query",
+            "description": "ISO 8601 UTC date-time: return the items as they were then (needs datasetName).",
+            "displayName": "Version",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 50",
+            "displayName": "Page size",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Dataset Item by ID",
+        "method": "GET",
+        "path": "/api/public/dataset-items/id",
+        "scriptRef": "getDatasetItem",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Dataset Item ID",
+            "description": "Id of the dataset item.",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Dataset Item",
+        "method": "POST",
+        "path": "/api/public/dataset-items",
+        "scriptRef": "createDatasetItem"
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Dataset Item by ID",
+        "method": "DELETE",
+        "path": "/api/public/dataset-items/id",
+        "scriptRef": "deleteDatasetItem",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Dataset Item ID",
+            "description": "Id of the dataset item to delete. This also deletes its run items and cannot be undone.",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Dataset Item ID",
+      "description": "Dataset item id. On create: optional; an existing id updates that item.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "DELETE": {
+          "response": true,
+          "responseCurated": true,
+          "name": "DELETE"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "datasetName": {
+      "name": "datasetName",
+      "type": "string",
+      "displayName": "Dataset Name",
+      "description": "Name of the dataset.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listDatasets",
+        "lookupValue": "name",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "input": {
+      "name": "input",
+      "type": "object",
+      "displayName": "Input",
+      "description": "Input of the item (any JSON value).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "expectedOutput": {
+      "name": "expectedOutput",
+      "type": "object",
+      "displayName": "Expected Output",
+      "description": "Expected output of the item (any JSON value).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "Metadata of the item.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "sourceTraceId": {
+      "name": "sourceTraceId",
+      "type": "string",
+      "displayName": "Source Trace ID",
+      "description": "Trace the item was created from.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "sourceObservationId": {
+      "name": "sourceObservationId",
+      "type": "string",
+      "displayName": "Source Observation ID",
+      "description": "Observation the item was created from.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status of the item.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "ARCHIVED"
+        }
+      ],
+      "custom": "no"
+    },
+    "datasetId": {
+      "name": "datasetId",
+      "type": "string",
+      "displayName": "Dataset ID",
+      "description": "Id of the dataset.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "version": {
+      "name": "version",
+      "type": "date-time",
+      "displayName": "Version",
+      "description": "Version timestamp of the item.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "date-time",
+      "displayName": "Created At",
+      "description": "Creation time.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "date-time",
+      "displayName": "Updated At",
+      "description": "Last update time.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Result message from Langfuse.",
+      "method": {
+        "DELETE": {
+          "response": true,
+          "responseCurated": true,
+          "name": "DELETE"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

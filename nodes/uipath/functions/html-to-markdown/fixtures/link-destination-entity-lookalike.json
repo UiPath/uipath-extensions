@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<a href=\"/p?a=&amp;copy;\" title=\"&amp;copy; t\">l</a>"
+  },
+  "output": {
+    "markdown": "[l](/p?a=\\&copy; \"\\&copy; t\")"
+  }
+}

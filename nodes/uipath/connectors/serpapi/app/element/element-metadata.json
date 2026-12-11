@@ -1,0 +1,36 @@
+{
+  "name": "SerpApi",
+  "key": "custom-community-serpapi",
+  "isActive": true,
+  "image": "/elements/design-community-serpapi/image",
+  "documentationUrl": "",
+  "description": "Get real-time Google, Bing, YouTube, News, Images and Maps search results with SerpApi.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "SerpApi",
+  "vendorName": "SerpApi",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#2C6FE8",
+  "hasHttpRequest": false,
+  "categories": [
+    "Data and analytics",
+    "Sales and marketing"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "name": "song",
+  "path": "/v1/tiktok/song/{clipId}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Song",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Song by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/song/clipId",
+        "scriptRef": "getSong",
+        "parameters": [
+          {
+            "name": "clipId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Clip ID",
+            "description": "This is a little confusing because this isn't songId like you'd think."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "music_info.id_str"
+    ]
+  },
+  "fields": {
+    "music_info.id_str": {
+      "name": "music_info.id_str",
+      "type": "string",
+      "displayName": "Clip ID",
+      "description": "Clip ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "music_info.title": {
+      "name": "music_info.title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.author": {
+      "name": "music_info.author",
+      "type": "string",
+      "displayName": "Artist",
+      "description": "Artist",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.album": {
+      "name": "music_info.album",
+      "type": "string",
+      "displayName": "Album",
+      "description": "Album",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.owner_handle": {
+      "name": "music_info.owner_handle",
+      "type": "string",
+      "displayName": "Owner Handle",
+      "description": "Owner Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.owner_nickname": {
+      "name": "music_info.owner_nickname",
+      "type": "string",
+      "displayName": "Owner Name",
+      "description": "Owner Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.duration": {
+      "name": "music_info.duration",
+      "type": "number",
+      "displayName": "Duration (s)",
+      "description": "Duration (s)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.user_count": {
+      "name": "music_info.user_count",
+      "type": "number",
+      "displayName": "Video Count",
+      "description": "Video Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.is_original": {
+      "name": "music_info.is_original",
+      "type": "boolean",
+      "displayName": "Original Sound",
+      "description": "Original Sound",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.create_time": {
+      "name": "music_info.create_time",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "music_info.play_url.url_list": {
+      "name": "music_info.play_url.url_list",
+      "type": "array",
+      "displayName": "Play URLs",
+      "description": "Play URLs",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

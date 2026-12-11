@@ -1,0 +1,36 @@
+{
+  "name": "Notion",
+  "key": "custom-community-notion",
+  "isActive": true,
+  "image": "/elements/design-community-notion/image",
+  "documentationUrl": "",
+  "description": "Create, read and update Notion pages and database rows, including page content as Markdown. Connect with a Notion integration token or a personal access token. Notion shows the API only the pages and databases that are shared with the integration, so open each page or database in Notion, choose Connections, and add the integration before you use it.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "notion",
+  "vendorName": "notion",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Productivity",
+    "Collaboration"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

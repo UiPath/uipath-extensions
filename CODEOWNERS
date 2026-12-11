@@ -1,0 +1,27 @@
+/nodes/ @UiPath/maestro-dlg-backend
+/nodes/uipath/ @guyvanwert1 @UiPath/maestro-dlg-backend
+/nodes/*/functions/ @nikhil-maryala @rliuup @rohitjain-uipath @rge-uipath
+/nodes/*/agents/ @nikhil-maryala @rliuup @rohitjain-uipath @rge-uipath
+/nodes/*/connectors/ @baishalighosh @chandusailella @nikhil-maryala @rliuup @rohitjain-uipath @rge-uipath
+/policy/ @UiPath/maestro-dlg-backend
+/schemas/ @UiPath/maestro-dlg-backend
+/scripts/ @UiPath/maestro-dlg-backend
+/starter/ @UiPath/maestro-dlg-backend
+/.github/ @UiPath/maestro-dlg-backend
+/CODEOWNERS @UiPath/maestro-dlg-backend
+AGENTS.md @UiPath/maestro-dlg-backend
+CLAUDE.md @UiPath/maestro-dlg-backend
+/CLAUDE.local.md @UiPath/maestro-dlg-backend
+/.claude/ @UiPath/maestro-dlg-backend
+/README.md @UiPath/maestro-dlg-backend
+/package.json @UiPath/maestro-dlg-backend
+/package-lock.json @UiPath/maestro-dlg-backend
+/.npmrc @UiPath/maestro-dlg-backend
+/tests/ @UiPath/maestro-dlg-backend
+/vitest.config.ts @UiPath/maestro-dlg-backend
+/tsconfig.json @UiPath/maestro-dlg-backend
+/biome.json @UiPath/maestro-dlg-backend
+/commitlint.config.mjs @UiPath/maestro-dlg-backend
+/SECURITY.md @UiPath/maestro-dlg-backend
+/CLA.md @UiPath/maestro-dlg-backend
+/docs/ @UiPath/maestro-dlg-backend

@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Text Manipulation",
+    "description": "Replace, regex, case, trim, pad, split, join, encode and decode, line tools and counts for text. Unicode safe and no network.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["text", "string", "regex", "unicode", "encode", "decode", "transform"],
+  "operations": [
+    {
+      "name": "textManipulation",
+      "description": "Runs one text operation, chosen with the operation field. It edits text, edits lines, converts between text and a list (split, join) and reads text (regexExtract, count)."
+    }
+  ]
+}

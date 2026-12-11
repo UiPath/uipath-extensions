@@ -1,0 +1,7 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "csvToJson"
+  },
+  "error": "text is required"
+}

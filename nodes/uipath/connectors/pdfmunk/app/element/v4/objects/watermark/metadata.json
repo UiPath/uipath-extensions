@@ -1,0 +1,199 @@
+{
+  "name": "watermark",
+  "path": "/v1/watermark",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Add Watermark",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Add a diagonal text watermark to a PDF or image.",
+        "method": "POST",
+        "path": "/v1/watermark",
+        "scriptRef": "watermark"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "file_url": {
+      "name": "file_url",
+      "type": "string",
+      "displayName": "File URL",
+      "description": "Publicly accessible URL of the PDF or image to watermark.",
+      "sampleValue": "https://example.com/document.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Watermark text",
+      "description": "Text of the watermark, for example DRAFT.",
+      "sampleValue": "DRAFT",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "opacity": {
+      "name": "opacity",
+      "type": "number",
+      "displayName": "Opacity",
+      "description": "Watermark opacity, from 0.0 to 1.0.",
+      "sampleValue": "0.2",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "angle": {
+      "name": "angle",
+      "type": "integer",
+      "displayName": "Angle",
+      "description": "Watermark angle in degrees.",
+      "sampleValue": "45",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "font_size": {
+      "name": "font_size",
+      "type": "integer",
+      "displayName": "Font size",
+      "description": "Watermark font size.",
+      "sampleValue": "48",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "watermarked_pdf_url": {
+      "name": "watermarked_pdf_url",
+      "type": "string",
+      "displayName": "Watermarked file URL",
+      "description": "URL of the hosted watermarked file.",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "filename": {
+      "name": "filename",
+      "type": "string",
+      "displayName": "File name",
+      "description": "Name of the output file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "content_type": {
+      "name": "content_type",
+      "type": "string",
+      "displayName": "Content type",
+      "description": "Media type of the output file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_size_bytes": {
+      "name": "file_size_bytes",
+      "type": "integer",
+      "displayName": "File size (bytes)",
+      "description": "Size of the output file in bytes.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_deletion_date": {
+      "name": "file_deletion_date",
+      "type": "string",
+      "displayName": "File deletion date",
+      "description": "Date on which PdfMunk deletes the hosted file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output mode",
+      "description": "Output mode PdfMunk used. Always url.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

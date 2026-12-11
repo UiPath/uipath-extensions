@@ -1,0 +1,407 @@
+{
+  "name": "contacts",
+  "path": "/contacts",
+  "elementKey": "custom-community-resend",
+  "displayName": "Contacts",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Contacts",
+        "method": "GET",
+        "path": "/contacts",
+        "scriptRef": "listContacts",
+        "parameters": [
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 100. Default 100",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "segment_id",
+            "type": "query",
+            "description": "Only contacts in this segment",
+            "displayName": "Segment",
+            "reference": {
+              "scriptRef": "listSegments",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Contact by ID",
+        "method": "GET",
+        "path": "/contacts/id",
+        "scriptRef": "getContact",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Contact ID or email",
+            "description": "Contact ID, or the contact email address",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Contact",
+        "method": "POST",
+        "path": "/contacts",
+        "scriptRef": "createContact"
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update a Contact by ID",
+        "method": "PATCH",
+        "path": "/contacts/id",
+        "scriptRef": "updateContact",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Contact ID or email",
+            "description": "Contact ID, or the contact email address",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "DELETE": {
+        "operation": "Delete",
+        "description": "Delete a Contact by ID",
+        "method": "DELETE",
+        "path": "/contacts/id",
+        "scriptRef": "deleteContact",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Contact ID or email",
+            "description": "Contact ID, or the contact email address",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Contact ID",
+      "description": "Resend contact ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always contact",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": true,
+          "responseCurated": true
+        },
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "email": {
+      "name": "email",
+      "type": "string",
+      "displayName": "Email",
+      "description": "Contact email address",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "first_name": {
+      "name": "first_name",
+      "type": "string",
+      "displayName": "First name",
+      "description": "Contact first name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "last_name": {
+      "name": "last_name",
+      "type": "string",
+      "displayName": "Last name",
+      "description": "Contact last name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "unsubscribed": {
+      "name": "unsubscribed",
+      "type": "boolean",
+      "displayName": "Unsubscribed",
+      "description": "Unsubscribed from all broadcasts",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "properties": {
+      "name": "properties",
+      "type": "object",
+      "displayName": "Properties",
+      "description": "Custom properties as a JSON object. In an update, null clears a property",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "segment_ids": {
+      "name": "segment_ids",
+      "type": "string",
+      "displayName": "Segments",
+      "description": "Segments to add the contact to",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "reference": {
+        "scriptRef": "listSegments",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "design": {
+        "isMultiSelect": true
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "displayName": "Created at",
+      "description": "When the contact was created",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "contact": {
+      "name": "contact",
+      "type": "string",
+      "displayName": "Deleted contact ID",
+      "description": "ID of the deleted contact",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "deleted": {
+      "name": "deleted",
+      "type": "boolean",
+      "displayName": "Deleted",
+      "description": "True when the contact was deleted",
+      "method": {
+        "DELETE": {
+          "name": "DELETE",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

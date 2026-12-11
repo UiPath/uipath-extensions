@@ -1,0 +1,6 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "minDigits": -1
+  }
+}

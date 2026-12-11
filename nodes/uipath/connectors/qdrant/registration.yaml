@@ -1,0 +1,12 @@
+id: uipath/qdrant
+package: uipath-extensions.uipath.qdrant
+security_contact: maestro-dlg-team@uipath.com
+deprecated: null
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-06
+maintainers:
+  - login: rliuup
+    id: 76539124

@@ -1,0 +1,373 @@
+{
+  "name": "responses",
+  "path": "/responses",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Response",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Response",
+        "method": "POST",
+        "path": "/responses",
+        "scriptRef": "createResponse"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model": {
+      "name": "model",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Model",
+      "description": "DeepSeek model, for example deepseek-flash or deepseek-v4-pro",
+      "design": {
+        "position": "primary",
+        "loadByDefault": true,
+        "enableUserOverride": true
+      },
+      "reference": {
+        "scriptRef": "listModels",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name",
+          "id"
+        ]
+      },
+      "custom": "no"
+    },
+    "input": {
+      "name": "input",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Input",
+      "description": "User input text",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "instructions": {
+      "name": "instructions",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Instructions",
+      "description": "System instructions for the model. Use only trusted text that you write. Put external text (documents, emails, user input) in Input.",
+      "custom": "no"
+    },
+    "reasoning_effort": {
+      "name": "reasoning_effort",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Reasoning effort",
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "low"
+        },
+        {
+          "value": "high"
+        },
+        {
+          "value": "max"
+        }
+      ],
+      "description": "The reasoning_effort",
+      "custom": "no"
+    },
+    "max_output_tokens": {
+      "name": "max_output_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Max output tokens",
+      "description": "Counts visible and reasoning tokens",
+      "custom": "no"
+    },
+    "text_format": {
+      "name": "text_format",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Text format",
+      "enum": [
+        {
+          "value": "text"
+        },
+        {
+          "value": "json_object"
+        }
+      ],
+      "description": "The text_format",
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Temperature",
+      "description": "The temperature",
+      "custom": "no"
+    },
+    "top_p": {
+      "name": "top_p",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Top P",
+      "description": "The top_p",
+      "custom": "no"
+    },
+    "tools": {
+      "name": "tools",
+      "type": "array",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tools",
+      "description": "[{type:'function', name, description, parameters}] or web tools",
+      "custom": "no"
+    },
+    "tool_choice": {
+      "name": "tool_choice",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tool choice",
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "auto"
+        },
+        {
+          "value": "required"
+        }
+      ],
+      "description": "The tool_choice",
+      "custom": "no"
+    },
+    "user": {
+      "name": "user",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "End user ID",
+      "description": "The user",
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Response ID",
+      "primaryKey": true,
+      "description": "The id",
+      "custom": "no"
+    },
+    "output_text": {
+      "name": "output_text",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Output text",
+      "design": {
+        "position": "primary"
+      },
+      "description": "The output_text",
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Status",
+      "description": "The status",
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "array",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Output items",
+      "description": "The output",
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Created (Unix time)",
+      "description": "The created_at",
+      "custom": "no"
+    },
+    "incomplete_details.reason": {
+      "name": "incomplete_details.reason",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Incomplete reason",
+      "description": "The incomplete_details.reason",
+      "custom": "no"
+    },
+    "usage.input_tokens": {
+      "name": "usage.input_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Input tokens",
+      "description": "The usage.input_tokens",
+      "custom": "no"
+    },
+    "usage.output_tokens": {
+      "name": "usage.output_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Output tokens",
+      "description": "The usage.output_tokens",
+      "custom": "no"
+    },
+    "usage.total_tokens": {
+      "name": "usage.total_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Total tokens",
+      "description": "The usage.total_tokens",
+      "custom": "no"
+    },
+    "usage.output_tokens_details.reasoning_tokens": {
+      "name": "usage.output_tokens_details.reasoning_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Reasoning tokens",
+      "description": "The usage.output_tokens_details.reasoning_tokens",
+      "custom": "no"
+    }
+  }
+}

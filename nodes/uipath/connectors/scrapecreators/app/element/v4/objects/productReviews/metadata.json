@@ -1,0 +1,235 @@
+{
+  "name": "productReviews",
+  "path": "/v1/tiktok/shop/product/reviews",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Shop Product Reviews",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Shop Product Reviews",
+        "method": "GET",
+        "path": "/v1/tiktok/shop/product/reviews",
+        "scriptRef": "listProductReviews",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "url",
+            "type": "query",
+            "description": "The URL of the product (required if product_id is not provided)",
+            "displayName": "URL"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "product_id",
+            "type": "query",
+            "description": "The ID of the product (required if url is not provided)",
+            "displayName": "Product ID"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "region",
+            "type": "query",
+            "description": "The region of the product.",
+            "displayName": "Region"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "review_id"
+    ]
+  },
+  "fields": {
+    "review_id": {
+      "name": "review_id",
+      "type": "string",
+      "displayName": "Review ID",
+      "description": "Review ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "product_id": {
+      "name": "product_id",
+      "type": "string",
+      "displayName": "Product ID",
+      "description": "Product ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "sku_id": {
+      "name": "sku_id",
+      "type": "string",
+      "displayName": "SKU ID",
+      "description": "SKU ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "review_rating": {
+      "name": "review_rating",
+      "type": "number",
+      "displayName": "Rating",
+      "description": "Rating",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "review_text": {
+      "name": "review_text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Text",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "review_time": {
+      "name": "review_time",
+      "type": "string",
+      "displayName": "Reviewed At",
+      "description": "Reviewed At",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "reviewer_id": {
+      "name": "reviewer_id",
+      "type": "string",
+      "displayName": "Reviewer ID",
+      "description": "Reviewer ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "reviewer_name": {
+      "name": "reviewer_name",
+      "type": "string",
+      "displayName": "Reviewer Name",
+      "description": "Reviewer Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "is_verified_purchase": {
+      "name": "is_verified_purchase",
+      "type": "boolean",
+      "displayName": "Verified Purchase",
+      "description": "Verified Purchase",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "product_name": {
+      "name": "product_name",
+      "type": "string",
+      "displayName": "Product Name",
+      "description": "Product Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "sku_specification": {
+      "name": "sku_specification",
+      "type": "string",
+      "displayName": "SKU Specification",
+      "description": "SKU Specification",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "review_country": {
+      "name": "review_country",
+      "type": "string",
+      "displayName": "Country",
+      "description": "Country",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "review_images": {
+      "name": "review_images",
+      "type": "array",
+      "displayName": "Images",
+      "description": "Images",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

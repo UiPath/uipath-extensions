@@ -1,0 +1,387 @@
+{
+  "name": "pdf",
+  "path": "/pdf",
+  "elementKey": "custom-community-browserless",
+  "displayName": "Pdf",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Render a web page or HTML into a PDF file.",
+        "method": "POST",
+        "path": "/pdf",
+        "scriptRef": "pdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "Page to open. Set either Page URL or HTML, not both.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "https://example.com",
+      "custom": "no"
+    },
+    "html": {
+      "name": "html",
+      "type": "string",
+      "displayName": "HTML",
+      "description": "HTML to render instead of a URL. Set either Page URL or HTML, not both.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "format": {
+      "name": "format",
+      "type": "string",
+      "displayName": "Paper format",
+      "description": "Paper size. The default is Letter.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "A0"
+        },
+        {
+          "value": "A1"
+        },
+        {
+          "value": "A2"
+        },
+        {
+          "value": "A3"
+        },
+        {
+          "value": "A4"
+        },
+        {
+          "value": "A5"
+        },
+        {
+          "value": "A6"
+        },
+        {
+          "value": "Letter"
+        },
+        {
+          "value": "Legal"
+        },
+        {
+          "value": "Tabloid"
+        },
+        {
+          "value": "Ledger"
+        }
+      ],
+      "custom": "no"
+    },
+    "landscape": {
+      "name": "landscape",
+      "type": "boolean",
+      "displayName": "Landscape",
+      "description": "Print in landscape orientation.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "printBackground": {
+      "name": "printBackground",
+      "type": "boolean",
+      "displayName": "Print background",
+      "description": "Include background colors and images.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "preferCSSPageSize": {
+      "name": "preferCSSPageSize",
+      "type": "boolean",
+      "displayName": "Prefer CSS page size",
+      "description": "Use the page size that the page CSS sets.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "pageRanges": {
+      "name": "pageRanges",
+      "type": "string",
+      "displayName": "Page ranges",
+      "description": "Pages to print, for example 1-3. A range past the last page fails.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1-3",
+      "custom": "no"
+    },
+    "scale": {
+      "name": "scale",
+      "type": "number",
+      "displayName": "Scale",
+      "description": "Rendering scale from 0.1 to 2.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1",
+      "custom": "no"
+    },
+    "marginTop": {
+      "name": "marginTop",
+      "type": "string",
+      "displayName": "Top margin",
+      "description": "Top margin with a unit, for example 1cm.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1cm",
+      "custom": "no"
+    },
+    "marginRight": {
+      "name": "marginRight",
+      "type": "string",
+      "displayName": "Right margin",
+      "description": "Right margin with a unit, for example 1cm.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1cm",
+      "custom": "no"
+    },
+    "marginBottom": {
+      "name": "marginBottom",
+      "type": "string",
+      "displayName": "Bottom margin",
+      "description": "Bottom margin with a unit, for example 1cm.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1cm",
+      "custom": "no"
+    },
+    "marginLeft": {
+      "name": "marginLeft",
+      "type": "string",
+      "displayName": "Left margin",
+      "description": "Left margin with a unit, for example 1cm.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "sampleValue": "1cm",
+      "custom": "no"
+    },
+    "displayHeaderFooter": {
+      "name": "displayHeaderFooter",
+      "type": "boolean",
+      "displayName": "Show header and footer",
+      "description": "Print the header and footer templates. Needs a top or bottom margin.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "headerTemplate": {
+      "name": "headerTemplate",
+      "type": "string",
+      "displayName": "Header template",
+      "description": "HTML for the page header.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "footerTemplate": {
+      "name": "footerTemplate",
+      "type": "string",
+      "displayName": "Footer template",
+      "description": "HTML for the page footer.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForSelector": {
+      "name": "waitForSelector",
+      "type": "string",
+      "displayName": "Wait for selector",
+      "description": "CSS selector to wait for before the page is used. The call fails if it never appears, unless Best attempt is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForTimeout": {
+      "name": "waitForTimeout",
+      "type": "integer",
+      "displayName": "Wait (ms)",
+      "description": "Extra time to wait, in milliseconds, after the page loads.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitUntil": {
+      "name": "waitUntil",
+      "type": "string",
+      "displayName": "Wait until",
+      "description": "Navigation event that ends the page load.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "load"
+        },
+        {
+          "value": "domcontentloaded"
+        },
+        {
+          "value": "networkidle0"
+        },
+        {
+          "value": "networkidle2"
+        }
+      ],
+      "custom": "no"
+    },
+    "bestAttempt": {
+      "name": "bestAttempt",
+      "type": "boolean",
+      "displayName": "Best attempt",
+      "description": "Carry on when a wait or a navigation step fails, and use the page as it is.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "blockConsentModals": {
+      "name": "blockConsentModals",
+      "type": "boolean",
+      "displayName": "Block consent pop-ups",
+      "description": "Hide cookie and consent banners before the page is used.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "stealth": {
+      "name": "stealth",
+      "type": "boolean",
+      "displayName": "Stealth",
+      "description": "Run the browser in stealth mode to reduce bot detection.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "Response": {
+      "name": "Response",
+      "type": "octet-stream",
+      "displayName": "PDF",
+      "description": "The PDF as a file.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "repeat",
+    "text": "ab",
+    "times": 3,
+    "separator": "-"
+  },
+  "output": {
+    "operation": "repeat",
+    "text": "ab-ab-ab",
+    "changed": true
+  }
+}

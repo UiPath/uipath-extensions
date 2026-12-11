@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.analyze-transcript",
+  "Description": "Turns a call or meeting transcript into a summary, action items, decisions and the overall sentiment.",
+  "MainFile": null
+}

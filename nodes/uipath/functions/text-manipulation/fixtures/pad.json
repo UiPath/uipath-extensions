@@ -1,0 +1,14 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "pad",
+    "text": "5",
+    "targetLength": 3,
+    "padString": "0"
+  },
+  "output": {
+    "operation": "pad",
+    "text": "005",
+    "changed": true
+  }
+}

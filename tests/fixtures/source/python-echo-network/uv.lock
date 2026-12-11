@@ -1,0 +1,28 @@
+version = 1
+requires-python = ">=3.11"
+
+[[package]]
+name = "uipath-extensions-acme-python-echo"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "uipath" },
+    { name = "httpx" },
+]
+
+[[package]]
+name = "uipath"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/aa/uipath-2.0.0-py3-none-any.whl", hash = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+]
+
+
+[[package]]
+name = "httpx"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bb/httpx-1.0.0-py3-none-any.whl", hash = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+]

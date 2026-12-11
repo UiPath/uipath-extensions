@@ -1,0 +1,339 @@
+{
+  "name": "video",
+  "path": "/v2/tiktok/video/{url}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Video",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Video by ID",
+        "method": "GET",
+        "path": "/v2/tiktok/video/url",
+        "scriptRef": "getVideo",
+        "parameters": [
+          {
+            "name": "url",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "URL",
+            "description": "TikTok video or photo/slideshow URL"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "region",
+            "type": "query",
+            "description": "Two-letter country code passed to the primary post source.",
+            "displayName": "Region"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "get_transcript",
+            "type": "query",
+            "description": "Native captions are opt-in via get_transcript=true and are included in the existing base endpoint price.",
+            "displayName": "Get Transcript"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "download_media",
+            "type": "query",
+            "description": "Set to true to download the video/images and get back permanent Supabase URLs.",
+            "displayName": "Download Media"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "cache_max_age",
+            "type": "query",
+            "description": "If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with \"cached\": true and a \"cached_at\" timestamp).",
+            "displayName": "Cache Max Age",
+            "enum": [
+              {
+                "value": "1d"
+              },
+              {
+                "value": "3d"
+              },
+              {
+                "value": "7d"
+              },
+              {
+                "value": "14d"
+              },
+              {
+                "value": "30d"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "aweme_detail.aweme_id"
+    ]
+  },
+  "fields": {
+    "aweme_detail.aweme_id": {
+      "name": "aweme_detail.aweme_id",
+      "type": "string",
+      "displayName": "Video ID",
+      "description": "Video ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "aweme_detail.desc": {
+      "name": "aweme_detail.desc",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.url": {
+      "name": "aweme_detail.url",
+      "type": "string",
+      "displayName": "Video URL",
+      "description": "Video URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.create_time": {
+      "name": "aweme_detail.create_time",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.create_time_utc": {
+      "name": "aweme_detail.create_time_utc",
+      "type": "string",
+      "displayName": "Created At (UTC)",
+      "description": "Created At (UTC)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.region": {
+      "name": "aweme_detail.region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.author.uid": {
+      "name": "aweme_detail.author.uid",
+      "type": "string",
+      "displayName": "Author ID",
+      "description": "Author ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.author.unique_id": {
+      "name": "aweme_detail.author.unique_id",
+      "type": "string",
+      "displayName": "Author Handle",
+      "description": "Author Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.author.nickname": {
+      "name": "aweme_detail.author.nickname",
+      "type": "string",
+      "displayName": "Author Name",
+      "description": "Author Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.statistics.play_count": {
+      "name": "aweme_detail.statistics.play_count",
+      "type": "number",
+      "displayName": "Play Count",
+      "description": "Play Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.statistics.digg_count": {
+      "name": "aweme_detail.statistics.digg_count",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.statistics.comment_count": {
+      "name": "aweme_detail.statistics.comment_count",
+      "type": "number",
+      "displayName": "Comment Count",
+      "description": "Comment Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.statistics.share_count": {
+      "name": "aweme_detail.statistics.share_count",
+      "type": "number",
+      "displayName": "Share Count",
+      "description": "Share Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.statistics.collect_count": {
+      "name": "aweme_detail.statistics.collect_count",
+      "type": "number",
+      "displayName": "Save Count",
+      "description": "Save Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.video.duration": {
+      "name": "aweme_detail.video.duration",
+      "type": "number",
+      "displayName": "Duration (ms)",
+      "description": "Duration (ms)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "aweme_detail.video.cover.url_list": {
+      "name": "aweme_detail.video.cover.url_list",
+      "type": "array",
+      "displayName": "Cover URLs",
+      "description": "Cover URLs",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "transcript": {
+      "name": "transcript",
+      "type": "string",
+      "displayName": "Transcript",
+      "description": "Transcript",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

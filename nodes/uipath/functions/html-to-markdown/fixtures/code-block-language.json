@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<pre><code class=\"language-js\">let a = 1;\nlet b = 2;\n</code></pre>"
+  },
+  "output": {
+    "markdown": "```js\nlet a = 1;\nlet b = 2;\n```"
+  }
+}

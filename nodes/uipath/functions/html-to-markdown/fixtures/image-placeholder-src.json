@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><img src=\"data:image/gif;base64,R0lGOD\" data-src=\"/real.png\" alt=\"a\"></p>"
+  },
+  "output": {
+    "markdown": "![a](/real.png)"
+  }
+}

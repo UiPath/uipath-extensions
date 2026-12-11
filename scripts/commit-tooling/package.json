@@ -1,0 +1,8 @@
+{
+  "name": "commit-tooling",
+  "private": true,
+  "description": "Pinned commitlint install for the ci.yml verify job",
+  "dependencies": {
+    "@commitlint/cli": "21.2.4"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      "biome.json",
+      "tsconfig.typecheck.json",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "README_TEMPLATE.md",
+      "commitlint.config.mjs",
+      "vitest.config.ts"
+    ],
+    "directoriesExcluded": [".github", "tests", "docs"]
+  },
+  "functions": {
+    "cleanRecord": "functions/cleanRecord.ts:default"
+  },
+  "targetRuntime": "javascript"
+}

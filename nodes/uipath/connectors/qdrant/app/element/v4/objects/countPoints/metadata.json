@@ -1,0 +1,88 @@
+{
+  "name": "countPoints",
+  "path": "/collections/{collectionName}/points/count",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Count Points",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Count Point",
+        "method": "POST",
+        "path": "/collections/points/count",
+        "scriptRef": "countPoints",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "filter": {
+      "name": "filter",
+      "type": "object",
+      "description": "Count only the points that match this Qdrant filter. Leave empty to count all points.",
+      "displayName": "Filter",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "exact": {
+      "name": "exact",
+      "type": "boolean",
+      "description": "True counts exactly and is slower. False gives a fast estimate. Default true.",
+      "displayName": "Exact",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "defaultValue": "true",
+      "custom": "no"
+    },
+    "count": {
+      "name": "count",
+      "type": "integer",
+      "description": "Number of matching points.",
+      "displayName": "Count",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "name": "profile",
+  "path": "/v1/tiktok/profile/{handle}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Profile",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Profile by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/profile/handle",
+        "scriptRef": "getProfile",
+        "parameters": [
+          {
+            "name": "handle",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Handle",
+            "description": "TikTok handle."
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "cache_max_age",
+            "type": "query",
+            "description": "If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with \"cached\": true and a \"cached_at\" timestamp).",
+            "displayName": "Cache Max Age",
+            "enum": [
+              {
+                "value": "1d"
+              },
+              {
+                "value": "3d"
+              },
+              {
+                "value": "7d"
+              },
+              {
+                "value": "14d"
+              },
+              {
+                "value": "30d"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "user.uniqueId"
+    ]
+  },
+  "fields": {
+    "user.uniqueId": {
+      "name": "user.uniqueId",
+      "type": "string",
+      "displayName": "Handle",
+      "description": "Handle",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "user.id": {
+      "name": "user.id",
+      "type": "string",
+      "displayName": "User ID",
+      "description": "User ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.nickname": {
+      "name": "user.nickname",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.signature": {
+      "name": "user.signature",
+      "type": "string",
+      "displayName": "Bio",
+      "description": "Bio",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.verified": {
+      "name": "user.verified",
+      "type": "boolean",
+      "displayName": "Verified",
+      "description": "Verified",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.privateAccount": {
+      "name": "user.privateAccount",
+      "type": "boolean",
+      "displayName": "Private Account",
+      "description": "Private Account",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.secUid": {
+      "name": "user.secUid",
+      "type": "string",
+      "displayName": "Secure User ID",
+      "description": "Secure User ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.createTime": {
+      "name": "user.createTime",
+      "type": "number",
+      "displayName": "Created At (Unix)",
+      "description": "Created At (Unix)",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.avatarLarger": {
+      "name": "user.avatarLarger",
+      "type": "string",
+      "displayName": "Avatar URL",
+      "description": "Avatar URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.bioLink.link": {
+      "name": "user.bioLink.link",
+      "type": "string",
+      "displayName": "Bio Link",
+      "description": "Bio Link",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.language": {
+      "name": "user.language",
+      "type": "string",
+      "displayName": "Language",
+      "description": "Language",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "user.ttSeller": {
+      "name": "user.ttSeller",
+      "type": "boolean",
+      "displayName": "TikTok Shop Seller",
+      "description": "TikTok Shop Seller",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.followerCount": {
+      "name": "stats.followerCount",
+      "type": "number",
+      "displayName": "Follower Count",
+      "description": "Follower Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.followingCount": {
+      "name": "stats.followingCount",
+      "type": "number",
+      "displayName": "Following Count",
+      "description": "Following Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.heartCount": {
+      "name": "stats.heartCount",
+      "type": "number",
+      "displayName": "Like Count",
+      "description": "Like Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.videoCount": {
+      "name": "stats.videoCount",
+      "type": "number",
+      "displayName": "Video Count",
+      "description": "Video Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.diggCount": {
+      "name": "stats.diggCount",
+      "type": "number",
+      "displayName": "Liked Videos Count",
+      "description": "Liked Videos Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "stats.friendCount": {
+      "name": "stats.friendCount",
+      "type": "number",
+      "displayName": "Friend Count",
+      "description": "Friend Count",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

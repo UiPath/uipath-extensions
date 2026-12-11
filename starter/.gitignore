@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.uipath
+*.nupkg
+*.tgz
+.env
+.env.*
+!.env.example
+.npmrc
+entry-points.json
+bindings_v2.json
+operate.json
+package-descriptor.json

@@ -1,0 +1,125 @@
+{
+  "name": "models",
+  "path": "/models",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Model",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Model",
+        "method": "GET",
+        "path": "/models",
+        "scriptRef": "listModels"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Model ID",
+      "primaryKey": true,
+      "description": "The id",
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Display name",
+      "description": "The name",
+      "custom": "no"
+    },
+    "owned_by": {
+      "name": "owned_by",
+      "type": "string",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Owner",
+      "description": "The owned_by",
+      "custom": "no"
+    },
+    "context_window": {
+      "name": "context_window",
+      "type": "integer",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Context window",
+      "description": "The context_window",
+      "custom": "no"
+    },
+    "max_output_tokens": {
+      "name": "max_output_tokens",
+      "type": "integer",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Max output tokens",
+      "description": "The max_output_tokens",
+      "custom": "no"
+    },
+    "input_modalities": {
+      "name": "input_modalities",
+      "type": "array",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Input modalities",
+      "description": "The input_modalities",
+      "custom": "no"
+    },
+    "output_modalities": {
+      "name": "output_modalities",
+      "type": "array",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "displayName": "Output modalities",
+      "description": "The output_modalities",
+      "custom": "no"
+    }
+  }
+}

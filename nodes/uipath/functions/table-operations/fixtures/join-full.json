@@ -1,0 +1,82 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "join",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      }
+    ],
+    "otherRows": [
+      {
+        "code": "ops",
+        "floor": 1
+      },
+      {
+        "code": "hr",
+        "floor": 2
+      }
+    ],
+    "keys": [
+      "dept"
+    ],
+    "rightKeys": [
+      "code"
+    ],
+    "joinType": "full"
+  },
+  "output": {
+    "operation": "join",
+    "count": 3,
+    "inputCount": 2,
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01",
+        "code": "ops",
+        "floor": 1
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15",
+        "code": null,
+        "floor": null
+      },
+      {
+        "id": null,
+        "name": null,
+        "dept": null,
+        "salary": null,
+        "joined": null,
+        "code": "hr",
+        "floor": 2
+      }
+    ],
+    "columns": [
+      "id",
+      "name",
+      "dept",
+      "salary",
+      "joined",
+      "code",
+      "floor"
+    ]
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "name": "upsertRecords",
+  "path": "/{baseId}/{tableId}",
+  "elementKey": "custom-community-airtable",
+  "displayName": "Upsert Records",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Upsert Record",
+        "method": "POST",
+        "path": "/",
+        "scriptRef": "upsertRecords",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base to work in. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "name": "tableId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "Table to work in. Enter a table ID or a table name. A table ID keeps working if the table is renamed.",
+            "sortOrder": 2,
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true,
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "baseId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "records": {
+      "name": "records",
+      "type": "array",
+      "displayName": "Records",
+      "description": "Records to create or update, at most 10. Each item looks like {\"fields\":{\"Email\":\"ada@example.com\",\"Name\":\"Ada\"}}. In a response, every record that was written.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "fields": {
+      "name": "fields",
+      "type": "object",
+      "displayName": "Fields",
+      "description": "Cell values for one record. Use it instead of Records when you write one record.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "fieldsToMergeOn": {
+      "name": "fieldsToMergeOn",
+      "type": "array",
+      "displayName": "Fields to Merge On",
+      "description": "One to three field names that identify a record, such as [\"Email\"]. A record whose values match one existing record is updated. No match creates a record. More than one match fails. A field can be text, long text, number, single select, multiple select or date, and not a formula, lookup or rollup.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "typecast": {
+      "name": "typecast",
+      "type": "boolean",
+      "displayName": "Typecast",
+      "description": "Let Airtable convert text to the type of the field, and create new choice options for single and multiple select fields. Off by default.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdRecords": {
+      "name": "createdRecords",
+      "type": "array",
+      "displayName": "Created Record IDs",
+      "description": "IDs of the records that did not exist and were created.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updatedRecords": {
+      "name": "updatedRecords",
+      "type": "array",
+      "displayName": "Updated Record IDs",
+      "description": "IDs of the records that existed and were updated.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Record ID",
+      "description": "ID of the record. It starts with rec. In a create, update, upsert or delete response it is filled only when the call returns one record; for several records, read Records.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no",
+      "primaryKey": true
+    },
+    "createdTime": {
+      "name": "createdTime",
+      "type": "string",
+      "displayName": "Created Time",
+      "description": "When the record was created, as an ISO 8601 timestamp. In a create, update, upsert or delete response it is filled only when the call returns one record; for several records, read Records.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "details": {
+      "name": "details",
+      "type": "object",
+      "displayName": "Details",
+      "description": "Only present when Airtable reports a partial result. message is partialSuccess or cellsRedactedDueToLimitedPermissions, and reasons lists why. Check it before you trust the records.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

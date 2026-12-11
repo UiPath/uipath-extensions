@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Guard Text",
+    "description": "Masks personal data in a text and flags prompt injection or unsafe content before it reaches an agent or a person. A model sets the flags, so use them as a filter, not as the only control.",
+    "icon": "assets/guard-text.png"
+  },
+  "tags": [],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Returns the text, Unicode-normalized (NFKC, invisible characters removed), with personal data masked, whether it is safe, the flags and the reasons. Personal data the model names counts even when it could not be masked."
+    }
+  ]
+}

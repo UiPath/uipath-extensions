@@ -1,0 +1,13 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<p>Hello</p>",
+    "selector": "h1"
+  },
+  "output": {
+    "value": "",
+    "values": [],
+    "count": 0,
+    "rows": []
+  }
+}

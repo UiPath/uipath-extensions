@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Firecrawl",
+    "description": "Scrape any web page into clean markdown for agents and flows with Firecrawl.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "web",
+    "scraping",
+    "markdown",
+    "crawler",
+    "firecrawl"
+  ],
+  "operations": [
+    {
+      "name": "scrape",
+      "description": "Scrape one URL and return its main content as markdown with page metadata."
+    }
+  ]
+}

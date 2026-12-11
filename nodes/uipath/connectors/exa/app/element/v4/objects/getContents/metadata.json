@@ -1,0 +1,358 @@
+{
+  "name": "getContents",
+  "path": "/contents",
+  "elementKey": "custom-community-exa",
+  "displayName": "Get Contents",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Read the text, highlights or summary of pages you already have the URLs for, with optional subpages.",
+        "method": "POST",
+        "path": "/contents",
+        "scriptRef": "getContents"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "urls": {
+      "name": "urls",
+      "type": "string",
+      "displayName": "URLs",
+      "description": "Pages to read. Separate with commas or new lines, up to 100. Each must start with http:// or https://.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "includePageText": {
+      "name": "includePageText",
+      "type": "boolean",
+      "displayName": "Include page text",
+      "description": "Return the full text of each page. On by default when no other content type is chosen.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeHighlights": {
+      "name": "includeHighlights",
+      "type": "boolean",
+      "displayName": "Include highlights",
+      "description": "Return the most relevant excerpts of each page. Off by default.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "includeSummary": {
+      "name": "includeSummary",
+      "type": "boolean",
+      "displayName": "Include summary",
+      "description": "Return an AI summary of each page. This costs extra for every page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "summaryQuery": {
+      "name": "summaryQuery",
+      "type": "string",
+      "displayName": "Summary focus",
+      "description": "What the summary should focus on. Only used when Include summary is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "pageTextMaxCharacters": {
+      "name": "pageTextMaxCharacters",
+      "type": "integer",
+      "displayName": "Page text limit",
+      "description": "Largest number of characters of page text to return for each page, from 1 to 5000000. Without a value the limit is 100000.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "highlightsMaxCharacters": {
+      "name": "highlightsMaxCharacters",
+      "type": "integer",
+      "displayName": "Highlights limit",
+      "description": "Largest number of characters of highlights to return for each page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "maxAgeHours": {
+      "name": "maxAgeHours",
+      "type": "integer",
+      "displayName": "Maximum content age",
+      "description": "Use cached page content only when it is younger than this many hours, from 1 to 720. Use 0 to always fetch the page live, or -1 to never fetch live. Leave empty to let Exa choose.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "subpages": {
+      "name": "subpages",
+      "type": "integer",
+      "displayName": "Subpages",
+      "description": "Number of linked pages to read for each URL, from 0 to 100.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "subpageTarget": {
+      "name": "subpageTarget",
+      "type": "string",
+      "displayName": "Subpage target",
+      "description": "Words that pick which subpages to read, such as docs or pricing. Separate with commas.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "requestId": {
+      "name": "requestId",
+      "type": "string",
+      "displayName": "Request ID",
+      "description": "Exa request ID. Quote it when you contact Exa support.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results": {
+      "name": "results",
+      "type": "array",
+      "displayName": "Results",
+      "description": "One entry for each page that could be read.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].title": {
+      "name": "results[*].title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].url": {
+      "name": "results[*].url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Address of the page.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].id": {
+      "name": "results[*].id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "Temporary Exa ID of the page. Get Contents also accepts the URL.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].publishedDate": {
+      "name": "results[*].publishedDate",
+      "type": "string",
+      "displayName": "Published date",
+      "description": "Estimated publication date of the page, in ISO 8601 form.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].author": {
+      "name": "results[*].author",
+      "type": "string",
+      "displayName": "Author",
+      "description": "Author of the page, when known.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].text": {
+      "name": "results[*].text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Full text of the page. Present when page text was requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].highlights": {
+      "name": "results[*].highlights",
+      "type": "array",
+      "displayName": "Highlights",
+      "description": "Excerpts of the page that match the query. Present when highlights were requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].summary": {
+      "name": "results[*].summary",
+      "type": "string",
+      "displayName": "Summary",
+      "description": "AI summary of the page. Present when a summary was requested.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "statuses": {
+      "name": "statuses",
+      "type": "array",
+      "displayName": "Statuses",
+      "description": "One entry for each requested URL with its status. A page that could not be read shows status error and a tag such as CRAWL_NOT_FOUND here, and the call still succeeds.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "failedCount": {
+      "name": "failedCount",
+      "type": "integer",
+      "displayName": "Failed pages",
+      "description": "How many requested URLs could not be read.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "costTotal": {
+      "name": "costTotal",
+      "type": "number",
+      "displayName": "Cost",
+      "description": "Estimated cost of the call in US dollars.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "results[*].subpages": {
+      "name": "results[*].subpages",
+      "type": "array",
+      "displayName": "Subpages",
+      "description": "Linked pages Exa read for this page. Present only when Subpages is above 0. Each has the same fields as a result.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>&amp;copy; stays text</p>"
+  },
+  "output": {
+    "markdown": "\\&copy; stays text"
+  }
+}

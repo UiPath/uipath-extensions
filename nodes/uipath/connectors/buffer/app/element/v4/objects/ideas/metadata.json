@@ -1,0 +1,491 @@
+{
+  "name": "ideas",
+  "path": "/ideas",
+  "elementKey": "custom-community-buffer",
+  "displayName": "Idea",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Ideas",
+        "method": "GET",
+        "path": "/ideas",
+        "scriptRef": "listIdeas",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "organizationId",
+            "type": "query",
+            "description": "ID of the organization. Leave empty when the account has one organization.",
+            "displayName": "Organization ID",
+            "reference": {
+              "scriptRef": "listOrganizations",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "membership",
+            "type": "query",
+            "description": "grouped for ideas in a group, ungrouped for ideas in none. Leave empty for all.",
+            "displayName": "Group membership",
+            "enum": [
+              {
+                "value": "grouped"
+              },
+              {
+                "value": "ungrouped"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "tagIds",
+            "type": "query",
+            "description": "Only ideas with one of these tags. Comma separated tag IDs.",
+            "displayName": "Tag IDs"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, from 1 to 100. Default 20.",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page.",
+            "displayName": "Next page token"
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Idea",
+        "method": "POST",
+        "path": "/ideas",
+        "scriptRef": "createIdea"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the idea.",
+      "displayName": "Idea ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "organizationId": {
+      "name": "organizationId",
+      "type": "string",
+      "description": "ID of the organization that owns the idea.",
+      "displayName": "Organization ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "reference": {
+        "scriptRef": "listOrganizations",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "groupId": {
+      "name": "groupId",
+      "type": "string",
+      "description": "ID of the idea group the idea is in. Empty when it is ungrouped.",
+      "displayName": "Group ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "position": {
+      "name": "position",
+      "type": "number",
+      "description": "Place of the idea inside its group.",
+      "displayName": "Position",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "integer",
+      "description": "When the idea was created, as a Unix timestamp.",
+      "displayName": "Created at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "integer",
+      "description": "When the idea was last changed, as a Unix timestamp.",
+      "displayName": "Updated at",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "description": "Title of the idea.",
+      "displayName": "Title",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "Text of the idea.",
+      "displayName": "Text",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "targetDate": {
+      "name": "targetDate",
+      "type": "string",
+      "description": "Date the idea is meant to go out, in ISO 8601. Planning only, it schedules nothing.",
+      "displayName": "Target date",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "services": {
+      "name": "services",
+      "type": "array",
+      "description": "Social networks the idea is tagged for.",
+      "displayName": "Services",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "description": "Tags on the idea.",
+      "displayName": "Tags",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags[*].id": {
+      "name": "tags[*].id",
+      "type": "string",
+      "description": "ID of the tag.",
+      "displayName": "Tag ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags[*].name": {
+      "name": "tags[*].name",
+      "type": "string",
+      "description": "Name of the tag.",
+      "displayName": "Tag name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tags[*].color": {
+      "name": "tags[*].color",
+      "type": "string",
+      "description": "Color of the tag as a hex code.",
+      "displayName": "Tag color",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media": {
+      "name": "media",
+      "type": "array",
+      "description": "Media attached to the idea.",
+      "displayName": "Media",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media[*].id": {
+      "name": "media[*].id",
+      "type": "string",
+      "description": "ID of the media item.",
+      "displayName": "Media ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media[*].type": {
+      "name": "media[*].type",
+      "type": "string",
+      "description": "image, gif, video, link, document or unsupported.",
+      "displayName": "Media type",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media[*].url": {
+      "name": "media[*].url",
+      "type": "string",
+      "description": "Link to the media.",
+      "displayName": "Media URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media[*].alt": {
+      "name": "media[*].alt",
+      "type": "string",
+      "description": "Alternative text of the media.",
+      "displayName": "Media alt text",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "media[*].thumbnailUrl": {
+      "name": "media[*].thumbnailUrl",
+      "type": "string",
+      "description": "Link to a small preview of the media.",
+      "displayName": "Media thumbnail URL",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

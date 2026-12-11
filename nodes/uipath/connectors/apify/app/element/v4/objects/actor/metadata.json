@@ -1,0 +1,220 @@
+{
+  "name": "actor",
+  "path": "/v2/actors/{actorId}",
+  "elementKey": "custom-community-apify",
+  "displayName": "Get Actor",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Read the details of an Actor, including the example input it expects.",
+        "method": "GET",
+        "path": "/v2/actors",
+        "scriptRef": "getActor",
+        "parameters": [
+          {
+            "name": "actorId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Actor",
+            "description": "Actor to use. Pick one of your own Actors, or type an Actor ID or a username~actor-name such as apify~web-scraper.",
+            "reference": {
+              "scriptRef": "listActors",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          }
+        ],
+        "responseDisplayName": "GetActorResponse"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Actor ID",
+      "description": "ID of the Actor.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the Actor, the part after the tilde.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "username": {
+      "name": "username",
+      "type": "string",
+      "displayName": "Owner Username",
+      "description": "Username of the Actor owner.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Display title of the Actor.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "What the Actor does.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "isPublic": {
+      "name": "isPublic",
+      "type": "boolean",
+      "displayName": "Is Public",
+      "description": "True when the Actor is published in Apify Store.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "displayName": "Created At",
+      "description": "When the Actor was created.",
+      "format": "date-time",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "modifiedAt": {
+      "name": "modifiedAt",
+      "type": "string",
+      "displayName": "Modified At",
+      "description": "When the Actor was last changed.",
+      "format": "date-time",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "defaultRunOptions": {
+      "name": "defaultRunOptions",
+      "type": "object",
+      "displayName": "Default Run Options",
+      "description": "Default build, timeout and memory of a run.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "exampleRunInput": {
+      "name": "exampleRunInput",
+      "type": "object",
+      "displayName": "Example Run Input",
+      "description": "An example of the input the Actor expects. Copy it as a start for Run Actor.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "taggedBuilds": {
+      "name": "taggedBuilds",
+      "type": "object",
+      "displayName": "Tagged Builds",
+      "description": "Builds by tag, for example latest.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "stats": {
+      "name": "stats",
+      "type": "object",
+      "displayName": "Stats",
+      "description": "Usage statistics of the Actor.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

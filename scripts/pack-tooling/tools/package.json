@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "@uipath/cli": "1.205.0-preview.290",
+    "@uipath/function-tool": "1.205.0-preview.290"
+  }
+}

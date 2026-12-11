@@ -1,0 +1,36 @@
+{
+  "name": "Kommo CRM",
+  "key": "custom-community-kommocrm",
+  "isActive": true,
+  "image": "/elements/design-community-kommocrm/image",
+  "documentationUrl": "",
+  "description": "Kommo CRM connector: search, create and update leads, create contacts and tasks.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Kommo CRM",
+  "vendorName": "Kommo CRM",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "CRM",
+    "Sales and marketing"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.1.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

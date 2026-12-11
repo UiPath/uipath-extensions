@@ -1,0 +1,14 @@
+{
+  "operation": "score",
+  "input": {
+    "text": "The invoice was sent on Monday."
+  },
+  "output": {
+    "label": "neutral",
+    "compound": 0.0,
+    "positive": 0.0,
+    "neutral": 1.0,
+    "negative": 0.0,
+    "sentences": []
+  }
+}

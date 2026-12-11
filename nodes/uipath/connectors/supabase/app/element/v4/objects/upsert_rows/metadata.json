@@ -1,0 +1,80 @@
+{
+  "name": "upsert_rows",
+  "path": "/rest/v1/{table}",
+  "elementKey": "custom-community-supabase",
+  "displayName": "Upsert Rows",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Inserts rows, or updates the ones that already exist, and returns the written rows.",
+        "method": "POST",
+        "path": "/rest/v1/table",
+        "scriptRef": "upsertRows",
+        "parameters": [
+          {
+            "name": "table",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Table",
+            "description": "The name of the table or view.",
+            "sortOrder": 1,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "schema",
+            "type": "query",
+            "description": "The database schema that holds it. Leave empty for public.",
+            "displayName": "Schema",
+            "sortOrder": 9,
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "onConflict",
+            "type": "query",
+            "description": "The unique columns that decide whether a row already exists, separated by commas. Leave empty to use the primary key.",
+            "displayName": "Conflict Columns",
+            "sortOrder": 3,
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "rows": {
+      "name": "rows",
+      "type": "array",
+      "displayName": "Rows",
+      "description": "The rows to write: a list of objects of column names and values, for example [{\"name\":\"Ada\",\"age\":36}]. One object is accepted for a single row.",
+      "design": {
+        "position": "primary"
+      },
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

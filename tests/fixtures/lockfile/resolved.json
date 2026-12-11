@@ -1,0 +1,267 @@
+{
+  "about": "One verdict per lockfile entry. A row passes when ok is true. A failing row must produce a problem that contains names. The SDK lockfile gate and the index lockfile check run this same table and must agree on every row.",
+  "cases": [
+    {
+      "name": "npmjs tarball",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": true,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "npmjs scoped package",
+      "path": "node_modules/@acme/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/@acme/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": true,
+      "names": "@acme/tiny-dep"
+    },
+    {
+      "name": "npmjs nested install",
+      "path": "node_modules/a/node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": true,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "sha1 and sha512 together",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha1-wsh6oL0wkPren7hke1I8Jcs4yx8= sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": true,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "sha256 and sha384 together",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha256-ielstwt+SAhRkPc54KUwgUIt1hlj9aIW3NdQlZ9A7GA= sha384-BSG/zhY2NufCxe6D+T4/pUH9mp167/YPBryDGFVQ7bRIIWF78ewplhRj0T/N36Ho"
+      },
+      "ok": true,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "GitHub Packages",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://npm.pkg.github.com/download/tiny-dep/1.0.1/abcdef",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "GitHub Packages first-party dev entry",
+      "path": "node_modules/@uipath/uipath-extensions-sdk",
+      "entry": {
+        "version": "0.1.0",
+        "dev": true,
+        "resolved": "https://npm.pkg.github.com/download/@uipath/uipath-extensions-sdk/0.1.0/abcdef",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "@uipath/uipath-extensions-sdk"
+    },
+    {
+      "name": "registry.yarnpkg.com",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.yarnpkg.com/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "Artifactory path",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://acme.jfrog.io/artifactory/api/npm/npm-remote/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "npmjs host with credentials",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org@evil.example/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "npmjs look-alike host",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org.evil.example/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "npmjs uppercase host",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://REGISTRY.NPMJS.ORG/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "npmjs explicit default port",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org:443/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "git+ssh",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "git+ssh://git@github.com/acme/tiny-dep.git#abc",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "http npmjs",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "http://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "no resolved",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "no integrity",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz"
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "integrity not a digest",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "md5-AAAA"
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "sha512 digest that is too short",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-AAAA"
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "sha256 digest that is too long",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha256-ielstwt+SAhRkPc54KUwgUIt1hlj9aIW3NdQlZ9A7GAAAAA="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "one good digest and one short digest",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha1-wsh6oL0wkPren7hke1I8Jcs4yx8= sha512-AAAA"
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "bundled entry with no resolved and no integrity",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "inBundle": true
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "link",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "resolved": "../tiny-dep",
+        "link": true
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    },
+    {
+      "name": "bundled entry that has a foreign resolved",
+      "path": "node_modules/tiny-dep",
+      "entry": {
+        "version": "1.0.1",
+        "inBundle": true,
+        "resolved": "https://registry.yarnpkg.com/tiny-dep/-/tiny-dep-1.0.1.tgz",
+        "integrity": "sha512-+x5YT2wdgAMOmNyWgk2EPQGipZeCoUdAAUbIgOITUTZMj/8IPRPfiUXM9SknWtUVPKOSOWJ7JHJhzMXcNUjy9g=="
+      },
+      "ok": false,
+      "names": "tiny-dep"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "name": "splitPdf",
+  "path": "/v1/pdf/split",
+  "elementKey": "custom-community-pdfmunk",
+  "displayName": "Split PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Split a PDF into several files or extract pages from it.",
+        "method": "POST",
+        "path": "/v1/pdf/split",
+        "scriptRef": "splitPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "URL of the PDF to split.",
+      "sampleValue": "https://example.com/document.pdf",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pages": {
+      "name": "pages",
+      "type": "string",
+      "displayName": "Pages",
+      "description": "Pages to extract, for example 3, 1-5, 1-3,5,7-10 or 10-.",
+      "sampleValue": "1-3,5",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "mode": {
+      "name": "mode",
+      "type": "string",
+      "displayName": "Mode",
+      "description": "Use each to produce one file per page.",
+      "enum": [
+        {
+          "value": "each"
+        }
+      ],
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "chunks": {
+      "name": "chunks",
+      "type": "integer",
+      "displayName": "Chunks",
+      "description": "Number of chunks to split the PDF into. Alternative to Pages.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "success": {
+      "name": "success",
+      "type": "boolean",
+      "displayName": "Success",
+      "description": "Whether PdfMunk completed the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "files": {
+      "name": "files",
+      "type": "array",
+      "displayName": "File URLs",
+      "description": "URLs of the hosted output PDFs.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "split_urls": {
+      "name": "split_urls",
+      "type": "array",
+      "displayName": "Split File URLs",
+      "description": "URLs of the hosted output PDFs.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "split_zip_url": {
+      "name": "split_zip_url",
+      "type": "string",
+      "displayName": "ZIP URL",
+      "description": "URL of a ZIP archive that holds all the output PDFs.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "count": {
+      "name": "count",
+      "type": "integer",
+      "displayName": "File count",
+      "description": "Number of output files.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "file_deletion_date": {
+      "name": "file_deletion_date",
+      "type": "string",
+      "displayName": "File deletion date",
+      "description": "Date on which PdfMunk deletes the hosted file.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "name": "html_to_pdf",
+  "path": "/v1/pdf/convert/from/html",
+  "elementKey": "custom-community-pdfco",
+  "displayName": "Convert HTML to PDF",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Render HTML as a PDF and get a temporary URL to it.",
+        "method": "POST",
+        "path": "/v1/pdf/convert/from/html",
+        "scriptRef": "convertHtmlToPdf"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "html": {
+      "name": "html",
+      "type": "string",
+      "displayName": "HTML",
+      "description": "HTML to convert.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "margins": {
+      "name": "margins",
+      "type": "string",
+      "displayName": "Margins",
+      "description": "Page margins as CSS values, for example 40px 20px 20px 20px.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "papersize": {
+      "name": "papersize",
+      "type": "string",
+      "displayName": "Paper Size",
+      "description": "Paper size such as Letter, Legal, A4 or A3, or a custom size such as 200mm 300mm.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "orientation": {
+      "name": "orientation",
+      "type": "string",
+      "displayName": "Orientation",
+      "description": "Page orientation.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "Portrait"
+        },
+        {
+          "value": "Landscape"
+        }
+      ],
+      "custom": "no"
+    },
+    "printbackground": {
+      "name": "printbackground",
+      "type": "boolean",
+      "displayName": "Print Background",
+      "description": "Print background colors and images. Default true.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "mediatype": {
+      "name": "mediatype",
+      "type": "string",
+      "displayName": "Media Type",
+      "description": "CSS media type used to render the page.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "print"
+        },
+        {
+          "value": "screen"
+        },
+        {
+          "value": "none"
+        }
+      ],
+      "custom": "no"
+    },
+    "header": {
+      "name": "header",
+      "type": "string",
+      "displayName": "Header HTML",
+      "description": "HTML added to the top of every page.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "footer": {
+      "name": "footer",
+      "type": "string",
+      "displayName": "Footer HTML",
+      "description": "HTML added to the bottom of every page.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "donotwaitfullload": {
+      "name": "donotwaitfullload",
+      "type": "boolean",
+      "displayName": "Do Not Wait for Full Load",
+      "description": "Convert as soon as the page is basically loaded, without waiting for every resource.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "async": {
+      "name": "async",
+      "type": "boolean",
+      "displayName": "Run Asynchronously",
+      "description": "Run as a background job and return a jobId at once. Use it for large files: a synchronous request fails after 30 seconds. Read the result with Check Job Status.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Output File Name",
+      "description": "Name of the output file, for example result.pdf.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "expiration": {
+      "name": "expiration",
+      "type": "integer",
+      "displayName": "Output Link Expiration",
+      "description": "Minutes the output link stays valid. Default 60.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "PDF URL",
+      "description": "Temporary URL of the PDF.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "pageCount": {
+      "name": "pageCount",
+      "type": "integer",
+      "displayName": "Page Count",
+      "description": "Number of pages processed.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "jobId": {
+      "name": "jobId",
+      "type": "string",
+      "displayName": "Job ID",
+      "description": "ID of the background job. Returned when Run Asynchronously is true; pass it to Check Job Status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outputLinkValidTill": {
+      "name": "outputLinkValidTill",
+      "type": "string",
+      "displayName": "Output Link Valid Until",
+      "description": "Time the output link expires.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "error": {
+      "name": "error",
+      "type": "boolean",
+      "displayName": "Error",
+      "description": "False when the request succeeded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Status PDF.co reports for the request, such as 200 or success.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "message": {
+      "name": "message",
+      "type": "string",
+      "displayName": "Message",
+      "description": "Message PDF.co returns with the status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "credits": {
+      "name": "credits",
+      "type": "integer",
+      "displayName": "Credits Used",
+      "description": "Credits this request used.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "remainingCredits": {
+      "name": "remainingCredits",
+      "type": "integer",
+      "displayName": "Remaining Credits",
+      "description": "Credits left in the account.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "integer",
+      "displayName": "Duration",
+      "description": "Time the request took, in milliseconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

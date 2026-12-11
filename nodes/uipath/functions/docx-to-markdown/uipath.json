@@ -1,0 +1,16 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [],
+    "directoriesExcluded": [
+      "tests"
+    ]
+  },
+  "functions": {
+    "docxToMarkdown": "functions/docxToMarkdown.ts:default"
+  },
+  "projectId": "b82cdd08-a1aa-4e1a-be51-b9ff5e72814b"
+}

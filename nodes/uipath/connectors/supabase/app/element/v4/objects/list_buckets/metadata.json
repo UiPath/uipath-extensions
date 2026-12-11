@@ -1,0 +1,154 @@
+{
+  "name": "list_buckets",
+  "path": "/storage/v1/bucket",
+  "elementKey": "custom-community-supabase",
+  "displayName": "List Buckets",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Lists the Storage buckets of the project.",
+        "method": "GET",
+        "path": "/storage/v1/bucket",
+        "scriptRef": "listBuckets",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "search",
+            "type": "query",
+            "description": "Returns only the buckets whose name contains this text.",
+            "displayName": "Search",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "The bucket's ID.",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "The bucket's name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "public": {
+      "name": "public",
+      "type": "boolean",
+      "displayName": "Public",
+      "description": "Whether files in the bucket can be read without a key.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "owner": {
+      "name": "owner",
+      "type": "string",
+      "displayName": "Owner",
+      "description": "The ID of the user who owns the bucket.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "file_size_limit": {
+      "name": "file_size_limit",
+      "type": "integer",
+      "displayName": "File Size Limit",
+      "description": "The largest file the bucket accepts, in bytes. Empty when there is no limit.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "allowed_mime_types": {
+      "name": "allowed_mime_types",
+      "type": "array",
+      "displayName": "Allowed MIME Types",
+      "description": "The file types the bucket accepts. Empty when every type is accepted.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "format": "date-time",
+      "displayName": "Created At",
+      "description": "When the bucket was created.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_at": {
+      "name": "updated_at",
+      "type": "string",
+      "format": "date-time",
+      "displayName": "Updated At",
+      "description": "When the bucket was last changed.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

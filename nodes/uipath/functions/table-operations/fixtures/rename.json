@@ -1,0 +1,60 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "rename",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Bea",
+        "dept": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "name": "adam",
+        "dept": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      }
+    ],
+    "renames": [
+      {
+        "from": "name",
+        "to": "fullName"
+      },
+      {
+        "from": "dept",
+        "to": "department"
+      }
+    ]
+  },
+  "output": {
+    "operation": "rename",
+    "count": 2,
+    "inputCount": 2,
+    "rows": [
+      {
+        "id": 1,
+        "fullName": "Bea",
+        "department": "ops",
+        "salary": "5200",
+        "joined": "2021-03-01"
+      },
+      {
+        "id": 2,
+        "fullName": "adam",
+        "department": "dev",
+        "salary": 6100,
+        "joined": "2019-07-15"
+      }
+    ],
+    "columns": [
+      "id",
+      "fullName",
+      "department",
+      "salary",
+      "joined"
+    ]
+  }
+}

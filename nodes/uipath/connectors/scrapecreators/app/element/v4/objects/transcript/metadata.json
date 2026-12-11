@@ -1,0 +1,118 @@
+{
+  "name": "transcript",
+  "path": "/v1/tiktok/video/transcript/{url}",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Video Transcript",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a TikTok Video Transcript by ID",
+        "method": "GET",
+        "path": "/v1/tiktok/video/transcript/url",
+        "scriptRef": "getTranscript",
+        "parameters": [
+          {
+            "name": "url",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "URL",
+            "description": "TikTok video URL"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "language",
+            "type": "query",
+            "description": "Language of the transcript.",
+            "displayName": "Language"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "use_ai_as_fallback",
+            "type": "query",
+            "description": "Set to 'true' to use paid AI only when existing captions are unavailable.",
+            "displayName": "Use AI as Fallback"
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "allow_long_transcription",
+            "type": "query",
+            "description": "Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true).",
+            "displayName": "Allow Long Transcription"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Video ID",
+      "description": "Video ID",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Video URL",
+      "description": "Video URL",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "transcript": {
+      "name": "transcript",
+      "type": "string",
+      "displayName": "Transcript",
+      "description": "Transcript",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "credits_remaining": {
+      "name": "credits_remaining",
+      "type": "number",
+      "displayName": "Credits Remaining",
+      "description": "Credits Remaining",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

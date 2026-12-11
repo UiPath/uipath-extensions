@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "EspoCRM",
+    "description": "Search, read, create and update EspoCRM leads and contacts, and read the current API user.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "crm"
+  ]
+}

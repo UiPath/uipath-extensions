@@ -1,0 +1,7 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "shout",
+    "text": "a"
+  }
+}

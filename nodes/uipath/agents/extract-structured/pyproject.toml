@@ -1,0 +1,15 @@
+[project]
+name = "uipath-extensions.uipath.extract-structured"
+version = "0.0.3"
+description = "Pulls the fields you name out of a text and returns them as a JSON object."
+authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
+dependencies = [
+    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+]
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

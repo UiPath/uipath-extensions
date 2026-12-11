@@ -1,0 +1,868 @@
+{
+  "name": "sessions",
+  "path": "/v1/sessions",
+  "elementKey": "custom-community-browserbase",
+  "displayName": "Sessions",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Sessions",
+        "method": "GET",
+        "path": "/v1/sessions",
+        "scriptRef": "listSessions",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "status",
+            "type": "query",
+            "description": "Only list sessions with this status.",
+            "displayName": "Status",
+            "sortOrder": 1,
+            "enum": [
+              {
+                "value": "PENDING"
+              },
+              {
+                "value": "RUNNING"
+              },
+              {
+                "value": "ERROR"
+              },
+              {
+                "value": "TIMED_OUT"
+              },
+              {
+                "value": "COMPLETED"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "description": "Filter by user metadata, for example user_metadata['team']:'ops'. Use single quotes.",
+            "displayName": "Metadata query",
+            "sortOrder": 2
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Session by ID",
+        "method": "GET",
+        "path": "/v1/sessions/id",
+        "scriptRef": "getSession",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Id",
+            "description": "The id"
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Session",
+        "method": "POST",
+        "path": "/v1/sessions",
+        "scriptRef": "createSession"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the session.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Session status: PENDING, RUNNING, ERROR, TIMED_OUT or COMPLETED.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "displayName": "Created At",
+      "description": "When the session was created.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "string",
+      "displayName": "Updated At",
+      "description": "When the session was last updated.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "startedAt": {
+      "name": "startedAt",
+      "type": "string",
+      "displayName": "Started At",
+      "description": "When the session started.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "endedAt": {
+      "name": "endedAt",
+      "type": "string",
+      "displayName": "Ended At",
+      "description": "When the session ended. Empty while it runs.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "expiresAt": {
+      "name": "expiresAt",
+      "type": "string",
+      "displayName": "Expires At",
+      "description": "When the session ends by timeout. Release it earlier to stop billing.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "format": "date-time",
+      "custom": "no"
+    },
+    "projectId": {
+      "name": "projectId",
+      "type": "string",
+      "displayName": "Project ID",
+      "description": "ID of the project that owns the session.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region where the session runs.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "proxyBytes": {
+      "name": "proxyBytes",
+      "type": "integer",
+      "displayName": "Proxy Bytes",
+      "description": "Bytes used through the Browserbase proxy.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "contextId": {
+      "name": "contextId",
+      "type": "string",
+      "displayName": "Context ID",
+      "description": "ID of the context linked to the session, if any.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "userMetadata": {
+      "name": "userMetadata",
+      "type": "object",
+      "displayName": "User Metadata",
+      "description": "Metadata attached to the session.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "keepAlive": {
+      "name": "keepAlive",
+      "type": "boolean",
+      "displayName": "Keep Alive",
+      "description": "Keep the session alive after the client disconnects. Needs the Hobby plan or above. A kept alive session bills until its timeout or until it is released.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "connectUrl": {
+      "name": "connectUrl",
+      "type": "string",
+      "displayName": "Connect Url",
+      "description": "WebSocket URL to drive the session with Playwright, Puppeteer or Stagehand. It carries access to the session, so treat it as a secret.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "seleniumRemoteUrl": {
+      "name": "seleniumRemoteUrl",
+      "type": "string",
+      "displayName": "Selenium Remote Url",
+      "description": "HTTP URL to connect Selenium to the session.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "signingKey": {
+      "name": "signingKey",
+      "type": "string",
+      "displayName": "Signing Key",
+      "description": "Signing key for HTTP connections to the session. Treat it as a secret.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "timeout": {
+      "name": "timeout",
+      "type": "integer",
+      "displayName": "Timeout",
+      "description": "Seconds after which the session ends by itself, from 60 to 21600. Default is the project default. The session bills until it ends or is released.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "proxies": {
+      "name": "proxies",
+      "type": "boolean",
+      "displayName": "Proxies",
+      "description": "Route the session through the default Browserbase proxy. Proxy traffic is billed per GB.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "labels": {
+      "name": "labels",
+      "type": "string",
+      "displayName": "Labels",
+      "description": "Comma separated label names to attach to the session.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "metadataJson": {
+      "name": "metadataJson",
+      "type": "string",
+      "displayName": "Metadata Json",
+      "description": "JSON object text to attach to the session as user metadata, for example {\"team\":\"ops\"}.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "contextPersist": {
+      "name": "contextPersist",
+      "type": "boolean",
+      "displayName": "Context Persist",
+      "description": "Save the context again when the session ends.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "viewportWidth": {
+      "name": "viewportWidth",
+      "type": "integer",
+      "displayName": "Viewport Width",
+      "description": "Browser width in pixels. Set it together with the height.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "viewportHeight": {
+      "name": "viewportHeight",
+      "type": "integer",
+      "displayName": "Viewport Height",
+      "description": "Browser height in pixels. Set it together with the width.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "blockAds": {
+      "name": "blockAds",
+      "type": "boolean",
+      "displayName": "Block Ads",
+      "description": "Block ads in the browser. Default is off.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "solveCaptchas": {
+      "name": "solveCaptchas",
+      "type": "boolean",
+      "displayName": "Solve Captchas",
+      "description": "Solve captchas automatically. Default is on.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "recordSession": {
+      "name": "recordSession",
+      "type": "boolean",
+      "displayName": "Record Session",
+      "description": "Record the session for replay. Default is on.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "logSession": {
+      "name": "logSession",
+      "type": "boolean",
+      "displayName": "Log Session",
+      "description": "Keep the session logs. Default is on.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "verified": {
+      "name": "verified",
+      "type": "boolean",
+      "displayName": "Verified",
+      "description": "Use Verified Browser mode.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "os": {
+      "name": "os",
+      "type": "string",
+      "displayName": "Os",
+      "description": "Operating system to present in stealth mode.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "windows"
+        },
+        {
+          "value": "mac"
+        },
+        {
+          "value": "linux"
+        },
+        {
+          "value": "mobile"
+        },
+        {
+          "value": "tablet"
+        }
+      ],
+      "custom": "no"
+    },
+    "size": {
+      "name": "size",
+      "type": "string",
+      "displayName": "Size",
+      "description": "Browser size. Larger sizes cost more.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "regular"
+        },
+        {
+          "value": "large"
+        },
+        {
+          "value": "xlarge"
+        }
+      ],
+      "custom": "no"
+    },
+    "allowedDomains": {
+      "name": "allowedDomains",
+      "type": "string",
+      "displayName": "Allowed Domains",
+      "description": "Comma separated domains the session may navigate to. Subdomains are included. Empty means no limit.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

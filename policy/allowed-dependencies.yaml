@@ -1,0 +1,8 @@
+- "@toon-format/toon"
+- "@uipath/coded-functions-js-sdk"
+- "@uipath/uipath-typescript"
+- "basic-ftp"
+- "exceljs"
+- "libphonenumber-js"
+- "node-html-parser"
+- "ssh2"

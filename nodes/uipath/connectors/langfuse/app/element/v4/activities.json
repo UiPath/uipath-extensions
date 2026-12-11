@@ -1,0 +1,182 @@
+[
+  {
+    "name": "SearchTraces",
+    "displayName": "Search Traces",
+    "description": "Search traces (root observations) by name, user, session, tags and time range",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "traces",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetTrace",
+    "displayName": "Get Trace",
+    "description": "Get a trace with all of its observations, total cost and latency",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "traces",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateTrace",
+    "displayName": "Create Trace",
+    "description": "Create a trace (sent to Langfuse as an OpenTelemetry root span)",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "traces",
+    "methodName": "POST"
+  },
+  {
+    "name": "SearchObservations",
+    "displayName": "Search Observations",
+    "description": "Search observations (spans, generations, events and more) with filters",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "observations",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreateObservation",
+    "displayName": "Create Observation",
+    "description": "Create an observation in a trace (sent as an OpenTelemetry span)",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "observations",
+    "methodName": "POST"
+  },
+  {
+    "name": "ListPrompts",
+    "displayName": "List Prompts",
+    "description": "List prompts with their latest and production versions",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "prompts",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetPrompt",
+    "displayName": "Get Prompt",
+    "description": "Get a prompt by name, version or label",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "prompts",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreatePromptVersion",
+    "displayName": "Create Prompt Version",
+    "description": "Create a prompt, or a new version of an existing prompt",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "prompts",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdatePromptLabels",
+    "displayName": "Update Prompt Labels",
+    "description": "Add or remove labels on a prompt version",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "promptVersions",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "ListScores",
+    "displayName": "List Scores",
+    "description": "List scores with filters",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scores",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreateScore",
+    "displayName": "Create Score",
+    "description": "Create a score on a trace, observation, session or dataset run",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scores",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeleteScore",
+    "displayName": "Delete Score",
+    "description": "Delete a score",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "scores",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "ListDatasets",
+    "displayName": "List Datasets",
+    "description": "List datasets",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasets",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetDataset",
+    "displayName": "Get Dataset",
+    "description": "Get a dataset by name",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasets",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateDataset",
+    "displayName": "Create Dataset",
+    "description": "Create a dataset",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasets",
+    "methodName": "POST"
+  },
+  {
+    "name": "ListDatasetItems",
+    "displayName": "List Dataset Items",
+    "description": "List dataset items. Archived items are not returned",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasetItems",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetDatasetItem",
+    "displayName": "Get Dataset Item",
+    "description": "Get a dataset item by id",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasetItems",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateDatasetItem",
+    "displayName": "Create Dataset Item",
+    "description": "Create a dataset item, or update it when the id exists",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasetItems",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeleteDatasetItem",
+    "displayName": "Delete Dataset Item",
+    "description": "Delete a dataset item and its run items",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasetItems",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "GetProject",
+    "displayName": "Get Project",
+    "description": "Get the project of the connection's API key",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "projects",
+    "methodName": "GET"
+  }
+]

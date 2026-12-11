@@ -1,0 +1,192 @@
+{
+  "name": "following",
+  "path": "/v1/tiktok/user/following",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Following",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Following",
+        "method": "GET",
+        "path": "/v1/tiktok/user/following",
+        "scriptRef": "listFollowing",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "handle",
+            "type": "query",
+            "required": true,
+            "description": "TikTok handle",
+            "displayName": "Handle"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "uid"
+    ]
+  },
+  "fields": {
+    "uid": {
+      "name": "uid",
+      "type": "string",
+      "displayName": "User ID",
+      "description": "User ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "unique_id": {
+      "name": "unique_id",
+      "type": "string",
+      "displayName": "Handle",
+      "description": "Handle",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "nickname": {
+      "name": "nickname",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "signature": {
+      "name": "signature",
+      "type": "string",
+      "displayName": "Bio",
+      "description": "Bio",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "follower_count": {
+      "name": "follower_count",
+      "type": "number",
+      "displayName": "Follower Count",
+      "description": "Follower Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "following_count": {
+      "name": "following_count",
+      "type": "number",
+      "displayName": "Following Count",
+      "description": "Following Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "region": {
+      "name": "region",
+      "type": "string",
+      "displayName": "Region",
+      "description": "Region",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "language": {
+      "name": "language",
+      "type": "string",
+      "displayName": "Language",
+      "description": "Language",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "sec_uid": {
+      "name": "sec_uid",
+      "type": "string",
+      "displayName": "Secure User ID",
+      "description": "Secure User ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "create_time": {
+      "name": "create_time",
+      "type": "number",
+      "displayName": "Followed At (Unix)",
+      "description": "Followed At (Unix)",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "avatar_medium.url_list": {
+      "name": "avatar_medium.url_list",
+      "type": "array",
+      "displayName": "Avatar URLs",
+      "description": "Avatar URLs",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

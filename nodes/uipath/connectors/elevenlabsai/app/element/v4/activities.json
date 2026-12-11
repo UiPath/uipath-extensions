@@ -1,0 +1,101 @@
+[
+  {
+    "name": "GetModels",
+    "displayName": "List Models",
+    "description": "List Model",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "models",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetVoices",
+    "displayName": "List Voices",
+    "description": "List Voice",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "voices",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetVoicesByVoicesId",
+    "displayName": "Get Voice",
+    "description": "Retrieve a Voice by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "voices",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "DeleteVoices",
+    "displayName": "Delete Voice",
+    "description": "Delete a Voice by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "voices",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "CreateTextToSpeech",
+    "displayName": "Text to Speech",
+    "description": "Create a Speech",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "text_to_speech",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateTextToSpeechWithTimestamps",
+    "displayName": "Text to Speech with Timestamps",
+    "description": "Create a Speech with Timestamp",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "text_to_speech_with_timestamps",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateSpeechToText",
+    "displayName": "Transcribe File",
+    "description": "Create a Transcript from File",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "speech_to_text",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateSpeechToTextUrl",
+    "displayName": "Transcribe from URL",
+    "description": "Create a Transcript from URL",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "speech_to_text_url",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetTranscriptsByTranscriptsId",
+    "displayName": "Get Transcript",
+    "description": "Retrieve a Transcript by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "transcripts",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetHistory",
+    "displayName": "List History",
+    "description": "List History Item",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "history",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetHistoryByHistoryId",
+    "displayName": "Get History Item",
+    "description": "Retrieve a History Item by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "history",
+    "methodName": "GETBYID"
+  }
+]

@@ -1,0 +1,370 @@
+{
+  "name": "history",
+  "path": "/v1/history",
+  "elementKey": "custom-community-elevenlabsai",
+  "displayName": "History Item",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List History Item",
+        "method": "GET",
+        "path": "/v1/history",
+        "scriptRef": "listHistory",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "voice_id",
+            "type": "query",
+            "description": "Only items generated with this voice.",
+            "displayName": "Voice",
+            "reference": {
+              "scriptRef": "listVoices",
+              "lookupValue": "voice_id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "displayPattern": "{name}",
+              "enableUserOverride": true
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "search",
+            "type": "query",
+            "description": "Search term to filter the items by."
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "source",
+            "type": "query",
+            "description": "Only items from this source.",
+            "enum": [
+              {
+                "value": "TTS"
+              },
+              {
+                "value": "STS"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sort_direction",
+            "type": "query",
+            "description": "The direction to sort in. Defaults to desc.",
+            "displayName": "Sort Direction",
+            "enum": [
+              {
+                "value": "asc"
+              },
+              {
+                "value": "desc"
+              }
+            ]
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a History Item by ID",
+        "method": "GET",
+        "path": "/v1/history/history_item_id",
+        "scriptRef": "getHistoryItem",
+        "parameters": [
+          {
+            "name": "history_item_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "History Item Id",
+            "description": "Path value for the {history_item_id} segment of the vendor path"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "history_item_id"
+    ]
+  },
+  "fields": {
+    "history_item_id": {
+      "name": "history_item_id",
+      "type": "string",
+      "description": "The ID of the history item.",
+      "displayName": "History Item ID",
+      "primaryKey": true,
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "request_id": {
+      "name": "request_id",
+      "type": "string",
+      "description": "The ID of the request that generated the item.",
+      "displayName": "Request ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "voice_id": {
+      "name": "voice_id",
+      "type": "string",
+      "description": "The ID of the voice used.",
+      "displayName": "Voice ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "voice_name": {
+      "name": "voice_name",
+      "type": "string",
+      "description": "The name of the voice used.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Voice Name",
+      "custom": "no"
+    },
+    "voice_category": {
+      "name": "voice_category",
+      "type": "string",
+      "description": "The category of the voice: premade, cloned, generated or professional.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Voice Category",
+      "custom": "no"
+    },
+    "model_id": {
+      "name": "model_id",
+      "type": "string",
+      "description": "The ID of the model used.",
+      "displayName": "Model ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "The text the audio was generated from.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Text",
+      "custom": "no"
+    },
+    "date_unix": {
+      "name": "date_unix",
+      "type": "integer",
+      "description": "When the item was created, as a Unix timestamp.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Date Unix",
+      "custom": "no"
+    },
+    "character_count_change_from": {
+      "name": "character_count_change_from",
+      "type": "integer",
+      "description": "The character count before the generation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Character Count Change From",
+      "custom": "no"
+    },
+    "character_count_change_to": {
+      "name": "character_count_change_to",
+      "type": "integer",
+      "description": "The character count after the generation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Character Count Change To",
+      "custom": "no"
+    },
+    "content_type": {
+      "name": "content_type",
+      "type": "string",
+      "description": "The content type of the generated audio.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Content Type",
+      "custom": "no"
+    },
+    "state": {
+      "name": "state",
+      "type": "string",
+      "description": "The state of the history item.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "State",
+      "custom": "no"
+    },
+    "source": {
+      "name": "source",
+      "type": "string",
+      "description": "The source of the item, for example TTS or STS.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Source",
+      "custom": "no"
+    },
+    "output_format": {
+      "name": "output_format",
+      "type": "string",
+      "description": "The output format the audio was generated in.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Output Format",
+      "custom": "no"
+    }
+  }
+}

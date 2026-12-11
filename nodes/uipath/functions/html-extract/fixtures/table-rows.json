@@ -1,0 +1,14 @@
+{
+  "operation": "htmlExtract",
+  "input": {
+    "html": "<table id=\"prices\"><tr><th>Plan</th><th>Price</th></tr><tr><td> Pro </td><td>$20</td></tr></table>",
+    "selector": "table#prices",
+    "returnValue": "table"
+  },
+  "output": {
+    "value": "Plan Price Pro $20",
+    "values": ["Plan Price Pro $20"],
+    "count": 1,
+    "rows": [["Plan", "Price"], ["Pro", "$20"]]
+  }
+}

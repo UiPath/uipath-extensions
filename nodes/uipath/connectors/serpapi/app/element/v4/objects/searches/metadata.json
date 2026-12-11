@@ -1,0 +1,207 @@
+{
+  "name": "searches",
+  "path": "/searches",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Get Archived Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Get the stored results of an earlier search by its ID. Does not use a search credit.",
+        "method": "GET",
+        "path": "/searches/id",
+        "scriptRef": "getArchivedSearch",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Search ID",
+            "description": "ID of an earlier search: its search_metadata.id, or the Search ID output of Get Archived Search."
+          }
+        ],
+        "responseDisplayName": "GetArchivedSearch"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of the search (search_metadata.id).",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "Search status: Success, Processing or Error.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "string",
+      "displayName": "Created at",
+      "description": "When the search was created.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "processed_at": {
+      "name": "processed_at",
+      "type": "string",
+      "displayName": "Processed at",
+      "description": "When the search finished.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "total_time_taken": {
+      "name": "total_time_taken",
+      "type": "number",
+      "displayName": "Time taken",
+      "description": "Seconds the search took.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "json_endpoint": {
+      "name": "json_endpoint",
+      "type": "string",
+      "displayName": "JSON endpoint",
+      "description": "URL of the stored JSON.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "engine": {
+      "name": "engine",
+      "type": "string",
+      "displayName": "Engine",
+      "description": "Search engine used, e.g. google.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "query": {
+      "name": "query",
+      "type": "string",
+      "displayName": "Query",
+      "description": "Text that was searched.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "search_parameters": {
+      "name": "search_parameters",
+      "type": "object",
+      "displayName": "Search parameters",
+      "description": "Parameters the search ran with.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "search_information": {
+      "name": "search_information",
+      "type": "object",
+      "displayName": "Search information",
+      "description": "Totals and timing the engine reported.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "organic_results": {
+      "name": "organic_results",
+      "type": "array",
+      "displayName": "Organic results",
+      "description": "Organic results, for engines that return them.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "full_response": {
+      "name": "full_response",
+      "type": "object",
+      "displayName": "Full response",
+      "description": "The whole stored search response.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

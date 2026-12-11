@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><a href=\"/a\">x<a href=\"/b\">y</a></a></p>"
+  },
+  "output": {
+    "markdown": "[x](/a)[y](/b)"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "name": "tables",
+  "path": "/meta/bases/{baseId}/tables",
+  "elementKey": "custom-community-airtable",
+  "displayName": "Tables",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Tables",
+        "method": "GET",
+        "path": "/meta/bases/tables",
+        "scriptRef": "listTables",
+        "parameters": [
+          {
+            "name": "baseId",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Base",
+            "description": "Airtable base whose tables you want. Pick one from the list, or type a base ID that starts with app.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listBases",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary",
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "The unique identifier of the Tables",
+      "sampleValue": "12345",
+      "primaryKey": true,
+      "custom": "no",
+      "method": {
+        "GET": {
+          "response": true,
+          "name": "GET",
+          "responseCurated": true
+        }
+      }
+    },
+    "value": {
+      "name": "value",
+      "type": "string",
+      "displayName": "Value",
+      "description": "Same as the ID. The Table dropdowns store this.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Table name followed by its ID, as shown in the Table dropdowns.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "tableName": {
+      "name": "tableName",
+      "type": "string",
+      "displayName": "Table Name",
+      "description": "Name of the table.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description of the table. Left out when the table has none.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "primaryFieldId": {
+      "name": "primaryFieldId",
+      "type": "string",
+      "displayName": "Primary Field ID",
+      "description": "ID of the first field of the table.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "fields": {
+      "name": "fields",
+      "type": "array",
+      "displayName": "Fields",
+      "description": "The fields of the table. Each item has id, name, type and, when set, description.",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

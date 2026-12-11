@@ -1,0 +1,18 @@
+{
+  "operation": "compression",
+  "input": {
+    "operation": "unzip",
+    "contentBase64": "UEsDBBQAAAAAAAAAIQDh+s2nCAAAAAgAAAAIAAAAY2Fmgi50eHRib25qb3VyClBLAQIUAxQAAAAAAAAAIQDh+s2nCAAAAAgAAAAIAAAAAAAAAAAAAACAAQAAAABjYWaCLnR4dFBLBQYAAAAAAQABADYAAAAuAAAAAAA="
+  },
+  "output": {
+    "contentBase64": "",
+    "size": 0,
+    "files": [
+      {
+        "name": "café.txt",
+        "contentBase64": "Ym9uam91cgo=",
+        "size": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "operation": "cleanRecord",
+  "input": { "text": "Cafe\u0301" },
+  "output": { "text": "Caf\u00e9" }
+}

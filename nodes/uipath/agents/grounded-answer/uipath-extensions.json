@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Grounded Answer",
+    "description": "Answers a question only from the source texts you give it, with the numbers of the sources it used.",
+    "icon": "assets/grounded-answer.png"
+  },
+  "tags": [],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Returns the answer with its source numbers, or found false when the sources do not answer the question."
+    }
+  ]
+}

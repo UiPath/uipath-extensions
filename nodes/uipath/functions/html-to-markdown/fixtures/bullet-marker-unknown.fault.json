@@ -1,0 +1,8 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>a</p>",
+    "bulletMarker": "o"
+  },
+  "error": "bulletMarker must be -, * or +"
+}

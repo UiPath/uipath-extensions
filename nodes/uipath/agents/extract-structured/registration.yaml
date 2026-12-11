@@ -1,0 +1,20 @@
+id: uipath/extract-structured
+package: uipath-extensions.uipath.extract-structured
+security_contact: maestro-dlg-team@uipath.com
+deprecated: null
+approved:
+  - version: 0.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-01
+  - version: 0.0.2
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+  - version: 0.0.3
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
+maintainers:
+  - login: rliuup
+    id: 76539124

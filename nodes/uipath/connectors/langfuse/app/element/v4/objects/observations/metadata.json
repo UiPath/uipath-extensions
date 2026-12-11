@@ -1,0 +1,919 @@
+{
+  "name": "observations",
+  "path": "/api/public/v2/observations",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Observations",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Observations",
+        "method": "GET",
+        "path": "/api/public/v2/observations",
+        "scriptRef": "searchObservations",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "traceId",
+            "type": "query",
+            "description": "Only observations of this trace.",
+            "displayName": "Trace ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "type",
+            "type": "query",
+            "description": "Only observations of this type.",
+            "displayName": "Type",
+            "enum": [
+              {
+                "value": "SPAN"
+              },
+              {
+                "value": "GENERATION"
+              },
+              {
+                "value": "EVENT"
+              },
+              {
+                "value": "EMBEDDING"
+              },
+              {
+                "value": "AGENT"
+              },
+              {
+                "value": "TOOL"
+              },
+              {
+                "value": "CHAIN"
+              },
+              {
+                "value": "RETRIEVER"
+              },
+              {
+                "value": "GUARDRAIL"
+              },
+              {
+                "value": "EVALUATOR"
+              }
+            ],
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "name",
+            "type": "query",
+            "description": "Only observations with this name.",
+            "displayName": "Name",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "userId",
+            "type": "query",
+            "description": "Only observations of this user.",
+            "displayName": "User ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sessionId",
+            "type": "query",
+            "description": "Only observations of this session.",
+            "displayName": "Session ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "level",
+            "type": "query",
+            "description": "Only observations with this level.",
+            "displayName": "Level",
+            "enum": [
+              {
+                "value": "DEBUG"
+              },
+              {
+                "value": "DEFAULT"
+              },
+              {
+                "value": "WARNING"
+              },
+              {
+                "value": "ERROR"
+              }
+            ],
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "parentObservationId",
+            "type": "query",
+            "description": "Only children of this observation.",
+            "displayName": "Parent Observation ID",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "boolean",
+            "source": "request",
+            "name": "isRootObservation",
+            "type": "query",
+            "description": "true: only root observations; false: only child observations.",
+            "displayName": "Is Root Observation",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "environment",
+            "type": "query",
+            "description": "Comma-separated environments.",
+            "displayName": "Environment",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "version",
+            "type": "query",
+            "description": "Only observations with this version.",
+            "displayName": "Version",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fromStartTime",
+            "type": "query",
+            "description": "Start time on or after this ISO 8601 date-time. Set a range to keep the search fast.",
+            "displayName": "From Start Time",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "toStartTime",
+            "type": "query",
+            "description": "Start time before this ISO 8601 date-time.",
+            "displayName": "To Start Time",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "fields",
+            "type": "query",
+            "description": "Comma-separated field groups: core, basic, time, io, metadata, model, usage, prompt, metrics, trace_context. Default: all.",
+            "displayName": "Field Groups",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "expandMetadata",
+            "type": "query",
+            "description": "Comma-separated metadata keys to return without truncation.",
+            "displayName": "Expand Metadata",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "filter",
+            "type": "query",
+            "description": "Advanced: Langfuse filter conditions as a JSON array, for example [{\"type\":\"number\",\"column\":\"latency\",\"operator\":\">=\",\"value\":2}].",
+            "displayName": "Filter",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 1000. Default 50",
+            "displayName": "Page size",
+            "design": {
+              "position": "secondary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page",
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Observation",
+        "method": "POST",
+        "path": "/api/public/v2/observations",
+        "scriptRef": "createObservation"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "Observation ID",
+      "description": "Observation id: 16 hexadecimal characters. Leave empty on create to generate one.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "traceId": {
+      "name": "traceId",
+      "type": "string",
+      "displayName": "Trace ID",
+      "description": "Id of the trace the observation belongs to (32 hexadecimal characters).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "parentObservationId": {
+      "name": "parentObservationId",
+      "type": "string",
+      "displayName": "Parent Observation ID",
+      "description": "Id of the parent observation. Empty for a root observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "Observation type.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "SPAN"
+        },
+        {
+          "value": "GENERATION"
+        },
+        {
+          "value": "EVENT"
+        },
+        {
+          "value": "EMBEDDING"
+        },
+        {
+          "value": "AGENT"
+        },
+        {
+          "value": "TOOL"
+        },
+        {
+          "value": "CHAIN"
+        },
+        {
+          "value": "RETRIEVER"
+        },
+        {
+          "value": "GUARDRAIL"
+        },
+        {
+          "value": "EVALUATOR"
+        }
+      ],
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "startTime": {
+      "name": "startTime",
+      "type": "date-time",
+      "displayName": "Start Time",
+      "description": "Start time (ISO 8601). Defaults to now on create.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "endTime": {
+      "name": "endTime",
+      "type": "date-time",
+      "displayName": "End Time",
+      "description": "End time (ISO 8601). Defaults to the start time.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "isRootObservation": {
+      "name": "isRootObservation",
+      "type": "boolean",
+      "displayName": "Is Root Observation",
+      "description": "Whether the observation is a logical root of its trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "level": {
+      "name": "level",
+      "type": "string",
+      "displayName": "Level",
+      "description": "Severity level.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "DEBUG"
+        },
+        {
+          "value": "DEFAULT"
+        },
+        {
+          "value": "WARNING"
+        },
+        {
+          "value": "ERROR"
+        }
+      ],
+      "custom": "no"
+    },
+    "statusMessage": {
+      "name": "statusMessage",
+      "type": "string",
+      "displayName": "Status Message",
+      "description": "Status message, often used for errors.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "input": {
+      "name": "input",
+      "type": "string",
+      "displayName": "Input",
+      "description": "Input of the observation. On create: text or JSON.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "output": {
+      "name": "output",
+      "type": "string",
+      "displayName": "Output",
+      "description": "Output of the observation. On create: text or JSON.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "metadata": {
+      "name": "metadata",
+      "type": "object",
+      "displayName": "Metadata",
+      "description": "Metadata object of the observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "Model name (generations).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "modelParameters": {
+      "name": "modelParameters",
+      "type": "object",
+      "displayName": "Model Parameters",
+      "description": "Model parameters, for example {\"temperature\":0.2}.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "usageDetails": {
+      "name": "usageDetails",
+      "type": "object",
+      "displayName": "Usage Details",
+      "description": "Token usage, for example {\"input\":120,\"output\":40}.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "costDetails": {
+      "name": "costDetails",
+      "type": "object",
+      "displayName": "Cost Details",
+      "description": "Cost in USD, for example {\"input\":0.001,\"output\":0.002}.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "completionStartTime": {
+      "name": "completionStartTime",
+      "type": "date-time",
+      "displayName": "Completion Start Time",
+      "description": "When the model started generating (ISO 8601).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "promptName": {
+      "name": "promptName",
+      "type": "string",
+      "displayName": "Prompt Name",
+      "description": "Name of the Langfuse prompt used.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listPrompts",
+        "lookupValue": "name",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "promptVersion": {
+      "name": "promptVersion",
+      "type": "integer",
+      "displayName": "Prompt Version",
+      "description": "Version of the Langfuse prompt used.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "version": {
+      "name": "version",
+      "type": "string",
+      "displayName": "Version",
+      "description": "Version of the observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "environment": {
+      "name": "environment",
+      "type": "string",
+      "displayName": "Environment",
+      "description": "Environment, for example production.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "userId": {
+      "name": "userId",
+      "type": "string",
+      "displayName": "User ID",
+      "description": "End-user id (copied from the trace).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "sessionId": {
+      "name": "sessionId",
+      "type": "string",
+      "displayName": "Session ID",
+      "description": "Session id (copied from the trace).",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "traceName": {
+      "name": "traceName",
+      "type": "string",
+      "displayName": "Trace Name",
+      "description": "Name of the trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "displayName": "Tags",
+      "description": "Tags of the trace.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "release": {
+      "name": "release",
+      "type": "string",
+      "displayName": "Release",
+      "description": "Release of the application.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "totalCost": {
+      "name": "totalCost",
+      "type": "number",
+      "displayName": "Total Cost",
+      "description": "Total cost in USD.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "latency": {
+      "name": "latency",
+      "type": "number",
+      "displayName": "Latency",
+      "description": "Latency in seconds.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "timeToFirstToken": {
+      "name": "timeToFirstToken",
+      "type": "number",
+      "displayName": "Time To First Token",
+      "description": "Time to first token in seconds.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "date-time",
+      "displayName": "Created At",
+      "description": "When Langfuse stored the observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "updatedAt": {
+      "name": "updatedAt",
+      "type": "date-time",
+      "displayName": "Updated At",
+      "description": "When Langfuse last updated the observation.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "trim",
+    "text": "   hello\t\n"
+  },
+  "output": {
+    "operation": "trim",
+    "text": "hello",
+    "changed": true
+  }
+}

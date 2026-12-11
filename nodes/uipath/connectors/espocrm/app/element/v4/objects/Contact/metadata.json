@@ -1,0 +1,573 @@
+{
+  "name": "Contact",
+  "path": "/Contact",
+  "elementKey": "custom-community-espocrm",
+  "displayName": "Contact",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Contact",
+        "method": "POST",
+        "path": "/Contact",
+        "scriptRef": "createContact"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "salutationName": {
+      "name": "salutationName",
+      "type": "string",
+      "description": "Admins can change this list per instance. EspoCRM defaults: Mr., Ms., Mrs., Dr..",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "SalutationName",
+      "custom": "no"
+    },
+    "firstName": {
+      "name": "firstName",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "FirstName",
+      "description": "The firstName",
+      "custom": "no"
+    },
+    "middleName": {
+      "name": "middleName",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "MiddleName",
+      "description": "The middleName",
+      "custom": "no"
+    },
+    "lastName": {
+      "name": "lastName",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "LastName",
+      "description": "The lastName",
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Title",
+      "description": "The title",
+      "custom": "no"
+    },
+    "emailAddress": {
+      "name": "emailAddress",
+      "type": "string",
+      "description": "A primary email address.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "EmailAddress",
+      "custom": "no"
+    },
+    "phoneNumber": {
+      "name": "phoneNumber",
+      "type": "string",
+      "description": "A primary phone number.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "PhoneNumber",
+      "custom": "no"
+    },
+    "accountId": {
+      "name": "accountId",
+      "type": "string",
+      "description": "An ID of the record of the Account type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AccountId",
+      "custom": "no"
+    },
+    "accountRole": {
+      "name": "accountRole",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AccountRole",
+      "description": "The accountRole",
+      "custom": "no"
+    },
+    "addressStreet": {
+      "name": "addressStreet",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AddressStreet",
+      "description": "The addressStreet",
+      "custom": "no"
+    },
+    "addressCity": {
+      "name": "addressCity",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AddressCity",
+      "description": "The addressCity",
+      "custom": "no"
+    },
+    "addressState": {
+      "name": "addressState",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AddressState",
+      "description": "The addressState",
+      "custom": "no"
+    },
+    "addressCountry": {
+      "name": "addressCountry",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AddressCountry",
+      "description": "The addressCountry",
+      "custom": "no"
+    },
+    "addressPostalCode": {
+      "name": "addressPostalCode",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AddressPostalCode",
+      "description": "The addressPostalCode",
+      "custom": "no"
+    },
+    "birthday": {
+      "name": "birthday",
+      "type": "string",
+      "description": "Date, format YYYY-MM-DD.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Birthday",
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Description",
+      "description": "The description",
+      "custom": "no"
+    },
+    "doNotCall": {
+      "name": "doNotCall",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "DoNotCall",
+      "description": "The doNotCall",
+      "custom": "no"
+    },
+    "emailAddressIsOptedOut": {
+      "name": "emailAddressIsOptedOut",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "EmailAddressIsOptedOut",
+      "description": "The emailAddressIsOptedOut",
+      "custom": "no"
+    },
+    "phoneNumberIsOptedOut": {
+      "name": "phoneNumberIsOptedOut",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "PhoneNumberIsOptedOut",
+      "description": "The phoneNumberIsOptedOut",
+      "custom": "no"
+    },
+    "assignedUserId": {
+      "name": "assignedUserId",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AssignedUserId",
+      "custom": "no"
+    },
+    "campaignId": {
+      "name": "campaignId",
+      "type": "string",
+      "description": "An ID of the record of the Campaign type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "CampaignId",
+      "custom": "no"
+    },
+    "teamsIds": {
+      "name": "teamsIds",
+      "type": "array",
+      "description": "IDs of records of the Team type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "TeamsIds",
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "An ID.",
+      "primaryKey": true,
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Id",
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Full name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Name",
+      "custom": "no"
+    },
+    "accountName": {
+      "name": "accountName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AccountName",
+      "custom": "no"
+    },
+    "assignedUserName": {
+      "name": "assignedUserName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "AssignedUserName",
+      "custom": "no"
+    },
+    "campaignName": {
+      "name": "campaignName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "CampaignName",
+      "custom": "no"
+    },
+    "teamsNames": {
+      "name": "teamsNames",
+      "type": "object",
+      "description": "An {ID => record name} map.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "TeamsNames",
+      "custom": "no"
+    },
+    "originalLeadId": {
+      "name": "originalLeadId",
+      "type": "string",
+      "description": "An ID of the record of the Lead type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "OriginalLeadId",
+      "custom": "no"
+    },
+    "originalLeadName": {
+      "name": "originalLeadName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "OriginalLeadName",
+      "custom": "no"
+    },
+    "createdAt": {
+      "name": "createdAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "CreatedAt",
+      "custom": "no"
+    },
+    "modifiedAt": {
+      "name": "modifiedAt",
+      "type": "string",
+      "description": "UTC date and time, format YYYY-MM-DD HH:mm:ss.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "ModifiedAt",
+      "custom": "no"
+    },
+    "createdById": {
+      "name": "createdById",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "CreatedById",
+      "custom": "no"
+    },
+    "createdByName": {
+      "name": "createdByName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "CreatedByName",
+      "custom": "no"
+    },
+    "modifiedById": {
+      "name": "modifiedById",
+      "type": "string",
+      "description": "An ID of the record of the User type.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "ModifiedById",
+      "custom": "no"
+    },
+    "modifiedByName": {
+      "name": "modifiedByName",
+      "type": "string",
+      "description": "A foreign record name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "ModifiedByName",
+      "custom": "no"
+    }
+  }
+}

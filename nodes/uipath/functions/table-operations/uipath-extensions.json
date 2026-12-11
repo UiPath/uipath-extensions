@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Table Operations",
+    "description": "Sort, filter, group, join and diff tables of rows, and select, rename, dedupe and limit columns and rows. No code, no network.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["table", "rows", "sort", "filter", "group", "join", "diff", "data"],
+  "operations": [
+    {
+      "name": "tableOperations",
+      "description": "Runs one table operation, chosen with the operation field. It sorts, filters, selects, drops and renames columns, deduplicates, groups with aggregates, joins two tables, diffs two tables by key, and limits rows."
+    }
+  ]
+}

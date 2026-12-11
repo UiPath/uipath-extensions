@@ -1,0 +1,10 @@
+{
+  "operation": "dateTime",
+  "input": {
+    "operation": "format",
+    "date": "2026-12-06T14:30:05Z",
+    "timeZone": "Europe/Paris",
+    "format": "EEEE dd MMMM yyyy 'at' HH:mm"
+  },
+  "output": { "result": "Sunday 06 December 2026 at 15:30", "value": 1796567405000 }
+}

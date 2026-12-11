@@ -1,0 +1,16 @@
+id: uipath/pdf-toolkit
+package: uipath-extensions.uipath.pdf-toolkit
+security_contact: maestro-dlg-team@uipath.com
+kind: function
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-07
+  - version: 1.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+maintainers:
+  - login: rge-uipath
+    id: 309897710

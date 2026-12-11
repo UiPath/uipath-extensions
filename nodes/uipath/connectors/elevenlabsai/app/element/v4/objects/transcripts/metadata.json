@@ -1,0 +1,122 @@
+{
+  "name": "transcripts",
+  "path": "/v1/speech-to-text/transcripts/{transcription_id}",
+  "elementKey": "custom-community-elevenlabsai",
+  "displayName": "Transcript",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Transcript by ID",
+        "method": "GET",
+        "path": "/v1/speech-to-text/transcripts/transcription_id",
+        "scriptRef": "getTranscript",
+        "parameters": [
+          {
+            "name": "transcription_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Transcription Id",
+            "description": "Path value for the {transcription_id} segment of the vendor path"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "transcription_id"
+    ]
+  },
+  "fields": {
+    "transcription_id": {
+      "name": "transcription_id",
+      "type": "string",
+      "description": "The ID of the transcript.",
+      "displayName": "Transcription ID",
+      "primaryKey": true,
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "description": "The full text of the transcript.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Text",
+      "custom": "no"
+    },
+    "language_code": {
+      "name": "language_code",
+      "type": "string",
+      "description": "The detected language code, for example 'eng'.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Language Code",
+      "custom": "no"
+    },
+    "language_probability": {
+      "name": "language_probability",
+      "type": "number",
+      "description": "The confidence of the language detection, from 0 to 1.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Language Probability",
+      "custom": "no"
+    },
+    "audio_duration_secs": {
+      "name": "audio_duration_secs",
+      "type": "number",
+      "description": "The duration of the transcribed audio, in seconds.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Audio Duration Secs",
+      "custom": "no"
+    },
+    "words": {
+      "name": "words",
+      "type": "array",
+      "description": "The words of the transcript, each with text, start, end, type and speaker_id.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        }
+      },
+      "displayName": "Words",
+      "custom": "no"
+    }
+  }
+}

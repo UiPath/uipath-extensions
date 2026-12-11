@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ListBases",
+    "displayName": "List Bases",
+    "description": "List the Airtable bases the token can access. An empty list can mean the token has no bases on its access list, or an Enterprise setting blocks API access.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "bases",
+    "methodName": "GET"
+  },
+  {
+    "name": "ListTables",
+    "displayName": "List Tables",
+    "description": "List the tables of a base, with the name, ID and type of each field.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "tables",
+    "methodName": "GET"
+  },
+  {
+    "name": "ListRecords",
+    "displayName": "List Records",
+    "description": "List records of a table. Filter with an Airtable formula, sort, pick fields and page through results.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "records",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetRecord",
+    "displayName": "Get Record",
+    "description": "Read one record by its ID.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "records",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateRecords",
+    "displayName": "Create Records",
+    "description": "Create one record, or up to 10 records in one call.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "records",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateRecords",
+    "displayName": "Update Records",
+    "description": "Change fields of one record, or of up to 10 records. Fields you leave out stay as they are.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "records",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "DeleteRecords",
+    "displayName": "Delete Records",
+    "description": "Delete up to 10 records by ID. This cannot be undone from the API.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "records",
+    "methodName": "DELETE"
+  },
+  {
+    "name": "UpsertRecords",
+    "displayName": "Upsert Records",
+    "description": "Create or update up to 10 records, matching existing records on one to three fields such as Email.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "upsertRecords",
+    "methodName": "POST"
+  }
+]

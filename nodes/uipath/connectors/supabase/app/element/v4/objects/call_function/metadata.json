@@ -1,0 +1,67 @@
+{
+  "name": "call_function",
+  "path": "/rest/v1/rpc/{function}",
+  "elementKey": "custom-community-supabase",
+  "displayName": "Call Database Function",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Calls a Postgres function (RPC) and returns its result.",
+        "method": "POST",
+        "path": "/rest/v1/rpc/function",
+        "scriptRef": "callFunction",
+        "parameters": [
+          {
+            "name": "function",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Function",
+            "description": "The name of the database function.",
+            "sortOrder": 1,
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "schema",
+            "type": "query",
+            "description": "The database schema that holds it. Leave empty for public.",
+            "displayName": "Schema",
+            "sortOrder": 9,
+            "design": {
+              "position": "secondary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "arguments": {
+      "name": "arguments",
+      "type": "object",
+      "displayName": "Arguments",
+      "description": "The function's arguments as an object of names and values, for example {\"user_id\":42}. Leave empty for a function with no arguments.",
+      "design": {
+        "position": "primary"
+      },
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "name": "summaries",
+  "path": "/summaries",
+  "elementKey": "custom-community-fireflies",
+  "displayName": "Summaries",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Summary by ID",
+        "method": "GET",
+        "path": "/summaries",
+        "scriptRef": "getSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Transcript ID",
+            "description": "ID of the transcript. Use an ID from List Transcripts."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the transcript.",
+      "displayName": "Transcript ID",
+      "primaryKey": true,
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "description": "Title of the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Title",
+      "custom": "no"
+    },
+    "dateString": {
+      "name": "dateString",
+      "type": "string",
+      "description": "When the meeting took place, as an ISO 8601 date and time.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "DateString",
+      "custom": "no"
+    },
+    "summaryStatus": {
+      "name": "summaryStatus",
+      "type": "string",
+      "description": "State of the AI summary: processing, processed, failed or skipped. Check it before you read the other fields, because a meeting that is not processed has an empty summary.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "SummaryStatus",
+      "custom": "no"
+    },
+    "overview": {
+      "name": "overview",
+      "type": "string",
+      "description": "Overview of the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Overview",
+      "custom": "no"
+    },
+    "shortSummary": {
+      "name": "shortSummary",
+      "type": "string",
+      "description": "Summary of the meeting in one paragraph.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "ShortSummary",
+      "custom": "no"
+    },
+    "shortOverview": {
+      "name": "shortOverview",
+      "type": "string",
+      "description": "Brief overview of the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "ShortOverview",
+      "custom": "no"
+    },
+    "gist": {
+      "name": "gist",
+      "type": "string",
+      "description": "Summary of the meeting in one sentence.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Gist",
+      "custom": "no"
+    },
+    "bulletGist": {
+      "name": "bulletGist",
+      "type": "string",
+      "description": "Summary of the meeting in a few bullet points.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "BulletGist",
+      "custom": "no"
+    },
+    "shorthandBullet": {
+      "name": "shorthandBullet",
+      "type": "string",
+      "description": "Shorthand bullet points of the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "ShorthandBullet",
+      "custom": "no"
+    },
+    "outline": {
+      "name": "outline",
+      "type": "string",
+      "description": "Outline of the meeting with timestamps.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Outline",
+      "custom": "no"
+    },
+    "notes": {
+      "name": "notes",
+      "type": "string",
+      "description": "Detailed meeting notes.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Notes",
+      "custom": "no"
+    },
+    "actionItems": {
+      "name": "actionItems",
+      "type": "string",
+      "description": "Action items from the meeting, as the text Fireflies generated. Fireflies groups them by owner.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "ActionItems",
+      "custom": "no"
+    },
+    "keywords": {
+      "name": "keywords",
+      "type": "string",
+      "description": "Keywords of the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "Keywords",
+      "custom": "no"
+    },
+    "meetingType": {
+      "name": "meetingType",
+      "type": "string",
+      "description": "Kind of meeting, as classified by Fireflies.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "MeetingType",
+      "custom": "no"
+    },
+    "topicsDiscussed": {
+      "name": "topicsDiscussed",
+      "type": "array",
+      "description": "Topics discussed in the meeting.",
+      "method": {
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "displayName": "TopicsDiscussed",
+      "custom": "no"
+    }
+  }
+}

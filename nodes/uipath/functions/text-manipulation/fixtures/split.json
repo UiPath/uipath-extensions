@@ -1,0 +1,19 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "split",
+    "text": " a , b ,, c ",
+    "separator": ",",
+    "trimParts": true,
+    "removeEmpty": true
+  },
+  "output": {
+    "operation": "split",
+    "items": [
+      "a",
+      "b",
+      "c"
+    ],
+    "count": 3
+  }
+}

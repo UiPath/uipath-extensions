@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<head><title>t</title> < b<p>para</p>"
+  },
+  "output": {
+    "markdown": "\\< b\n\npara"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "name": "audience",
+  "path": "/v1/tiktok/user/audience",
+  "elementKey": "custom-community-scrapecreators",
+  "displayName": "TikTok Audience Locations",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List TikTok Audience Locations",
+        "method": "GET",
+        "path": "/v1/tiktok/user/audience",
+        "scriptRef": "listAudience",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "handle",
+            "type": "query",
+            "required": true,
+            "description": "TikTok handle",
+            "displayName": "Handle"
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "countryCode"
+    ]
+  },
+  "fields": {
+    "countryCode": {
+      "name": "countryCode",
+      "type": "string",
+      "displayName": "Country Code",
+      "description": "Country Code",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "country": {
+      "name": "country",
+      "type": "string",
+      "displayName": "Country",
+      "description": "Country",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "count": {
+      "name": "count",
+      "type": "number",
+      "displayName": "Count",
+      "description": "Count",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "percentage": {
+      "name": "percentage",
+      "type": "string",
+      "displayName": "Percentage",
+      "description": "Percentage",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

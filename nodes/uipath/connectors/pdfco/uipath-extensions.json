@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "PDF.co",
+    "description": "Convert, merge, split and extract data from PDF documents with the PDF.co API"
+  },
+  "tags": [
+    "productivity",
+    "content-management"
+  ]
+}

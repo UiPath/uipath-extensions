@@ -1,0 +1,37 @@
+{
+  "name": "Resend",
+  "key": "custom-community-resend",
+  "isActive": true,
+  "image": "/elements/design-community-resend/image",
+  "documentationUrl": "",
+  "description": "Send email with Resend: single and batch emails, scheduling, contacts, segments and sending domains.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Resend",
+  "vendorName": "Resend",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Email",
+    "Sales and marketing",
+    "Developer"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

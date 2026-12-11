@@ -1,0 +1,11 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "jsonToCsv",
+    "text": "[{\"name\":\"Ana\",\"note\":\"say \\\"hi\\\"\"},{\"name\":\"Bo\",\"age\":7}]"
+  },
+  "output": {
+    "result": "name,note,age\nAna,\"say \"\"hi\"\"\",\nBo,,7",
+    "rowCount": 2
+  }
+}

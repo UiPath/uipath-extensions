@@ -1,0 +1,12 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "jsonToCsv",
+    "text": "[{\"formula\":\"=SUM(A1)\",\"plus\":\"+1+1\",\"at\":\"@cmd\",\"minus\":\"-1+2\",\"negative\":\"-5\",\"number\":-0.5,\"plain\":\"ok\"}]",
+    "escapeFormulas": true
+  },
+  "output": {
+    "result": "formula,plus,at,minus,negative,number,plain\n'=SUM(A1),'+1+1,'@cmd,'-1+2,-5,-0.5,ok",
+    "rowCount": 1
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "organizations",
+  "path": "/organizations",
+  "elementKey": "custom-community-buffer",
+  "displayName": "Organization",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Organizations",
+        "method": "GET",
+        "path": "/organizations",
+        "scriptRef": "listOrganizations"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "description": "ID of the organization. Pass it as Organization ID to the other activities.",
+      "displayName": "Organization ID",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "description": "Name of the organization.",
+      "displayName": "Name",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "channelCount": {
+      "name": "channelCount",
+      "type": "integer",
+      "description": "Number of channels connected to the organization.",
+      "displayName": "Channel count",
+      "method": {
+        "GET": {
+          "name": "GET",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

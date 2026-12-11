@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "judge-text",
+  "Description": "Scores a text against a rubric, with a rationale per criterion and a confidence.",
+  "MainFile": null
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Buffer",
+  "key": "custom-community-buffer",
+  "isActive": true,
+  "image": "/elements/design-community-buffer/image",
+  "documentationUrl": "https://developers.buffer.com/",
+  "description": "Schedule social media posts, save content ideas, and list channels, posts and ideas on Buffer.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Buffer",
+  "vendorName": "Buffer",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Social media"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

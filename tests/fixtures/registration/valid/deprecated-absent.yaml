@@ -1,0 +1,6 @@
+id: acme/data-cleanup
+repo: acme/maestro-extensions-data-cleanup
+package: uipath-extensions.acme.data-cleanup
+tier: community
+security_contact: security@acme.example
+approved: []

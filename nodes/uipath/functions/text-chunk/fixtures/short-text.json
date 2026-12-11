@@ -1,0 +1,12 @@
+{
+  "operation": "textchunk",
+  "input": {
+    "text": "Short."
+  },
+  "output": {
+    "chunks": [
+      "Short."
+    ],
+    "count": 1
+  }
+}

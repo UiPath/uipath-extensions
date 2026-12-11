@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Airtable",
+    "description": "List bases and tables, and read, create, update, upsert and delete records in Airtable bases.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "productivity",
+    "data-and-analytics",
+    "database",
+    "spreadsheet"
+  ]
+}

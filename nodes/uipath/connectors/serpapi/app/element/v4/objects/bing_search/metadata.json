@@ -1,0 +1,212 @@
+{
+  "name": "bing_search",
+  "path": "/search.json",
+  "elementKey": "custom-community-serpapi",
+  "displayName": "Bing Search",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "Get Bing organic search results for a query.",
+        "method": "GET",
+        "path": "/search.json",
+        "scriptRef": "bingSearch",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "q",
+            "type": "query",
+            "required": true,
+            "description": "The text to search Bing for.",
+            "displayName": "Query",
+            "sortOrder": 1
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "location",
+            "type": "query",
+            "description": "Where the search should originate, e.g. 'Austin, Texas, United States'. Use Search Locations to find the exact name.",
+            "displayName": "Location",
+            "sortOrder": 2
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "cc",
+            "type": "query",
+            "description": "Two-letter country code, e.g. us, gb.",
+            "displayName": "Country",
+            "sortOrder": 3
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "mkt",
+            "type": "query",
+            "description": "Market as language-country, e.g. en-US. Do not combine with Country.",
+            "displayName": "Market",
+            "sortOrder": 4
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "safeSearch",
+            "type": "query",
+            "description": "Filter adult content.",
+            "displayName": "Safe search",
+            "sortOrder": 5,
+            "enhancedEnum": [
+              {
+                "name": "Off",
+                "value": "Off"
+              },
+              {
+                "name": "Moderate",
+                "value": "Moderate"
+              },
+              {
+                "name": "Strict",
+                "value": "Strict"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "device",
+            "type": "query",
+            "description": "Device to emulate.",
+            "displayName": "Device",
+            "sortOrder": 6,
+            "enhancedEnum": [
+              {
+                "name": "Desktop",
+                "value": "desktop"
+              },
+              {
+                "name": "Tablet",
+                "value": "tablet"
+              },
+              {
+                "name": "Mobile",
+                "value": "mobile"
+              }
+            ]
+          }
+        ],
+        "responseDisplayName": "BingSearch",
+        "pagination": {
+          "maxPageSize": 50
+        }
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "position"
+    ]
+  },
+  "fields": {
+    "position": {
+      "name": "position",
+      "type": "integer",
+      "displayName": "Position",
+      "description": "Rank of the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "link": {
+      "name": "link",
+      "type": "string",
+      "displayName": "Link",
+      "description": "URL of the result.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "displayed_link": {
+      "name": "displayed_link",
+      "type": "string",
+      "displayName": "Displayed link",
+      "description": "URL as Bing shows it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "snippet": {
+      "name": "snippet",
+      "type": "string",
+      "displayName": "Snippet",
+      "description": "Text excerpt shown under the title.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "string",
+      "displayName": "Date",
+      "description": "Date Bing shows, when there is one.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "search_id": {
+      "name": "search_id",
+      "type": "string",
+      "displayName": "Search ID",
+      "description": "ID of this SerpApi search. Pass it to Get Archived Search to read the stored results.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

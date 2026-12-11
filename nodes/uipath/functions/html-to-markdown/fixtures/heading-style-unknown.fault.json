@@ -1,0 +1,8 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>a</p>",
+    "headingStyle": "wavy"
+  },
+  "error": "headingStyle must be atx or setext"
+}

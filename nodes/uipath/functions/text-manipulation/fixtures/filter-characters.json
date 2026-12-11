@@ -1,0 +1,16 @@
+{
+  "operation": "textManipulation",
+  "input": {
+    "operation": "filterCharacters",
+    "text": "Tel: +1 (555) 010-9999",
+    "filterMode": "keep",
+    "classes": [
+      "digits"
+    ]
+  },
+  "output": {
+    "operation": "filterCharacters",
+    "text": "15550109999",
+    "changed": true
+  }
+}

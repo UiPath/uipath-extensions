@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><a href=\"data:text/html,hi\">x</a><img src=\"data:image/png;base64,AAA\" alt=\"i\"></p>"
+  },
+  "output": {
+    "markdown": "x"
+  }
+}

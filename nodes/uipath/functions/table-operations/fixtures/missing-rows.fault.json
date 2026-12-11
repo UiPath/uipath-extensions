@@ -1,0 +1,6 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "sort"
+  }
+}

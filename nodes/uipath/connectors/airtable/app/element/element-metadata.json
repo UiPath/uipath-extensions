@@ -1,0 +1,36 @@
+{
+  "name": "Airtable",
+  "key": "custom-community-airtable",
+  "isActive": true,
+  "image": "/elements/design-community-airtable/image",
+  "documentationUrl": "",
+  "description": "Read and write records in Airtable bases.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "airtable",
+  "vendorName": "airtable",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Productivity",
+    "Data and analytics"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.1.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

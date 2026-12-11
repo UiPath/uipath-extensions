@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>go<a href=\"/x\"> here </a>now</p>"
+  },
+  "output": {
+    "markdown": "go [here](/x) now"
+  }
+}

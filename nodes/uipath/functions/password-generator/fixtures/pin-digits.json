@@ -1,0 +1,22 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "length": 6,
+    "count": 5,
+    "uppercase": false,
+    "lowercase": false,
+    "symbols": false
+  },
+  "output": {
+    "passwords": [
+      "680926",
+      "284897",
+      "783836",
+      "053424",
+      "073478"
+    ],
+    "length": 6,
+    "poolSize": 10,
+    "entropyBits": 19.9
+  }
+}

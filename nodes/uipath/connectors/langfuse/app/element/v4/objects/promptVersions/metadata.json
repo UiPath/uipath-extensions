@@ -1,0 +1,210 @@
+{
+  "name": "promptVersions",
+  "path": "/api/public/v2/prompts/{promptName}/versions/{version}",
+  "elementKey": "custom-community-langfuse",
+  "displayName": "Prompt Versions",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update Prompt Versions",
+        "method": "PATCH",
+        "path": "/api/public/v2/prompts/promptName/versions/version",
+        "scriptRef": "updatePromptLabels",
+        "parameters": [
+          {
+            "name": "promptName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Prompt Name",
+            "description": "Name of the prompt, including its folder.",
+            "reference": {
+              "scriptRef": "listPrompts",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "name": "version",
+            "type": "query",
+            "source": "request",
+            "dataType": "integer",
+            "required": true,
+            "displayName": "Version",
+            "description": "Version of the prompt to update.",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "newLabels": {
+      "name": "newLabels",
+      "type": "array",
+      "displayName": "Labels To Add",
+      "description": "Labels to add to this version, for example [\"production\"]. A label moves off any other version.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "removeLabels": {
+      "name": "removeLabels",
+      "type": "array",
+      "displayName": "Labels To Remove",
+      "description": "Labels to remove from this version.",
+      "method": {
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Prompt Name",
+      "description": "Name of the prompt.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "version": {
+      "name": "version",
+      "type": "integer",
+      "displayName": "Version",
+      "description": "Version number.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "Prompt type: text or chat.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "labels": {
+      "name": "labels",
+      "type": "array",
+      "displayName": "Labels",
+      "description": "Labels of the version after the update.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "array",
+      "displayName": "Tags",
+      "description": "Tags of the prompt.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "promptText": {
+      "name": "promptText",
+      "type": "string",
+      "displayName": "Prompt Text",
+      "description": "Prompt text (text prompts).",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "promptMessages": {
+      "name": "promptMessages",
+      "type": "array",
+      "displayName": "Prompt Messages",
+      "description": "Chat messages (chat prompts).",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "config": {
+      "name": "config",
+      "type": "object",
+      "displayName": "Config",
+      "description": "Config object.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "commitMessage": {
+      "name": "commitMessage",
+      "type": "string",
+      "displayName": "Commit Message",
+      "description": "Commit message of this version.",
+      "method": {
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

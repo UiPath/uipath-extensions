@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Judge Text",
+    "description": "Scores a text against your rubric with an LLM judge. Returns a score and rationale per criterion, a weighted total and a confidence. The verdict is a model's view, not a security control.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["text", "ai", "evaluation", "llm-judge", "scoring"],
+  "operations": [
+    {
+      "name": "judge",
+      "description": "Scores the text on each rubric criterion and returns the weighted overall score, a confidence and a pass or fail verdict against the required threshold."
+    }
+  ]
+}

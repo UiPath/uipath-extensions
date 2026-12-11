@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Password Generator",
+    "description": "Generate random passwords that meet a policy for length, character classes, minimum counts, exclusions and repeats.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "password",
+    "security",
+    "random",
+    "account-provisioning",
+    "credentials",
+    "policy"
+  ],
+  "operations": [
+    {
+      "name": "passwordGenerator",
+      "description": "Generate one or more random passwords from a policy and return them with the pool size and an entropy estimate."
+    }
+  ]
+}

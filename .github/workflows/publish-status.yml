@@ -1,0 +1,39 @@
+name: Publish status
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - nodes/*/*/*/registration.yaml
+
+permissions: {}
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: build-trigger
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: publish-status-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Start the index build and report its status on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WF_TOKEN: ${{ secrets.BUILD_TRIGGER_TOKEN }}
+          REPO: ${{ github.repository }}
+          WF_REPO: ${{ vars.WF_REPO }}
+          BASE_SHA: ${{ github.event.before }}
+          MERGE_SHA: ${{ github.sha }}
+        run: node --experimental-strip-types scripts/publish-status.ts

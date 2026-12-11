@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p><img data-src=\"/x.png\" alt=\"a\"></p>"
+  },
+  "output": {
+    "markdown": "![a](/x.png)"
+  }
+}

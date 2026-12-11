@@ -1,0 +1,16 @@
+{
+  "operation": "passwordGenerator",
+  "input": {
+    "length": 16,
+    "noRepeatedCharacters": true,
+    "startWithLetter": true
+  },
+  "output": {
+    "passwords": [
+      "xL,_snE$4WK}Qzt@"
+    ],
+    "length": 16,
+    "poolSize": 85,
+    "entropyBits": 99.7
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "numTotalTests": 3,
+  "testResults": [
+    {
+      "name": "tests/alpha.test.ts",
+      "status": "passed",
+      "assertionResults": [
+        { "fullName": "alpha runs", "status": "passed" },
+        { "fullName": "alpha needs the library", "status": "skipped" }
+      ]
+    },
+    {
+      "name": "tests/beta.test.ts",
+      "status": "passed",
+      "assertionResults": [
+        { "fullName": "beta was skipped by mistake", "status": "skipped" }
+      ]
+    }
+  ]
+}

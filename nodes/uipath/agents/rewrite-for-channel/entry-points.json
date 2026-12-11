@@ -1,0 +1,104 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "5be20ee3-5b3f-448b-9183-78fcfed1b2a3",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "maxLength": 50000,
+                        "minLength": 1,
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "channel": {
+                        "enum": [
+                            "email",
+                            "slack",
+                            "sms",
+                            "linkedin",
+                            "x"
+                        ],
+                        "title": "Channel",
+                        "type": "string"
+                    },
+                    "tone": {
+                        "default": "",
+                        "maxLength": 500,
+                        "title": "Tone",
+                        "type": "string"
+                    },
+                    "max_chars": {
+                        "default": 0,
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "title": "Max Chars",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "text",
+                    "channel"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "char_count": {
+                        "title": "Char Count",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "text",
+                    "char_count"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "rewrite",
+                        "name": "rewrite",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "rewrite",
+                        "label": null
+                    },
+                    {
+                        "source": "rewrite",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,757 @@
+{
+  "name": "leads",
+  "path": "/api/v4/leads",
+  "elementKey": "custom-community-kommocrm",
+  "displayName": "Leads",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Leads",
+        "method": "GET",
+        "path": "/api/v4/leads",
+        "scriptRef": "searchLeads",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "query",
+            "type": "query",
+            "description": "Text to find in lead name, price, tags or custom fields",
+            "displayName": "Search text",
+            "design": {
+              "position": "primary"
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pipelineId",
+            "type": "query",
+            "description": "Only leads in this pipeline",
+            "displayName": "Pipeline",
+            "reference": {
+              "scriptRef": "listPipelines",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "statusId",
+            "type": "query",
+            "description": "Only leads in this stage. Needs Pipeline.",
+            "displayName": "Status",
+            "reference": {
+              "scriptRef": "listStatuses",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "isHidden": true,
+              "fieldActions": [
+                {
+                  "actionType": "show",
+                  "priorityOrder": 0,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "pipelineId",
+                      "refFieldValues": [
+                        "*"
+                      ],
+                      "isCleared": false,
+                      "isVariable": false
+                    }
+                  ]
+                },
+                {
+                  "actionType": "hide",
+                  "priorityOrder": 1,
+                  "rules": [
+                    {
+                      "type": "field",
+                      "refFieldName": "pipelineId",
+                      "isCleared": true,
+                      "isVariable": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "responsibleUserId",
+            "type": "query",
+            "description": "Only leads owned by this user",
+            "displayName": "Responsible user",
+            "reference": {
+              "scriptRef": "listUsers",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "createdFrom",
+            "type": "query",
+            "description": "Leads created at or after this time. ISO 8601 (2026-01-31T00:00:00Z) or Unix seconds.",
+            "displayName": "Created from"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "createdTo",
+            "type": "query",
+            "description": "Leads created at or before this time. ISO 8601 or Unix seconds.",
+            "displayName": "Created to"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "updatedFrom",
+            "type": "query",
+            "description": "Leads changed at or after this time. ISO 8601 or Unix seconds.",
+            "displayName": "Updated from"
+          },
+          {
+            "dataType": "integer",
+            "source": "request",
+            "name": "pageSize",
+            "type": "query",
+            "description": "Records per page, 1 to 250. Default 50",
+            "displayName": "Page size"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "nextPage",
+            "type": "query",
+            "description": "Token from the previous page, to read the next one",
+            "displayName": "Next page"
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Lead",
+        "method": "POST",
+        "path": "/api/v4/leads",
+        "scriptRef": "createLead"
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update a Lead by ID",
+        "method": "PATCH",
+        "path": "/api/v4/leads/id",
+        "scriptRef": "updateLead",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Lead ID",
+            "description": "ID of the lead to update",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "integer",
+      "displayName": "Lead ID",
+      "description": "Kommo lead ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Lead name",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "price": {
+      "name": "price",
+      "type": "integer",
+      "displayName": "Price",
+      "description": "Lead sale value",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "pipeline_id": {
+      "name": "pipeline_id",
+      "type": "integer",
+      "displayName": "Pipeline",
+      "description": "Pipeline the lead is in",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "reference": {
+        "scriptRef": "listPipelines",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "status_id": {
+      "name": "status_id",
+      "type": "integer",
+      "displayName": "Status",
+      "description": "Pipeline stage of the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "reference": {
+        "scriptRef": "listStatuses",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "responsible_user_id": {
+      "name": "responsible_user_id",
+      "type": "integer",
+      "displayName": "Responsible user",
+      "description": "User responsible for the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "reference": {
+        "scriptRef": "listUsers",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "string",
+      "displayName": "Tags",
+      "description": "Comma-separated tag names, e.g. vip, webinar. On update, replaces the lead's tags.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "contact_id": {
+      "name": "contact_id",
+      "type": "integer",
+      "displayName": "Contact ID",
+      "description": "ID of an existing contact to link to the lead",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "company_id": {
+      "name": "company_id",
+      "type": "integer",
+      "displayName": "Company ID",
+      "description": "ID of an existing company to link to the lead",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "group_id": {
+      "name": "group_id",
+      "type": "integer",
+      "displayName": "Group ID",
+      "description": "Group of the responsible user",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "loss_reason_id": {
+      "name": "loss_reason_id",
+      "type": "integer",
+      "displayName": "Loss reason ID",
+      "description": "Reason the lead was lost",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "created_by": {
+      "name": "created_by",
+      "type": "integer",
+      "displayName": "Created by",
+      "description": "ID of the user who created the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_by": {
+      "name": "updated_by",
+      "type": "integer",
+      "displayName": "Updated by",
+      "description": "ID of the user who last changed the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "integer",
+      "displayName": "Created at",
+      "description": "Creation time, Unix seconds",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_at": {
+      "name": "updated_at",
+      "type": "integer",
+      "displayName": "Updated at",
+      "description": "Last change time, Unix seconds",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "closed_at": {
+      "name": "closed_at",
+      "type": "integer",
+      "displayName": "Closed at",
+      "description": "Close time, Unix seconds",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "closest_task_at": {
+      "name": "closest_task_at",
+      "type": "integer",
+      "displayName": "Closest task at",
+      "description": "Due time of the nearest task, Unix seconds",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "is_deleted": {
+      "name": "is_deleted",
+      "type": "boolean",
+      "displayName": "Is deleted",
+      "description": "Whether the lead is deleted",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "score": {
+      "name": "score",
+      "type": "integer",
+      "displayName": "Score",
+      "description": "Lead score",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "account_id": {
+      "name": "account_id",
+      "type": "integer",
+      "displayName": "Account ID",
+      "description": "Kommo account ID",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "custom_fields_values": {
+      "name": "custom_fields_values",
+      "type": "array",
+      "displayName": "Custom fields",
+      "description": "Custom field values of the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "_embedded.tags": {
+      "name": "_embedded.tags",
+      "type": "array",
+      "displayName": "Tags (output)",
+      "description": "Tags on the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "_embedded.contacts": {
+      "name": "_embedded.contacts",
+      "type": "array",
+      "displayName": "Contacts",
+      "description": "Contacts linked to the lead",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

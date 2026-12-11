@@ -1,0 +1,36 @@
+{
+  "name": "Apify",
+  "key": "custom-community-apify",
+  "isActive": true,
+  "image": "/elements/design-community-apify/image",
+  "documentationUrl": "",
+  "description": "Run Apify Actors and tasks, then read their runs, datasets and stored records.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Apify",
+  "vendorName": "Apify",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#2C6FE8",
+  "hasHttpRequest": false,
+  "categories": [
+    "Data and analytics",
+    "Developer"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

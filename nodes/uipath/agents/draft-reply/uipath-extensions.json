@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Draft Reply",
+    "description": "Drafts a reply to a customer message and flags the replies a person should check before they are sent.",
+    "icon": "assets/draft-reply.png"
+  },
+  "tags": [],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Returns the draft reply and a needs_review flag with its reason. The flag is forced on when the reply mentions money, a refund, a legal or an account change; otherwise the model sets it, so do not rely on it alone."
+    }
+  ]
+}

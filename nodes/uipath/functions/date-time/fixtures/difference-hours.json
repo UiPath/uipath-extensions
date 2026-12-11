@@ -1,0 +1,10 @@
+{
+  "operation": "dateTime",
+  "input": {
+    "operation": "difference",
+    "date": "2026-12-06T08:00:00Z",
+    "endDate": "2026-12-06T17:30:00Z",
+    "unit": "hour"
+  },
+  "output": { "result": "9.5", "value": 9.5 }
+}

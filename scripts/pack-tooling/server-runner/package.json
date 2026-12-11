@@ -1,0 +1,12 @@
+{
+  "name": "runner",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@uipath/coded-functions-js-runtime": "0.10.1",
+    "@uipath/coreipc": "2.5.3",
+    "tsx": "4.23.15",
+    "@microsoft/signalr": "8.0.7",
+    "@jridgewell/trace-mapping": "0.3.25"
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "name": "fim_completions",
+  "path": "/beta/completions",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "FIM Code Completion",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a FIM Code Completion",
+        "method": "POST",
+        "path": "/beta/completions",
+        "scriptRef": "createFimCompletion"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model": {
+      "name": "model",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Model",
+      "description": "DeepSeek model, for example deepseek-flash or deepseek-v4-pro",
+      "design": {
+        "position": "primary",
+        "loadByDefault": true,
+        "enableUserOverride": true
+      },
+      "reference": {
+        "scriptRef": "listModels",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name",
+          "id"
+        ]
+      },
+      "custom": "no"
+    },
+    "prompt": {
+      "name": "prompt",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt",
+      "description": "Text or code before the gap",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "suffix": {
+      "name": "suffix",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Suffix",
+      "description": "Text or code after the gap",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "max_tokens": {
+      "name": "max_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Max tokens",
+      "description": "Maximum tokens to generate",
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Temperature",
+      "description": "The temperature",
+      "custom": "no"
+    },
+    "top_p": {
+      "name": "top_p",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Top P",
+      "description": "The top_p",
+      "custom": "no"
+    },
+    "stop": {
+      "name": "stop",
+      "type": "array",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Stop sequences",
+      "description": "The stop",
+      "custom": "no"
+    },
+    "echo": {
+      "name": "echo",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Echo prompt",
+      "description": "Cannot be used with Suffix or Log probabilities",
+      "custom": "no"
+    },
+    "logprobs": {
+      "name": "logprobs",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Log probabilities",
+      "description": "0 to 20",
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Completion ID",
+      "primaryKey": true,
+      "description": "The id",
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Completion text",
+      "design": {
+        "position": "primary"
+      },
+      "description": "The text",
+      "custom": "no"
+    },
+    "finish_reason": {
+      "name": "finish_reason",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Finish reason",
+      "description": "The finish_reason",
+      "custom": "no"
+    },
+    "choices": {
+      "name": "choices",
+      "type": "array",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Choices",
+      "description": "The choices",
+      "custom": "no"
+    },
+    "created": {
+      "name": "created",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Created (Unix time)",
+      "description": "The created",
+      "custom": "no"
+    },
+    "usage.prompt_tokens": {
+      "name": "usage.prompt_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt tokens",
+      "description": "The usage.prompt_tokens",
+      "custom": "no"
+    },
+    "usage.completion_tokens": {
+      "name": "usage.completion_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Completion tokens",
+      "description": "The usage.completion_tokens",
+      "custom": "no"
+    },
+    "usage.total_tokens": {
+      "name": "usage.total_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Total tokens",
+      "description": "The usage.total_tokens",
+      "custom": "no"
+    },
+    "usage.prompt_cache_hit_tokens": {
+      "name": "usage.prompt_cache_hit_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt cache hit tokens",
+      "description": "The usage.prompt_cache_hit_tokens",
+      "custom": "no"
+    },
+    "usage.prompt_cache_miss_tokens": {
+      "name": "usage.prompt_cache_miss_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt cache miss tokens",
+      "description": "The usage.prompt_cache_miss_tokens",
+      "custom": "no"
+    }
+  }
+}

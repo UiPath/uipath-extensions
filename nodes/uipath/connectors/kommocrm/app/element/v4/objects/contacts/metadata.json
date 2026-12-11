@@ -1,0 +1,326 @@
+{
+  "name": "contacts",
+  "path": "/api/v4/contacts",
+  "elementKey": "custom-community-kommocrm",
+  "displayName": "Contacts",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Contact",
+        "method": "POST",
+        "path": "/api/v4/contacts",
+        "scriptRef": "createContact"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "integer",
+      "displayName": "Contact ID",
+      "description": "Kommo contact ID",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Full contact name. Leave empty to build it from First and Last name.",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "first_name": {
+      "name": "first_name",
+      "type": "string",
+      "displayName": "First name",
+      "description": "Contact first name",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "last_name": {
+      "name": "last_name",
+      "type": "string",
+      "displayName": "Last name",
+      "description": "Contact last name",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "email": {
+      "name": "email",
+      "type": "string",
+      "displayName": "Email",
+      "description": "Work email address",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "phone": {
+      "name": "phone",
+      "type": "string",
+      "displayName": "Phone",
+      "description": "Work phone number",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "responsible_user_id": {
+      "name": "responsible_user_id",
+      "type": "integer",
+      "displayName": "Responsible user",
+      "description": "User responsible for the contact",
+      "method": {
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listUsers",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "tags": {
+      "name": "tags",
+      "type": "string",
+      "displayName": "Tags",
+      "description": "Comma-separated tag names",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "company_id": {
+      "name": "company_id",
+      "type": "integer",
+      "displayName": "Company ID",
+      "description": "ID of an existing company to link the contact to",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "lead_id": {
+      "name": "lead_id",
+      "type": "integer",
+      "displayName": "Lead ID",
+      "description": "ID of an existing lead to link the contact to",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "group_id": {
+      "name": "group_id",
+      "type": "integer",
+      "displayName": "Group ID",
+      "description": "Group of the responsible user",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_by": {
+      "name": "created_by",
+      "type": "integer",
+      "displayName": "Created by",
+      "description": "ID of the user who created the contact",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_by": {
+      "name": "updated_by",
+      "type": "integer",
+      "displayName": "Updated by",
+      "description": "ID of the user who last changed the contact",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_at": {
+      "name": "created_at",
+      "type": "integer",
+      "displayName": "Created at",
+      "description": "Creation time, Unix seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "updated_at": {
+      "name": "updated_at",
+      "type": "integer",
+      "displayName": "Updated at",
+      "description": "Last change time, Unix seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "closest_task_at": {
+      "name": "closest_task_at",
+      "type": "integer",
+      "displayName": "Closest task at",
+      "description": "Due time of the nearest task, Unix seconds",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "is_deleted": {
+      "name": "is_deleted",
+      "type": "boolean",
+      "displayName": "Is deleted",
+      "description": "Whether the contact is deleted",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "account_id": {
+      "name": "account_id",
+      "type": "integer",
+      "displayName": "Account ID",
+      "description": "Kommo account ID",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "custom_fields_values": {
+      "name": "custom_fields_values",
+      "type": "array",
+      "displayName": "Custom fields",
+      "description": "Custom field values of the contact",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "_embedded.leads": {
+      "name": "_embedded.leads",
+      "type": "array",
+      "displayName": "Leads",
+      "description": "Leads linked to the contact",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

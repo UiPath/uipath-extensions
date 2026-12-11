@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "PdfMunk",
+    "description": "Generate PDFs and images from HTML or URLs, and merge, split, compress, lock, unlock, parse and watermark PDFs with PdfMunk.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "productivity",
+    "developer"
+  ]
+}

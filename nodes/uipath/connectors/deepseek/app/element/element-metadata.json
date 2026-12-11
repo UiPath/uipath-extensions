@@ -1,0 +1,36 @@
+{
+  "name": "DeepSeek",
+  "key": "custom-community-deepseek",
+  "isActive": true,
+  "image": "/elements/design-community-deepseek/image",
+  "documentationUrl": "",
+  "description": "DeepSeek AI: chat, reasoning, code completion, web search, web fetch, text to speech, and file activities",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "DeepSeek",
+  "vendorName": "DeepSeek",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Generative AI",
+    "Artificial intelligence"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.2",
+  "flags": {
+    "v4Compatible": true
+  }
+}

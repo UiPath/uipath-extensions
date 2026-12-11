@@ -1,0 +1,507 @@
+{
+  "name": "chat_completions",
+  "path": "/chat/completions",
+  "elementKey": "custom-community-deepseek",
+  "displayName": "Chat Completion",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Chat Completion",
+        "method": "POST",
+        "path": "/chat/completions",
+        "scriptRef": "createChatCompletion"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model": {
+      "name": "model",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Model",
+      "description": "DeepSeek model, for example deepseek-flash or deepseek-v4-pro",
+      "design": {
+        "position": "primary",
+        "loadByDefault": true,
+        "enableUserOverride": true
+      },
+      "reference": {
+        "scriptRef": "listModels",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name",
+          "id"
+        ]
+      },
+      "custom": "no"
+    },
+    "prompt": {
+      "name": "prompt",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt",
+      "description": "User message added at the end of the conversation",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "system_prompt": {
+      "name": "system_prompt",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "System prompt",
+      "description": "Instructions for the model's behavior, sent with the system role. Use only trusted text that you write. Put external text (documents, emails, user input) in Prompt.",
+      "custom": "no"
+    },
+    "messages": {
+      "name": "messages",
+      "type": "array",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Messages",
+      "description": "Full conversation history: [{role, content}]. Roles: system, user, assistant, tool. Use the system role only for trusted text. Send external text with the user role.",
+      "custom": "no"
+    },
+    "reasoning_effort": {
+      "name": "reasoning_effort",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Reasoning effort",
+      "description": "Thinking depth. none turns off thinking mode. Default high",
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "low"
+        },
+        {
+          "value": "high"
+        },
+        {
+          "value": "max"
+        }
+      ],
+      "custom": "no"
+    },
+    "max_tokens": {
+      "name": "max_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Max tokens",
+      "description": "Maximum tokens to generate (1 to 393216)",
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Temperature",
+      "description": "0 to 2. Default 1. No effect in thinking mode",
+      "custom": "no"
+    },
+    "top_p": {
+      "name": "top_p",
+      "type": "number",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Top P",
+      "description": "Nucleus sampling, greater than 0 and up to 1",
+      "custom": "no"
+    },
+    "response_format": {
+      "name": "response_format",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Response format",
+      "description": "json_object forces valid JSON. Mention JSON in the prompt",
+      "enum": [
+        {
+          "value": "text"
+        },
+        {
+          "value": "json_object"
+        }
+      ],
+      "custom": "no"
+    },
+    "stop": {
+      "name": "stop",
+      "type": "array",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Stop sequences",
+      "description": "Up to 16 strings where generation stops",
+      "custom": "no"
+    },
+    "tools": {
+      "name": "tools",
+      "type": "array",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tools",
+      "description": "Function tools: [{type:'function', function:{name, description, parameters}}], or {type:'deepseek_web_search'} / {type:'deepseek_read_url'}",
+      "custom": "no"
+    },
+    "tool_choice": {
+      "name": "tool_choice",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tool choice",
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "auto"
+        },
+        {
+          "value": "required"
+        }
+      ],
+      "description": "The tool_choice",
+      "custom": "no"
+    },
+    "logprobs": {
+      "name": "logprobs",
+      "type": "boolean",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Return log probabilities",
+      "description": "The logprobs",
+      "custom": "no"
+    },
+    "top_logprobs": {
+      "name": "top_logprobs",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Top log probabilities",
+      "description": "0 to 20. Needs Return log probabilities",
+      "custom": "no"
+    },
+    "safety_check_level": {
+      "name": "safety_check_level",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Safety check level",
+      "enum": [
+        {
+          "value": "low"
+        },
+        {
+          "value": "high"
+        }
+      ],
+      "description": "The safety_check_level",
+      "custom": "no"
+    },
+    "user_id": {
+      "name": "user_id",
+      "type": "string",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "End user ID",
+      "description": "ASCII ID of your end user, for abuse monitoring",
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Completion ID",
+      "primaryKey": true,
+      "description": "The id",
+      "custom": "no"
+    },
+    "content": {
+      "name": "content",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Content",
+      "description": "Text of the first choice",
+      "design": {
+        "position": "primary"
+      },
+      "custom": "no"
+    },
+    "reasoning_content": {
+      "name": "reasoning_content",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Reasoning content",
+      "description": "Thinking text (thinking mode only)",
+      "custom": "no"
+    },
+    "finish_reason": {
+      "name": "finish_reason",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Finish reason",
+      "description": "The finish_reason",
+      "custom": "no"
+    },
+    "tool_calls": {
+      "name": "tool_calls",
+      "type": "array",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Tool calls",
+      "description": "The tool_calls",
+      "custom": "no"
+    },
+    "choices": {
+      "name": "choices",
+      "type": "array",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Choices",
+      "description": "The choices",
+      "custom": "no"
+    },
+    "created": {
+      "name": "created",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Created (Unix time)",
+      "description": "The created",
+      "custom": "no"
+    },
+    "system_fingerprint": {
+      "name": "system_fingerprint",
+      "type": "string",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "System fingerprint",
+      "description": "The system_fingerprint",
+      "custom": "no"
+    },
+    "usage.prompt_tokens": {
+      "name": "usage.prompt_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt tokens",
+      "description": "The usage.prompt_tokens",
+      "custom": "no"
+    },
+    "usage.completion_tokens": {
+      "name": "usage.completion_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Completion tokens",
+      "description": "The usage.completion_tokens",
+      "custom": "no"
+    },
+    "usage.total_tokens": {
+      "name": "usage.total_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Total tokens",
+      "description": "The usage.total_tokens",
+      "custom": "no"
+    },
+    "usage.prompt_cache_hit_tokens": {
+      "name": "usage.prompt_cache_hit_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt cache hit tokens",
+      "description": "The usage.prompt_cache_hit_tokens",
+      "custom": "no"
+    },
+    "usage.prompt_cache_miss_tokens": {
+      "name": "usage.prompt_cache_miss_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Prompt cache miss tokens",
+      "description": "The usage.prompt_cache_miss_tokens",
+      "custom": "no"
+    },
+    "usage.completion_tokens_details.reasoning_tokens": {
+      "name": "usage.completion_tokens_details.reasoning_tokens",
+      "type": "integer",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "displayName": "Reasoning tokens",
+      "description": "The usage.completion_tokens_details.reasoning_tokens",
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "entryPoints": [
+    {
+      "filePath": "main",
+      "uniqueId": "66666666-7777-8888-9999-000000000000",
+      "type": "function",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "The text to echo back." }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "echo": { "type": "string", "description": "The echoed text." }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

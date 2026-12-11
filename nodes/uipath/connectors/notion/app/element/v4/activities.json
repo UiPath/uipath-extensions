@@ -1,0 +1,92 @@
+[
+  {
+    "name": "ListDataSources",
+    "displayName": "List Data Sources",
+    "description": "List the Notion data sources that are shared with the integration. A database holds one or more data sources, and the data source ID is what row operations need.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasources",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetDataSourceSchema",
+    "displayName": "Get Data Source Schema",
+    "description": "Get the properties (columns) of a data source with their types and select options, to know what Create Row and Update Row accept.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "datasources",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "GetPageContent",
+    "displayName": "Get Page Content",
+    "description": "Read the content of a page as Notion-flavored Markdown.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pagecontent",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "UpdatePageContent",
+    "displayName": "Update Page Content",
+    "description": "Add Markdown to the start or end of a page, replace the whole content, or replace one piece of text.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pagecontent",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "ListRows",
+    "displayName": "List Rows",
+    "description": "List the rows (pages) of a data source, with an optional filter and sort. Each row has its property values as plain values. Notion stops paging after 10,000 results for one query and then reports no more pages, so narrow the filter for a very large data source.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "rows",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetRow",
+    "displayName": "Get Row",
+    "description": "Get one row (page) with its property values as plain values.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "rows",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateRow",
+    "displayName": "Create Row",
+    "description": "Create a row in a data source from plain property values, with optional page content as Markdown.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "rows",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateRow",
+    "displayName": "Update Row",
+    "description": "Update property values of a row from plain values, or move the row to the trash or restore it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "rows",
+    "methodName": "PATCH"
+  },
+  {
+    "name": "SearchPages",
+    "displayName": "Search Pages",
+    "description": "Search the pages that are shared with the integration by title.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pages",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreatePage",
+    "displayName": "Create Page",
+    "description": "Create a page under another page, with a title and optional content as Markdown.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "pages",
+    "methodName": "POST"
+  }
+]

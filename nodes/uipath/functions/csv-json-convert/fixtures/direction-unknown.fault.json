@@ -1,0 +1,8 @@
+{
+  "operation": "csvjsonconvert",
+  "input": {
+    "direction": "xml",
+    "text": "a,b"
+  },
+  "error": "direction must be csvToJson or jsonToCsv"
+}

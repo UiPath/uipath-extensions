@@ -1,0 +1,36 @@
+{
+  "name": "Fireflies",
+  "key": "custom-community-fireflies",
+  "isActive": true,
+  "image": "/elements/design-community-fireflies/image",
+  "documentationUrl": "",
+  "description": "Fireflies.ai meeting transcripts, summaries and action items",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "fireflies",
+  "vendorName": "fireflies",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Meetings",
+    "Artificial intelligence"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

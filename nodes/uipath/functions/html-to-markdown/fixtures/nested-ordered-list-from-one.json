@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<ul><li>t<ol><li>a</ol></ul>"
+  },
+  "output": {
+    "markdown": "- t\n  1. a"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.guard-text",
+  "Description": "Masks personal data in a text and flags prompt injection or unsafe content before it reaches an agent or a person.",
+  "MainFile": null
+}

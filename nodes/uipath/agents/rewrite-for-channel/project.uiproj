@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.rewrite-for-channel",
+  "Description": "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel.",
+  "MainFile": null
+}

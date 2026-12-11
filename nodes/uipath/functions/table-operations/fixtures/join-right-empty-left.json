@@ -1,0 +1,17 @@
+{
+  "operation": "tableOperations",
+  "input": {
+    "operation": "join",
+    "rows": [],
+    "otherRows": [{ "id": 7, "note": "x" }, { "id": 8, "note": "y" }],
+    "keys": ["id"],
+    "joinType": "right"
+  },
+  "output": {
+    "operation": "join",
+    "count": 2,
+    "inputCount": 0,
+    "rows": [{ "id": 7, "note": "x" }, { "id": 8, "note": "y" }],
+    "columns": ["id", "note"]
+  }
+}

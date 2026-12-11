@@ -1,0 +1,9 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {
+    "html": "<p>*a* _b_ [c] `d`</p>"
+  },
+  "output": {
+    "markdown": "\\*a\\* \\_b\\_ \\[c\\] \\`d\\`"
+  }
+}

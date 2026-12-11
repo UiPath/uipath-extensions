@@ -1,0 +1,36 @@
+{
+  "name": "Browserbase",
+  "key": "custom-community-browserbase",
+  "isActive": true,
+  "image": "/elements/design-community-browserbase/image",
+  "documentationUrl": "",
+  "description": "Run cloud browser sessions, search the web and fetch pages as markdown or JSON with Browserbase.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Browserbase",
+  "vendorName": "Browserbase",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#F03603",
+  "hasHttpRequest": false,
+  "categories": [
+    "Developer",
+    "Data and analytics"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

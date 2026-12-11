@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Search",
+    "displayName": "Search",
+    "description": "Search the web with a plain-language query and get ranked pages with highlights, text or summaries.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "search",
+    "methodName": "POST"
+  },
+  {
+    "name": "DeepSearch",
+    "displayName": "Deep Search",
+    "description": "Research a question in several steps and return grounded results, or structured data that follows your JSON Schema.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "deepSearch",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetContents",
+    "displayName": "Get Contents",
+    "description": "Read the text, highlights or summary of pages you already have the URLs for, with optional subpages.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "getContents",
+    "methodName": "POST"
+  },
+  {
+    "name": "Answer",
+    "displayName": "Answer",
+    "description": "Ask a question and get an answer written from live web results, with the pages it cites.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "answer",
+    "methodName": "POST"
+  }
+]

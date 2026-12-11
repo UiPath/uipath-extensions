@@ -1,0 +1,15 @@
+id: uipath/apify
+package: uipath-extensions.uipath.apify
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-05
+  - version: 2.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-09
+maintainers:
+  - login: rliuup
+    id: 76539124

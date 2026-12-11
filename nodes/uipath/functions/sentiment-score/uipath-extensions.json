@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Sentiment Score",
+    "description": "Scores how positive or negative English text is, offline and without a model.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "text",
+    "sentiment"
+  ],
+  "operations": [
+    {
+      "name": "score",
+      "description": "Returns a positive, negative or neutral label and the VADER scores of the text, and of each sentence when asked."
+    }
+  ]
+}

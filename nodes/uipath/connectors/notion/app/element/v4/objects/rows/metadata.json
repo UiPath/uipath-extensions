@@ -1,0 +1,517 @@
+{
+  "name": "rows",
+  "path": "/v1/pages",
+  "elementKey": "custom-community-notion",
+  "displayName": "Row",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Row",
+        "method": "GET",
+        "path": "/v1/pages",
+        "scriptRef": "listRows",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "dataSourceId",
+            "type": "query",
+            "required": true,
+            "description": "Data source to read rows from. Pick it from the list.",
+            "displayName": "Data source",
+            "reference": {
+              "scriptRef": "listDataSources",
+              "lookupValue": "id",
+              "lookupNames": [
+                "name"
+              ]
+            }
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "filterProperty",
+            "type": "query",
+            "description": "Optional. Name of the property to filter on, for example Status. Use with Filter value. Text properties match when they contain the value. Select, status, number, checkbox and date properties must equal it.",
+            "displayName": "Filter property"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "filterValue",
+            "type": "query",
+            "description": "Value for Filter property, for example In progress. Dates use YYYY-MM-DD and checkboxes use true or false.",
+            "displayName": "Filter value"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "filterJson",
+            "type": "query",
+            "description": "Optional. A Notion filter object as JSON for filters the simple fields cannot express, for example {\"and\":[{\"property\":\"Done\",\"checkbox\":{\"equals\":false}}]}. It replaces Filter property and Filter value.",
+            "displayName": "Filter JSON"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortProperty",
+            "type": "query",
+            "description": "Optional. Name of the property to sort by.",
+            "displayName": "Sort property"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "sortDirection",
+            "type": "query",
+            "description": "Sort order for Sort property. The default is ascending.",
+            "displayName": "Sort direction",
+            "enum": [
+              {
+                "value": "ascending"
+              },
+              {
+                "value": "descending"
+              }
+            ]
+          }
+        ]
+      },
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve a Row by ID",
+        "method": "GET",
+        "path": "/v1/pages/id",
+        "scriptRef": "getRow",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Page ID",
+            "description": "ID or URL of the row (page)."
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Row",
+        "method": "POST",
+        "path": "/v1/pages",
+        "scriptRef": "createRow"
+      },
+      "PATCH": {
+        "operation": "Update",
+        "description": "Update a Row by ID",
+        "method": "PATCH",
+        "path": "/v1/pages",
+        "scriptRef": "updateRow",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Page ID",
+            "description": "ID or URL of the row (page) to update."
+          }
+        ]
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "id"
+    ]
+  },
+  "fields": {
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "ID of the Notion page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "URL",
+      "description": "Link that opens the page in Notion.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "title": {
+      "name": "title",
+      "type": "string",
+      "displayName": "Title",
+      "description": "Title of the page, as plain text.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "createdTime": {
+      "name": "createdTime",
+      "type": "date-time",
+      "displayName": "Created time",
+      "description": "When the page was created.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "lastEditedTime": {
+      "name": "lastEditedTime",
+      "type": "date-time",
+      "displayName": "Last edited time",
+      "description": "When the page was last edited.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "inTrash": {
+      "name": "inTrash",
+      "type": "boolean",
+      "displayName": "In trash",
+      "description": "True when the row is in the trash. On update, set it to true to move the row to the trash, or to false to restore it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "parentType": {
+      "name": "parentType",
+      "type": "string",
+      "displayName": "Parent type",
+      "description": "Kind of parent, such as data_source_id or page_id.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "parentId": {
+      "name": "parentId",
+      "type": "string",
+      "displayName": "Parent ID",
+      "description": "ID of the parent data source or page.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "values": {
+      "name": "values",
+      "type": "object",
+      "displayName": "Property values",
+      "description": "All property values by property name, as plain values: text, number, true or false, a list of names for multi-select, a list of IDs for people and relation, a list of URLs for files, start/end for a date range. Files hosted by Notion come back as temporary signed URLs. Notion-hosted files cannot be written back with Create Row or Update Row, which store every URL as an external file and replace the whole list. Leave the Files property out of an update unless you mean to replace it.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true,
+          "name": "PATCH"
+        }
+      },
+      "custom": "no"
+    },
+    "dataSourceId": {
+      "name": "dataSourceId",
+      "type": "string",
+      "displayName": "Data source",
+      "description": "Data source that gets the new row. Pick it from the list.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "required": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "reference": {
+        "scriptRef": "listDataSources",
+        "lookupValue": "id",
+        "lookupNames": [
+          "name"
+        ]
+      },
+      "custom": "no"
+    },
+    "properties": {
+      "name": "properties",
+      "type": "object",
+      "displayName": "Properties",
+      "description": "Property values as a JSON object with plain values, for example {\"Name\": \"Weekly note\", \"Status\": \"In progress\", \"Due\": \"2026-12-20\", \"Tags\": [\"ai\", \"notes\"], \"Done\": false}. Property names and types come from Get Data Source Schema. Multi-select takes a list of names. People take a list of user IDs. Relation takes a list of page IDs. Files take a list of URLs, stored as external files. Notion-hosted files read from a row cannot be written back, so leave Files out unless you mean to replace the whole list. A date takes a start or start/end, and null clears a value. An object value is the inner value, for example {\"name\": \"Done\"} for a status, not a full typed object. Formula, rollup and other read-only properties cannot be written.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "PATCH": {
+          "request": true,
+          "requestCurated": true,
+          "name": "PATCH"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "markdown": {
+      "name": "markdown",
+      "type": "string",
+      "displayName": "Content (Markdown)",
+      "description": "Optional page content for the new row, as Notion-flavored Markdown.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        },
+        "GET": {
+          "name": "GET",
+          "response": false,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "name": "GETBYID",
+          "response": false,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "name": "PATCH",
+          "response": false,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "truncatedProperties": {
+      "name": "truncatedProperties",
+      "type": "array",
+      "description": "Names of properties that Notion cut short: a relation with more than 25 items, or a people property with 25 or more. The values for these are incomplete. Do not write them back with Update Row, because a write replaces the whole list. Update Row refuses to.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true
+        },
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true
+        },
+        "PATCH": {
+          "response": true,
+          "responseCurated": true
+        }
+      }
+    }
+  }
+}

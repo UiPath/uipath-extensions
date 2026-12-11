@@ -1,0 +1,36 @@
+{
+  "name": "PdfMunk",
+  "key": "custom-community-pdfmunk",
+  "isActive": true,
+  "image": "/elements/design-community-pdfmunk/image",
+  "documentationUrl": "",
+  "description": "Generate PDFs and images from HTML or URLs, and merge, split, compress, lock, unlock, parse and watermark PDFs with PdfMunk.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "PdfMunk",
+  "vendorName": "PdfMunk",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Productivity",
+    "Developer"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "2.0.1",
+  "flags": {
+    "v4Compatible": true
+  }
+}

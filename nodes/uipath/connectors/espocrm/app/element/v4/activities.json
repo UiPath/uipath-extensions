@@ -1,0 +1,56 @@
+[
+  {
+    "name": "SearchLeads",
+    "displayName": "Search Leads",
+    "description": "Search EspoCRM leads with where filters, paging and sorting",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "Lead",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetLead",
+    "displayName": "Get Lead",
+    "description": "Get an EspoCRM lead by ID",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "Lead",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateLead",
+    "displayName": "Create Lead",
+    "description": "Create an EspoCRM lead (duplicate check skipped)",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "Lead",
+    "methodName": "POST"
+  },
+  {
+    "name": "UpdateLead",
+    "displayName": "Update Lead",
+    "description": "Update an EspoCRM lead; only the fields sent are changed",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "Lead",
+    "methodName": "PUT"
+  },
+  {
+    "name": "CreateContact",
+    "displayName": "Create Contact",
+    "description": "Create an EspoCRM contact (duplicate check skipped)",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "Contact",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetCurrentUser",
+    "displayName": "Get Current User",
+    "description": "Get the EspoCRM user that the connection API key belongs to",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "CurrentUser",
+    "methodName": "GET"
+  }
+]

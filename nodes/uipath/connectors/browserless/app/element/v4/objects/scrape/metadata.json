@@ -1,0 +1,152 @@
+{
+  "name": "scrape",
+  "path": "/scrape",
+  "elementKey": "custom-community-browserless",
+  "displayName": "Scrape",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Read the text, HTML and attributes of elements that match CSS selectors on a page.",
+        "method": "POST",
+        "path": "/scrape",
+        "scriptRef": "scrape"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Page URL",
+      "description": "Page to scrape.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "sampleValue": "https://example.com",
+      "custom": "no"
+    },
+    "selectors": {
+      "name": "selectors",
+      "type": "array",
+      "displayName": "Selectors",
+      "description": "CSS selectors to read, for example h1 or a.link. Each one is matched with querySelectorAll.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForSelector": {
+      "name": "waitForSelector",
+      "type": "string",
+      "displayName": "Wait for selector",
+      "description": "CSS selector to wait for before the page is used. The call fails if it never appears, unless Best attempt is on.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitForTimeout": {
+      "name": "waitForTimeout",
+      "type": "integer",
+      "displayName": "Wait (ms)",
+      "description": "Extra time to wait, in milliseconds, after the page loads.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "waitUntil": {
+      "name": "waitUntil",
+      "type": "string",
+      "displayName": "Wait until",
+      "description": "Navigation event that ends the page load.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "enum": [
+        {
+          "value": "load"
+        },
+        {
+          "value": "domcontentloaded"
+        },
+        {
+          "value": "networkidle0"
+        },
+        {
+          "value": "networkidle2"
+        }
+      ],
+      "custom": "no"
+    },
+    "bestAttempt": {
+      "name": "bestAttempt",
+      "type": "boolean",
+      "displayName": "Best attempt",
+      "description": "Carry on when a wait or a navigation step fails, and use the page as it is.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "stealth": {
+      "name": "stealth",
+      "type": "boolean",
+      "displayName": "Stealth",
+      "description": "Run the browser in stealth mode to reduce bot detection.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "data": {
+      "name": "data",
+      "type": "array",
+      "displayName": "Results",
+      "description": "One entry per selector. Each has selector and results. Each result has text, html, attributes, top, left, width and height.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}
