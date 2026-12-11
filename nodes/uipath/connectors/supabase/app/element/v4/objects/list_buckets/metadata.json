@@ -92,6 +92,34 @@
       },
       "custom": "no"
     },
+    "type": {
+      "name": "type",
+      "type": "string",
+      "displayName": "Type",
+      "description": "The bucket's type: STANDARD or ANALYTICS.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "versioning_status": {
+      "name": "versioning_status",
+      "type": "string",
+      "displayName": "Versioning Status",
+      "description": "Whether the bucket keeps earlier versions of files: DISABLED, ENABLED or SUSPENDED. Empty when the project's Storage version has no versioning.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
     "file_size_limit": {
       "name": "file_size_limit",
       "type": "integer",
