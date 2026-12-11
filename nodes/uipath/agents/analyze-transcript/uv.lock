@@ -3975,7 +3975,7 @@ wheels = [
 
 [[package]]
 name = "uipath-extensions-uipath-analyze-transcript"
-version = "1.0.3"
+version = "1.0.4"
 source = { virtual = "." }
 dependencies = [
     { name = "uipath-langchain", extra = ["bedrock", "vertex"] },

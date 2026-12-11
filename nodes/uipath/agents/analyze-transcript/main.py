@@ -31,14 +31,20 @@ SYSTEM = (
 
 
 class GraphInput(BaseModel):
-    transcript: str = Field(min_length=1, max_length=MAX_TRANSCRIPT_CHARS)
+    transcript: str = Field(
+        min_length=1,
+        max_length=MAX_TRANSCRIPT_CHARS,
+        description="Call or meeting transcript, ideally one 'Name: text' line per turn.",
+    )
 
 
 class GraphOutput(BaseModel):
-    summary: str
-    action_items: list[str]
-    decisions: list[str]
-    sentiment: Literal["positive", "neutral", "negative", "mixed"]
+    summary: str = Field(description="Short summary of the call or meeting.")
+    action_items: list[str] = Field(description="Tasks written as 'Owner: task', with Unassigned when no one took one.")
+    decisions: list[str] = Field(description="What the participants agreed.")
+    sentiment: Literal["positive", "neutral", "negative", "mixed"] = Field(
+        description="Overall sentiment: positive, neutral, negative or mixed."
+    )
 
 
 # A turn starts with a short name and a colon, after an optional timestamp such as [00:01:02].
