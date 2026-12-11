@@ -281,7 +281,7 @@
       "name": "inTrash",
       "type": "boolean",
       "displayName": "In trash",
-      "description": "True when the row is in the trash. On update, set it to true to move the row to the trash, or to false to restore it.",
+      "description": "Whether the row is in the trash: true means it is in the trash, false means it is not.",
       "method": {
         "GET": {
           "response": true,
