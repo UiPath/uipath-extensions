@@ -78,34 +78,6 @@
       },
       "custom": "no"
     },
-    "isBinary": {
-      "name": "isBinary",
-      "type": "boolean",
-      "displayName": "Is Binary",
-      "description": "True when the record is a file that cannot be shown as text, such as an image. Its content is not returned.",
-      "method": {
-        "GETBYID": {
-          "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        }
-      },
-      "custom": "no"
-    },
-    "size": {
-      "name": "size",
-      "type": "integer",
-      "displayName": "Size",
-      "description": "Size in bytes of a binary record.",
-      "method": {
-        "GETBYID": {
-          "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        }
-      },
-      "custom": "no"
-    },
     "text": {
       "name": "text",
       "type": "string",

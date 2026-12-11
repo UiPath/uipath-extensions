@@ -32,7 +32,6 @@
             "type": "query",
             "source": "request",
             "dataType": "integer",
-            "required": true,
             "displayName": "Offset",
             "description": "Number of items to skip at the start. Default 0."
           },
