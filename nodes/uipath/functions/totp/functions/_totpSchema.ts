@@ -25,7 +25,7 @@ export const totpInput = schema({
     secret: {
       $ref: "#/definitions/orchestrator-asset",
       description:
-        "Orchestrator secret asset that holds the Base32 shared secret of the account, the key shown when you set up the authenticator app.",
+        'Orchestrator secret asset that holds the Base32 shared secret of the account, the key shown when you set up the authenticator app. In Flow, type the asset reference as JSON, for example { "name": "GitHubTotp" } or { "name": "GitHubTotp", "folderPath": "Shared" }. Do not pick the asset with Insert, Assets: that sends the secret value itself to the job instead of the asset name.',
     },
     algorithm: {
       type: "string",
@@ -37,12 +37,14 @@ export const totpInput = schema({
       type: "integer",
       minimum: 6,
       maximum: 8,
+      default: 6,
       description: "Number of digits in the code. Defaults to 6.",
     },
     period: {
       type: "integer",
       minimum: 1,
       maximum: 300,
+      default: 30,
       description: "Seconds each code stays valid. Defaults to 30.",
     },
   },
