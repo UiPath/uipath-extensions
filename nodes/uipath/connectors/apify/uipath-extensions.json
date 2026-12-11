@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Apify",
-    "description": "Run Apify Actors and tasks, then read their runs, datasets and stored records.",
-    "icon": "assets/icon.png"
+    "description": "Run Apify Actors and tasks, then read their runs, datasets and stored records."
   },
   "tags": [
     "data-and-analytics",
