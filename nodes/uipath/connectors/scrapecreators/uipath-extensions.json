@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Scrape Creators",
-    "description": "Scrape public TikTok and TikTok Shop data (profiles, videos, comments, search, products) with the Scrape Creators API",
-    "icon": "assets/icon.png"
+    "description": "Scrape public TikTok and TikTok Shop data (profiles, videos, comments, search, products) with the Scrape Creators API"
   },
   "tags": [
     "social-media",
