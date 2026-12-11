@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Buffer",
-    "description": "Schedule social media posts, save content ideas, and list channels, posts and ideas on Buffer.",
-    "icon": "assets/icon.png"
+    "description": "Schedule social media posts, save content ideas, and list channels, posts and ideas on Buffer."
   },
   "tags": [
     "social-media",
