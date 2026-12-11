@@ -15,7 +15,6 @@ Run from the folder root, which is `starter/` in the index repo. Node 22.18 or n
 - `uip extension upload` packs the node and uploads it to your personal workspace. It needs a `uip login` session, and it never writes to GitHub or to the index. It starts no job.
 - `uip extension run` starts a job for the dev build that `upload` left in your personal workspace, waits for it and prints its output. It needs a `uip login` session.
 - `uip extension submit --security-contact <email>` sends the node folder to the index repo as one pull request. Add `--dry-run` to print the plan and write nothing. See Submit below.
-- `uip extension submit --bump <patch|minor|major>` sets the version in `package.json` and `package-lock.json` to the next one after the newest in the index, then submits. A dry run or a failed submit puts both files back.
 - `uip function new <name>` makes a new project folder. This folder is already a node, so you do not run it here.
 - `uip extension init` plans the files that turn a `uip` project into a node, such as the template, the package name, the icon and a fixture. It writes only with `--yes` or after you confirm. This folder is already a node, so the plan is empty here.
 - After any amend or rebase, re-run lint, typecheck, test and validate.
@@ -48,7 +47,7 @@ Run `submit` only when the user asks. It opens a pull request on the index repo 
 - It sends only `package.json`, `package-lock.json`, `uipath.json`, `tsconfig.json`, `tsconfig.typecheck.json`, `project.uiproj`, `README.md`, `LICENSE`, `assets/icon.png`, `uipath-extensions.json`, `functions/**/*.ts`, `maestro/**/*.ts`, `tests/**/*.ts` and `fixtures/**/*.json`.
 - It leaves out and lists `node_modules/`, `dist/`, `.git/`, `.uipath/`, `.github/`, `docs/`, `.gitignore`, `.npmrc`, `biome.json`, `commitlint.config.mjs`, `AGENTS.md`, `CHANGELOG.md`, `CLAUDE.md`, `entry-points.json`, `bindings_v2.json`, `registration.yaml` and `*.nupkg`. A `registration.yaml` is never sent, because `submit` writes it from the index copy. So the files of this folder that are not a node, such as `.github/`, `docs/` and the agent docs, stay here.
 - Any other file stops `submit` and is named. `README_TEMPLATE.md` is one, so delete it first. A `src/` folder, a symlink, a file over 5 MiB and more than 499 files (the limit of 500 counts `registration.yaml`) stop it too.
-- It updates your own open registration pull request in place. It refuses when the version is already in the index. Bump the version with `--bump`, then run `submit` again.
+- It updates your own open registration pull request in place. It refuses when the version is already in the index. Set a new version in `package.json` and `package-lock.json`, then run `submit` again. The `--bump` flag is for connectors only.
 - The index CI packs the folder and runs the gates on the pull request, and people review it.
 
 ## Conventions

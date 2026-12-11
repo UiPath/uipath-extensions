@@ -76,7 +76,7 @@ Older `uip` releases have no `run` command. They start the job with `uip extensi
 
 ## Submit
 
-Bump the version for every later version, because `submit` refuses a version that is already in the index. `uip extension submit --bump <patch|minor|major>` sets the version in `package.json` and `package-lock.json` to the next one after the newest in the index, then submits. A dry run or a failed submit puts both files back. `submit` reads the version from `package.json`, because the template has no `version` key.
+Bump the version for every later version, because `submit` refuses a version that is already in the index. Set the new version in `package.json` and `package-lock.json`, then run `submit` again. The `--bump` flag is for connectors only. `submit` reads the version from `package.json`, because the template has no `version` key.
 
 `submit` runs `validate` first and stops when a gate fails. Run this from the node folder with `gh` signed in. Add `--dry-run` to print the plan and write nothing.
 
