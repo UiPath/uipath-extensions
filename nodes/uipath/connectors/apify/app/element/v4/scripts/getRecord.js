@@ -23,7 +23,7 @@ const failure = (res, doing) => {
   if (status === 401) message = 'Apify rejected the API token of this connection. Create a new token in Apify Console under Settings, API and integrations, then update the connection.';
   else if (status === 402) message = `Apify could not ${doing} because the account is out of usage credit or the Actor needs a paid plan.${quoted}`;
   else if (status === 403) message = `The API token of this connection may not ${doing}. Use a token that has access to this resource.${quoted}`;
-  else if (status === 404) message = `Apify could not find what it needs to ${doing}. Check the ID, or use the username~name form.${quoted}`;
+  else if (status === 404) message = `Apify could not find what it needs to ${doing}. Check the record key and store ID.${quoted}`;
   else if (status === 408) message = `Apify gave up waiting while it tried to ${doing}. For long jobs use Run Actor and poll with Get Run.${quoted}`;
   else if (status === 413) message = `Apify refused the input to ${doing} because it is too large.${quoted}`;
   else if (status === 429) message = `Apify rate limited the request to ${doing}. Wait ${retry ? `${retry} seconds` : 'a moment'} and try again.`;
@@ -68,13 +68,12 @@ async function execute(context) {
   const contentType = text(res.headers?.['content-type']);
   const isJson = /json/i.test(contentType);
   const isText = isJson || /^text\//i.test(contentType);
+  if (!isText) return res;
   const body = res.body;
   return answer({
     key: text(q.recordKey),
-    contentType: contentType || null,
-    isBinary: !isText,
-    size: !isText && body && typeof body === 'object' ? (body.size ?? null) : null,
-    text: !isText ? null : typeof body === 'string' ? body : JSON.stringify(body),
+    contentType,
+    text: typeof body === 'string' ? body : JSON.stringify(body),
     json: isJson ? jsonObject(body) : null,
   }, res.status);
 }

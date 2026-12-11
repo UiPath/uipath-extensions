@@ -64,7 +64,7 @@ const itemsView = (res, offsetAsked, limitAsked) => {
   const total = Number(res.headers?.['x-apify-pagination-total']);
   const offset = Number(res.headers?.['x-apify-pagination-offset'] ?? offsetAsked ?? 0);
   const scanned = Number.isFinite(count) ? count : items.length;
-  const hasTotal = res.headers?.['x-apify-pagination-total'] !== undefined && Number.isFinite(total);
+  const hasTotal = res.headers?.['x-apify-pagination-total'] !== undefined && Number.isFinite(total) && total >= offset + items.length;
   const next = offset + limitAsked;
   const done = hasTotal ? next >= total : scanned === 0 || scanned < limitAsked;
   return { items, itemCount: items.length, total: hasTotal ? total : null, offset, nextOffset: done ? null : next };

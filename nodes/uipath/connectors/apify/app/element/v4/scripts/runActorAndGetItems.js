@@ -103,7 +103,7 @@ const itemsView = (res, offsetAsked) => {
   const items = res.body;
   const total = Number(res.headers?.['x-apify-pagination-total']);
   const offset = Number(res.headers?.['x-apify-pagination-offset'] ?? offsetAsked ?? 0);
-  const hasTotal = res.headers?.['x-apify-pagination-total'] !== undefined && Number.isFinite(total);
+  const hasTotal = res.headers?.['x-apify-pagination-total'] !== undefined && Number.isFinite(total) && total >= offset + items.length;
   return { items, itemCount: items.length, total: hasTotal ? total : null, offset };
 };
 
