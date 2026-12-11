@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import main
 import pytest
@@ -156,3 +157,11 @@ async def test_model_reply_is_capped(monkeypatch):
     monkeypatch.setattr(main, "UiPathAzureChatOpenAI", Fake)
     assert await main.ask_model("x", ["a"]) == "{}"
     assert seen["max_tokens"] == main.MAX_REPLY_TOKENS
+
+
+def test_every_field_has_its_description_in_the_entry_point():
+    entry = json.loads(Path(main.__file__).with_name("entry-points.json").read_text())["entryPoints"][0]
+    for side, model in (("input", main.GraphInput), ("output", main.GraphOutput)):
+        for name, field in model.model_fields.items():
+            assert field.description, name
+            assert entry[side]["properties"][name].get("description") == field.description

@@ -22,14 +22,16 @@ SYSTEM = (
 
 
 class GraphInput(BaseModel):
-    text: str = Field(max_length=MAX_TEXT_CHARS)
+    text: str = Field(max_length=MAX_TEXT_CHARS, description="Text to extract the fields from.")
     fields: list[Annotated[str, Field(min_length=1, max_length=MAX_FIELD_CHARS)]] = Field(
-        min_length=1, max_length=MAX_FIELDS
+        min_length=1, max_length=MAX_FIELDS, description="Names of the fields to extract, such as name or age."
     )
 
 
 class GraphOutput(BaseModel):
-    json_result: str
+    json_result: str = Field(
+        description="JSON string of an object with one key per requested field, null where the text does not state it."
+    )
 
 
 def messages_for(text: str, fields: list[str]) -> list[BaseMessage]:
