@@ -61,15 +61,33 @@ export function buildRequest(input: ScrapeInput): Record<string, unknown> {
   };
 }
 
+function errorText(body: unknown): string {
+  const record =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  const detail =
+    typeof record.error === "string"
+      ? record.error
+      : typeof body === "string"
+        ? body
+        : "";
+  return detail.trim().slice(0, 300);
+}
+
 export function toOutput(
   response: FirecrawlResponse | null | undefined,
   includeLinks = false,
 ): ScrapeOutput {
   const data = response?.data;
   if (!response?.success || !data) {
-    throw new FunctionError("Firecrawl returned no page data.", {
-      errorCode: "NO_DATA",
-    });
+    const detail = errorText(response);
+    throw new FunctionError(
+      detail
+        ? `Firecrawl returned no page data: ${detail}`
+        : "Firecrawl returned no page data.",
+      { errorCode: "NO_DATA" },
+    );
   }
   const metadata = data.metadata ?? {};
   const output: ScrapeOutput = {
@@ -86,17 +104,7 @@ export function toOutput(
 }
 
 export function vendorMessage(status: number, body: unknown): string {
-  const record =
-    typeof body === "object" && body !== null
-      ? (body as Record<string, unknown>)
-      : {};
-  const detail =
-    typeof record.error === "string"
-      ? record.error
-      : typeof body === "string"
-        ? body
-        : "";
-  return `${detail.trim().slice(0, 300) || "Firecrawl error"} (${status})`;
+  return `${errorText(body) || "Firecrawl error"} (${status})`;
 }
 
 export default defineFunction({

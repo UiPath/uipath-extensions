@@ -137,6 +137,20 @@ describe("toOutput", () => {
       expect.objectContaining({ errorCode: "NO_DATA" }),
     );
   });
+
+  it("keeps the Firecrawl error text in the NO_DATA message", () => {
+    expect(() =>
+      toOutput({ success: false, error: " DNS resolution failed " }),
+    ).toThrow(
+      expect.objectContaining({
+        errorCode: "NO_DATA",
+        message: "Firecrawl returned no page data: DNS resolution failed",
+      }),
+    );
+    expect(() => toOutput({ success: true })).toThrow(
+      "Firecrawl returned no page data.",
+    );
+  });
 });
 
 describe("vendorMessage", () => {
