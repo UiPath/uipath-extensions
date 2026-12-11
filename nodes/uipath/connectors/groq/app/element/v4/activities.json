@@ -1,0 +1,56 @@
+[
+  {
+    "name": "CreateChatCompletions",
+    "displayName": "Create Chat Completion",
+    "description": "Generates a model response for a chat conversation.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "chat_completions",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetModels",
+    "displayName": "List Models",
+    "description": "Lists the models available to the Groq account.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "models",
+    "methodName": "GET"
+  },
+  {
+    "name": "GetModelById",
+    "displayName": "Get Model",
+    "description": "Gets the details of one Groq model.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "models",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateAudioTranscriptions",
+    "displayName": "Transcribe Audio",
+    "description": "Transcribes an audio file or URL into text with Whisper.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "audio_transcriptions",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateAudioTranslations",
+    "displayName": "Translate Audio",
+    "description": "Translates an audio file or URL into English text with Whisper.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "audio_translations",
+    "methodName": "POST"
+  },
+  {
+    "name": "CreateAudioSpeech",
+    "displayName": "Text to Speech",
+    "description": "Generates spoken audio from text and returns it as a file.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "audio_speech",
+    "methodName": "POST"
+  }
+]

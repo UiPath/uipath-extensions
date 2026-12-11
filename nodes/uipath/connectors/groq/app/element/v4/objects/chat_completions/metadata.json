@@ -1,0 +1,618 @@
+{
+  "name": "chat_completions",
+  "path": "/chat/completions",
+  "elementKey": "custom-community-groq",
+  "displayName": "Chat Completion",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Generates a model response for a chat conversation.",
+        "method": "POST",
+        "path": "/chat/completions",
+        "scriptRef": "createChatCompletion"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "Model ID to use, e.g. llama-3.3-70b-versatile, openai/gpt-oss-120b.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "reference": {
+        "scriptRef": "listModels",
+        "lookupValue": "id",
+        "lookupNames": [
+          "id"
+        ]
+      },
+      "sortOrder": 1,
+      "custom": "no"
+    },
+    "prompt": {
+      "name": "prompt",
+      "type": "string",
+      "displayName": "Prompt",
+      "description": "User message to send. Added after any Messages.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "sortOrder": 2,
+      "custom": "no"
+    },
+    "system_prompt": {
+      "name": "system_prompt",
+      "type": "string",
+      "displayName": "System prompt",
+      "description": "Instructions sent as the first system message.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "sortOrder": 3,
+      "custom": "no"
+    },
+    "messages": {
+      "name": "messages",
+      "type": "array",
+      "displayName": "Messages",
+      "description": "Conversation so far, as [{\"role\":\"user\",\"content\":\"...\"}]. Use instead of, or together with, Prompt.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "sortOrder": 4,
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "displayName": "Temperature",
+      "description": "Sampling temperature, 0 to 2. Default 1.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "max_completion_tokens": {
+      "name": "max_completion_tokens",
+      "type": "integer",
+      "displayName": "Max completion tokens",
+      "description": "Maximum number of tokens to generate.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "top_p": {
+      "name": "top_p",
+      "type": "number",
+      "displayName": "Top P",
+      "description": "Nucleus sampling, 0 to 1. Default 1.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "seed": {
+      "name": "seed",
+      "type": "integer",
+      "displayName": "Seed",
+      "description": "Best-effort deterministic sampling.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "stop": {
+      "name": "stop",
+      "type": "string",
+      "displayName": "Stop sequences",
+      "description": "Up to 4 stop sequences, one per line.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "response_format_type": {
+      "name": "response_format_type",
+      "type": "string",
+      "displayName": "Response format",
+      "description": "text (default) or json_object (JSON mode).",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "text"
+        },
+        {
+          "value": "json_object"
+        }
+      ],
+      "custom": "no"
+    },
+    "response_format": {
+      "name": "response_format",
+      "type": "object",
+      "displayName": "Response format (JSON schema)",
+      "description": "Full response_format object, e.g. {\"type\":\"json_schema\",\"json_schema\":{...}}. Overrides Response format.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "reasoning_effort": {
+      "name": "reasoning_effort",
+      "type": "string",
+      "displayName": "Reasoning effort",
+      "description": "Reasoning models only. Supported values depend on the model.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "default"
+        },
+        {
+          "value": "low"
+        },
+        {
+          "value": "medium"
+        },
+        {
+          "value": "high"
+        }
+      ],
+      "custom": "no"
+    },
+    "reasoning_format": {
+      "name": "reasoning_format",
+      "type": "string",
+      "displayName": "Reasoning format",
+      "description": "How reasoning is returned: hidden, raw or parsed. Do not combine with Include reasoning.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "hidden"
+        },
+        {
+          "value": "raw"
+        },
+        {
+          "value": "parsed"
+        }
+      ],
+      "custom": "no"
+    },
+    "include_reasoning": {
+      "name": "include_reasoning",
+      "type": "boolean",
+      "displayName": "Include reasoning",
+      "description": "Return the reasoning field. Do not combine with Reasoning format.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "service_tier": {
+      "name": "service_tier",
+      "type": "string",
+      "displayName": "Service tier",
+      "description": "auto, on_demand (default), flex or performance.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "auto"
+        },
+        {
+          "value": "on_demand"
+        },
+        {
+          "value": "flex"
+        },
+        {
+          "value": "performance"
+        }
+      ],
+      "custom": "no"
+    },
+    "tools": {
+      "name": "tools",
+      "type": "array",
+      "displayName": "Tools",
+      "description": "Function tools the model may call (max 128).",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "tool_choice": {
+      "name": "tool_choice",
+      "type": "string",
+      "displayName": "Tool choice",
+      "description": "none, auto or required.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "none"
+        },
+        {
+          "value": "auto"
+        },
+        {
+          "value": "required"
+        }
+      ],
+      "custom": "no"
+    },
+    "parallel_tool_calls": {
+      "name": "parallel_tool_calls",
+      "type": "boolean",
+      "displayName": "Parallel tool calls",
+      "description": "Allow parallel function calling. Default true.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "user": {
+      "name": "user",
+      "type": "string",
+      "displayName": "User",
+      "description": "End-user identifier.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "id": {
+      "name": "id",
+      "type": "string",
+      "displayName": "ID",
+      "description": "Completion ID.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "content": {
+      "name": "content",
+      "type": "string",
+      "displayName": "Content",
+      "description": "Text of the first choice's message.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "reasoning": {
+      "name": "reasoning",
+      "type": "string",
+      "displayName": "Reasoning",
+      "description": "Reasoning of the first choice, when returned.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "finish_reason": {
+      "name": "finish_reason",
+      "type": "string",
+      "displayName": "Finish reason",
+      "description": "Why the first choice stopped: stop, length, tool_calls.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "tool_calls": {
+      "name": "tool_calls",
+      "type": "array",
+      "displayName": "Tool calls",
+      "description": "Tool calls of the first choice, when any.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created": {
+      "name": "created",
+      "type": "integer",
+      "displayName": "Created",
+      "description": "Unix time in seconds.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "object": {
+      "name": "object",
+      "type": "string",
+      "displayName": "Object",
+      "description": "Always chat.completion.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "choices": {
+      "name": "choices",
+      "type": "array",
+      "displayName": "Choices",
+      "description": "All choices returned.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "prompt_tokens": {
+      "name": "prompt_tokens",
+      "type": "integer",
+      "displayName": "Prompt tokens",
+      "description": "Tokens in the prompt.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "completion_tokens": {
+      "name": "completion_tokens",
+      "type": "integer",
+      "displayName": "Completion tokens",
+      "description": "Tokens generated.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "total_tokens": {
+      "name": "total_tokens",
+      "type": "integer",
+      "displayName": "Total tokens",
+      "description": "Prompt plus completion tokens.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "total_time": {
+      "name": "total_time",
+      "type": "number",
+      "displayName": "Total time",
+      "description": "Seconds Groq spent on the request.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "system_fingerprint": {
+      "name": "system_fingerprint",
+      "type": "string",
+      "displayName": "System fingerprint",
+      "description": "",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "groq_request_id": {
+      "name": "groq_request_id",
+      "type": "string",
+      "displayName": "Groq request ID",
+      "description": "Groq request ID, for support.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

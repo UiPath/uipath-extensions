@@ -1,0 +1,262 @@
+{
+  "name": "audio_transcriptions",
+  "path": "/audio/transcriptions",
+  "elementKey": "custom-community-groq",
+  "displayName": "Transcription",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Transcribes an audio file or URL into text in its own language.",
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "scriptRef": "transcribeAudio",
+        "parameters": [
+          {
+            "source": "request",
+            "name": "file",
+            "type": "multipart",
+            "description": "Audio file: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav or webm (max 25 MB). Use instead of Audio URL.",
+            "displayName": "Audio file",
+            "dataType": "file",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "url": {
+      "name": "url",
+      "type": "string",
+      "displayName": "Audio URL",
+      "description": "URL of the audio file (or base64 data URL). Use instead of a file; needed above 25 MB.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "sortOrder": 2,
+      "custom": "no"
+    },
+    "model": {
+      "name": "model",
+      "type": "string",
+      "displayName": "Model",
+      "description": "whisper-large-v3-turbo, whisper-large-v3",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "primary"
+      },
+      "enum": [
+        {
+          "value": "whisper-large-v3-turbo"
+        },
+        {
+          "value": "whisper-large-v3"
+        }
+      ],
+      "defaultValue": "whisper-large-v3-turbo",
+      "sortOrder": 1,
+      "custom": "no"
+    },
+    "language": {
+      "name": "language",
+      "type": "string",
+      "displayName": "Language",
+      "description": "Audio language as ISO-639-1, e.g. en. Improves accuracy and latency.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "prompt": {
+      "name": "prompt",
+      "type": "string",
+      "displayName": "Prompt",
+      "description": "Guides style or spelling (max 224 tokens).",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "response_format": {
+      "name": "response_format",
+      "type": "string",
+      "displayName": "Response format",
+      "description": "json (default), verbose_json (segments, timestamps) or text.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "json"
+        },
+        {
+          "value": "verbose_json"
+        },
+        {
+          "value": "text"
+        }
+      ],
+      "custom": "no"
+    },
+    "temperature": {
+      "name": "temperature",
+      "type": "number",
+      "displayName": "Temperature",
+      "description": "0 to 1. Default 0.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "custom": "no"
+    },
+    "timestamp_granularities": {
+      "name": "timestamp_granularities",
+      "type": "string",
+      "displayName": "Timestamp granularities",
+      "description": "word, segment or both. Needs response format verbose_json.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "design": {
+        "position": "secondary"
+      },
+      "enum": [
+        {
+          "value": "segment"
+        },
+        {
+          "value": "word"
+        },
+        {
+          "value": "both"
+        }
+      ],
+      "custom": "no"
+    },
+    "text": {
+      "name": "text",
+      "type": "string",
+      "displayName": "Text",
+      "description": "Transcribed text.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "duration": {
+      "name": "duration",
+      "type": "number",
+      "displayName": "Duration",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "segments": {
+      "name": "segments",
+      "type": "array",
+      "displayName": "Segments",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "words": {
+      "name": "words",
+      "type": "array",
+      "displayName": "Words",
+      "description": "Only with verbose_json.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "x_groq.id": {
+      "name": "x_groq.id",
+      "type": "string",
+      "displayName": "Groq request ID",
+      "description": "",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}
