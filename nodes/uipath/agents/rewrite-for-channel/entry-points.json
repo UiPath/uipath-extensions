@@ -10,12 +10,14 @@
                 "type": "object",
                 "properties": {
                     "text": {
+                        "description": "Text to rewrite.",
                         "maxLength": 50000,
                         "minLength": 1,
                         "title": "Text",
                         "type": "string"
                     },
                     "channel": {
+                        "description": "Channel to write for: email, slack, sms, linkedin or x.",
                         "enum": [
                             "email",
                             "slack",
@@ -28,12 +30,14 @@
                     },
                     "tone": {
                         "default": "",
+                        "description": "Tone of the rewrite, such as friendly or formal.",
                         "maxLength": 500,
                         "title": "Tone",
                         "type": "string"
                     },
                     "max_chars": {
                         "default": 0,
+                        "description": "Most characters allowed, capped at the channel limit. 0 means the channel limit.",
                         "maximum": 10000,
                         "minimum": 0,
                         "title": "Max Chars",
@@ -49,10 +53,12 @@
                 "type": "object",
                 "properties": {
                     "text": {
+                        "description": "Rewritten text.",
                         "title": "Text",
                         "type": "string"
                     },
                     "char_count": {
+                        "description": "Number of characters in the rewritten text.",
                         "title": "Char Count",
                         "type": "integer"
                     }

@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.rewrite-for-channel"
-version = "1.0.3"
+version = "1.0.4"
 description = "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel."
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [

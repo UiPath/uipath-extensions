@@ -27,16 +27,21 @@ Channel = Literal["email", "slack", "sms", "linkedin", "x"]
 
 
 class GraphInput(BaseModel):
-    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
-    channel: Channel
-    tone: str = Field(default="", max_length=MAX_TONE_CHARS)
+    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS, description="Text to rewrite.")
+    channel: Channel = Field(description="Channel to write for: email, slack, sms, linkedin or x.")
+    tone: str = Field(default="", max_length=MAX_TONE_CHARS, description="Tone of the rewrite, such as friendly or formal.")
     # 0 means the channel limit, so the canvas default of 0 works.
-    max_chars: int = Field(default=0, ge=0, le=max(CHANNEL_LIMITS.values()))
+    max_chars: int = Field(
+        default=0,
+        ge=0,
+        le=max(CHANNEL_LIMITS.values()),
+        description="Most characters allowed, capped at the channel limit. 0 means the channel limit.",
+    )
 
 
 class GraphOutput(BaseModel):
-    text: str
-    char_count: int
+    text: str = Field(description="Rewritten text.")
+    char_count: int = Field(description="Number of characters in the rewritten text.")
 
 
 class Rewrite(BaseModel):
