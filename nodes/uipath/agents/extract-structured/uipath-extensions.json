@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Extract Structured",
     "description": "Pulls the fields you name out of a text and returns them as a JSON object.",

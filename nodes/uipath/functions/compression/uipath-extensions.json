@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Compression",
     "description": "Compress and decompress gzip data and zip archives.",

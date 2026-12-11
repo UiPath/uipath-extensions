@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Sentiment Score",
     "description": "Scores how positive or negative English text is, offline and without a model.",

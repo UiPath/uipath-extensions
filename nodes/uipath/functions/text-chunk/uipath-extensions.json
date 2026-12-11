@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Text Chunk",
     "description": "Splits text into chunks of at most a given number of characters.",

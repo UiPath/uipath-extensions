@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Crypto",
     "description": "Hash, HMAC sign, verify webhook signatures, generate random bytes and UUIDs, and decode JWTs.",

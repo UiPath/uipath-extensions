@@ -2,6 +2,7 @@
 name = "uipath-extensions.uipath.analyze-transcript"
 version = "1.0.4"
 description = "Turns a call or meeting transcript into a summary, action items, decisions and the overall sentiment."
+license = "Apache-2.0"
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [
     "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",

@@ -2,6 +2,7 @@
 name = "uipath-extensions.uipath.guard-text"
 version = "1.0.4"
 description = "Masks personal data in a text and flags prompt injection or unsafe content before it reaches an agent or a person."
+license = "Apache-2.0"
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [
     "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",

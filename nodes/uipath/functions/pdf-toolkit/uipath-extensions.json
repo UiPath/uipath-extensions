@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Pdf Toolkit",
     "description": "Reads, splits, merges and rotates PDF files without an outside service.",

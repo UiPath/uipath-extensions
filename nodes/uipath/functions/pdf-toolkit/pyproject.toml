@@ -2,6 +2,7 @@
 name = "uipath-extensions.uipath.pdf-toolkit"
 version = "1.0.1"
 description = "Reads, splits, merges and rotates PDF files without an outside service."
+license = "Apache-2.0"
 authors = [{ name = "UiPath" }]
 dependencies = [
     "pydantic>=2.14.4",

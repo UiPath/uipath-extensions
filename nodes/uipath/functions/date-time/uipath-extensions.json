@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Date & Time",
     "description": "Format dates, add or subtract time, measure the time between two dates, and round or extract part of a date in any time zone.",

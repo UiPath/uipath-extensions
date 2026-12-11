@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Guard Text",
     "description": "Masks personal data in a text and flags prompt injection or unsafe content before it reaches an agent or a person. A model sets the flags, so use them as a filter, not as the only control.",

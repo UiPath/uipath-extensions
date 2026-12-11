@@ -2,6 +2,7 @@
 name = "uipath-extensions.uipath.judge-text"
 version = "1.1.0"
 description = "Scores a text against a rubric, with a rationale per criterion and a confidence."
+license = "Apache-2.0"
 authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
 dependencies = [
     "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Analyze Transcript",
     "description": "Turns a call or meeting transcript into a summary, action items, decisions and the overall sentiment.",

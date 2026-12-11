@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "display": {
     "label": "Rewrite for Channel",
     "description": "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel.",
