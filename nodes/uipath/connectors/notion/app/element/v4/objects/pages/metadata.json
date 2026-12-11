@@ -98,7 +98,7 @@
       "name": "title",
       "type": "string",
       "displayName": "Title",
-      "description": "Title of the page, as plain text. On create, it is the title of the new page.",
+      "description": "Title of the page, as plain text.",
       "method": {
         "GET": {
           "response": true,

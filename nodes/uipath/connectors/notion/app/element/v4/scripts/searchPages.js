@@ -119,8 +119,10 @@ async function execute(context) {
   const size = pageSizeOf(q.pageSize, page);
   const body = { filter: { property: 'object', value: 'page' }, page_size: size };
   if (text(q.query)) body.query = text(q.query);
-  if (/^(asc|desc)/i.test(text(q.sortDirection))) {
-    body.sort = { timestamp: 'last_edited_time', direction: /^desc/i.test(text(q.sortDirection)) ? 'descending' : 'ascending' };
+  const direction = text(q.sortDirection);
+  if (direction) {
+    if (!/^(asc|desc)/i.test(direction)) return invalid(['Sort Direction must be ascending or descending.']);
+    body.sort = { timestamp: 'last_edited_time', direction: /^desc/i.test(direction) ? 'descending' : 'ascending' };
   }
   if (page.next) body.start_cursor = page.next;
 

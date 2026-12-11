@@ -127,6 +127,8 @@ async function execute(context) {
   const q = context.request?.query ?? {};
   const problems = [];
   const dataSource = idOf(problems, q.dataSourceId, 'Data source', 'Pick a data source from the list, or copy its ID from List Data Sources. The ID in a database URL is the database ID, not the data source ID.');
+  const direction = text(q.sortDirection);
+  if (direction && !/^(asc|desc)/i.test(direction)) problems.push('Sort Direction must be ascending or descending.');
   if (problems.length) return invalid(problems);
 
   const page = intsvc.decodePageToken(q.nextPage) ?? {};
@@ -180,7 +182,7 @@ async function execute(context) {
   if (text(q.sortProperty)) {
     const name = find(text(q.sortProperty));
     if (name === undefined) return invalid([`The data source has no property named "${text(q.sortProperty)}". Its properties are ${names.join(', ')}.`]);
-    body.sorts = [{ property: name, direction: /^desc/i.test(text(q.sortDirection)) ? 'descending' : 'ascending' }];
+    body.sorts = [{ property: name, direction: /^desc/i.test(direction) ? 'descending' : 'ascending' }];
   }
 
   const res = await intsvc.http({ method: 'POST', url: `/v1/data_sources/${dataSource}/query`, headers: NOTION_HEADERS, body });

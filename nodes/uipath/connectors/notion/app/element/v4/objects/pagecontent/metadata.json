@@ -75,7 +75,7 @@
       "name": "markdown",
       "type": "string",
       "displayName": "Markdown",
-      "description": "Page content as Notion-flavored Markdown. On update, it is the Markdown to add, the new content, or the text that replaces Find.",
+      "description": "Notion-flavored Markdown. In a result, it is the page content. As an input, it is the Markdown to add, the new content, or the text that replaces Find.",
       "method": {
         "GETBYID": {
           "response": true,
