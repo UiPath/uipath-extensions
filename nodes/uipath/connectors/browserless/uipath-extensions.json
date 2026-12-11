@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Browserless",
-    "description": "Render pages, take screenshots and make PDFs in a hosted headless browser. Also scrape elements, run Puppeteer code and unblock protected pages.",
-    "icon": "assets/icon.png"
+    "description": "Render pages, take screenshots and make PDFs in a hosted headless browser. Also scrape elements, run Puppeteer code and unblock protected pages."
   },
   "tags": [
     "browser",
