@@ -45,6 +45,7 @@ const comment = (
   id = 60,
 ): IssueComment => ({
   id,
+  node_id: `IC_${id}`,
   user,
   body,
   html_url: COMMENT_URL,
@@ -61,6 +62,22 @@ const request = (): IssueComment =>
 
 const accepts = (id = 60) => comment(AUTHOR, CLA_SENTENCE, id);
 
+const RECORD_BODY = `${CLA_MARKER}\n### Contributor License Agreement\n\n@octo-dev (GitHub user id 4242) accepted the [UiPath Contributor License Agreement](https://github.com/${REPO}/blob/${OLD_AGREEMENT_SHA}/CLA.md) on ${ACCEPTED_AT} in [this comment](${COMMENT_URL}).`;
+const RECORD_URL = `https://github.com/${REPO}/pull/7#issuecomment-${REQUEST_ID}`;
+const recorded = (): IssueComment => ({
+  ...comment(BOT, RECORD_BODY, REQUEST_ID),
+  html_url: RECORD_URL,
+});
+const lastEditedBy = (login: string): Routes => ({
+  send: {
+    "POST graphql": {
+      data: {
+        node: { author: { login: "github-actions" }, editor: { login } },
+      },
+    },
+  },
+});
+
 const api = (comments: IssueComment[], routes: Routes = {}) =>
   fakeApi({
     get: {
@@ -74,6 +91,7 @@ const api = (comments: IssueComment[], routes: Routes = {}) =>
       [textAt(OLD_AGREEMENT_SHA)]: agreementText(),
       ...routes.raw,
     },
+    send: routes.send,
   });
 
 // Each read of the comments returns the next list, and the last one after that.
@@ -213,9 +231,7 @@ describe("reportCla", () => {
     ]);
     // CLA.md changed on the default branch after the request, so the newest commit is not the text the author read.
     // The commit the request named has no version line, so the record keeps the wording the request was posted with.
-    expect(posted(calls)).toEqual([
-      `${CLA_MARKER}\n### Contributor License Agreement\n\n@octo-dev (GitHub user id 4242) accepted the [UiPath Contributor License Agreement](https://github.com/${REPO}/blob/${OLD_AGREEMENT_SHA}/CLA.md) on ${ACCEPTED_AT} in [this comment](${COMMENT_URL}).`,
-    ]);
+    expect(posted(calls)).toEqual([RECORD_BODY]);
   });
 
   it("records the version that the request named after CLA.md moves to the next one", async () => {
@@ -233,6 +249,67 @@ describe("reportCla", () => {
     );
     expect(record).not.toContain("v.20270301");
     expect(record).not.toContain(NEXT_AGREEMENT_SHA);
+  });
+
+  it.each([
+    ["deletes", [recorded()]],
+    [
+      "edits",
+      [recorded(), { ...accepts(), updated_at: "2026-12-04T09:00:00Z" }],
+    ],
+  ])(
+    "keeps the record when the author %s the acceptance",
+    async (_verb, comments) => {
+      const { api: gh, calls } = api(comments, lastEditedBy("github-actions"));
+
+      expect(await reportCla(gh, inputs())).toBe("success");
+
+      expect(writes(calls)).toEqual([]);
+      expect(statuses(calls)).toEqual([
+        {
+          state: "success",
+          context: CLA_CONTEXT,
+          description:
+            "@octo-dev accepted the UiPath Contributor License Agreement.",
+          target_url: RECORD_URL,
+        },
+      ]);
+      expect(calls.find((c) => c.path === "graphql")?.body?.id).toBe(
+        `IC_${REQUEST_ID}`,
+      );
+    },
+  );
+
+  it.each([
+    ["another account edited the record last", RECORD_BODY, OTHER.login],
+    [
+      "the record names another account",
+      RECORD_BODY.replace("user id 4242", `user id ${OTHER.id}`),
+      "github-actions",
+    ],
+  ])("reads the comments again when %s", async (_case, body, editor) => {
+    const { api: gh, calls } = api(
+      [{ ...recorded(), body }],
+      lastEditedBy(editor),
+    );
+
+    expect(await reportCla(gh, inputs())).toBe("failure");
+
+    expect(writes(calls).map((c) => [c.method, c.path])).toEqual([
+      ["PATCH", `repos/${REPO}/issues/comments/${REQUEST_ID}`],
+    ]);
+    expect(posted(calls)[0]).toContain(
+      "@octo-dev, this pull request adds or changes a node",
+    );
+  });
+
+  it("reads no edit history while the acceptance is still there", async () => {
+    const { api: gh, calls } = api([recorded(), accepts()]);
+
+    expect(await reportCla(gh, inputs())).toBe("success");
+
+    expect(calls.some((c) => c.path === "graphql")).toBe(false);
+    expect(writes(calls)).toEqual([]);
   });
 
   it("keeps the text of an open request when CLA.md changes", async () => {
