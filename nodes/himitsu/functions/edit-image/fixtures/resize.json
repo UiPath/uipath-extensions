@@ -1,0 +1,18 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "resize",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "width": 4
+  },
+  "output": {
+    "width": 4,
+    "height": 2,
+    "format": "PNG",
+    "mode": "RGB",
+    "orientation": 0,
+    "frames": 1,
+    "sizeBytes": 82,
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAGUlEQVR4nGOUljvNzfB1FkMaN8NXJgYkAABMXgQIUkPYTQAAAABJRU5ErkJggg=="
+  }
+}

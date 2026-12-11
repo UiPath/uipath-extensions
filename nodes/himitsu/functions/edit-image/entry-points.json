@@ -1,0 +1,342 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "image",
+            "uniqueId": "e736399c-ef41-42b8-81c4-f52ef8dd015a",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "operation": {
+                        "description": "What to do: info reads the size, format and EXIF orientation, resize scales, crop cuts a box, rotate turns or flips, blur softens, border adds a frame, convert changes the format.",
+                        "enum": [
+                            "info",
+                            "resize",
+                            "crop",
+                            "rotate",
+                            "blur",
+                            "border",
+                            "convert"
+                        ],
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "file": {
+                        "default": "",
+                        "description": "The image as base64 text, up to 8 MiB and 40 megapixels: PNG, JPEG, WebP, HEIC or HEIF.",
+                        "title": "File",
+                        "type": "string"
+                    },
+                    "width": {
+                        "default": 0,
+                        "description": "For resize: the target width in pixels, 0 to follow the height. For crop: the width of the box.",
+                        "minimum": 0,
+                        "title": "Width",
+                        "type": "integer"
+                    },
+                    "height": {
+                        "default": 0,
+                        "description": "For resize: the target height in pixels, 0 to follow the width. For crop: the height of the box.",
+                        "minimum": 0,
+                        "title": "Height",
+                        "type": "integer"
+                    },
+                    "fit": {
+                        "default": "",
+                        "description": "For resize with width and height: contain fits inside the box, cover fills it and cuts the overflow, exact stretches. Empty means contain.",
+                        "enum": [
+                            "",
+                            "contain",
+                            "cover",
+                            "exact"
+                        ],
+                        "title": "Fit",
+                        "type": "string"
+                    },
+                    "upscale": {
+                        "default": false,
+                        "description": "For resize: allow a side to grow past the input. Off keeps every side at most its input size.",
+                        "title": "Upscale",
+                        "type": "boolean"
+                    },
+                    "left": {
+                        "default": 0,
+                        "description": "For crop: the left edge of the box, in pixels from the left.",
+                        "minimum": 0,
+                        "title": "Left",
+                        "type": "integer"
+                    },
+                    "top": {
+                        "default": 0,
+                        "description": "For crop: the top edge of the box, in pixels from the top.",
+                        "minimum": 0,
+                        "title": "Top",
+                        "type": "integer"
+                    },
+                    "angle": {
+                        "default": 0,
+                        "description": "For rotate: degrees clockwise. An angle that is not a multiple of 90 widens the canvas, with transparent corners, white in JPEG.",
+                        "maximum": 360,
+                        "minimum": -360,
+                        "title": "Angle",
+                        "type": "integer"
+                    },
+                    "flip": {
+                        "default": "",
+                        "description": "For rotate: flip after turning. Empty means no flip.",
+                        "enum": [
+                            "",
+                            "horizontal",
+                            "vertical",
+                            "both"
+                        ],
+                        "title": "Flip",
+                        "type": "string"
+                    },
+                    "radius": {
+                        "default": 2,
+                        "description": "For blur: the Gaussian blur radius in pixels.",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100,
+                        "title": "Radius",
+                        "type": "number"
+                    },
+                    "borderWidth": {
+                        "default": 10,
+                        "description": "For border: the width of the frame on each side, in pixels.",
+                        "maximum": 1000,
+                        "minimum": 1,
+                        "title": "Borderwidth",
+                        "type": "integer"
+                    },
+                    "borderColor": {
+                        "default": "#000000",
+                        "description": "For border: the frame color as \"#rrggbb\" or \"#rrggbbaa\". Empty means black.",
+                        "title": "Bordercolor",
+                        "type": "string"
+                    },
+                    "format": {
+                        "default": "",
+                        "description": "The format of the new image. Empty keeps the input format, and HEIC or HEIF becomes JPEG. convert needs it.",
+                        "enum": [
+                            "",
+                            "png",
+                            "jpeg",
+                            "webp"
+                        ],
+                        "title": "Format",
+                        "type": "string"
+                    },
+                    "quality": {
+                        "default": 85,
+                        "description": "For a JPEG or WebP result: 1 to 100, higher is larger and sharper.",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "title": "Quality",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "operation"
+                ],
+                "title": "ImageIn"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "description": "The width in pixels of the image read, or of the new image.",
+                        "title": "Width",
+                        "type": "integer"
+                    },
+                    "height": {
+                        "description": "The height in pixels of the image read, or of the new image.",
+                        "title": "Height",
+                        "type": "integer"
+                    },
+                    "format": {
+                        "description": "PNG, JPEG, WEBP or HEIF: the format of the image read, or of the new image.",
+                        "title": "Format",
+                        "type": "string"
+                    },
+                    "mode": {
+                        "description": "The pixel mode, such as RGB, RGBA or L.",
+                        "title": "Mode",
+                        "type": "string"
+                    },
+                    "orientation": {
+                        "default": 0,
+                        "description": "For info: the EXIF orientation, 1 to 8, or 0 when the image has none.",
+                        "title": "Orientation",
+                        "type": "integer"
+                    },
+                    "frames": {
+                        "default": 1,
+                        "description": "The number of frames in the image read. Only the first frame is edited.",
+                        "title": "Frames",
+                        "type": "integer"
+                    },
+                    "sizeBytes": {
+                        "description": "The size in bytes of the image read, or of the new image.",
+                        "title": "Sizebytes",
+                        "type": "integer"
+                    },
+                    "file": {
+                        "default": "",
+                        "description": "For every operation but info: the new image as base64 text, with no EXIF or XMP metadata.",
+                        "title": "File",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "width",
+                    "height",
+                    "format",
+                    "mode",
+                    "sizeBytes"
+                ],
+                "title": "ImageOut"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:233",
+                        "name": "image",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:85",
+                        "name": "_open",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:107",
+                        "name": "_load",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:199",
+                        "name": "_write",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:136",
+                        "name": "_resize",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:111",
+                        "name": "_check_pixels",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:145",
+                        "name": "_crop",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:93",
+                        "name": "_orientation",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:167",
+                        "name": "_rotate",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:179",
+                        "name": "_border",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:85"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:107"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:199"
+                    },
+                    {
+                        "source": "main.py:136",
+                        "target": "main.py:111"
+                    },
+                    {
+                        "source": "main.py:136",
+                        "target": "main.py:111"
+                    },
+                    {
+                        "source": "main.py:136",
+                        "target": "main.py:111"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:136"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:145"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:93"
+                    },
+                    {
+                        "source": "main.py:167",
+                        "target": "main.py:111"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:167"
+                    },
+                    {
+                        "source": "main.py:179",
+                        "target": "main.py:111"
+                    },
+                    {
+                        "source": "main.py:233",
+                        "target": "main.py:179"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "c4dc8b9c-fddd-4647-ab69-33fcc3c2fb67",
+  "functions": {
+    "image": "main.py:image"
+  },
+  "packOptions": {
+    "filesIncluded": [
+      "assets/icon.png"
+    ],
+    "includeUvLock": true,
+    "directoriesExcluded": [
+      "fixtures"
+    ]
+  }
+}
