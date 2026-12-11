@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.draft-reply"
-version = "1.0.3"
+version = "1.0.4"
 description = "Drafts a reply to a customer message and flags the replies a person should check before they are sent."
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [
