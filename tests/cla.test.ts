@@ -1,13 +1,16 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   acceptance,
   CLA_CONTEXT,
   CLA_MARKER,
   CLA_SENTENCE,
+  CLA_URL,
   type ClaReportInputs,
   type IssueComment,
   recheckCla,
   reportCla,
+  versionOf,
 } from "../scripts/cla.ts";
 import type { GhApi } from "../scripts/gh-api.ts";
 import { type Call, fakeApi, HEAD, REPO, type Routes } from "./fake-api.ts";
@@ -17,6 +20,8 @@ const OTHER = { login: "someone-else", id: 9 };
 const BOT = { login: "github-actions[bot]", id: 41898282 };
 const AGREEMENT_SHA = "e".repeat(40);
 const OLD_AGREEMENT_SHA = "f".repeat(40);
+const NEXT_AGREEMENT_SHA = "9".repeat(40);
+const VERSION = "v.20261211";
 const ACCEPTED_AT = "2026-12-03T10:00:00Z";
 const RUN_URL = "https://github.com/UiPath/uipath-extensions/actions/runs/9";
 const COMMENT_URL = `https://github.com/${REPO}/pull/7#issuecomment-60`;
@@ -25,6 +30,14 @@ const PULL = `repos/${REPO}/pulls/7`;
 const STATUS = `repos/${REPO}/commits/${HEAD}/status?per_page=100`;
 const AGREEMENT_NOW = `repos/${REPO}/commits?path=CLA.md&per_page=1`;
 const REQUEST_ID = 50;
+const textAt = (sha: string) => `repos/${REPO}/contents/CLA.md?ref=${sha}`;
+const agreementText = (version?: string) =>
+  [
+    "# UiPath Contributor License Agreement",
+    "",
+    ...(version ? [`Version: ${version}`, ""] : []),
+    "Thank you for your interest in contributing.",
+  ].join("\n");
 
 const comment = (
   user: { login: string; id: number },
@@ -56,6 +69,11 @@ const api = (comments: IssueComment[], routes: Routes = {}) =>
       ...routes.get,
     },
     getAll: { [COMMENTS]: comments, ...routes.getAll },
+    raw: {
+      [textAt(AGREEMENT_SHA)]: agreementText(VERSION),
+      [textAt(OLD_AGREEMENT_SHA)]: agreementText(),
+      ...routes.raw,
+    },
   });
 
 // Each read of the comments returns the next list, and the last one after that.
@@ -89,6 +107,12 @@ const writes = (calls: Call[]) =>
   calls.filter((c) => c.path.includes("/comments"));
 const posted = (calls: Call[]) =>
   writes(calls).map((c) => String(c.body?.body));
+
+const openRequest = async (routes: Routes = {}): Promise<IssueComment> => {
+  const first = api([], routes);
+  await reportCla(first.api, inputs());
+  return { ...request(), body: posted(first.calls)[0] };
+};
 
 describe("acceptance", () => {
   it("finds the sentence in a comment from the author after the request", () => {
@@ -136,7 +160,7 @@ describe("acceptance", () => {
 });
 
 describe("reportCla", () => {
-  it("asks the author and names the current text when there is no request yet", async () => {
+  it("asks the author and names the current text and its version when there is no request yet", async () => {
     const { api: gh, calls } = api([]);
 
     expect(await reportCla(gh, inputs())).toBe("failure");
@@ -157,7 +181,9 @@ describe("reportCla", () => {
     expect(body?.startsWith(CLA_MARKER)).toBe(true);
     expect(body).toContain("@octo-dev");
     expect(body).toContain(["```text", CLA_SENTENCE, "```"].join("\n"));
-    expect(body).toContain(`/blob/${AGREEMENT_SHA}/CLA.md`);
+    expect(body).toContain(
+      `accept the [UiPath Contributor License Agreement](${CLA_URL}) ${VERSION} ([text of this version](https://github.com/${REPO}/blob/${AGREEMENT_SHA}/CLA.md)) before it can merge.`,
+    );
   });
 
   it("does not count a sentence that the author posted before the request", async () => {
@@ -185,21 +211,34 @@ describe("reportCla", () => {
     expect(writes(calls).map((c) => [c.method, c.path])).toEqual([
       ["PATCH", `repos/${REPO}/issues/comments/${REQUEST_ID}`],
     ]);
-    const [body] = posted(calls);
-    expect(body).toContain("@octo-dev (GitHub user id 4242)");
-    expect(body).toContain(ACCEPTED_AT);
-    expect(body).toContain(COMMENT_URL);
     // CLA.md changed on the default branch after the request, so the newest commit is not the text the author read.
-    expect(body).toContain(`/blob/${OLD_AGREEMENT_SHA}/CLA.md`);
-    expect(body).not.toContain(AGREEMENT_SHA);
+    // The commit the request named has no version line, so the record keeps the wording the request was posted with.
+    expect(posted(calls)).toEqual([
+      `${CLA_MARKER}\n### Contributor License Agreement\n\n@octo-dev (GitHub user id 4242) accepted the [UiPath Contributor License Agreement](https://github.com/${REPO}/blob/${OLD_AGREEMENT_SHA}/CLA.md) on ${ACCEPTED_AT} in [this comment](${COMMENT_URL}).`,
+    ]);
+  });
+
+  it("records the version that the request named after CLA.md moves to the next one", async () => {
+    const open = await openRequest();
+    const { api: gh, calls } = api([open, accepts()], {
+      get: { [AGREEMENT_NOW]: [{ sha: NEXT_AGREEMENT_SHA }] },
+      raw: { [textAt(NEXT_AGREEMENT_SHA)]: agreementText("v.20270301") },
+    });
+
+    expect(await reportCla(gh, inputs())).toBe("success");
+
+    const [record] = posted(calls);
+    expect(record).toContain(
+      `@octo-dev (GitHub user id 4242) accepted the [UiPath Contributor License Agreement](${CLA_URL}) ${VERSION} ([text of this version](https://github.com/${REPO}/blob/${AGREEMENT_SHA}/CLA.md)) on ${ACCEPTED_AT} in [this comment](${COMMENT_URL}).`,
+    );
+    expect(record).not.toContain("v.20270301");
+    expect(record).not.toContain(NEXT_AGREEMENT_SHA);
   });
 
   it("keeps the text of an open request when CLA.md changes", async () => {
-    const first = api([], {
+    const open = await openRequest({
       get: { [AGREEMENT_NOW]: [{ sha: OLD_AGREEMENT_SHA }] },
     });
-    await reportCla(first.api, inputs());
-    const open = { ...request(), body: posted(first.calls)[0] };
     const { api: gh, calls } = api([open]);
 
     expect(await reportCla(gh, inputs())).toBe("failure");
@@ -309,6 +348,14 @@ describe("reportCla", () => {
       "CLA.md has no commit on the default branch",
     );
     expect(statuses(calls)).toEqual([]);
+  });
+});
+
+describe("CLA.md", () => {
+  it("names its version, so a request can record it", () => {
+    const text = readFileSync(new URL("../CLA.md", import.meta.url), "utf8");
+
+    expect(versionOf(text)).toBeDefined();
   });
 });
 

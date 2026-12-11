@@ -1,5 +1,11 @@
 import { run as defaultRun, isEntryPoint } from "./exec.ts";
-import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
+import {
+  createApi,
+  type GhApi,
+  readAt,
+  requireEnv,
+  runMain,
+} from "./gh-api.ts";
 import { check } from "./patterns.ts";
 import { ownComment, postStatus } from "./post-report.ts";
 
@@ -7,9 +13,12 @@ export const CLA_CONTEXT = "cla";
 export const CLA_MARKER = "<!-- uipath-extensions:cla -->";
 export const CLA_SENTENCE =
   "I have read the UiPath Contributor License Agreement and I accept it.";
+export const CLA_URL =
+  "https://www.uipath.com/assets/downloads/uipath-contributor-license-agreement";
 const CLA_FILE = "CLA.md";
 const CLA_NAME = "UiPath Contributor License Agreement";
 const REVISION = /\/blob\/([^/\s]+)\/CLA\.md\)/;
+const VERSION = /^Version: (v\.\d{8})$/m;
 
 interface User {
   login: string;
@@ -90,12 +99,22 @@ async function currentRevision(api: GhApi, repo: string): Promise<string> {
 const agreementUrl = (repo: string, revision: string): string =>
   `https://github.com/${repo}/blob/${revision}/${CLA_FILE}`;
 
+export const versionOf = (text: string | undefined): string | undefined =>
+  text?.match(VERSION)?.[1];
+
+// A commit of CLA.md from before it named a version keeps the wording that its
+// request and record were posted with, which links only that commit.
+const named = (copy: string, version: string | undefined): string =>
+  version === undefined
+    ? `[${CLA_NAME}](${copy})`
+    : `[${CLA_NAME}](${CLA_URL}) ${version} ([text of this version](${copy}))`;
+
 const HEADING = [CLA_MARKER, "### Contributor License Agreement", ""];
 
 const requestBody = (author: User, agreement: string): string =>
   [
     ...HEADING,
-    `@${author.login}, this pull request adds or changes a node, so UiPath needs you to accept the [${CLA_NAME}](${agreement}) before it can merge.`,
+    `@${author.login}, this pull request adds or changes a node, so UiPath needs you to accept the ${agreement} before it can merge.`,
     "",
     "To accept it, read the agreement and post this sentence as a new comment on this pull request, with no other text:",
     "",
@@ -113,7 +132,7 @@ const acceptedBody = (
 ): string =>
   [
     ...HEADING,
-    `@${author.login} (GitHub user id ${author.id}) accepted the [${CLA_NAME}](${agreement}) on ${comment.created_at} in [this comment](${comment.html_url}).`,
+    `@${author.login} (GitHub user id ${author.id}) accepted the ${agreement} on ${comment.created_at} in [this comment](${comment.html_url}).`,
   ].join("\n");
 
 interface ClaState {
@@ -145,9 +164,13 @@ async function record(
   author: User,
   { request, accepted }: ClaState,
 ): Promise<ClaVerdict> {
-  const agreement = agreementUrl(
-    repo,
-    request ? revisionOf(request) : await currentRevision(api, repo),
+  const revision = request
+    ? revisionOf(request)
+    : await currentRevision(api, repo);
+  const copy = agreementUrl(repo, revision);
+  const agreement = named(
+    copy,
+    versionOf(await readAt(api, repo, CLA_FILE, revision)),
   );
   const body = accepted
     ? acceptedBody(author, agreement, accepted)
@@ -165,7 +188,7 @@ async function record(
     headSha,
     accepted ? "success" : "failure",
     `@${author.login} ${accepted ? "accepted" : "has not accepted"} the ${CLA_NAME}.`,
-    accepted?.html_url ?? agreement,
+    accepted?.html_url ?? copy,
     CLA_CONTEXT,
   );
   return accepted ? "success" : "failure";
