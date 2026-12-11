@@ -1,0 +1,137 @@
+{
+  "name": "payloadIndex",
+  "path": "/collections/{collectionName}/index",
+  "elementKey": "custom-community-qdrant",
+  "displayName": "Payload Index",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Payload Index",
+        "method": "POST",
+        "path": "/collections/index",
+        "scriptRef": "createPayloadIndex",
+        "parameters": [
+          {
+            "name": "collectionName",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Collection",
+            "description": "Collection to work on. Pick one from the list, or type its name.",
+            "sortOrder": 1,
+            "reference": {
+              "scriptRef": "listCollections",
+              "lookupValue": "name",
+              "lookupNames": [
+                "name"
+              ]
+            },
+            "design": {
+              "enableUserOverride": true
+            }
+          }
+        ]
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "fieldName": {
+      "name": "fieldName",
+      "type": "string",
+      "description": "Payload key to index, for example tags or metadata.author.",
+      "displayName": "Field Name",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "custom": "no"
+    },
+    "fieldSchema": {
+      "name": "fieldSchema",
+      "type": "string",
+      "description": "Data type of the payload key. It decides which filter conditions the index serves.",
+      "displayName": "Field Type",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "request": true,
+          "requestCurated": true,
+          "required": true
+        }
+      },
+      "enhancedEnum": [
+        {
+          "name": "Keyword",
+          "value": "keyword"
+        },
+        {
+          "name": "Integer",
+          "value": "integer"
+        },
+        {
+          "name": "Float",
+          "value": "float"
+        },
+        {
+          "name": "Geo",
+          "value": "geo"
+        },
+        {
+          "name": "Text",
+          "value": "text"
+        },
+        {
+          "name": "Boolean",
+          "value": "bool"
+        },
+        {
+          "name": "Datetime",
+          "value": "datetime"
+        },
+        {
+          "name": "UUID",
+          "value": "uuid"
+        }
+      ],
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "description": "completed when Qdrant built the index.",
+      "displayName": "Status",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
+    "operationId": {
+      "name": "operationId",
+      "type": "integer",
+      "description": "Id of the write operation in the Qdrant log.",
+      "displayName": "Operation Id",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

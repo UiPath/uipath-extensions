@@ -35,8 +35,13 @@ async function execute(context) {
   const res = await intsvc.http({ method: 'GET', url: path(name) });
   if (res.status >= 400) return failure(res, 'read the collection');
   const r = res.body?.result ?? {};
+  const vectors = r.config?.params?.vectors;
+  // Named vectors make this a map of name to settings, so a vector may itself be called "size" or "distance".
+  const single = typeof vectors?.size === 'number' ? vectors : undefined;
   return answer({
     name,
+    vectorSize: single?.size ?? null,
+    distance: single?.distance ?? null,
     status: r.status,
     optimizerStatus: typeof r.optimizer_status === 'string' ? r.optimizer_status : (r.optimizer_status?.error ? `error: ${r.optimizer_status.error}` : 'ok'),
     pointsCount: r.points_count,

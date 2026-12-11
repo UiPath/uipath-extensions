@@ -19,7 +19,7 @@
         "operation": "Retrieve",
         "description": "Retrieve a Collection by ID",
         "method": "GET",
-        "path": "/collections",
+        "path": "/collections/name",
         "scriptRef": "getCollection",
         "parameters": [
           {
@@ -107,7 +107,9 @@
           "name": "POST",
           "request": true,
           "requestCurated": true,
-          "required": true
+          "required": true,
+          "response": true,
+          "responseCurated": true
         },
         "DELETE": {
           "name": "DELETE",
@@ -130,18 +132,8 @@
           "requestCurated": true,
           "required": true
         },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
         "GETBYID": {
           "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
@@ -159,18 +151,8 @@
           "request": true,
           "requestCurated": true
         },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
         "GETBYID": {
           "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
@@ -206,21 +188,6 @@
           "name": "POST",
           "request": true,
           "requestCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "GETBYID": {
-          "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
-          "response": true,
-          "responseCurated": true
         }
       },
       "custom": "no"
@@ -233,21 +200,6 @@
       "method": {
         "POST": {
           "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "GETBYID": {
-          "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
@@ -264,21 +216,6 @@
           "name": "DELETE",
           "response": true,
           "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "GETBYID": {
-          "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
         }
       },
       "custom": "no"
@@ -291,21 +228,6 @@
       "method": {
         "GETBYID": {
           "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
@@ -322,21 +244,6 @@
           "name": "GETBYID",
           "response": true,
           "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
-          "response": true,
-          "responseCurated": true
         }
       },
       "custom": "no"
@@ -349,21 +256,6 @@
       "method": {
         "GETBYID": {
           "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
@@ -380,21 +272,6 @@
           "name": "GETBYID",
           "response": true,
           "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
-          "response": true,
-          "responseCurated": true
         }
       },
       "custom": "no"
@@ -409,21 +286,6 @@
           "name": "GETBYID",
           "response": true,
           "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
-          "response": true,
-          "responseCurated": true
         }
       },
       "custom": "no"
@@ -436,21 +298,6 @@
       "method": {
         "GETBYID": {
           "name": "GETBYID",
-          "response": true,
-          "responseCurated": true
-        },
-        "GET": {
-          "name": "GET",
-          "response": true,
-          "responseCurated": true
-        },
-        "POST": {
-          "name": "POST",
-          "response": true,
-          "responseCurated": true
-        },
-        "DELETE": {
-          "name": "DELETE",
           "response": true,
           "responseCurated": true
         }
