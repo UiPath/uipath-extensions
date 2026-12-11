@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Browserbase",
-    "description": "Run cloud browser sessions, search the web and fetch pages as markdown or JSON with Browserbase.",
-    "icon": "assets/icon.png"
+    "description": "Run cloud browser sessions, search the web and fetch pages as markdown or JSON with Browserbase."
   },
   "tags": [
     "developer",
