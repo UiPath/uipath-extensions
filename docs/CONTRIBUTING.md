@@ -1,6 +1,6 @@
 # Contributing
 
-<!-- verified-at: b31b4749ac78613c9419e526b7c563306674d9cc -->
+<!-- verified-at: 01d8eddefaed1e391092c896d468982b53137c15 -->
 
 This page has two parts. Part 1 is for people who publish a node. Part 2 is for people who maintain this repo. To set up a local checkout first, read [ONBOARDING.md](ONBOARDING.md). For the full rule list, read [AGENTS.md](../AGENTS.md), which this page does not copy.
 

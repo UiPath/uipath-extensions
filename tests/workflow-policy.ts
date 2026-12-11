@@ -1373,7 +1373,7 @@ const RULESET_TRIGGERS = {
 };
 const RULESET_SECRET = "RULESET_READ_TOKEN";
 const RULESET_COMMAND =
-  "node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 26906521 --skip-bypass-actors";
+  "node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors";
 const RULESET_RULES: SecretRules = {
   secrets: { check: [RULESET_SECRET] },
   environments: { check: "ruleset" },

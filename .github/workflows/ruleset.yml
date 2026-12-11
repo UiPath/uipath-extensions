@@ -26,7 +26,7 @@ jobs:
       - name: Compare the main branch ruleset with the expected state
         env:
           GH_TOKEN: ${{ secrets.RULESET_READ_TOKEN }}
-        run: node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 26906521 --skip-bypass-actors
+        run: node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors
 
   alert:
     needs: check

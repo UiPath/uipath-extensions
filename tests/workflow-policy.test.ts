@@ -3254,7 +3254,7 @@ describe("the ruleset check policy rejects", () => {
       "another script in the check job",
       (d: Mutable) =>
         (script(d).run = "node --experimental-strip-types scripts/report.ts"),
-      "the check job must run exactly node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 26906521 --skip-bypass-actors",
+      "the check job must run exactly node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors",
     ],
     [
       "an npm install in the check job",
