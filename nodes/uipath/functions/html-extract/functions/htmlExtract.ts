@@ -2,6 +2,8 @@ import { defineFunction } from "@uipath/coded-functions-js-sdk";
 import { HTMLElement, type Node, parse, TextNode } from "node-html-parser";
 
 const MAX_OUTPUT_LENGTH = 4_000_000;
+const MAX_SELECTOR_LENGTH = 500;
+const MAX_SELECTOR_DEPTH = 16;
 const HIDDEN = new Set(["script", "style", "template", "noscript"]);
 const INLINE = new Set([
   "a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "font", "i", "kbd", "label",
@@ -35,7 +37,22 @@ function visibleText(element: HTMLElement): string {
   return textOf(element).replace(/\s+/g, " ").trim();
 }
 
+function checkSelector(selector: string): void {
+  if (selector.length > MAX_SELECTOR_LENGTH) {
+    throw new Error(`The selector is longer than ${MAX_SELECTOR_LENGTH} characters.`);
+  }
+  let depth = 0;
+  for (const char of selector) {
+    if (char === "(") depth++;
+    else if (char === ")") depth--;
+    if (depth > MAX_SELECTOR_DEPTH) {
+      throw new Error(`The selector nests parentheses deeper than ${MAX_SELECTOR_DEPTH} levels.`);
+    }
+  }
+}
+
 function select(root: HTMLElement, selector: string): HTMLElement[] {
+  checkSelector(selector);
   try {
     return root.querySelectorAll(selector);
   } catch (error) {
@@ -83,7 +100,9 @@ export default defineFunction({
       selector: {
         type: "string",
         minLength: 1,
-        description: "CSS selector of the elements to extract, such as h1, div.price, a[href] or table#prices.",
+        maxLength: 500,
+        description:
+          "CSS selector of the elements to extract, such as h1, div.price, a[href] or table#prices. At most 500 characters and 16 nested parentheses.",
       },
       returnValue: {
         type: "string",
