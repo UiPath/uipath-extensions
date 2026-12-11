@@ -19,6 +19,9 @@ const CLA_FILE = "CLA.md";
 const CLA_NAME = "UiPath Contributor License Agreement";
 const REVISION = /\/blob\/([^/\s]+)\/CLA\.md\)/;
 const VERSION = /^Version: (v\.\d{8})$/m;
+const RECORDED = /^@\S+ \(GitHub user id (\d+)\) accepted the /m;
+const EDITORS =
+  "query($id: ID!) { node(id: $id) { ... on IssueComment { author { login } editor { login } } } }";
 
 interface User {
   login: string;
@@ -33,6 +36,7 @@ interface PullRequest {
 
 export interface IssueComment {
   id: number;
+  node_id: string;
   user: User;
   body?: string | null;
   html_url: string;
@@ -138,6 +142,32 @@ const acceptedBody = (
 interface ClaState {
   request?: IssueComment;
   accepted?: IssueComment;
+  kept: boolean;
+}
+
+interface Editors {
+  data?: {
+    node?: {
+      author?: { login: string } | null;
+      editor?: { login: string } | null;
+    } | null;
+  };
+}
+
+// Only the bot turns its comment into a record. A record that another account
+// edited last could say anything, so the comments decide again.
+async function keeps(
+  api: GhApi,
+  request: IssueComment,
+  author: User,
+): Promise<boolean> {
+  if (Number(request.body?.match(RECORDED)?.[1]) !== author.id) return false;
+  const reply = (await api.send("POST", "graphql", {
+    query: EDITORS,
+    id: request.node_id,
+  })) as Editors | undefined;
+  const editor = reply?.data?.node?.editor?.login;
+  return editor !== undefined && editor === reply?.data?.node?.author?.login;
 }
 
 async function readState(
@@ -153,6 +183,7 @@ async function readState(
   return {
     request,
     accepted: request && acceptance(comments, author, request),
+    kept: request !== undefined && (await keeps(api, request, author)),
   };
 }
 
@@ -162,8 +193,28 @@ async function record(
   pr: number,
   headSha: string,
   author: User,
-  { request, accepted }: ClaState,
+  { request, accepted, kept }: ClaState,
 ): Promise<ClaVerdict> {
+  const status = async (
+    passed: boolean,
+    target: string,
+  ): Promise<ClaVerdict> => {
+    await postStatus(
+      api,
+      repo,
+      headSha,
+      passed ? "success" : "failure",
+      `@${author.login} ${passed ? "accepted" : "has not accepted"} the ${CLA_NAME}.`,
+      target,
+      CLA_CONTEXT,
+    );
+    return passed ? "success" : "failure";
+  };
+  // A record stays once the bot wrote it, so an author who deletes or edits the
+  // acceptance afterwards does not undo it.
+  if (request && kept) {
+    return status(true, accepted?.html_url ?? request.html_url);
+  }
   const revision = request
     ? revisionOf(request)
     : await currentRevision(api, repo);
@@ -182,16 +233,7 @@ async function record(
       body,
     });
   }
-  await postStatus(
-    api,
-    repo,
-    headSha,
-    accepted ? "success" : "failure",
-    `@${author.login} ${accepted ? "accepted" : "has not accepted"} the ${CLA_NAME}.`,
-    accepted?.html_url ?? copy,
-    CLA_CONTEXT,
-  );
-  return accepted ? "success" : "failure";
+  return status(accepted !== undefined, accepted?.html_url ?? copy);
 }
 
 // The gate and cla.yml both write the check. A run that read the comments just
@@ -209,7 +251,7 @@ export async function checkCla(
     return "success";
   }
   const second = await readState(api, repo, pr, pull.user);
-  return second.accepted
+  return second.accepted || second.kept
     ? record(api, repo, pr, headSha, pull.user, second)
     : "failure";
 }

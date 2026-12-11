@@ -184,7 +184,7 @@ UiPath makes your node available to other customers, so you accept the [UiPath C
 2. Read that version.
 3. Post this sentence as a new comment on the pull request, with no other text: `I have read the UiPath Contributor License Agreement and I accept it.`
 
-The check passes in about a minute, and you do not have to push again. Only a comment from the account that opened the pull request, posted after the comment that asks you, counts (`scripts/cla.ts::acceptance`). An edited comment does not count and does not start the check, so post a new one. The comment that asked you then records your account, the time and the version of the agreement that you accepted. That version stays the same for the life of the pull request, even when UiPath publishes a new version and `CLA.md` changes on `main`.
+The check passes in about a minute, and you do not have to push again. Only a comment from the account that opened the pull request, posted after the comment that asks you, counts (`scripts/cla.ts::acceptance`). An edited comment does not count and does not start the check, so post a new one. The comment that asked you then records your account, the time and the version of the agreement that you accepted. The record stays when you later delete or edit your comment (`scripts/cla.ts::keeps`). That version stays the same for the life of the pull request, even when UiPath publishes a new version and `CLA.md` changes on `main`.
 
 ### Add a dependency
 
