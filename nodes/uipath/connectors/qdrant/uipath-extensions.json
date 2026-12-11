@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Qdrant",
-    "description": "Manage Qdrant vector collections and search, scroll, upsert and delete points in a Qdrant Cloud cluster.",
-    "icon": "assets/icon.png"
+    "description": "Manage Qdrant vector collections and search, scroll, upsert and delete points in a Qdrant Cloud cluster."
   },
   "tags": [
     "data-and-analytics",

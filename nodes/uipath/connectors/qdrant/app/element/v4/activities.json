@@ -79,5 +79,14 @@
     "activitySubType": "Curated",
     "objectName": "countPoints",
     "methodName": "POST"
+  },
+  {
+    "name": "CreatePayloadIndex",
+    "displayName": "Create Payload Index",
+    "description": "Index one payload field so that filters can use it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "payloadIndex",
+    "methodName": "POST"
   }
 ]
