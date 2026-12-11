@@ -10,12 +10,14 @@
                 "type": "object",
                 "properties": {
                     "question": {
+                        "description": "Question to answer.",
                         "maxLength": 2000,
                         "minLength": 1,
                         "title": "Question",
                         "type": "string"
                     },
                     "sources": {
+                        "description": "Source texts to answer from, numbered from 1 in list order.",
                         "items": {
                             "maxLength": 50000,
                             "type": "string"
@@ -35,14 +37,17 @@
                 "type": "object",
                 "properties": {
                     "found": {
+                        "description": "True when the sources answer the question.",
                         "title": "Found",
                         "type": "boolean"
                     },
                     "answer": {
+                        "description": "Answer with source marks such as [1], empty when not found.",
                         "title": "Answer",
                         "type": "string"
                     },
                     "citations": {
+                        "description": "Numbers of the sources the answer cites, empty when not found.",
                         "items": {
                             "type": "integer"
                         },
