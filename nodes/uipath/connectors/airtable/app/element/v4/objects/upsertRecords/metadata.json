@@ -78,6 +78,16 @@
                   ]
                 }
               ]
+            },
+            "reference": {
+              "scriptRef": "listTables",
+              "lookupValue": "value",
+              "lookupNames": [
+                "name"
+              ],
+              "query": {
+                "baseId": "{baseId}"
+              }
             }
           }
         ]
