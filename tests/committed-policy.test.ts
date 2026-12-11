@@ -19,7 +19,7 @@ import {
   checkLockfileTarballs,
   checkLockfileUrls,
 } from "../scripts/lockfile.ts";
-import { KIND_FOLDER_NAMES } from "../scripts/node-path.ts";
+import { KIND_FOLDERS } from "../scripts/node-path.ts";
 import { readList, readMap } from "../scripts/policy-files.ts";
 
 describe("the committed dependency allow list", () => {
@@ -115,45 +115,15 @@ describe("the committed CODEOWNERS", () => {
       return { path, owners };
     });
 
-  const TEAM = "@UiPath/maestro-dlg-backend";
-  const kindPath = (folder: string) => `/nodes/*/${folder}/`;
-
-  it("owns exactly the reviewed paths and root files, each once, and no catch-all", () => {
-    expect(rules.map((rule) => rule.path).sort()).toEqual(
-      [
-        ...KIND_FOLDER_NAMES.map(kindPath),
-        "/.claude/",
-        "/.github/",
-        "/.npmrc",
-        "/CLA.md",
-        "/CLAUDE.local.md",
-        "/CODEOWNERS",
-        "/README.md",
-        "/SECURITY.md",
-        "/biome.json",
-        "/commitlint.config.mjs",
-        "/docs/",
-        "/nodes/",
-        "/nodes/uipath/",
-        "/package-lock.json",
-        "/package.json",
-        "/policy/",
-        "/schemas/",
-        "/scripts/",
-        "/starter/",
-        "/tests/",
-        "/tsconfig.json",
-        "/vitest.config.ts",
-        "AGENTS.md",
-        "CLAUDE.md",
-      ].sort(),
-    );
-  });
-
-  it("names only the maestro-dlg-backend team for every path", () => {
-    for (const { path, owners } of rules) {
-      expect(owners, path).toEqual([TEAM]);
-    }
+  // GitHub takes the owners from the last line that matches, so the connector line follows the catch-all.
+  it("gives every path to the team and the connector folders to the shield team", () => {
+    expect(rules).toEqual([
+      { path: "*", owners: ["@UiPath/maestro-dlg-backend"] },
+      {
+        path: `/nodes/*/${KIND_FOLDERS.connector}/`,
+        owners: ["@UiPath/integration-service-shield"],
+      },
+    ]);
   });
 });
 

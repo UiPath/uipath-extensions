@@ -84,4 +84,4 @@ The full rule list is in [AGENTS.md](../AGENTS.md). For a change to a workflow o
 
 ## 8. Ownership
 
-`CODEOWNERS` names owners for `nodes/`, `policy/`, `schemas/`, `scripts/`, `starter/`, `.github/`, `tests/`, `docs/` and the root agent, owner, config and dependency files. [REVIEW.md](REVIEW.md) states who reviews a node pull request.
+`CODEOWNERS` gives every path to `@UiPath/maestro-dlg-backend` and the connector folders `nodes/*/connectors/` to `@UiPath/integration-service-shield`. [REVIEW.md](REVIEW.md) states who reviews a node pull request.

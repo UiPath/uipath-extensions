@@ -205,7 +205,7 @@ Add the package to the file for your language. Some packages also need one of th
 
 Open the pull request on its own branch from `main`. Change only the files above. The one other file you may need is `tests/committed-policy.test.ts`, because it pins the exact content of `policy/install-script-exempt-packages.yaml`, `policy/license-exempt-packages.yaml`, `policy/python-import-aliases.yaml` and `policy/python-license-exempt-packages.yaml`. Tick "Changes the policy files" in the pull request template (`.github/PULL_REQUEST_TEMPLATE.md::"Changes the policy files"`). In the description, name the node that needs the package and say why no allowed package or plain code can do the job. For a Python package, also give its license, its runtime dependencies and whether its wheel holds compiled code. Keep the names in the Python list lowercase and sorted, with no repeats (`tests/committed-policy.test.ts::"the committed python policy"`).
 
-A code owner reviews every change under `policy/` (`CODEOWNERS::"/policy/"`). One approval merges it. The target of two approvals is not enforced yet.
+A code owner reviews every change under `policy/` (the `*` line of `CODEOWNERS`). One approval merges it. The target of two approvals is not enforced yet.
 
 Merge the policy pull request first. Two shortcuts fail.
 
