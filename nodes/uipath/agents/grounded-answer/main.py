@@ -26,9 +26,9 @@ SYSTEM = (
 
 
 class GraphInput(BaseModel):
-    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS, description="Question to answer.")
     sources: list[Annotated[str, Field(max_length=MAX_SOURCE_CHARS)]] = Field(
-        min_length=1, max_length=MAX_SOURCES
+        min_length=1, max_length=MAX_SOURCES, description="Source texts to answer from, numbered from 1 in list order."
     )
 
     @model_validator(mode="after")
@@ -39,9 +39,9 @@ class GraphInput(BaseModel):
 
 
 class GraphOutput(BaseModel):
-    found: bool
-    answer: str
-    citations: list[int]
+    found: bool = Field(description="True when the sources answer the question.")
+    answer: str = Field(description="Answer with source marks such as [1], empty when not found.")
+    citations: list[int] = Field(description="Numbers of the sources the answer cites, empty when not found.")
 
 
 class Draft(BaseModel):

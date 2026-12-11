@@ -1,5 +1,6 @@
 import json
 import time
+from pathlib import Path
 
 import main
 import pytest
@@ -231,3 +232,11 @@ async def test_long_runs_of_scheme_characters_are_scanned_quickly(monkeypatch):
     started = time.perf_counter()
     await run(monkeypatch, json.dumps({"found": True, "answer": "Yes [1]."}), sources)
     assert time.perf_counter() - started < 2
+
+
+def test_every_field_has_its_description_in_the_entry_point():
+    entry = json.loads(Path(main.__file__).with_name("entry-points.json").read_text())["entryPoints"][0]
+    for side, model in (("input", main.GraphInput), ("output", main.GraphOutput)):
+        for name, field in model.model_fields.items():
+            assert field.description, name
+            assert entry[side]["properties"][name].get("description") == field.description
