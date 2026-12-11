@@ -180,10 +180,14 @@ async function readState(
     `repos/${repo}/issues/${pr}/comments?per_page=100`,
   )) as IssueComment[];
   const request = ownComment(comments, CLA_MARKER);
+  const accepted = request && acceptance(comments, author, request);
   return {
     request,
-    accepted: request && acceptance(comments, author, request),
-    kept: request !== undefined && (await keeps(api, request, author)),
+    accepted,
+    kept:
+      request !== undefined &&
+      accepted === undefined &&
+      (await keeps(api, request, author)),
   };
 }
 
@@ -213,7 +217,7 @@ async function record(
   // A record stays once the bot wrote it, so an author who deletes or edits the
   // acceptance afterwards does not undo it.
   if (request && kept) {
-    return status(true, accepted?.html_url ?? request.html_url);
+    return status(true, request.html_url);
   }
   const revision = request
     ? revisionOf(request)

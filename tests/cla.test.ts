@@ -280,8 +280,18 @@ describe("reportCla", () => {
     },
   );
 
-  it("reads the comments again when another account edited the record last", async () => {
-    const { api: gh, calls } = api([recorded()], lastEditedBy(OTHER.login));
+  it.each([
+    ["another account edited the record last", RECORD_BODY, OTHER.login],
+    [
+      "the record names another account",
+      RECORD_BODY.replace("user id 4242", `user id ${OTHER.id}`),
+      "github-actions",
+    ],
+  ])("reads the comments again when %s", async (_case, body, editor) => {
+    const { api: gh, calls } = api(
+      [{ ...recorded(), body }],
+      lastEditedBy(editor),
+    );
 
     expect(await reportCla(gh, inputs())).toBe("failure");
 
@@ -291,6 +301,15 @@ describe("reportCla", () => {
     expect(posted(calls)[0]).toContain(
       "@octo-dev, this pull request adds or changes a node",
     );
+  });
+
+  it("reads no edit history while the acceptance is still there", async () => {
+    const { api: gh, calls } = api([recorded(), accepts()]);
+
+    expect(await reportCla(gh, inputs())).toBe("success");
+
+    expect(calls.some((c) => c.path === "graphql")).toBe(false);
+    expect(writes(calls)).toEqual([]);
   });
 
   it("keeps the text of an open request when CLA.md changes", async () => {
