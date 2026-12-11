@@ -10,11 +10,13 @@
                 "type": "object",
                 "properties": {
                     "text": {
+                        "description": "Text to extract the fields from.",
                         "maxLength": 100000,
                         "title": "Text",
                         "type": "string"
                     },
                     "fields": {
+                        "description": "Names of the fields to extract, such as name or age.",
                         "items": {
                             "maxLength": 100,
                             "minLength": 1,
@@ -35,6 +37,7 @@
                 "type": "object",
                 "properties": {
                     "json_result": {
+                        "description": "JSON string of an object with one key per requested field, null where the text does not state it.",
                         "title": "Json Result",
                         "type": "string"
                     }

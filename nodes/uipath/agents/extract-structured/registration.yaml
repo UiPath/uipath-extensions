@@ -15,6 +15,10 @@ approved:
     status: listed
     status_reason: null
     status_date: 2026-12-10
+  - version: 0.0.4
+    status: listed
+    status_reason: null
+    status_date: 2026-12-10
 maintainers:
   - login: rliuup
     id: 76539124

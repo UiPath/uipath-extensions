@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.extract-structured"
-version = "0.0.3"
+version = "0.0.4"
 description = "Pulls the fields you name out of a text and returns them as a JSON object."
 authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
 dependencies = [
