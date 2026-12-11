@@ -3,8 +3,7 @@
   "license": "MIT",
   "display": {
     "label": "Notion",
-    "description": "Create, read and update Notion pages and database rows, with page content as Markdown. Share each page or database with the integration first, or Notion hides it from the API.",
-    "icon": "assets/icon.png"
+    "description": "Create, read and update Notion pages and database rows, with page content as Markdown. Share each page or database with the integration first, or Notion hides it from the API."
   },
   "tags": [
     "notion",
