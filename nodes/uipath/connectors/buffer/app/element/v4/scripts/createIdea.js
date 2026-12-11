@@ -41,6 +41,8 @@ const TYPED = { InvalidInputError: 400, UnauthorizedError: 403, NotFoundError: 4
 const failure = (res, err, doing, object) => {
   const retry = res.headers?.['retry-after'];
   const row = BY_CODE[err?.extensions?.code] ?? BY_CODE[BY_STATUS[res.status]];
+  const badId = row ? null : /\bInvalid (\w+)Id format\.?$/.exec(err?.message ?? '');
+  if (badId) return bad(`Buffer could not ${doing}: the ${badId[1].toLowerCase()} ID is not in a valid format (400). Check the ID.`);
   const fill = (s) => s.replace('{object}', object).replace('{retry}', retry ? `${retry} seconds` : 'a moment');
   const said = err?.message ? ` Buffer said: ${sentence(err.message)}` : '';
   let status;
@@ -102,7 +104,7 @@ async function pickOrganization(given, doing) {
 
 const IDEA_FIELDS = `id organizationId groupId position createdAt updatedAt
   content { title text date services tags { id name color } media { id type url alt thumbnailUrl } }`;
-const shapeIdea = ({ content, ...idea }) => ({
+const shapeIdea = ({ __typename, content, ...idea }) => ({
   ...idea,
   title: content?.title ?? null,
   text: content?.text ?? null,
