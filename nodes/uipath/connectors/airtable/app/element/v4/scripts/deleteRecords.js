@@ -22,7 +22,7 @@ const failure = (res, doing) => {
   const status = res.status >= 400 ? res.status : 502;
   let message;
   if (status === 401) message = 'Airtable rejected the personal access token of this connection. Create a new token at airtable.com/create/tokens and update the connection.';
-  else if (status === 403) message = `Airtable refused to ${doing}. The token needs the right scope and the base added to its access list, and your Airtable user needs access to the base.${quoted}`;
+  else if (status === 403) message = `Airtable refused to ${doing}. The token needs the right scope and the base added to its access list, and your Airtable user needs access to the base, or the base, table or record does not exist.${quoted}`;
   else if (status === 404) message = `Airtable could not find what it needs to ${doing}. Check the base, the table and the record ID.${quoted}`;
   else if (status === 413) message = `Airtable refused to ${doing} because the request is too large.${quoted}`;
   else if (status === 422) message = `Airtable could not ${doing} because a value or a field name is not valid.${quoted}`;
