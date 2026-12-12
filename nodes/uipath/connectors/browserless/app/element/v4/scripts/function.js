@@ -22,5 +22,8 @@ async function execute(context) {
   if (!isJson && !isText) {
     return invalid(415, `The code returned ${type || 'an unknown type'}. Return JSON or text from Code. Use the Screenshot or PDF activity for files.`);
   }
-  return { status: res.status, headers: { 'content-type': 'application/json' }, body: { result: res.body } };
+  const result = isText ? { text: res.body }
+    : res.body !== null && typeof res.body === 'object' && !Array.isArray(res.body) ? res.body
+    : { value: res.body };
+  return { ...res, headers: { ...res.headers, 'content-type': 'application/json' }, body: { result } };
 }
