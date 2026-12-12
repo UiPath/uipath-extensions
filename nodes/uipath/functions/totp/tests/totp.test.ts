@@ -68,6 +68,22 @@ describe("decodeBase32", () => {
   it.each(["", "   ", "GEZD1", "not base32!"])("refuses %j", (value) => {
     expect(() => decodeBase32(value)).toThrow(FunctionError);
   });
+
+  it.each(["A", "ABC", "ABCDEF", "M=Y"])("refuses %j with TOTP_SECRET_INVALID", (value) => {
+    expect(() => decodeBase32(value)).toThrow(
+      expect.objectContaining({ errorCode: "TOTP_SECRET_INVALID" }),
+    );
+  });
+
+  it("drops unused trailing bits instead of refusing the secret", () => {
+    expect(decodeBase32("JBSWY3DPEHPK3PXPQRST")).toHaveLength(12);
+    expect(decodeBase32("AAAAAAAAAB")).toEqual(Buffer.alloc(6));
+    expect(decodeBase32("MZ").toString()).toBe("f");
+  });
+
+  it("strips padding with any count of '='", () => {
+    expect(decodeBase32(" M-Y====== ").toString()).toBe("f");
+  });
 });
 
 describe("handler", () => {
@@ -116,11 +132,4 @@ describe("handler", () => {
       errorCode: "TOTP_SECRET_INVALID",
     });
   });
-});
-
-it("rejects invalid Base32 lengths, characters and trailing bits", () => {
-  for (const secret of ["A", "MZ", "M=Y", "AAA"]) {
-    expect(() => decodeBase32(secret)).toThrow(expect.objectContaining({ errorCode: "TOTP_SECRET_INVALID" }));
-  }
-  expect(decodeBase32(" M-Y====== ").toString()).toBe("f");
 });

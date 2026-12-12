@@ -17,7 +17,7 @@ approved:
   - version: 1.0.3
     status: listed
     status_reason: null
-    status_date: 2026-12-11
+    status_date: 2026-12-12
 maintainers:
   - login: rohitjain-uipath
     id: 233832966

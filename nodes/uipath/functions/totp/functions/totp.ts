@@ -44,7 +44,6 @@ export function decodeBase32(value: string): Buffer {
       bytes.push((buffer >> bits) & 0xff);
     }
   }
-  if (bytes.length === 0 || (buffer & ((1 << bits) - 1)) !== 0) throw invalidSecret();
   return Buffer.from(bytes);
 }
 
