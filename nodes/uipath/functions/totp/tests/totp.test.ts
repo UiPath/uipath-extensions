@@ -105,7 +105,7 @@ describe("handler", () => {
     getSecretValue.mockRejectedValue(new Error("asset not found"));
     await expect(handler({ secret: { name: "Missing" } }, ctx)).rejects.toMatchObject({
       message:
-        'Could not read the secret asset "Missing". The asset must be of type Secret, not Text or Credential. asset not found',
+        'Could not read the secret asset "Missing". asset not found',
       errorCode: "TOTP_SECRET_UNREADABLE",
     });
   });
