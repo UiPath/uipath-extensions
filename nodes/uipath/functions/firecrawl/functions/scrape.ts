@@ -90,12 +90,16 @@ export function toOutput(
     );
   }
   const metadata = data.metadata ?? {};
+  if (typeof data.markdown !== "string") {
+    throw new FunctionError("Firecrawl did not return Markdown for the page.", { errorCode: "NO_DATA" });
+  }
+  const status = Number(metadata.statusCode ?? 0);
   const output: ScrapeOutput = {
-    markdown: text(data.markdown),
+    markdown: data.markdown,
     title: text(metadata.title),
     description: text(metadata.description),
     url: text(metadata.url ?? metadata.sourceURL),
-    statusCode: Number(metadata.statusCode ?? 0),
+    statusCode: Number.isInteger(status) && status >= 100 && status <= 599 ? status : 0,
   };
   if (includeLinks) {
     output.links = Array.isArray(data.links) ? data.links.map(String) : [];
@@ -172,7 +176,7 @@ export default defineFunction({
       url: { type: "string", description: "Final address after redirects." },
       statusCode: {
         type: "integer",
-        description: "HTTP status the page returned to Firecrawl.",
+        description: "HTTP status the page returned to Firecrawl, or 0 if unavailable.",
       },
       links: {
         type: "array",
