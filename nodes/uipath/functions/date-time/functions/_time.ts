@@ -158,6 +158,7 @@ export function parseDate(text: string, field: string, zone: string): number {
 }
 
 export function add(ms: number, amount: number, unit: Unit, zone: string): number {
+  if (amount === 0) return checkRange(ms);
   const exact = EXACT[unit];
   if (exact !== undefined) return checkRange(Math.trunc(ms + amount * exact));
   if (!Number.isInteger(amount)) throw new Error(`amount must be a whole number when unit is ${unit}.`);

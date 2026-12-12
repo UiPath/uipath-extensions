@@ -75,6 +75,7 @@ export default defineFunction({
   output: {
     type: "object",
     properties: {
+      operation: { type: "string", description: "The operation performed." },
       result: {
         type: "string",
         description:
@@ -92,11 +93,11 @@ export default defineFunction({
     const zone = checkZone(input.timeZone || "UTC");
     const date = dateOrNow(input.date, "date", zone);
     const unit = unitOf(input.unit);
-    const asDate = (ms: number) => ({ result: isoText(ms, zone), value: ms });
-    const asNumber = (n: number) => ({ result: String(n), value: n });
+    const asDate = (ms: number) => ({ operation: input.operation, result: isoText(ms, zone), value: ms });
+    const asNumber = (n: number) => ({ operation: input.operation, result: String(n), value: n });
     switch (input.operation) {
       case "format":
-        return { result: formatDate(date, input.format ?? "", zone, checkLocale(input.locale || "en-US")), value: date };
+        return { operation: input.operation, result: formatDate(date, input.format ?? "", zone, checkLocale(input.locale || "en-US")), value: date };
       case "add":
       case "subtract": {
         if (input.amount === undefined) throw new Error(`amount is required for ${input.operation}.`);
