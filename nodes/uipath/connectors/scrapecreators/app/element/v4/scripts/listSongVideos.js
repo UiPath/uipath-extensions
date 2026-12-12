@@ -10,8 +10,7 @@ async function execute(context) {
   const res = await intsvc.http({ method: 'GET', url: '/v1/tiktok/song/videos', query });
   if (res.status >= 400) return res;
   if (res.body?.success === false) {
-    res.status = 400;
-    return res;
+    return { ...res, ok: false, status: 400 };
   }
 
   const items = res.body?.aweme_list ?? [];
