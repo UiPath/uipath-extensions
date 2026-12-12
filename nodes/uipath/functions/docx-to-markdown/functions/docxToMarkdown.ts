@@ -2,11 +2,14 @@ import { defineFunction, FunctionError, type JobContext } from "@uipath/coded-fu
 import { convertDocx, type ImageInfo } from "./_convert.ts";
 import type { ImageMode } from "./_render.ts";
 import { docxInput, docxOutput } from "./_schema.ts";
+import { createAttachment, readAttachment } from "../maestro/connection.ts";
 
 type Format = "markdown" | "text";
 
 interface DocxToMarkdownInput {
-  contentBase64: string;
+  contentBase64?: string;
+  file?: { ID: string };
+  outputAsAttachment?: boolean;
   format?: Format | "";
   images?: ImageMode | "";
 }
@@ -44,5 +47,19 @@ export default defineFunction({
     "Converts a DOCX file to GitHub flavored Markdown or plain text. Keeps headings, lists, tables, bold, italic, strikethrough, links, images and footnotes in Markdown. Skips headers, footers, comments, hidden text and tracked deletions.",
   input: docxInput,
   output: docxOutput,
-  handler: main,
+  handler: async (input, ctx) => {
+    const attachmentContext = { ...ctx, params: {}, headers: {} };
+    if (input.file && input.contentBase64) {
+      throw new FunctionError("Give file or contentBase64.", { errorCode: "DOCX_INPUT_INVALID" });
+    }
+    const contentBase64 = input.file
+      ? Buffer.from((await readAttachment(attachmentContext, input.file)).bytes).toString("base64")
+      : input.contentBase64;
+    const result = main({ ...input, contentBase64 });
+    if (!input.outputAsAttachment) return result;
+    const isMarkdown = result.format === "markdown";
+    const mime = isMarkdown ? "text/markdown" : "text/plain";
+    const attachment = await createAttachment(attachmentContext, isMarkdown ? "document.md" : "document.txt", Buffer.from(result.content));
+    return { ...result, content: "", contentAttachment: { ...attachment, MimeType: mime } };
+  },
 });

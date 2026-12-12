@@ -5,9 +5,21 @@ const schema = <const S extends JsonSchema>(value: S): S => value;
 export const docxInput = schema({
   type: "object",
   properties: {
+    file: {
+          type: "object",
+          "x-uipath-resource-kind": "JobAttachment",
+          properties: {
+            ID: { type: "string", description: "ID of the uploaded job file." },
+            FullName: { type: "string", description: "File display name." },
+            MimeType: { type: "string", description: "Media type of the attached file." },
+          },
+          required: ["ID"],
+          additionalProperties: false,
+          description: "Job attachment to read instead of a Base64 value.",
+        },
+    outputAsAttachment: { type: "boolean", description: "Write the converted document to a job attachment." },
     contentBase64: {
       type: "string",
-      minLength: 1,
       description:
         "The .docx file as a Base64 string, up to 25 MiB decoded. A data: URI prefix and line breaks are accepted. Legacy .doc files and password protected files are rejected.",
     },
@@ -26,14 +38,27 @@ export const docxInput = schema({
         "Only for the markdown format. Leave empty for reference. reference writes the path inside the DOCX, for example word/media/image1.png. inline embeds each image as a data: URI, up to 8 MiB in total. omit leaves images out. The images output lists every image in all three modes.",
     },
   },
-  required: ["contentBase64"],
+  required: [],
+  anyOf: [{ required: ["contentBase64"] }, { required: ["file"] }],
   additionalProperties: false,
 });
 
 export const docxOutput = schema({
   type: "object",
   properties: {
-    content: { type: "string", description: "The document as Markdown or plain text, as chosen by format." },
+    contentAttachment: {
+          type: "object",
+          "x-uipath-resource-kind": "JobAttachment",
+          properties: {
+            ID: { type: "string", description: "ID of the uploaded job file." },
+            FullName: { type: "string", description: "File display name." },
+            MimeType: { type: "string", description: "Media type of the attached file." },
+          },
+          required: ["ID", "FullName", "MimeType"],
+          additionalProperties: false,
+          description: "Job attachment that holds the result.",
+        },
+    content: { type: "string", description: "The document as Markdown or plain text. Empty when requested as an attachment." },
     format: { type: "string", description: "The format of content, markdown or text." },
     title: { type: "string", description: "The document title from its properties. Empty when the file has none." },
     wordCount: { type: "integer", description: "Number of words in the body text and footnotes. Counts only words that hold a letter or a digit." },
