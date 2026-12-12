@@ -152,6 +152,7 @@ export default defineFunction({
   output: {
     type: "object",
     properties: {
+      operation: { type: "string", description: "The operation performed." },
       result: {
         type: "string",
         description: "The digest, HMAC, random bytes or UUID. Empty for verifyHmac.",
@@ -175,21 +176,22 @@ export default defineFunction({
     additionalProperties: false,
   },
   handler: (input) => {
+    const operation = input.operation;
     const algorithm = pick(input.algorithm, ALGORITHMS, "sha256");
     const encoding = pick(input.encoding, OUTPUT_ENCODINGS, "hex");
     switch (input.operation) {
       case "hash":
-        return { result: createHash(algorithm).update(given(input.value, "hash"), "utf8").digest(encoding), valid: false };
+        return { operation, result: createHash(algorithm).update(given(input.value, "hash"), "utf8").digest(encoding), valid: false };
       case "hmac":
-        return { result: hmac(algorithm, input, "hmac").toString(encoding), valid: false };
+        return { operation, result: hmac(algorithm, input, "hmac").toString(encoding), valid: false };
       case "verifyHmac": {
         const signature = required(input.signature, "signature", "verifyHmac");
-        return { result: "", valid: verify(hmac(algorithm, input, "verifyHmac"), signature, algorithm, encoding) };
+        return { operation, result: "", valid: verify(hmac(algorithm, input, "verifyHmac"), signature, algorithm, encoding) };
       }
       case "randomBytes":
-        return { result: randomBytes(input.length ?? 32).toString(encoding), valid: false };
+        return { operation, result: randomBytes(input.length ?? 32).toString(encoding), valid: false };
       case "uuid":
-        return { result: randomUUID(), valid: false };
+        return { operation, result: randomUUID(), valid: false };
       case "jwtDecode": {
         const parts = required(input.token, "token", "jwtDecode").trim().replace(BEARER_PREFIX, "").split(".");
         if (parts.length !== 3) {
@@ -197,7 +199,7 @@ export default defineFunction({
         }
         const header = decodePart(parts[0]);
         const payload = decodePart(parts[1]);
-        return { result: "", valid: false, header, payload, expiresAt: expiryToIso(payload.exp) };
+        return { operation, result: "", valid: false, header, payload, expiresAt: expiryToIso(payload.exp) };
       }
       default:
         throw new Error(`Unknown operation "${String(input.operation)}".`);
