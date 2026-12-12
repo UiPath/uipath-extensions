@@ -4,7 +4,7 @@
     "entryPoints": [
         {
             "filePath": "pdf",
-            "uniqueId": "29c4320c-60d5-4f41-90bf-131c8f2a442a",
+            "uniqueId": "3d9f10c9-1b48-4810-92c5-b3c252d8e8bd",
             "type": "function",
             "input": {
                 "type": "object",
@@ -36,6 +36,72 @@
                         "title": "Files",
                         "type": "array"
                     },
+                    "attachment": {
+                        "properties": {
+                            "ID": {
+                                "description": "ID of the uploaded job attachment.",
+                                "title": "Id",
+                                "type": "string"
+                            },
+                            "FullName": {
+                                "default": "document.pdf",
+                                "description": "File name of the attachment.",
+                                "title": "Fullname",
+                                "type": "string"
+                            },
+                            "MimeType": {
+                                "default": "application/pdf",
+                                "description": "Media type of the file.",
+                                "title": "Mimetype",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ID"
+                        ],
+                        "title": "AttachmentIn",
+                        "type": "object",
+                        "x-uipath-resource-kind": "JobAttachment"
+                    },
+                    "attachments": {
+                        "default": [],
+                        "description": "For merge: PDF job attachments in order, instead of Base64 files.",
+                        "items": {
+                            "properties": {
+                                "ID": {
+                                    "description": "ID of the uploaded job attachment.",
+                                    "title": "Id",
+                                    "type": "string"
+                                },
+                                "FullName": {
+                                    "default": "document.pdf",
+                                    "description": "File name of the attachment.",
+                                    "title": "Fullname",
+                                    "type": "string"
+                                },
+                                "MimeType": {
+                                    "default": "application/pdf",
+                                    "description": "Media type of the file.",
+                                    "title": "Mimetype",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "ID"
+                            ],
+                            "title": "AttachmentIn",
+                            "type": "object",
+                            "x-uipath-resource-kind": "JobAttachment"
+                        },
+                        "title": "Attachments",
+                        "type": "array"
+                    },
+                    "outputAsAttachment": {
+                        "default": false,
+                        "description": "Write the resulting PDF as a job attachment.",
+                        "title": "Outputasattachment",
+                        "type": "boolean"
+                    },
                     "pages": {
                         "default": "",
                         "description": "The pages to use, counted from 1, such as \"1-3,5\". Empty means every page.",
@@ -63,6 +129,36 @@
             "output": {
                 "type": "object",
                 "properties": {
+                    "operation": {
+                        "default": "",
+                        "description": "The operation performed.",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "attachment": {
+                        "properties": {
+                            "ID": {
+                                "title": "Id",
+                                "type": "string"
+                            },
+                            "FullName": {
+                                "title": "Fullname",
+                                "type": "string"
+                            },
+                            "MimeType": {
+                                "title": "Mimetype",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ID",
+                            "FullName",
+                            "MimeType"
+                        ],
+                        "title": "AttachmentOut",
+                        "type": "object",
+                        "x-uipath-resource-kind": "JobAttachment"
+                    },
                     "pageCount": {
                         "description": "The number of pages in the PDF read, or in the new PDF.",
                         "title": "Pagecount",
@@ -127,7 +223,7 @@
             "graph": {
                 "nodes": [
                     {
-                        "id": "main.py:135",
+                        "id": "main.py:204",
                         "name": "pdf",
                         "type": "function",
                         "metadata": {
@@ -135,7 +231,7 @@
                         }
                     },
                     {
-                        "id": "main.py:61",
+                        "id": "main.py:108",
                         "name": "_read",
                         "type": "function",
                         "metadata": {
@@ -143,7 +239,7 @@
                         }
                     },
                     {
-                        "id": "main.py:79",
+                        "id": "main.py:126",
                         "name": "_page_numbers",
                         "type": "function",
                         "metadata": {
@@ -151,8 +247,16 @@
                         }
                     },
                     {
-                        "id": "main.py:87",
+                        "id": "main.py:141",
                         "name": "_write",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:76",
+                        "name": "_attachment_bytes",
                         "type": "function",
                         "metadata": {
                             "file": "main.py"
@@ -161,24 +265,32 @@
                 ],
                 "edges": [
                     {
-                        "source": "main.py:135",
-                        "target": "main.py:61"
+                        "source": "main.py:204",
+                        "target": "main.py:108"
                     },
                     {
-                        "source": "main.py:135",
-                        "target": "main.py:79"
+                        "source": "main.py:204",
+                        "target": "main.py:126"
                     },
                     {
-                        "source": "main.py:135",
-                        "target": "main.py:87"
+                        "source": "main.py:204",
+                        "target": "main.py:141"
                     },
                     {
-                        "source": "main.py:135",
-                        "target": "main.py:61"
+                        "source": "main.py:204",
+                        "target": "main.py:141"
                     },
                     {
-                        "source": "main.py:135",
-                        "target": "main.py:87"
+                        "source": "main.py:204",
+                        "target": "main.py:76"
+                    },
+                    {
+                        "source": "main.py:204",
+                        "target": "main.py:108"
+                    },
+                    {
+                        "source": "main.py:204",
+                        "target": "main.py:76"
                     }
                 ]
             }
