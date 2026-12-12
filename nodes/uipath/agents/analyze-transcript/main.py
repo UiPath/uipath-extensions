@@ -63,6 +63,8 @@ def turns_of(transcript: str) -> list[dict] | None:
         speaker = match.group(1) if match else None
         if speaker and speaker.lower() not in NOT_PARTICIPANTS:
             turns.append({"speaker": speaker, "text": match.group(2)})
+        elif not match and line[0].isspace() and turns and turns[-1]["speaker"]:
+            turns[-1]["text"] += "\n" + line.strip()
         else:
             turns.append({"speaker": None, "text": line.strip()})
     spoken = sum(1 for turn in turns if turn["speaker"])
