@@ -21,7 +21,7 @@ function textOf(root: Node): string {
       parts.push(node.text);
     } else if (node instanceof HTMLElement) {
       const tag = (node.tagName ?? "").toLowerCase();
-      if (HIDDEN.has(tag)) continue;
+      if (HIDDEN.has(tag) || node.hasAttribute("hidden")) continue;
       const block = !INLINE.has(tag);
       if (block) {
         parts.push(" ");
@@ -34,6 +34,7 @@ function textOf(root: Node): string {
 }
 
 function visibleText(element: HTMLElement): string {
+  if (element.closest("[hidden]")) return "";
   return textOf(element).replace(/\s+/g, " ").trim();
 }
 
@@ -108,7 +109,7 @@ export default defineFunction({
         type: "string",
         enum: ["", "text", "html", "outerHtml", "attribute", "table"],
         description:
-          "What to read from each match. text is the visible text, without script and style content, with whitespace collapsed. html is the inner HTML. outerHtml includes the element itself. attribute reads the attribute named in attribute. table returns the rows of the first match, which must be a table. Empty means text.",
+          "What to read from each match. text is the visible text, without script, style or elements with the hidden attribute, with whitespace collapsed. html is the inner HTML. outerHtml includes the element itself. attribute reads the attribute named in attribute. table returns the rows of the first match, which must be a table. Empty means text.",
       },
       attribute: {
         type: "string",
