@@ -29,7 +29,7 @@ const failure = (res, doing) => {
   else if (status === 429) message = `Airtable rate limited the request to ${doing}. The limit is 5 requests per second per base. Wait 30 seconds and try again.`;
   else if (status >= 500) message = `Airtable failed to ${doing} (HTTP ${status}). Try again in a few minutes.${quoted}`;
   else message = `Airtable could not ${doing}.${quoted || ` HTTP ${status}.`}`;
-  return { ok: false, status, headers: JSON_HEADERS, body: { message, providerMessage: JSON.stringify(res.body ?? null).slice(0, 2000) } };
+  return { ok: false, status, headers: { ...JSON_HEADERS, ...(res.headers?.['retry-after'] !== undefined ? { 'retry-after': res.headers['retry-after'] } : {}) }, body: { message, providerMessage: JSON.stringify(res.body ?? null).slice(0, 2000) } };
 };
 const baseOf = (problems, q) => {
   const id = text(q.baseId);
