@@ -181,6 +181,8 @@ describe("loadPolicy", () => {
       '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31T00:00:00Z"\n  reason: x\n',
     ],
     ["a map", "PYSEC-1: orjson\n"],
+    ["an empty file", ""],
+    ["null", "null\n"],
   ])("rejects an advisory file with %s", async (_name, text) => {
     await writeFile(join(root, "policy/accepted-advisories.yaml"), text);
     await expect(loadPolicy(root, library)).rejects.toThrow(

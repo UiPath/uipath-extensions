@@ -70,7 +70,7 @@ export async function readAdvisories(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
-  const value = (parse(text) as unknown) ?? [];
+  const value = parse(text) as unknown;
   const valid =
     Array.isArray(value) &&
     value.every(
