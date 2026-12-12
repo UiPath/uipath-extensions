@@ -145,7 +145,7 @@ async function execute(context) {
   }
 
   const read = await http({ method: 'GET', url: `/api/v4/contacts/${encodeURIComponent(id)}`, query: { with: 'leads' } });
-  if (!read.ok) return okJson({ id });
+  if (!read.ok) return okJson({ id, read_back_complete: false });
   const c = read.body ?? {};
-  return okJson({ ...c, email: firstValue(c, 'EMAIL'), phone: firstValue(c, 'PHONE') });
+  return okJson({ ...c, read_back_complete: true, email: firstValue(c, 'EMAIL'), phone: firstValue(c, 'PHONE') });
 }
