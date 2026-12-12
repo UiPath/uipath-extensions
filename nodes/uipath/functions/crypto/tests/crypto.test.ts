@@ -14,7 +14,7 @@ describe("fixtures", () => {
   for (const file of readdirSync(fixtures).filter((name) => !name.endsWith(".fault.json"))) {
     const fixture = JSON.parse(readFileSync(join(fixtures, file), "utf8"));
     it(file, () => {
-      expect(run(fixture.input)).toEqual(fixture.output ?? { result: expect.any(String), valid: false });
+      expect(run(fixture.input)).toEqual({ operation: fixture.input.operation, ...(fixture.output ?? { result: expect.any(String), valid: false }) });
     });
   }
 });

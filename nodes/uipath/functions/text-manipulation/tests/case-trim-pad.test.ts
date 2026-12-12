@@ -183,3 +183,7 @@ describe("pad", () => {
     fails({ operation: "pad", text: "a", targetLength: 1_000_000, side: "both", padString: heavy }, "OUTPUT_TOO_LARGE");
   });
 });
+
+test("rejects grapheme padding that merges with an adjacent grapheme", () => {
+  fails({ operation: "pad", text: "a", targetLength: 2, padString: "\u0301", side: "end" }, "INVALID_INPUT", "adjacent graphemes");
+});

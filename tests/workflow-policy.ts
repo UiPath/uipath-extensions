@@ -703,7 +703,11 @@ const HEAD_REF = expression(
   "github.event.pull_request.head.sha || github.event.merge_group.head_sha",
 );
 const NODE_TESTS_PERMISSIONS = { contents: "read" };
-const NODE_TESTS_ACTIONS = ["actions/checkout@", "actions/setup-node@"];
+const NODE_TESTS_ACTIONS = [
+  "actions/checkout@",
+  "actions/setup-node@",
+  SETUP_UV,
+];
 const NODE_TESTS_SCRIPT =
   /^node --experimental-strip-types scripts\/pack-node\.ts (plan|test)$/;
 const NODE_TESTS_PHASES = ["plan", "test"];
@@ -1071,6 +1075,9 @@ function nodeTestsProblems(job: Doc, workflowEnv: unknown): string[] {
     const uses = usesOf(step);
     if (uses && !NODE_TESTS_ACTIONS.some((prefix) => uses.startsWith(prefix))) {
       problems.push(`job node-tests uses ${uses}, which it may not`);
+    }
+    if (uses?.startsWith(SETUP_UV) && withOf(step)["enable-cache"] !== false) {
+      problems.push("the node-tests job must disable the uv cache");
     }
     if (step["working-directory"] !== undefined) {
       problems.push("job node-tests may not run a step in another directory");

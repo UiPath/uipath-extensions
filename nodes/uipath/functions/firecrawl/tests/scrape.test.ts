@@ -124,7 +124,7 @@ describe("toOutput", () => {
       statusCode: 404,
       links: ["https://a.example"],
     });
-    expect(toOutput({ success: true, data: {} }, true).links).toEqual([]);
+    expect(toOutput({ success: true, data: { markdown: "" } }, true).links).toEqual([]);
   });
 
   it.each([
@@ -272,4 +272,11 @@ describe("node template", () => {
   it("keeps waitFor within half of Firecrawl's default 60 s timeout", () => {
     expect(schema.properties.waitFor).toMatchObject({ maximum: 30000 });
   });
+});
+
+it("rejects missing Markdown and produces an integer status for an unexpected value", () => {
+  expect(() => toOutput({ success: true, data: { metadata: { statusCode: 200 } } })).toThrow(
+    expect.objectContaining({ errorCode: "NO_DATA" }),
+  );
+  expect(toOutput({ success: true, data: { markdown: "sample", metadata: { statusCode: "unknown" } } }).statusCode).toBe(0);
 });

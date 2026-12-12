@@ -5,6 +5,15 @@ import csvJsonConvert, { parseCsv, toCsv, toJson as toJsonWithRows } from "../fu
 const json = (value: unknown) => JSON.stringify(value);
 const bom = String.fromCharCode(0xfeff);
 
+test("jsonToCsv preserves JSON numeric literals in cells and nested JSON", () => {
+  assert.equal(toCsv('[{"id":9007199254740993}]', ",").result, "id\n9007199254740993");
+  assert.equal(toCsv('[[-9007199254740993,1e999]]', ",").result, "-9007199254740993,1e999");
+  assert.equal(toCsv('[[{"id":9007199254740993}]]', ",").result, '"{""id"":9007199254740993}"');
+  assert.equal(toCsv("[[0.1234567890123456789,1e-999]]", ",").result, "0.1234567890123456789,1e-999");
+  assert.equal(errorCodeOf(() => toCsv('[{"id":1},9007199254740993]', ",")), "JSON_MIXED_ITEMS");
+});
+
+
 function toJson(text: string, delimiter: string, hasHeader: boolean, typedValues = false) {
   const { result, rowCount } = toJsonWithRows(text, delimiter, hasHeader, typedValues);
   return { result, rowCount };
@@ -125,6 +134,15 @@ test("the handler reports an unclosed quote and text after a closing quote", () 
 test("jsonToCsv writes the union of keys in first-seen order and leaves a missing key empty", () => {
   assert.deepEqual(toCsv(json([{ a: 1 }, { b: 2, a: 3 }]), ","), { result: "a,b\n1,\n3,2", rowCount: 2 });
 });
+
+test("jsonToCsv keeps the textual order of integer and escaped keys across records", () => {
+  const input = String.raw`[{"10":"ten","text":"} , \"","\u0032":"two","nested":{"7":8}},{"2":"dos","1":"one"}]`;
+  assert.deepEqual(toCsv(input, ","), {
+    result: '10,text,2,nested,1\nten,"} , """,two,"{""7"":8}",\n,,dos,,one',
+    rowCount: 2,
+  });
+});
+
 
 test("jsonToCsv does not read an inherited property for a missing key", () => {
   assert.deepEqual(toCsv(json([{ toString: "a" }, { x: 1 }]), ","), { result: "toString,x\na,\n,1", rowCount: 2 });
@@ -261,8 +279,8 @@ test("typed values also apply to rows without a header", () => {
 test("the handler returns rows and honours typedValues", () => {
   const run = (typedValues?: boolean) =>
     csvJsonConvert.handler({ direction: "csvToJson", text: "n\n-5", typedValues } as never, {} as never);
-  assert.deepEqual(run(), { result: '[{"n":"-5"}]', rowCount: 1, rows: [{ n: "-5" }] });
-  assert.deepEqual(run(true), { result: '[{"n":-5}]', rowCount: 1, rows: [{ n: -5 }] });
+  assert.deepEqual(run(), { direction: "csvToJson", result: '[{"n":"-5"}]', rowCount: 1, rows: [{ n: "-5" }] });
+  assert.deepEqual(run(true), { direction: "csvToJson", result: '[{"n":-5}]', rowCount: 1, rows: [{ n: -5 }] });
 });
 
 test("jsonToCsv leaves formula-looking text alone when escapeFormulas is off", () => {
@@ -346,7 +364,7 @@ test("escapeFormulas also guards header keys and keeps CSV quoting", () => {
 test("the handler passes escapeFormulas to jsonToCsv", () => {
   const run = (escapeFormulas?: boolean) =>
     csvJsonConvert.handler({ direction: "jsonToCsv", text: json([["=1"]]), escapeFormulas } as never, {} as never);
-  assert.deepEqual(run(), { result: "'=1", rowCount: 1 });
-  assert.deepEqual(run(true), { result: "'=1", rowCount: 1 });
-  assert.deepEqual(run(false), { result: "=1", rowCount: 1 });
+  assert.deepEqual(run(), { direction: "jsonToCsv", result: "'=1", rowCount: 1 });
+  assert.deepEqual(run(true), { direction: "jsonToCsv", result: "'=1", rowCount: 1 });
+  assert.deepEqual(run(false), { direction: "jsonToCsv", result: "=1", rowCount: 1 });
 });

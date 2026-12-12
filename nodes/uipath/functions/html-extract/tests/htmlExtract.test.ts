@@ -110,3 +110,12 @@ describe("htmlExtract", () => {
     assert.throws(() => run({ html, selector: deep }), /longer than 500 characters/);
   });
 });
+
+it("omits hidden elements and their descendants from text", () => {
+  const html = "<section>Hello <span hidden><b>draft</b></span>World</section>";
+  assert.equal(run({ html, selector: "section", returnValue: "text" }).value, "Hello World");
+});
+
+it("omits text when the match is itself inside a hidden ancestor", () => {
+  assert.equal(run({ html: "<span hidden><b>draft</b></span>", selector: "b", returnValue: "text" }).value, "");
+});

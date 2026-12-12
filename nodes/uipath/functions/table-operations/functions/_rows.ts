@@ -50,12 +50,36 @@ export function sortRows(rows: Row[], input: TableInput): Row[] {
   return order.map((entry) => entry.row);
 }
 
-function sameValue(a: unknown, b: unknown, caseSensitive: boolean): boolean {
+const INTEGER_TEXT = /^[-+]?\d+$/;
+
+function integerText(value: unknown): bigint | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  return INTEGER_TEXT.test(text) ? BigInt(text) : undefined;
+}
+
+function numericOrder(a: unknown, b: unknown): number | undefined {
+  const bigA = integerText(a);
+  const bigB = integerText(b);
+  if (bigA !== undefined && bigB !== undefined) return bigA < bigB ? -1 : bigA > bigB ? 1 : 0;
   const x = toNumber(a);
   const y = toNumber(b);
-  if (x !== undefined && y !== undefined) return x === y;
+  if (x === undefined || y === undefined) return undefined;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+function sameValue(a: unknown, b: unknown, caseSensitive: boolean): boolean {
+  const order = numericOrder(a, b);
+  if (order !== undefined) return order === 0;
   const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
   return fold(textOf(a)) === fold(textOf(b));
+}
+
+function orderOf(a: unknown, b: unknown, caseSensitive: boolean): number {
+  const order = numericOrder(a, b);
+  if (order !== undefined) return order;
+  const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
+  return compareText(fold(textOf(a)), fold(textOf(b)), true);
 }
 
 function needsText(condition: Condition): string {
@@ -67,16 +91,28 @@ function needsText(condition: Condition): string {
 
 function membership(condition: Condition, caseSensitive: boolean): (value: unknown) => boolean {
   const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
+  const integers = new Set<bigint>();
   const numbers = new Set<number>();
+  const nonIntegerNumbers = new Set<number>();
   const texts = new Set<string>();
   for (const item of condition.values ?? []) {
+    const integer = integerText(item);
+    if (integer !== undefined) integers.add(integer);
     const number = toNumber(item);
-    if (number !== undefined) numbers.add(number);
+    if (number !== undefined) {
+      numbers.add(number);
+      if (integer === undefined) nonIntegerNumbers.add(number);
+    }
     texts.add(fold(textOf(item)));
   }
   return (value) => {
+    const integer = integerText(value);
     const number = toNumber(value);
-    return (number !== undefined && numbers.has(number)) || texts.has(fold(textOf(value)));
+    const numeric =
+      integer !== undefined
+        ? integers.has(integer) || (number !== undefined && nonIntegerNumbers.has(number))
+        : number !== undefined && numbers.has(number);
+    return numeric || texts.has(fold(textOf(value)));
   };
 }
 
@@ -102,11 +138,7 @@ function matches(row: Row, condition: Condition, caseSensitive: boolean, member:
     case "lt":
     case "lte": {
       if (isEmpty(value)) return false;
-      const target = condition.value;
-      const x = toNumber(value);
-      const y = toNumber(target);
-      const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
-      const order = x !== undefined && y !== undefined ? (x < y ? -1 : x > y ? 1 : 0) : compareText(fold(textOf(value)), fold(textOf(target)), true);
+      const order = orderOf(value, condition.value, caseSensitive);
       return op === "gt" ? order > 0 : op === "gte" ? order >= 0 : op === "lt" ? order < 0 : order <= 0;
     }
     default: {

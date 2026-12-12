@@ -27,8 +27,10 @@ const invalidSecret = () =>
   );
 
 export function decodeBase32(value: string): Buffer {
-  const text = value.replace(/[\s-]/g, "").replace(/=+$/, "").toUpperCase();
-  if (text === "") throw invalidSecret();
+  const normalized = value.replace(/[\s-]/g, "").toUpperCase();
+  const text = normalized.replace(/=+$/, "");
+  const remainder = text.length % 8;
+  if (text.length === 0 || ![0, 2, 4, 5, 7].includes(remainder)) throw invalidSecret();
   let bits = 0;
   let buffer = 0;
   const bytes: number[] = [];
@@ -91,7 +93,7 @@ export default defineFunction({
       );
     } catch (error) {
       throw new FunctionError(
-        `Could not read the secret asset "${input.secret.name}". The asset must be of type Secret, not Text or Credential. ${(error as Error).message}`,
+        `Could not read the secret asset "${input.secret.name}". ${(error as Error).message}`,
         { errorCode: "TOTP_SECRET_UNREADABLE" },
       );
     }

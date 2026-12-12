@@ -101,6 +101,10 @@ function typedCell(cell: string): string | number | boolean {
 }
 
 const FORMULA_START = /^[=+@\t\r\n]/;
+const jsonNumbers = JSON as typeof JSON & {
+  rawJSON?: (source: string) => object;
+  isRawJSON?: (value: unknown) => boolean;
+};
 
 function guardFormula(text: string): string {
   const risky = FORMULA_START.test(text) || (text.charAt(0) === "-" && !NEGATIVE_NUMBER.test(text));
@@ -114,7 +118,7 @@ function csvCell(value: unknown, delimiter: string, escapeFormulas: boolean): st
       : typeof value === "object"
         ? JSON.stringify(value)
         : String(value);
-  const text = escapeFormulas && typeof value !== "number" ? guardFormula(raw) : raw;
+  const text = escapeFormulas && typeof value !== "number" && !jsonNumbers.isRawJSON?.(value) ? guardFormula(raw) : raw;
   return /["\r\n]/.test(text) || text.includes(delimiter) || text.charCodeAt(0) === 0xfeff
     ? `"${text.replace(/"/g, '""')}"`
     : text;
@@ -169,12 +173,40 @@ export function toJson(
   return { result: JSON.stringify(arrays), rowCount: arrays.length, rows: arrays };
 }
 
+function jsonColumnNames(text: string): string[] {
+  const keys = new Set<string>();
+  let depth = 0;
+  let previous = "";
+  // The input is already valid JSON. Read only keys of the top-level array's objects.
+  for (const [token] of text.matchAll(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\],:]/g)) {
+    if (depth === 2 && (previous === "{" || previous === ",") && token.startsWith('"')) {
+      keys.add(JSON.parse(token) as string);
+    }
+    if (token === "{" || token === "[") depth++;
+    if (token === "}" || token === "]") depth--;
+    previous = token;
+  }
+  return [...keys];
+}
+
 export function toCsv(text: string, delimiter: string, escapeFormulas = true): { result: string; rowCount: number } {
   checkText(text);
   let data: unknown;
   try {
-    data = JSON.parse(text);
-  } catch {
+    data = JSON.parse(text, (_key, value: unknown, context?: { source: string }) => {
+      if (typeof value !== "number") return value;
+      const source = context?.source;
+      if (source !== undefined && source === String(value)) return value;
+      if (source !== undefined && jsonNumbers.rawJSON) return jsonNumbers.rawJSON(source);
+      if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value))) {
+        throw new FunctionError("This runtime cannot preserve the JSON number. Quote it to pass it as text.", {
+          errorCode: "UNSAFE_NUMBER",
+        });
+      }
+      return value;
+    });
+  } catch (error) {
+    if (error instanceof FunctionError) throw error;
     throw new FunctionError("The input is not valid JSON.", { errorCode: "JSON_INVALID" });
   }
   if (!Array.isArray(data)) {
@@ -185,20 +217,14 @@ export function toCsv(text: string, delimiter: string, escapeFormulas = true): {
     const lines = (data as unknown[][]).map((r) => csvRow(r, delimiter, escapeFormulas));
     return { result: lines.join("\n"), rowCount: data.length };
   }
-  const keys: string[] = [];
-  const seen = new Set<string>();
   for (const item of data) {
-    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+    if (item === null || typeof item !== "object" || Array.isArray(item) || jsonNumbers.isRawJSON?.(item)) {
       throw new FunctionError("Each item must be an object, or each item must be an array.", {
         errorCode: "JSON_MIXED_ITEMS",
       });
     }
-    for (const k of Object.keys(item)) {
-      if (seen.has(k)) continue;
-      seen.add(k);
-      keys.push(k);
-    }
   }
+  const keys = jsonColumnNames(text);
   checkCells(keys.length, data.length);
   const lines = [csvRow(keys, delimiter, escapeFormulas)];
   for (const item of data as Record<string, unknown>[]) {
@@ -251,6 +277,7 @@ export default defineFunction({
   output: {
     type: "object",
     properties: {
+      direction: { type: "string", enum: ["csvToJson", "jsonToCsv"], description: "The direction of the conversion." },
       result: {
         type: "string",
         description:
@@ -272,8 +299,9 @@ export default defineFunction({
   },
   handler: (input) => {
     const delimiter = input.delimiter || ",";
-    return input.direction === "csvToJson"
+    const result = input.direction === "csvToJson"
       ? toJson(input.text, delimiter, input.hasHeader ?? true, input.typedValues ?? false)
       : toCsv(input.text, delimiter, input.escapeFormulas ?? true);
+    return { direction: input.direction, ...result };
   },
 });

@@ -18,6 +18,10 @@ approved:
     status: listed
     status_reason: null
     status_date: 2026-12-09
+  - version: 1.1.3
+    status: listed
+    status_reason: null
+    status_date: 2026-12-11
 maintainers:
   - login: rohitjain-uipath
     id: 233832966

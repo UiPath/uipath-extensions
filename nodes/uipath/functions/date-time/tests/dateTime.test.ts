@@ -15,7 +15,7 @@ describe("fixtures", () => {
   for (const file of readdirSync(fixtures).filter((name) => !name.endsWith(".fault.json"))) {
     const fixture = JSON.parse(readFileSync(join(fixtures, file), "utf8"));
     it(file, () => {
-      assert.deepEqual(run(fixture.input), fixture.output);
+      assert.deepEqual(run(fixture.input), { ...fixture.output, operation: fixture.input.operation });
     });
   }
 });
@@ -224,4 +224,8 @@ describe("round", () => {
     assert.equal(result({ operation: "round", date: "2026-11-15T10:00:00Z", unit: "quarter", timeZone: "Europe/Paris" }), "2026-10-01T00:00:00.000+02:00");
     assert.equal(result({ operation: "round", date, unit: "day", mode: "up", timeZone: "Asia/Kolkata" }), "2026-12-07T00:00:00.000+05:30");
   });
+});
+
+it("preserves the second repeated hour when adding zero days", () => {
+  assert.equal(result({ operation: "add", date: "2026-11-01T01:30:00-05:00", timeZone: "America/New_York", unit: "day", amount: 0 }), "2026-11-01T01:30:00.000-05:00");
 });

@@ -72,7 +72,7 @@ export const tableInput = schema({
             type: "string",
             enum: [...OPERATORS],
             description:
-              "equals, notEquals, gt, gte, lt, lte (numbers when both sides are numbers or numeric text, otherwise text), contains, notContains, startsWith, endsWith (text), in, notIn (against values), isEmpty and isNotEmpty (null, missing or empty text). gt, gte, lt, lte, contains, startsWith and endsWith never match an empty cell.",
+              "equals, notEquals, gt, gte, lt, lte (numbers when both sides are numbers or numeric text, otherwise text), contains, notContains, startsWith, endsWith (text), in, notIn (against values), isEmpty and isNotEmpty (null, missing or empty text). When both sides are integer text, they compare as exact integers, so long identifiers stay distinct. gt, gte, lt, lte, contains, startsWith and endsWith never match an empty cell.",
           },
           value: {
             description:

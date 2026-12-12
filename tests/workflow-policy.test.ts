@@ -1235,6 +1235,17 @@ describe("the cache policy rejects", () => {
 });
 
 describe("the ci policy rejects", () => {
+  it.each([true, "false", undefined])("rejects uv enable-cache %s", (value) => {
+    expect(
+      mutatedCi((d) => {
+        const uv = step(d, "node-tests", "astral-sh/setup-uv@");
+        uv.with = { ...uv.with };
+        if (value === undefined) delete uv.with["enable-cache"];
+        else uv.with["enable-cache"] = value;
+      }),
+    ).toContain("the node-tests job must disable the uv cache");
+  });
+
   const pack = (d: Mutable) => job(d, "pack");
   const phase = (d: Mutable, name: string): Step => {
     const found = pack(d).steps.find((s) =>

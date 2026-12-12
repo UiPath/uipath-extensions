@@ -165,3 +165,10 @@ def test_every_field_has_its_description_in_the_entry_point():
         for name, field in model.model_fields.items():
             assert field.description, name
             assert entry[side]["properties"][name].get("description") == field.description
+
+def test_indented_continuation_stays_with_the_speaker():
+    transcript = "Lina: The deadline moved.\n    It is now Tuesday.\nMax: I will send the draft."
+    assert main.turns_of(transcript) == [
+        {"speaker": "Lina", "text": "The deadline moved.\nIt is now Tuesday."},
+        {"speaker": "Max", "text": "I will send the draft."},
+    ]

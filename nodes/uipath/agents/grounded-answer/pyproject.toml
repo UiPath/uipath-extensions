@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.grounded-answer"
-version = "1.0.4"
+version = "1.0.5"
 description = "Answers a question only from the source texts you give it, with the numbers of the sources it used."
 license = "Apache-2.0"
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
