@@ -20,7 +20,7 @@ import {
   checkLockfileUrls,
 } from "../scripts/lockfile.ts";
 import { KIND_FOLDERS } from "../scripts/node-path.ts";
-import { readList, readMap } from "../scripts/policy-files.ts";
+import { readAdvisories, readList, readMap } from "../scripts/policy-files.ts";
 
 describe("the committed dependency allow list", () => {
   it("lists the runtime SDK that every node depends on", async () => {
@@ -102,6 +102,21 @@ describe("the committed license exemptions", () => {
       "@uipath/coded-functions-js-sdk@0.6.11",
       "@uipath/coded-functions-js-sdk@0.7.0",
     ]);
+  });
+});
+
+describe("the committed accepted advisories", () => {
+  it("accept only the four orjson advisories until 2027-01-31", async () => {
+    const advisories = await readAdvisories(".", "accepted-advisories.yaml");
+
+    expect(advisories).toEqual(
+      [
+        "PYSEC-2026-4403",
+        "PYSEC-2026-4404",
+        "PYSEC-2026-4405",
+        "PYSEC-2026-4406",
+      ].map((id) => ({ id, package: "orjson", expires: "2027-01-31" })),
+    );
   });
 });
 
