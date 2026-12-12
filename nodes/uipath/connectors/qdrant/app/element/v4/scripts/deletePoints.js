@@ -20,7 +20,7 @@ const failure = (res, doing) => {
   else if (status === 429) message = 'Qdrant rate limited the request. Wait a moment and try again.';
   else if (status >= 500) message = `Qdrant failed to ${doing} (HTTP ${status}). Try again in a few minutes.${quoted}`;
   else message = `Qdrant could not ${doing}.${quoted || ` HTTP ${status}.`}`;
-  return { ok: false, status, headers: JSON_HEADERS, body: { message, providerMessage: JSON.stringify(res.body ?? null).slice(0, 2000) } };
+  return { ok: false, status, headers: { ...JSON_HEADERS, ...(res.headers?.['retry-after'] !== undefined ? { 'retry-after': res.headers['retry-after'] } : {}) }, body: { message, providerMessage: JSON.stringify(res.body ?? null).slice(0, 2000) } };
 };
 const collectionName = (problems, q) => {
   const name = text(q.collectionName);
