@@ -16,6 +16,13 @@ type Fixture = { operation: string; input: PolicyInput; output?: Output };
 const load = (name: string) => JSON.parse(readFileSync(new URL(name, dir), "utf8")) as Fixture;
 
 describe("fixtures", () => {
+  test("declares the enabled character classes as defaults for Studio", () => {
+    const { properties } = node.input as { properties: Record<string, { default?: boolean }> };
+    for (const name of ["uppercase", "lowercase", "digits", "symbols"]) {
+      assert.equal(properties[name]?.default, true, name);
+    }
+  });
+
   test("hold at least one success and one fault fixture", () => {
     assert.ok(names.some((name) => !name.endsWith(FAULT_SUFFIX)));
     assert.ok(names.some((name) => name.endsWith(FAULT_SUFFIX)));
