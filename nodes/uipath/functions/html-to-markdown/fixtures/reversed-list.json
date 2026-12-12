@@ -1,0 +1,5 @@
+{
+  "operation": "htmlToMarkdown",
+  "input": {"html": "<ol reversed><li>Bronze</li><li>Silver</li><li>Gold</li></ol>"},
+  "output": {"markdown": "3\\. Bronze\n\n2\\. Silver\n\n1\\. Gold"}
+}

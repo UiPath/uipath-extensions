@@ -15,7 +15,7 @@ type Options = { headingStyle: "atx" | "setext"; bulletMarker: "-" | "*" | "+"; 
 type Block =
   | { kind: "text"; md: string; code?: string }
   | { kind: "quote"; children: Block[] }
-  | { kind: "list"; ordered: boolean; first: number; loose: boolean; items: Block[][] };
+  | { kind: "list"; ordered: boolean; first: number; step: 1 | -1; loose: boolean; items: Block[][] };
 type Tag = { name: string; closing: boolean; selfClosing: boolean; attrs: string; end: number };
 type Row = { el: Element; end: number };
 
@@ -643,7 +643,8 @@ function cellLines(parts: Block[], options: Options): string[] {
     }
     let n = part.first;
     return part.items.map((item) => {
-      const marker = part.ordered ? `${n++}. ` : `${options.bulletMarker} `;
+      const marker = part.ordered ? `${n}${part.step === -1 ? "\\." : "."} ` : `${options.bulletMarker} `;
+      n += part.step;
       return `${marker}${cellLines(item, options).join("<br>")}`.trimEnd();
     });
   });
@@ -784,10 +785,12 @@ function blocks(source: Node[], options: Options): Block[] {
         const ordered = node.tag === "ol";
         const items = elementsOf(node, "li").map((li) => blocks(li.children, options));
         if (items.length) {
+          const reversed = ordered && Object.hasOwn(node.attrs, "reversed");
           out.push({
             kind: "list",
             ordered,
-            first: ordered && Number.isInteger(start) && start >= 0 ? start : 1,
+            first: ordered && Number.isSafeInteger(start) && (start >= 0 || reversed) ? start : reversed ? items.length : 1,
+            step: reversed ? -1 : 1,
             loose: items.some((parts) => parts.filter((p) => p.kind !== "list").length > 1),
             items,
           });
@@ -897,8 +900,9 @@ class Writer {
     const bullet = alt ? NEXT_BULLET[this.options.bulletMarker] : this.options.bulletMarker;
     let n = block.first;
     block.items.forEach((item, index) => {
-      if (index > 0 && block.loose) this.blank();
-      const marker = block.ordered ? `${n++}${delimiter} ` : `${bullet} `;
+      if (index > 0 && (block.loose || block.step === -1)) this.blank();
+      const marker = block.ordered ? `${n}${block.step === -1 ? "\\." : delimiter} ` : `${bullet} `;
+      n += block.step;
       this.enter({ lead: marker, cont: " ".repeat(marker.length), pending: true, quote: false });
       if (item.length) this.write(item, true);
       else this.emit(this.prefix().trimEnd(), "");
