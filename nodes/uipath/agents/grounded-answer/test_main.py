@@ -1,4 +1,5 @@
 import json
+import re
 import time
 from pathlib import Path
 
@@ -16,7 +17,22 @@ def fake(answer):
     return ask
 
 
-async def run(monkeypatch, reply, sources=SOURCES):
+async def run(monkeypatch, reply, sources=SOURCES, *, grounded=True):
+    if grounded:
+        fenced = reply.startswith("```json\n") and reply.endswith("\n```")
+        try:
+            payload = json.loads(reply[8:-4] if fenced else reply)
+        except json.JSONDecodeError:
+            payload = None
+        if isinstance(payload, dict) and isinstance(payload.get("answer"), str):
+            cited = {int(mark) for mark in re.findall(r"\[(\d+)\]", payload["answer"])}
+            payload.setdefault("evidence", [
+                {"source": index, "quote": sources[index - 1][:100]}
+                for index in sorted(cited) if 1 <= index <= len(sources) and sources[index - 1]
+            ])
+            reply = json.dumps(payload)
+            if fenced:
+                reply = f"```json\n{reply}\n```"
     monkeypatch.setattr(main, "ask_model", fake(reply))
     return await main.graph.ainvoke({"question": "Are returns free?", "sources": sources})
 
@@ -240,3 +256,21 @@ def test_every_field_has_its_description_in_the_entry_point():
         for name, field in model.model_fields.items():
             assert field.description, name
             assert entry[side]["properties"][name].get("description") == field.description
+
+@pytest.mark.parametrize("evidence", [[], [{"source": 1, "quote": "Refunds take five days."}]])
+async def test_missing_or_incorrect_evidence_is_not_found(monkeypatch, evidence):
+    reply = json.dumps({"found": True, "answer": "Yes [1].", "evidence": evidence})
+    assert await run(monkeypatch, reply, grounded=False) == NOT_FOUND
+
+
+async def test_accepts_an_exact_quote_at_the_limit(monkeypatch):
+    quote = "x" * main.MAX_QUOTE_CHARS
+    reply = json.dumps({
+        "found": True,
+        "answer": "Yes [1].",
+        "evidence": [{"source": 1, "quote": quote}],
+    })
+    assert await run(monkeypatch, reply, [quote], grounded=False) == {
+        "found": True, "answer": "Yes [1].", "citations": [1],
+    }
+    assert f"at most {main.MAX_QUOTE_CHARS:,} characters" in main.SYSTEM
