@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Edit Image",
+    "description": "Reads, resizes, crops, rotates, blurs, borders and converts PNG, JPEG, WebP and HEIC images without an outside service. Edited images keep no EXIF metadata.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "image",
+    "resize",
+    "crop",
+    "convert",
+    "heic"
+  ],
+  "operations": [
+    {
+      "name": "image",
+      "description": "Returns the size, format and EXIF orientation of an image, or a new image that is resized, cropped, rotated, flipped, blurred, framed or converted, with EXIF and XMP removed."
+    }
+  ]
+}

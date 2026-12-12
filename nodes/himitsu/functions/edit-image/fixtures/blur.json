@@ -1,0 +1,18 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "blur",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "radius": 1
+  },
+  "output": {
+    "width": 8,
+    "height": 4,
+    "format": "PNG",
+    "mode": "RGB",
+    "orientation": 0,
+    "frames": 1,
+    "sizeBytes": 97,
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAKElEQVR4nGOUkzvByPCfk+G7BsMNN4ZdGgw3OBm+MzL8Z2LAAUiXAAC5RAgMy35b+QAAAABJRU5ErkJggg=="
+  }
+}

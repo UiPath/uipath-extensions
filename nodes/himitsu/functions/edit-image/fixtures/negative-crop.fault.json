@@ -1,0 +1,11 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "crop",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "left": -1,
+    "width": 2,
+    "height": 2
+  },
+  "error": "left must be 0 or more"
+}
