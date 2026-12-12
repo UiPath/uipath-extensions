@@ -60,7 +60,12 @@ import {
   oneLine,
   REGISTRATION_FILE,
 } from "./patterns.ts";
-import { readList, readMap, readPairs } from "./policy-files.ts";
+import {
+  readAdvisories,
+  readList,
+  readMap,
+  readPairs,
+} from "./policy-files.ts";
 import { createPypiClient } from "./pypi-client.ts";
 import { createPypiLicenseScanner } from "./pypi-license-scan.ts";
 import {
@@ -111,6 +116,7 @@ export async function loadPolicy(
     pythonAllowedStdlib: await list("python-allowed-stdlib.yaml"),
     pythonBannedApis: await list("python-banned-apis.yaml"),
     pythonImportAliases: await readMap(root, "python-import-aliases.yaml"),
+    acceptedAdvisories: await readAdvisories(root, "accepted-advisories.yaml"),
   };
 }
 

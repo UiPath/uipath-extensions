@@ -149,6 +149,45 @@ describe("loadPolicy", () => {
     );
   });
 
+  it("accepts no advisory when the file is missing", async () => {
+    expect(await loadPolicy(root, library)).toMatchObject({
+      acceptedAdvisories: [],
+    });
+  });
+
+  it("loads the accepted advisories without their reason", async () => {
+    await writeFile(
+      join(root, "policy/accepted-advisories.yaml"),
+      '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31"\n  reason: No fix.\n',
+    );
+    expect(await loadPolicy(root, library)).toMatchObject({
+      acceptedAdvisories: [
+        { id: "PYSEC-1", package: "orjson", expires: "2027-01-31" },
+      ],
+    });
+  });
+
+  it.each([
+    [
+      "no reason",
+      '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31"\n',
+    ],
+    [
+      "an unknown key",
+      '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31"\n  reason: x\n  versions: all\n',
+    ],
+    [
+      "a timestamp as expiry",
+      '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31T00:00:00Z"\n  reason: x\n',
+    ],
+    ["a map", "PYSEC-1: orjson\n"],
+  ])("rejects an advisory file with %s", async (_name, text) => {
+    await writeFile(join(root, "policy/accepted-advisories.yaml"), text);
+    await expect(loadPolicy(root, library)).rejects.toThrow(
+      "policy/accepted-advisories.yaml must be a list of entries with id, package, expires (YYYY-MM-DD) and reason",
+    );
+  });
+
   it("fails on a policy file that is not a list of strings", async () => {
     await writeFile(join(root, "policy/reserved-names.yaml"), "uipath: true\n");
     await expect(loadPolicy(root, library)).rejects.toThrow(
