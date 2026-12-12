@@ -5,6 +5,15 @@ import csvJsonConvert, { parseCsv, toCsv, toJson as toJsonWithRows } from "../fu
 const json = (value: unknown) => JSON.stringify(value);
 const bom = String.fromCharCode(0xfeff);
 
+test("jsonToCsv preserves JSON numeric literals in cells and nested JSON", () => {
+  assert.equal(toCsv('[{"id":9007199254740993}]', ",").result, "id\n9007199254740993");
+  assert.equal(toCsv('[[-9007199254740993,1e999]]', ",").result, "-9007199254740993,1e999");
+  assert.equal(toCsv('[[{"id":9007199254740993}]]', ",").result, '"{""id"":9007199254740993}"');
+  assert.equal(toCsv("[[0.1234567890123456789,1e-999]]", ",").result, "0.1234567890123456789,1e-999");
+  assert.equal(errorCodeOf(() => toCsv('[{"id":1},9007199254740993]', ",")), "JSON_MIXED_ITEMS");
+});
+
+
 function toJson(text: string, delimiter: string, hasHeader: boolean, typedValues = false) {
   const { result, rowCount } = toJsonWithRows(text, delimiter, hasHeader, typedValues);
   return { result, rowCount };

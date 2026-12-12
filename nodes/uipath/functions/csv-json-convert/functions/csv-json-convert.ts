@@ -101,6 +101,10 @@ function typedCell(cell: string): string | number | boolean {
 }
 
 const FORMULA_START = /^[=+@\t\r\n]/;
+const jsonNumbers = JSON as typeof JSON & {
+  rawJSON?: (source: string) => object;
+  isRawJSON?: (value: unknown) => boolean;
+};
 
 function guardFormula(text: string): string {
   const risky = FORMULA_START.test(text) || (text.charAt(0) === "-" && !NEGATIVE_NUMBER.test(text));
@@ -114,7 +118,7 @@ function csvCell(value: unknown, delimiter: string, escapeFormulas: boolean): st
       : typeof value === "object"
         ? JSON.stringify(value)
         : String(value);
-  const text = escapeFormulas && typeof value !== "number" ? guardFormula(raw) : raw;
+  const text = escapeFormulas && typeof value !== "number" && !jsonNumbers.isRawJSON?.(value) ? guardFormula(raw) : raw;
   return /["\r\n]/.test(text) || text.includes(delimiter) || text.charCodeAt(0) === 0xfeff
     ? `"${text.replace(/"/g, '""')}"`
     : text;
@@ -189,8 +193,20 @@ export function toCsv(text: string, delimiter: string, escapeFormulas = true): {
   checkText(text);
   let data: unknown;
   try {
-    data = JSON.parse(text);
-  } catch {
+    data = JSON.parse(text, (_key, value: unknown, context?: { source: string }) => {
+      if (typeof value !== "number") return value;
+      const source = context?.source;
+      if (source !== undefined && source === String(value)) return value;
+      if (source !== undefined && jsonNumbers.rawJSON) return jsonNumbers.rawJSON(source);
+      if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value))) {
+        throw new FunctionError("This runtime cannot preserve the JSON number. Quote it to pass it as text.", {
+          errorCode: "UNSAFE_NUMBER",
+        });
+      }
+      return value;
+    });
+  } catch (error) {
+    if (error instanceof FunctionError) throw error;
     throw new FunctionError("The input is not valid JSON.", { errorCode: "JSON_INVALID" });
   }
   if (!Array.isArray(data)) {
@@ -202,7 +218,7 @@ export function toCsv(text: string, delimiter: string, escapeFormulas = true): {
     return { result: lines.join("\n"), rowCount: data.length };
   }
   for (const item of data) {
-    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+    if (item === null || typeof item !== "object" || Array.isArray(item) || jsonNumbers.isRawJSON?.(item)) {
       throw new FunctionError("Each item must be an object, or each item must be an array.", {
         errorCode: "JSON_MIXED_ITEMS",
       });
