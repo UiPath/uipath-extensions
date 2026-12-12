@@ -9,14 +9,14 @@ export function tooLarge(): Error {
   return new Error(`The result is larger than ${MAX_OUTPUT_BYTES} bytes.`);
 }
 
-export function fromBase64(text: string, field: string): Bytes {
+export function fromBase64(text: string, field: string, limit = MAX_INPUT_BYTES): Bytes {
   const clean = text.replace(/\s+/g, "");
   if (!BASE64.test(clean) || clean.length % 4 !== 0) {
     throw new Error(`${field} is not valid base64.`);
   }
   const padding = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
-  if ((clean.length / 4) * 3 - padding > MAX_INPUT_BYTES) {
-    throw new Error(`${field} is larger than ${MAX_INPUT_BYTES} bytes.`);
+  if ((clean.length / 4) * 3 - padding > limit) {
+    throw new Error(`${field} is larger than ${limit} bytes.`);
   }
   return new Uint8Array(Buffer.from(clean, "base64"));
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +19,7 @@ describe("fixtures", () => {
   for (const file of readdirSync(fixtures).filter((name) => !name.endsWith(".fault.json"))) {
     const fixture = JSON.parse(readFileSync(join(fixtures, file), "utf8"));
     it(file, async () => {
-      assert.deepEqual(await run(fixture.input), fixture.output);
+      assert.deepEqual(await run(fixture.input), { ...fixture.output, operation: fixture.input.operation });
     });
   }
 });
@@ -159,4 +160,12 @@ describe("base64", () => {
   it("requires contentBase64", async () => {
     await assert.rejects(run({ operation: "gunzip" }), /contentBase64 is required for gunzip\./);
   });
+});
+
+it("reopens the Node's gzip output at the uncompressed size limit", async () => {
+  const bytes = randomBytes(25 * 1024 * 1024);
+  const packed = await run({ operation: "gzip", contentBase64: b64(bytes) });
+  assert.ok(packed.size > bytes.length);
+  const unpacked = await run({ operation: "gunzip", contentBase64: packed.contentBase64 });
+  assert.equal(unpacked.contentBase64, b64(bytes));
 });
