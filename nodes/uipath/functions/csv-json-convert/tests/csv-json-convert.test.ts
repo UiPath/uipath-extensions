@@ -279,8 +279,8 @@ test("typed values also apply to rows without a header", () => {
 test("the handler returns rows and honours typedValues", () => {
   const run = (typedValues?: boolean) =>
     csvJsonConvert.handler({ direction: "csvToJson", text: "n\n-5", typedValues } as never, {} as never);
-  assert.deepEqual(run(), { result: '[{"n":"-5"}]', rowCount: 1, rows: [{ n: "-5" }] });
-  assert.deepEqual(run(true), { result: '[{"n":-5}]', rowCount: 1, rows: [{ n: -5 }] });
+  assert.deepEqual(run(), { direction: "csvToJson", result: '[{"n":"-5"}]', rowCount: 1, rows: [{ n: "-5" }] });
+  assert.deepEqual(run(true), { direction: "csvToJson", result: '[{"n":-5}]', rowCount: 1, rows: [{ n: -5 }] });
 });
 
 test("jsonToCsv leaves formula-looking text alone when escapeFormulas is off", () => {
@@ -364,7 +364,7 @@ test("escapeFormulas also guards header keys and keeps CSV quoting", () => {
 test("the handler passes escapeFormulas to jsonToCsv", () => {
   const run = (escapeFormulas?: boolean) =>
     csvJsonConvert.handler({ direction: "jsonToCsv", text: json([["=1"]]), escapeFormulas } as never, {} as never);
-  assert.deepEqual(run(), { result: "'=1", rowCount: 1 });
-  assert.deepEqual(run(true), { result: "'=1", rowCount: 1 });
-  assert.deepEqual(run(false), { result: "=1", rowCount: 1 });
+  assert.deepEqual(run(), { direction: "jsonToCsv", result: "'=1", rowCount: 1 });
+  assert.deepEqual(run(true), { direction: "jsonToCsv", result: "'=1", rowCount: 1 });
+  assert.deepEqual(run(false), { direction: "jsonToCsv", result: "=1", rowCount: 1 });
 });

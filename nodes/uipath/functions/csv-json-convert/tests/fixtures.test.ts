@@ -63,7 +63,7 @@ for (const name of readdirSync(dir).filter((file) => file.endsWith(".json")).sor
     });
     test(`fixture ${name} produces its output and passes the output schema`, async () => {
       const output = await operation.handler(fixture.input, {} as never);
-      assert.deepEqual(output, fixture.output);
+      assert.deepEqual(output, { ...fixture.output, direction: fixture.input.direction });
       assert.deepEqual(schemaProblems(operation.output as Schema, output, "output"), []);
     });
   }
