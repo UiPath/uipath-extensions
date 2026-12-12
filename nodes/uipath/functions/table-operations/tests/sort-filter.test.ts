@@ -4,6 +4,21 @@ import { call, fails, people, rowsOf } from "./helpers.ts";
 
 const ids = (rows: Record<string, unknown>[]) => rows.map((row) => row.id);
 
+test("equals and in distinguish long numeric identifiers", () => {
+  const id = "9007199254740993";
+  const rows = [{ id: "9007199254740992" }, { id }];
+  assert.deepEqual(rowsOf({ operation: "filter", rows, conditions: [{ column: "id", operator: "equals", value: id }] }), [{ id }]);
+  assert.deepEqual(rowsOf({ operation: "filter", rows, conditions: [{ column: "id", operator: "in", values: [id] }] }), [{ id }]);
+});
+
+test("explicit numeric sort and sum still accept large numeric text", () => {
+  const rows = [{ amount: "1e16" }, { amount: "9" }];
+  assert.deepEqual(rowsOf({ operation: "sort", rows, sortBy: [{ column: "amount", type: "number" }] }), [rows[1], rows[0]]);
+  const [total] = rowsOf({ operation: "groupBy", rows: rows.slice(0, 1), aggregates: [{ function: "sum", column: "amount" }] });
+  assert.equal(total?.sum_amount, 1e16);
+});
+
+
 describe("sort", () => {
   test("auto sorts numeric text and numbers as numbers, empties last", () => {
     assert.deepEqual(ids(rowsOf({ operation: "sort", rows: people, sortBy: [{ column: "age" }] })), [2, 1, 5, 3, 4]);

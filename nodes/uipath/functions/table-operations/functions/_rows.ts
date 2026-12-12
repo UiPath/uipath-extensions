@@ -50,9 +50,15 @@ export function sortRows(rows: Row[], input: TableInput): Row[] {
   return order.map((entry) => entry.row);
 }
 
+function filterNumber(value: unknown): number | undefined {
+  const number = toNumber(value);
+  if (typeof value === "string" && Number.isInteger(number) && !Number.isSafeInteger(number)) return undefined;
+  return number;
+}
+
 function sameValue(a: unknown, b: unknown, caseSensitive: boolean): boolean {
-  const x = toNumber(a);
-  const y = toNumber(b);
+  const x = filterNumber(a);
+  const y = filterNumber(b);
   if (x !== undefined && y !== undefined) return x === y;
   const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
   return fold(textOf(a)) === fold(textOf(b));
@@ -70,12 +76,12 @@ function membership(condition: Condition, caseSensitive: boolean): (value: unkno
   const numbers = new Set<number>();
   const texts = new Set<string>();
   for (const item of condition.values ?? []) {
-    const number = toNumber(item);
+    const number = filterNumber(item);
     if (number !== undefined) numbers.add(number);
     texts.add(fold(textOf(item)));
   }
   return (value) => {
-    const number = toNumber(value);
+    const number = filterNumber(value);
     return (number !== undefined && numbers.has(number)) || texts.has(fold(textOf(value)));
   };
 }
@@ -103,8 +109,8 @@ function matches(row: Row, condition: Condition, caseSensitive: boolean, member:
     case "lte": {
       if (isEmpty(value)) return false;
       const target = condition.value;
-      const x = toNumber(value);
-      const y = toNumber(target);
+      const x = filterNumber(value);
+      const y = filterNumber(target);
       const fold = (text: string) => (caseSensitive ? text : text.toLowerCase());
       const order = x !== undefined && y !== undefined ? (x < y ? -1 : x > y ? 1 : 0) : compareText(fold(textOf(value)), fold(textOf(target)), true);
       return op === "gt" ? order > 0 : op === "gte" ? order >= 0 : op === "lt" ? order < 0 : order <= 0;
