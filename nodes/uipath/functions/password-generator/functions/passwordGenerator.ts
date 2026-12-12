@@ -23,18 +23,22 @@ export default defineFunction({
       },
       uppercase: {
         type: "boolean",
+        default: true,
         description: "Allow uppercase letter (A-Z) characters. Default true.",
       },
       lowercase: {
         type: "boolean",
+        default: true,
         description: "Allow lowercase letter (a-z) characters. Default true.",
       },
       digits: {
         type: "boolean",
+        default: true,
         description: "Allow digit (0-9) characters. Default true.",
       },
       symbols: {
         type: "boolean",
+        default: true,
         description: "Allow symbol characters. Default true.",
       },
       minUppercase: {
