@@ -1312,17 +1312,18 @@ describe("testNode", () => {
     }
   });
 
-  it("runs nothing for a connector node", async () => {
+  it("parses connector scripts without executing them", async () => {
     await planned({
       "registration.yaml": "id: acme/data-cleanup\n",
       "app/element/element.json": JSON.stringify({ key: "custom-acme-x" }),
+      "app/element/v4/scripts/run.js": "throw new Error('must not execute');",
     });
     const { deps, calls } = harness();
     await testNode(deps, paths);
     expect(calls).toEqual([]);
   });
 
-  it("runs nothing for an agent node", async () => {
+  it("skips an agent without tests", async () => {
     await planned({
       "registration.yaml": "id: acme/data-cleanup\n",
       "pyproject.toml": "[project]\nname = 'x'\n",
@@ -1681,16 +1682,30 @@ describe("python function node", () => {
     expect(calls).toEqual([]);
   });
 
-  it("node-tests runs nothing for a python function", async () => {
+  it("skips a Python function without tests", async () => {
     await planPy();
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const { deps, calls } = harness();
     await testNode(deps, paths);
     expect(calls).toEqual([]);
-    expect(log).toHaveBeenCalledWith(
-      "the tests of a python function node are not run here",
-    );
+    expect(log).toHaveBeenCalledWith("the Python node has no top-level tests");
     log.mockRestore();
+  });
+
+  it("runs Python function tests from the lock without building packages", async () => {
+    await planPy();
+    await writeFile(join(root, FOLDER, "test_main.py"), "import unittest\n");
+    const { deps, calls } = harness();
+    await testNode(deps, paths);
+    expect(calls[0]?.command).toBe("uv");
+    expect(calls[0]?.args).toEqual([
+      "run",
+      "--locked",
+      "--no-install-project",
+      "--no-build",
+      "python",
+      "test_main.py",
+    ]);
   });
 
   it("a TS function still runs uip function pack in the node dir", async () => {
