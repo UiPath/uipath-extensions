@@ -52,7 +52,7 @@
       "name": "result",
       "type": "object",
       "displayName": "Result",
-      "description": "What the code returned. JSON and text are supported, files are not.",
+      "description": "JSON object returned by the code. Plain text is in result.text. JSON arrays and scalars are in result.value. Invalid JSON is in result.value as a string.",
       "method": {
         "POST": {
           "name": "POST",
