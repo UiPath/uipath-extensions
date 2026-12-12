@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import convertFunction, { convert } from "../functions/convert.ts";
 
+it("rejects integers outside the safely representable range in either direction", () => {
+  expect(() => convert({ mode: "encode", text: '{"id":9007199254740993}' }))
+    .toThrow(expect.objectContaining({ errorCode: "UNSAFE_NUMBER" }));
+  expect(() => convert({ mode: "decode", text: "id: 9007199254740993" }))
+    .toThrow(expect.objectContaining({ errorCode: "UNSAFE_NUMBER" }));
+  expect(convert({ mode: "encode", text: '{"id":"9007199254740993"}' }))
+    .toBe('id: "9007199254740993"');
+});
+
+
 describe("convert", () => {
   it("round trips nested data", () => {
     const value = { a: [1, 2, { b: "x, y" }], c: null, d: "line\nbreak" };
