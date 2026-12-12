@@ -11,6 +11,7 @@ import {
 } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { Script } from "node:vm";
 import { zipSync } from "fflate";
 import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { requireEnv, runMain, setOutputs } from "./gh-api.ts";
@@ -828,16 +829,68 @@ export async function testNode(deps: Deps, paths: Paths): Promise<void> {
     return;
   }
   if (await isConnectorFolder(join(paths.root, folder))) {
-    console.log("a connector node holds no code, so it has no tests to run");
+    const dir = join(paths.root, folder);
+    const scripts = (await readFolder(dir)).filter(
+      ({ path }) =>
+        /^app\/element\/(?:v4\/scripts|hooks|event-hooks)\//.test(path) &&
+        path.endsWith(".js"),
+    );
+    for (const { path } of scripts) {
+      new Script(await readFile(join(dir, path), "utf8"), { filename: path });
+    }
+    console.log(`Parsed ${scripts.length} connector scripts`);
     return;
   }
   const node = await nodeKindOfFolder(paths, folder);
-  if (node.kind === "agent") {
-    console.log("the tests of an agent node are not run here");
-    return;
-  }
-  if (isPythonFunction(node)) {
-    console.log("the tests of a python function node are not run here");
+  if (node.kind === "agent" || isPythonFunction(node)) {
+    const dir = await copyNode(paths, folder);
+    const files = (await readdir(dir, { withFileTypes: true }))
+      .filter(
+        (file) =>
+          file.isFile() &&
+          /^(?:test_[\w.-]+|\w[\w.-]*_test)\.py$/.test(file.name),
+      )
+      .map(({ name }) => name)
+      .sort();
+    if (files.length === 0) {
+      console.log("the Python node has no top-level tests");
+      return;
+    }
+    const options = {
+      cwd: dir,
+      env: baseEnv(deps.env),
+      timeout: TEST_TIMEOUT_MS,
+    };
+    const commands =
+      node.kind === "agent"
+        ? [
+            [
+              "run",
+              "--no-sync",
+              "python",
+              "-m",
+              "pytest",
+              "--import-mode=importlib",
+              "-q",
+              "-p",
+              "no:cacheprovider",
+            ],
+          ]
+        : files.map((name) => ["run", "--no-sync", "python", name]);
+    for (const args of [
+      ["sync", "--locked", "--no-install-project", "--no-build"],
+      ...commands,
+    ]) {
+      const result = await deps.run("uv", args, options);
+      for (const text of [result.stdout, result.stderr]) {
+        if (text !== "") console.log(text);
+      }
+      if (result.code !== 0) {
+        throw new Error(
+          `uv ${args[0]} for tests in ${folder} exited ${result.code}`,
+        );
+      }
+    }
     return;
   }
   const dir = await copyNode(paths, folder);
