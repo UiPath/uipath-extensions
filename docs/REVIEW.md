@@ -18,14 +18,7 @@ A node pull request adds or changes one folder, `nodes/<publisher>/<kind>/<name>
 | 6. Merge             | A person with write access                              | Adds the pull request to the merge queue once the checks are green, the threads are resolved and the approvals are in. The queue runs the checks again on top of `main` and merges.                                                                                                                                                                                                                                                                                  |                  |
 | 7. Publish           | Build                                                   | Releases the version. The status comment on the pull request says when it is published.                                                                                                                                                                                                                                                                                                                                                                              |                  |
 
-`CODEOWNERS` names the code owners by folder, and GitHub takes them from the last line that matches a file:
-
-- A node in `nodes/<publisher>/functions/` or `nodes/<publisher>/agents/`: `@nikhil-maryala`, `@rliuup`, `@rohitjain-uipath` or `@rge-uipath`.
-- A node in `nodes/<publisher>/connectors/`: `@baishalighosh`, `@chandusailella` or one of the four people above.
-- Any other file under `nodes/uipath/`: `@guyvanwert1` or a member of `@UiPath/maestro-dlg-backend`.
-- Any other node: a member of `@UiPath/maestro-dlg-backend`.
-
-`CODEOWNERS` cannot ask for one approval from each group.
+`CODEOWNERS` names the team `@UiPath/integration-service-shield` as the code owner of the connector folders `nodes/*/connectors/`, and the team `@UiPath/maestro-dlg-backend` as the code owner of every other path. Any member of the owning team can give the code owner review.
 
 A new push dismisses a stale approval, and it needs a new CI run and a new gate run. A push after the security approval dismisses it too, so finish the changes on the draft. `scripts/check-ruleset.ts::EXPECTED` lists the branch protection settings.
 

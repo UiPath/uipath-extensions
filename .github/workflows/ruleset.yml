@@ -42,7 +42,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           LABEL: ruleset-check
-          OWNERS: "@rliuup @rohitjain-uipath @nikhil-maryala @rge-uipath"
+          OWNERS: "@UiPath/maestro-dlg-backend"
         run: |
           gh label create "$LABEL" --force --repo "$REPO" --description "Opened by the ruleset check workflow"
           number="$(gh issue list --repo "$REPO" --label "$LABEL" --state open --json number --jq '.[0].number // empty')"
