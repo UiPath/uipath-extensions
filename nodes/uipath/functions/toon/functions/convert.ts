@@ -12,12 +12,22 @@ interface ConvertInput {
   strict?: boolean;
 }
 
+function checkNumber(_key: string, value: unknown): unknown {
+  if (typeof value === "number" && (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
+    throw new FunctionError("A number is outside the supported range. Quote large integers to preserve them as text.", {
+      errorCode: "UNSAFE_NUMBER",
+    });
+  }
+  return value;
+}
+
 export function convert(input: ConvertInput): string {
   if (input.mode === "encode") {
     let value: unknown;
     try {
-      value = JSON.parse(input.text);
-    } catch {
+      value = JSON.parse(input.text, checkNumber);
+    } catch (error) {
+      if (error instanceof FunctionError) throw error;
       throw new FunctionError("The text is not valid JSON.", {
         errorCode: "INVALID_JSON",
       });
@@ -32,8 +42,9 @@ export function convert(input: ConvertInput): string {
       indentSize: input.indentSize ?? 2,
       strict: input.strict ?? true,
     });
-    return JSON.stringify(value);
+    return JSON.stringify(value, checkNumber);
   } catch (error) {
+    if (error instanceof FunctionError) throw error;
     const reason = error instanceof Error ? error.message : "unknown error";
     throw new FunctionError(`The text is not valid TOON: ${reason}`, {
       errorCode: "INVALID_TOON",
@@ -56,7 +67,7 @@ export default defineFunction({
       text: {
         type: "string",
         minLength: 1,
-        description: "The JSON text to encode, or the TOON text to decode.",
+        description: "The JSON text to encode, or the TOON text to decode. Quote integers outside the safe integer range to preserve them as text.",
       },
       delimiter: {
         type: "string",
