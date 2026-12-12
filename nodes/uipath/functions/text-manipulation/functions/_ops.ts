@@ -354,7 +354,11 @@ function padOp(input: TextInput): TextOutput {
     for (let i = 0; i < count; i += 1) out += fill[i % fill.length];
     return out;
   };
-  return result(input, make(before) + text + make(missing - before));
+  const padded = make(before) + text + make(missing - before);
+  if (unit === "grapheme" && units(padded, unit).length !== target) {
+    fail("INVALID_INPUT", '"padString" merges with adjacent graphemes. Choose a different pad string.');
+  }
+  return result(input, padded);
 }
 
 function resolveIndex(value: number, length: number): number {
