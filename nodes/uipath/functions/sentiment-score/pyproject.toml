@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.sentiment-score"
-version = "1.0.1"
+version = "1.0.2"
 description = "Scores how positive or negative English text is, offline and without a model."
 license = "Apache-2.0"
 authors = [{ name = "UiPath" }]
