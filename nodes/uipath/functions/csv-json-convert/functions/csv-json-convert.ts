@@ -277,6 +277,7 @@ export default defineFunction({
   output: {
     type: "object",
     properties: {
+      direction: { type: "string", enum: ["csvToJson", "jsonToCsv"], description: "The direction of the conversion." },
       result: {
         type: "string",
         description:
@@ -298,8 +299,9 @@ export default defineFunction({
   },
   handler: (input) => {
     const delimiter = input.delimiter || ",";
-    return input.direction === "csvToJson"
+    const result = input.direction === "csvToJson"
       ? toJson(input.text, delimiter, input.hasHeader ?? true, input.typedValues ?? false)
       : toCsv(input.text, delimiter, input.escapeFormulas ?? true);
+    return { direction: input.direction, ...result };
   },
 });
