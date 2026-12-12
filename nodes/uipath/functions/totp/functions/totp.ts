@@ -27,8 +27,10 @@ const invalidSecret = () =>
   );
 
 export function decodeBase32(value: string): Buffer {
-  const text = value.replace(/[\s-]/g, "").replace(/=+$/, "").toUpperCase();
-  if (text === "") throw invalidSecret();
+  const normalized = value.replace(/[\s-]/g, "").toUpperCase();
+  const text = normalized.replace(/=+$/, "");
+  const remainder = text.length % 8;
+  if (text.length === 0 || ![0, 2, 4, 5, 7].includes(remainder)) throw invalidSecret();
   let bits = 0;
   let buffer = 0;
   const bytes: number[] = [];
