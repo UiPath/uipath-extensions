@@ -14,6 +14,10 @@ approved:
     status: listed
     status_reason: null
     status_date: 2026-12-11
+  - version: 2.0.2
+    status: listed
+    status_reason: null
+    status_date: 2026-12-11
 maintainers:
   - login: baishalighosh
     id: 91940334
