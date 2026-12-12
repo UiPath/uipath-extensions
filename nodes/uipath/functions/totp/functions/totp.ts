@@ -91,7 +91,7 @@ export default defineFunction({
       );
     } catch (error) {
       throw new FunctionError(
-        `Could not read the secret asset "${input.secret.name}". The asset must be of type Secret, not Text or Credential. ${(error as Error).message}`,
+        `Could not read the secret asset "${input.secret.name}". ${(error as Error).message}`,
         { errorCode: "TOTP_SECRET_UNREADABLE" },
       );
     }
