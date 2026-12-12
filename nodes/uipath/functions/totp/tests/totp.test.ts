@@ -117,3 +117,10 @@ describe("handler", () => {
     });
   });
 });
+
+it("rejects invalid Base32 lengths, characters and trailing bits", () => {
+  for (const secret of ["A", "MZ", "M=Y", "AAA"]) {
+    expect(() => decodeBase32(secret)).toThrow(expect.objectContaining({ errorCode: "TOTP_SECRET_INVALID" }));
+  }
+  expect(decodeBase32(" M-Y====== ").toString()).toBe("f");
+});
