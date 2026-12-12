@@ -126,6 +126,15 @@ test("jsonToCsv writes the union of keys in first-seen order and leaves a missin
   assert.deepEqual(toCsv(json([{ a: 1 }, { b: 2, a: 3 }]), ","), { result: "a,b\n1,\n3,2", rowCount: 2 });
 });
 
+test("jsonToCsv keeps the textual order of integer and escaped keys across records", () => {
+  const input = String.raw`[{"10":"ten","text":"} , \"","\u0032":"two","nested":{"7":8}},{"2":"dos","1":"one"}]`;
+  assert.deepEqual(toCsv(input, ","), {
+    result: '10,text,2,nested,1\nten,"} , """,two,"{""7"":8}",\n,,dos,,one',
+    rowCount: 2,
+  });
+});
+
+
 test("jsonToCsv does not read an inherited property for a missing key", () => {
   assert.deepEqual(toCsv(json([{ toString: "a" }, { x: 1 }]), ","), { result: "toString,x\na,\n,1", rowCount: 2 });
   assert.deepEqual(toCsv('[{"__proto__":"p"},{"x":1}]', ","), { result: "__proto__,x\np,\n,1", rowCount: 2 });

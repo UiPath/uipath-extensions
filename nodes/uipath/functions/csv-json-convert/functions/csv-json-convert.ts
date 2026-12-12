@@ -169,6 +169,22 @@ export function toJson(
   return { result: JSON.stringify(arrays), rowCount: arrays.length, rows: arrays };
 }
 
+function jsonColumnNames(text: string): string[] {
+  const keys = new Set<string>();
+  let depth = 0;
+  let previous = "";
+  // The input is already valid JSON. Read only keys of the top-level array's objects.
+  for (const [token] of text.matchAll(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\],:]/g)) {
+    if (depth === 2 && (previous === "{" || previous === ",") && token.startsWith('"')) {
+      keys.add(JSON.parse(token) as string);
+    }
+    if (token === "{" || token === "[") depth++;
+    if (token === "}" || token === "]") depth--;
+    previous = token;
+  }
+  return [...keys];
+}
+
 export function toCsv(text: string, delimiter: string, escapeFormulas = true): { result: string; rowCount: number } {
   checkText(text);
   let data: unknown;
@@ -185,20 +201,14 @@ export function toCsv(text: string, delimiter: string, escapeFormulas = true): {
     const lines = (data as unknown[][]).map((r) => csvRow(r, delimiter, escapeFormulas));
     return { result: lines.join("\n"), rowCount: data.length };
   }
-  const keys: string[] = [];
-  const seen = new Set<string>();
   for (const item of data) {
     if (item === null || typeof item !== "object" || Array.isArray(item)) {
       throw new FunctionError("Each item must be an object, or each item must be an array.", {
         errorCode: "JSON_MIXED_ITEMS",
       });
     }
-    for (const k of Object.keys(item)) {
-      if (seen.has(k)) continue;
-      seen.add(k);
-      keys.push(k);
-    }
   }
+  const keys = jsonColumnNames(text);
   checkCells(keys.length, data.length);
   const lines = [csvRow(keys, delimiter, escapeFormulas)];
   for (const item of data as Record<string, unknown>[]) {
