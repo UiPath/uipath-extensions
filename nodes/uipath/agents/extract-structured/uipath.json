@@ -9,7 +9,11 @@
     "filesIncluded": [
       "assets/icon.png"
     ],
-    "filesExcluded": [],
+    "filesExcluded": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "agent.mermaid"
+    ],
     "directoriesExcluded": [],
     "includeUvLock": true
   },

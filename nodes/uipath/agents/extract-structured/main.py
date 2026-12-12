@@ -5,7 +5,7 @@ from typing import Annotated
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from uipath_langchain.chat import UiPathAzureChatOpenAI
 
 MODEL_TIMEOUT_SECONDS = 60
@@ -26,6 +26,16 @@ class GraphInput(BaseModel):
     fields: list[Annotated[str, Field(min_length=1, max_length=MAX_FIELD_CHARS)]] = Field(
         min_length=1, max_length=MAX_FIELDS, description="Names of the fields to extract, such as name or age."
     )
+
+
+    @field_validator("fields")
+    @classmethod
+    def validate_field_names(cls, fields: list[str]) -> list[str]:
+        if any(not name.strip() for name in fields):
+            raise ValueError("Field names cannot be blank.")
+        if len(set(fields)) != len(fields):
+            raise ValueError("Field names must be distinct.")
+        return fields
 
 
 class GraphOutput(BaseModel):

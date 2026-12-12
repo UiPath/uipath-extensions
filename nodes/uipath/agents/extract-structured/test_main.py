@@ -165,3 +165,8 @@ def test_every_field_has_its_description_in_the_entry_point():
         for name, field in model.model_fields.items():
             assert field.description, name
             assert entry[side]["properties"][name].get("description") == field.description
+
+@pytest.mark.parametrize("fields", [["name", "name"], [" "]])
+def test_rejects_duplicate_and_blank_field_names(fields):
+    with pytest.raises(ValueError, match="Field names"):
+        main.GraphInput(text="Ada", fields=fields)
