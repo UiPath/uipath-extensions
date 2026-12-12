@@ -5,14 +5,32 @@ from typing import Literal
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PyPdfError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from uipath.platform import UiPath
+from uipath.platform.attachments import Attachment
 
-# Files travel as base64 text in the job input and output, so the caps stay small.
+# Apply the same file limits to Base64 and job attachments.
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MAX_FILES = 20
 MAX_PAGES = 2_000
 MAX_TEXT_CHARS = 1_000_000
 ANGLES = (90, 180, 270)
+
+
+class AttachmentIn(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"x-uipath-resource-kind": "JobAttachment"})
+
+    ID: str = Field(description="ID of the uploaded job attachment.")
+    FullName: str = Field(default="document.pdf", description="File name of the attachment.")
+    MimeType: str = Field(default="application/pdf", description="Media type of the file.")
+
+
+class AttachmentOut(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"x-uipath-resource-kind": "JobAttachment"})
+
+    ID: str
+    FullName: str
+    MimeType: str
 
 
 class PdfIn(BaseModel):
@@ -21,6 +39,13 @@ class PdfIn(BaseModel):
     )
     file: str = Field(default="", description="The PDF as base64 text, up to 8 MiB. Every operation but merge needs it.")
     files: list[str] = Field(default=[], description="For merge: 2 to 20 PDFs as base64 text, in the order to join them.")
+    attachment: AttachmentIn | None = Field(
+        default=None, description="PDF job attachment instead of a Base64 file.",
+    )
+    attachments: list[AttachmentIn] = Field(
+        default=[], description="For merge: PDF job attachments in order, instead of Base64 files.",
+    )
+    outputAsAttachment: bool = Field(default=False, description="Write the resulting PDF as a job attachment.")
     pages: str = Field(default="", description='The pages to use, counted from 1, such as "1-3,5". Empty means every page.')
     angle: int = Field(default=90, description="For rotate: 90, 180 or 270 degrees clockwise.")
     password: str = Field(default="", description="The password of an encrypted PDF.")
@@ -32,6 +57,12 @@ class PageText(BaseModel):
 
 
 class PdfOut(BaseModel):
+    operation: str = Field(default="", description="The operation performed.")
+    attachment: AttachmentOut | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="The job attachment containing the resulting PDF, if requested.",
+    )
     pageCount: int = Field(description="The number of pages in the PDF read, or in the new PDF.")
     title: str = Field(default="", description="The title in the PDF metadata, empty when it has none.")
     author: str = Field(default="", description="The author in the PDF metadata, empty when it has none.")
@@ -40,15 +71,31 @@ class PdfOut(BaseModel):
     file: str = Field(default="", description="For selectPages, merge and rotate: the new PDF as base64 text.")
 
 
-def _read(data: str, password: str, name: str = "file") -> PdfReader:
+def _attachment_bytes(ref: AttachmentIn) -> bytes:
+    attachment = Attachment(ID=ref.ID, FullName=ref.FullName, MimeType=ref.MimeType)
+    with UiPath().attachments.open(attachment=attachment) as (_, response):
+        response.raise_for_status()
+        content = bytearray()
+        for chunk in response.iter_bytes(chunk_size=64 * 1024):
+            content.extend(chunk)
+            if len(content) > MAX_FILE_BYTES:
+                raise ValueError(f"The PDF attachment is larger than {MAX_FILE_BYTES} bytes.")
+        return bytes(content)
+
+
+def _read(data: str | bytes, password: str, name: str = "file") -> PdfReader:
     if not data:
         raise ValueError(f"{name} is missing. Send the PDF as base64 text.")
-    if len(data) > MAX_FILE_BYTES * 4 // 3 + 4:
+    raw = data
+    if isinstance(data, str):
+        if len(data) > MAX_FILE_BYTES * 4 // 3 + 4:
+            raise ValueError(f"{name} is larger than {MAX_FILE_BYTES} bytes.")
+        try:
+            raw = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            raise ValueError(f"{name} is not valid base64.") from None
+    if len(raw) > MAX_FILE_BYTES:
         raise ValueError(f"{name} is larger than {MAX_FILE_BYTES} bytes.")
-    try:
-        raw = base64.b64decode(data, validate=True)
-    except (binascii.Error, ValueError):
-        raise ValueError(f"{name} is not valid base64.") from None
     try:
         reader = PdfReader(io.BytesIO(raw))
         if reader.is_encrypted and not reader.decrypt(password):
@@ -67,8 +114,8 @@ def _page_numbers(spec: str, count: int) -> list[int]:
         return list(range(count))
     picked: list[int] = []
     for part in spec.split(","):
-        first, _, last = part.strip().partition("-")
-        if not first.isdecimal() or (last and not last.isdecimal()):
+        first, separator, last = part.strip().partition("-")
+        if not first.isdecimal() or (separator and not last.isdecimal()):
             raise ValueError(f'pages "{spec}" is not a list such as "1-3,5".')
         start, end = int(first), int(last or first)
         if start < 1 or end < start or end > count:
@@ -79,31 +126,49 @@ def _page_numbers(spec: str, count: int) -> list[int]:
     return picked
 
 
-def _write(writer: PdfWriter) -> str:
+def _write(writer: PdfWriter, output: PdfOut, as_attachment: bool) -> PdfOut:
     out = io.BytesIO()
     writer.write(out)
     if out.tell() > MAX_FILE_BYTES:
         raise ValueError(f"The result is larger than {MAX_FILE_BYTES} bytes.")
-    return base64.b64encode(out.getvalue()).decode("ascii")
+    data = out.getvalue()
+    if as_attachment:
+        name = "document.pdf"
+        key = UiPath().attachments.upload(name=name, content=data)
+        output.attachment = AttachmentOut(ID=str(key), FullName=name, MimeType="application/pdf")
+    else:
+        output.file = base64.b64encode(data).decode("ascii")
+    return output
 
 
 def pdf(input: PdfIn) -> PdfOut:
     operation = input.operation
     if operation == "merge":
-        if not 2 <= len(input.files) <= MAX_FILES:
-            raise ValueError(f"merge needs 2 to {MAX_FILES} PDFs in files.")
+        if input.attachments and input.files:
+            raise ValueError("Give attachments or files for merge.")
+        files = input.attachments or input.files
+        if not 2 <= len(files) <= MAX_FILES:
+            raise ValueError(f"merge needs 2 to {MAX_FILES} PDFs in files or attachments.")
         writer = PdfWriter()
-        for index, data in enumerate(input.files, 1):
-            for page in _read(data, input.password, f"files[{index}]").pages:
+        for index, data in enumerate(files, 1):
+            raw = _attachment_bytes(data) if isinstance(data, AttachmentIn) else data
+            reader = _read(raw, input.password, f"files[{index}]")
+            if reader.get_fields():
+                raise ValueError("Merge cannot preserve fillable forms. Flatten the form first.")
+            for page in reader.pages:
                 writer.add_page(page)
                 if len(writer.pages) > MAX_PAGES:
                     raise ValueError(f"The result has more than {MAX_PAGES} pages.")
-        return PdfOut(pageCount=len(writer.pages), file=_write(writer))
+        return _write(writer, PdfOut(operation=operation, pageCount=len(writer.pages)), input.outputAsAttachment)
 
-    reader = _read(input.file, input.password)
+    if input.attachment and input.file:
+        raise ValueError("Give attachment or file.")
+    data = _attachment_bytes(input.attachment) if input.attachment else input.file
+    reader = _read(data, input.password)
     count = len(reader.pages)
     meta = reader.metadata
     out = PdfOut(
+        operation=operation,
         pageCount=count,
         title=(meta.title if meta else None) or "",
         author=(meta.author if meta else None) or "",
@@ -123,13 +188,17 @@ def pdf(input: PdfIn) -> PdfOut:
         return out
     if operation == "rotate" and input.angle not in ANGLES:
         raise ValueError("angle must be 90, 180 or 270.")
-    writer = PdfWriter()
-    if meta:
-        writer.add_metadata(meta)
-    for number in numbers if operation == "selectPages" else range(count):
-        page = writer.add_page(reader.pages[number])
-        if operation == "rotate" and number in numbers:
-            page.rotate(input.angle)
+    if operation == "rotate":
+        writer = PdfWriter(clone_from=reader)
+        for number in set(numbers):
+            writer.pages[number].rotate(input.angle)
+    else:
+        if reader.get_fields():
+            raise ValueError("Select Pages cannot preserve fillable forms. Flatten the form first.")
+        writer = PdfWriter()
+        if meta:
+            writer.add_metadata(meta)
+        for number in numbers:
+            writer.add_page(reader.pages[number])
     out.pageCount = len(writer.pages)
-    out.file = _write(writer)
-    return out
+    return _write(writer, out, input.outputAsAttachment)
