@@ -844,28 +844,51 @@ export async function testNode(deps: Deps, paths: Paths): Promise<void> {
   const node = await nodeKindOfFolder(paths, folder);
   if (node.kind === "agent" || isPythonFunction(node)) {
     const dir = await copyNode(paths, folder);
-    const files = (await readdir(dir))
-      .filter((name) => /^test_[A-Za-z0-9_]+\.py$/.test(name))
+    const files = (await readdir(dir, { withFileTypes: true }))
+      .filter(
+        (file) =>
+          file.isFile() &&
+          /^(?:test_[\w.-]+|\w[\w.-]*_test)\.py$/.test(file.name),
+      )
+      .map(({ name }) => name)
       .sort();
     if (files.length === 0) {
       console.log("the Python node has no top-level tests");
       return;
     }
+    const options = {
+      cwd: dir,
+      env: baseEnv(deps.env),
+      timeout: TEST_TIMEOUT_MS,
+    };
     const commands =
       node.kind === "agent"
-        ? [["pytest", "-q", "-p", "no:cacheprovider"]]
-        : files.map((name) => ["python", name]);
-    for (const command of commands) {
-      const result = await deps.run(
-        "uv",
-        ["run", "--locked", "--no-install-project", "--no-build", ...command],
-        { cwd: dir, env: baseEnv(deps.env), timeout: TEST_TIMEOUT_MS },
-      );
+        ? [
+            [
+              "run",
+              "--no-sync",
+              "python",
+              "-m",
+              "pytest",
+              "--import-mode=importlib",
+              "-q",
+              "-p",
+              "no:cacheprovider",
+            ],
+          ]
+        : files.map((name) => ["run", "--no-sync", "python", name]);
+    for (const args of [
+      ["sync", "--locked", "--no-install-project", "--no-build"],
+      ...commands,
+    ]) {
+      const result = await deps.run("uv", args, options);
       for (const text of [result.stdout, result.stderr]) {
         if (text !== "") console.log(text);
       }
       if (result.code !== 0) {
-        throw new Error(`Python tests in ${folder} exited ${result.code}`);
+        throw new Error(
+          `uv ${args[0]} for tests in ${folder} exited ${result.code}`,
+        );
       }
     }
     return;

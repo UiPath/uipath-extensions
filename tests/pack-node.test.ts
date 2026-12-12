@@ -1321,7 +1321,40 @@ describe("testNode", () => {
     const { deps, calls } = harness();
     await testNode(deps, paths);
     expect(calls).toEqual([]);
+    await writeFile(
+      join(root, FOLDER, "app/element/v4/scripts/run.js"),
+      "const =",
+    );
+    await expect(testNode(deps, paths)).rejects.toThrow(SyntaxError);
   });
+
+  it.each(["test_output-layout.py", "output.v1_test.py"])(
+    "runs pytest when the agent has %s",
+    async (name) => {
+      await planned({
+        "registration.yaml": "id: acme/data-cleanup\n",
+        "pyproject.toml": "[project]\nname = 'x'\n",
+        [name]: "def test_output(): assert True\n",
+      });
+      const { deps, calls } = harness();
+      await testNode(deps, paths);
+      expect(calls.map(({ command, args }) => [command, ...args])).toEqual([
+        ["uv", "sync", "--locked", "--no-install-project", "--no-build"],
+        [
+          "uv",
+          "run",
+          "--no-sync",
+          "python",
+          "-m",
+          "pytest",
+          "--import-mode=importlib",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+        ],
+      ]);
+    },
+  );
 
   it("skips an agent without tests", async () => {
     await planned({
@@ -1694,18 +1727,30 @@ describe("python function node", () => {
 
   it("runs Python function tests from the lock without building packages", async () => {
     await planPy();
-    await writeFile(join(root, FOLDER, "test_main.py"), "import unittest\n");
+    await writeFile(
+      join(root, FOLDER, "test_main-version.py"),
+      "assert True\n",
+    );
+    await writeFile(join(root, FOLDER, "output.v1_test.py"), "assert True\n");
     const { deps, calls } = harness();
     await testNode(deps, paths);
-    expect(calls[0]?.command).toBe("uv");
-    expect(calls[0]?.args).toEqual([
-      "run",
-      "--locked",
-      "--no-install-project",
-      "--no-build",
-      "python",
-      "test_main.py",
+    expect(calls.map(({ command, args }) => [command, ...args])).toEqual([
+      ["uv", "sync", "--locked", "--no-install-project", "--no-build"],
+      ["uv", "run", "--no-sync", "python", "output.v1_test.py"],
+      ["uv", "run", "--no-sync", "python", "test_main-version.py"],
     ]);
+  });
+
+  it("rejects a failing Python function test script", async () => {
+    await planPy();
+    await writeFile(join(root, FOLDER, "test_main.py"), "assert False\n");
+    const { deps, calls } = harness(async ({ args }) =>
+      args.includes("test_main.py")
+        ? { code: 1, stdout: "", stderr: "AssertionError" }
+        : undefined,
+    );
+    await expect(testNode(deps, paths)).rejects.toThrow("exited 1");
+    expect(calls).toHaveLength(2);
   });
 
   it("a TS function still runs uip function pack in the node dir", async () => {
