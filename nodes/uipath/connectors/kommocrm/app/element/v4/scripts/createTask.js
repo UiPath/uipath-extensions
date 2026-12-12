@@ -109,8 +109,8 @@ async function execute(context) {
   if (!id) return failure(res, 'create the task');
 
   const read = await http({ method: 'GET', url: `/api/v4/tasks/${encodeURIComponent(id)}` });
-  if (!read.ok) return okJson({ id });
+  if (!read.ok) return okJson({ id, read_back_complete: false });
   const t = read.body ?? {};
   // Due date goes back as ISO 8601, the same form as the input.
-  return okJson({ ...t, complete_till: typeof t.complete_till === 'number' ? new Date(t.complete_till * 1000).toISOString() : t.complete_till });
+  return okJson({ ...t, read_back_complete: true, complete_till: typeof t.complete_till === 'number' ? new Date(t.complete_till * 1000).toISOString() : t.complete_till });
 }

@@ -110,6 +110,6 @@ async function execute(context) {
   if (!res.ok) return failure(res, 'update the lead', notFound);
 
   const read = await http({ method: 'GET', url, query: { with: 'contacts' } });
-  if (!read.ok) return okJson({ id: leadId.value, updated_at: res.body?.updated_at });
-  return okJson(read.body);
+  if (!read.ok) return okJson({ id: leadId.value, updated_at: res.body?.updated_at, read_back_complete: false });
+  return okJson({ ...read.body, read_back_complete: true });
 }

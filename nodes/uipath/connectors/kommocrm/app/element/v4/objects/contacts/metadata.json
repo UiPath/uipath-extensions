@@ -19,6 +19,20 @@
     "hasSearchables": false
   },
   "fields": {
+    "read_back_complete": {
+      "name": "read_back_complete",
+      "type": "boolean",
+      "displayName": "Read Back Complete",
+      "description": "Whether the details could be read after the write. The entry ID is available even when false.",
+      "method": {
+        "POST": {
+          "name": "POST",
+          "response": true,
+          "responseCurated": true
+        }
+      },
+      "custom": "no"
+    },
     "id": {
       "name": "id",
       "type": "integer",

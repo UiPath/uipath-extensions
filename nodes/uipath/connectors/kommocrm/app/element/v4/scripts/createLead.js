@@ -106,6 +106,6 @@ async function execute(context) {
   if (!id) return failure(res, 'create the lead');
 
   const read = await http({ method: 'GET', url: `/api/v4/leads/${encodeURIComponent(id)}`, query: { with: 'contacts' } });
-  if (!read.ok) return okJson({ id });   // created; the read-back failed, still return the new id
-  return okJson(read.body);
+  if (!read.ok) return okJson({ id, read_back_complete: false });   // created; the read-back failed, still return the new id
+  return okJson({ ...read.body, read_back_complete: true });
 }
