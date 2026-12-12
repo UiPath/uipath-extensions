@@ -11,6 +11,12 @@ test("equals and in distinguish long numeric identifiers", () => {
   assert.deepEqual(rowsOf({ operation: "filter", rows, conditions: [{ column: "id", operator: "in", values: [id] }] }), [{ id }]);
 });
 
+test("in matches exponent text and integer text by value", () => {
+  const rows = [{ v: "1e16" }, { v: "10000000000000000" }, { v: "10000000000000001" }];
+  const found = (values: string[]) => rowsOf({ operation: "filter", rows, conditions: [{ column: "v", operator: "in", values }] });
+  assert.deepEqual(found(["10000000000000000"]), [rows[0], rows[1]]);
+});
+
 test("explicit numeric sort and sum still accept large numeric text", () => {
   const rows = [{ amount: "1e16" }, { amount: "9" }];
   assert.deepEqual(rowsOf({ operation: "sort", rows, sortBy: [{ column: "amount", type: "number" }] }), [rows[1], rows[0]]);
@@ -18,6 +24,30 @@ test("explicit numeric sort and sum still accept large numeric text", () => {
   assert.equal(total?.sum_amount, 1e16);
 });
 
+test("equals keeps exponent and decimal text numeric", () => {
+  const rows = [{ v: "1e16" }, { v: "10000000000000000.0" }, { v: "10000000000000001" }];
+  const hit = (value: string) => rowsOf({ operation: "filter", rows, conditions: [{ column: "v", operator: "equals", value }] });
+  assert.deepEqual(hit("10000000000000000"), [rows[0], rows[1]]);
+});
+
+test("range filters order large integer strings exactly", () => {
+  const rows = [{ v: "20000000000000000000" }, { v: "10000000000000000000" }, { v: "9007199254740993" }, { v: "9007199254740992" }];
+  const pick = (operator: "gt" | "lt", value: string | number) =>
+    rowsOf({ operation: "filter", rows, conditions: [{ column: "v", operator, value }] }).map((row) => row.v);
+  assert.deepEqual(pick("gt", "3"), ["20000000000000000000", "10000000000000000000", "9007199254740993", "9007199254740992"]);
+  assert.deepEqual(pick("lt", "9"), []);
+  assert.deepEqual(pick("gt", "9007199254740992"), ["20000000000000000000", "10000000000000000000", "9007199254740993"]);
+  assert.deepEqual(pick("lt", "10000000000000000000"), ["9007199254740993", "9007199254740992"]);
+});
+
+test("range filters on exponent text and mixed sides stay numeric", () => {
+  const rows = [{ v: "1e16" }, { v: "20000000000000000" }, { v: 5 }];
+  const pick = (operator: "gt" | "lt", value: string | number) =>
+    rowsOf({ operation: "filter", rows, conditions: [{ column: "v", operator, value }] }).map((row) => row.v);
+  assert.deepEqual(pick("gt", "9"), ["1e16", "20000000000000000"]);
+  assert.deepEqual(pick("gt", 5), ["1e16", "20000000000000000"]);
+  assert.deepEqual(pick("lt", "9"), [5]);
+});
 
 describe("sort", () => {
   test("auto sorts numeric text and numbers as numbers, empties last", () => {
