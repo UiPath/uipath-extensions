@@ -9,7 +9,28 @@ MAX_SENTENCES = 2_000
 # VADER's own thresholds for the compound score.
 POSITIVE_AT = 0.05
 NEGATIVE_AT = -0.05
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[!?])(?=[A-Z])")
+TITLE = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|Prof)\.$")
+# Treat a lowercase continuation as part of a dotted abbreviation or name suffix.
+CONTINUATION = re.compile(r"\b(?:(?:Sr|Jr)\.|(?:[A-Za-z]{1,2}\.){2,})$", re.IGNORECASE)
+
+
+def _sentence_parts(text: str) -> list[str]:
+    parts: list[str] = []
+    start = 0
+    for boundary in SENTENCE_END.finditer(text):
+        part = text[start:boundary.start()].strip()
+        if not part or TITLE.search(part):
+            continue
+        next_start = boundary.end()
+        if text[next_start:next_start + 1].islower() and CONTINUATION.search(part):
+            continue
+        parts.append(part)
+        start = boundary.end()
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
 
 _analyzer = SentimentIntensityAnalyzer()
 
@@ -57,7 +78,7 @@ def score(input: ScoreIn) -> ScoreOut:
     scores = _analyzer.polarity_scores(text)
     sentences: list[SentenceScore] = []
     if input.bySentence:
-        parts = [part.strip() for part in SENTENCE_END.split(text) if part.strip()]
+        parts = _sentence_parts(text)
         if len(parts) > MAX_SENTENCES:
             raise ValueError(
                 f"text has {len(parts)} sentences, more than {MAX_SENTENCES}. Split it first."
