@@ -4,7 +4,7 @@
 
 This page says what the tests in this repo prove, what they cannot prove, and how to add one. For the rules an agent must follow, read [AGENTS.md](../AGENTS.md). To set up a checkout, read [ONBOARDING.md](ONBOARDING.md). For the pull request rules, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Every test runs with `npm test`, which is `vitest run` (`package.json`). To run one file, use `npx vitest run tests/registration.schema.test.ts`.
+The root suite runs with `npm test` (`vitest run`). To run one file from that suite, use `npx vitest run tests/registration.schema.test.ts`. Node tests and starter tests have their own CI steps.
 
 ## 1. Layers
 
@@ -44,7 +44,7 @@ The `verify` job fails on any skipped test that is not on `scripts/skips.allowli
 - **The GitHub runtime.** No test starts a workflow. Whether `workflow_run` fires, what token a job really receives, and how GitHub treats a concurrency group are outside the tests. They read YAML files in the checkout and nothing else. [AGENTS.md](../AGENTS.md) says GitHub runs the default branch copy of a `workflow_run` workflow, so a pull request that edits `gate.yml` cannot run its own change through that workflow.
 - **Shell inside `run:` blocks.** Policy tests read the text of a `run:` step and check which command it starts. They never execute it. `actionlint` and `zizmor` lint the workflows statically in `.github/workflows/ci.yml::"run: actionlint"` and `.github/workflows/ci.yml::"zizmorcore/zizmor-action"`.
 - **Environments, secrets, variables and settings.** No test reads them. A workflow that names an environment passes the policy even when the environment does not exist. Branch protection is a repository setting, and no test reads it.
-- **Node tests that never run.** A node with no `test` script is not tested, an agent node and a Python function node are never tested, and a connector has no code. No rule requires a node to have tests. A node with a `tests/` folder but no `test` script in its `package.json` runs nothing.
+- **Untested node behavior.** TypeScript nodes without a `test` script and Python nodes without a discovered top-level test are skipped. Connector syntax checks do not run scripts or authenticate to a service. A valid fixture or successful package check does not record a Flow run.
 - **The index build.** It runs outside this repo. No test here checks its output.
 - **Real registries and releases.** Script tests use fakes. Only a real run shows how GitHub Packages, npm or the release API behave.
 
@@ -80,3 +80,17 @@ Agent cases live in `tests/run-source-gate.test.ts` under `an agent node`: an ag
 1. Run `npx vitest run tests/workflow-policy.test.ts`, then `npm test`, `npm run lint` and `npm run typecheck`.
 2. Open a draft pull request. The `verify` job (`.github/workflows/ci.yml::"verify:"`) runs `actionlint`, `zizmor` and the full test run, and the `node-tests` job runs the tests of a changed node.
 3. For a change to a gate job, open a real node source pull request and watch it go through `.github/workflows/gate.yml`. The pull request that edits `gate.yml` runs the old copy, so this check happens after the change merges, or on a second pull request.
+
+## 5. Verify a node in a real Flow
+
+1. Upload a development build to a test workspace. Record its package ID and version. For a directory release, install and record that exact version.
+2. Start a Flow from a manual trigger. Connect the extension and a downstream step that uses its output. Run Debug in Studio Web and VS Code and check the downstream value. Repeat with an invalid input or a sandbox connection you expect to fail.
+3. In Executions, open the failed node and inspect its Incident, Inputs and Outputs. If the incident has an Orchestrator Job Key, use the job's **View Logs** action or run:
+
+   ```sh
+   uip or jobs logs <job-key> --limit 30 --output json
+   ```
+
+4. Record the environment, client build, package ID and version, expected and actual results, Flow instance ID and Job Key when available. Keep credentials, private document contents and customer values out of shared logs. Record single-step, full Flow and package checks as separate results.
+
+For local Python development, put the virtual environment outside the node source folder with `UV_PROJECT_ENVIRONMENT`. The pack plan checks the source folder and rejects a local `.venv`.

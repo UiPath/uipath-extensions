@@ -28,7 +28,7 @@ npm test
 - `npm run typecheck` runs `tsc --noEmit`.
 - `npm test` runs the schema and registration fixtures, the script tests and the workflow policy tests.
 
-The `node-tests` job runs the `test` script of the node folder that a pull request changes, with no token. It runs nothing for an agent, a Python function or a connector.
+For the changed node folder, the `node-tests` job runs the TypeScript test script, runs discovered Python tests, or checks connector JavaScript syntax. See [Testability](docs/TESTABILITY.md) for the exact test routes and their limits.
 
 ## The index
 

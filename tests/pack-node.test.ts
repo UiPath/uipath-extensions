@@ -197,6 +197,17 @@ describe("readFolder", () => {
     await expect(readFolder(join(root, FOLDER))).rejects.toThrow(reason);
   });
 
+  it("reports a local Python environment once without walking its contents", async () => {
+    await writeNode({
+      ...VALID_FILES,
+      ".venv/bin/python": "virtual environment",
+      ".venv/lib/site-packages/dependency.py": "dependency",
+    });
+    await expect(readFolder(join(root, FOLDER))).rejects.toThrow(
+      /^the node folder is rejected: \.venv is a local Python environment[^\n]+$/,
+    );
+  });
+
   it.each(["assets/icon.png", "assets/coins.png"])(
     "lists the one icon %s",
     async (icon) => {
@@ -1633,7 +1644,11 @@ describe("python function node", () => {
   };
 
   it("packs a python function with uv sync, uip function setup, then uip function pack", async () => {
-    await planPy();
+    await planPy({
+      ...PY_FILES,
+      "test_fixtures.py": "assert True\n",
+      "output.v1_test.py": "assert True\n",
+    });
     const { deps, calls, outputs } = harness(async (call) => {
       if (call.command === "uip" && call.args[0] === "function") {
         await writeFile(join(call.cwd as string, "x.1.0.0.nupkg"), "py nupkg");
@@ -1660,6 +1675,15 @@ describe("python function node", () => {
     for (const call of calls)
       expect(JSON.stringify(call.env)).not.toContain(TOKEN);
     expect(await readFile(join(out, ARTIFACT_NUPKG), "utf8")).toBe("py nupkg");
+    expect(await readFile(join(root, FOLDER, "test_fixtures.py"), "utf8")).toBe(
+      "assert True\n",
+    );
+    await expect(readFile(join(dir, "test_fixtures.py"))).rejects.toMatchObject(
+      { code: "ENOENT" },
+    );
+    await expect(
+      readFile(join(dir, "output.v1_test.py")),
+    ).rejects.toMatchObject({ code: "ENOENT" });
     expect(outputs).toEqual([{ packed: "true" }]);
   });
 

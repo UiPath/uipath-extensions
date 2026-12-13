@@ -9,7 +9,7 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { delimiter, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Script } from "node:vm";
 import { zipSync } from "fflate";
@@ -188,6 +188,12 @@ export async function readFolder(
       const path = dir === "" ? entry.name : `${dir}/${entry.name}`;
       if (found.length > limits.files) return;
       if (entry.isDirectory()) {
+        if (path === ".venv") {
+          problems.push(
+            ".venv is a local Python environment. Set UV_PROJECT_ENVIRONMENT to a path outside the node folder before running uv sync.",
+          );
+          continue;
+        }
         await visit(path);
         continue;
       }
@@ -479,14 +485,23 @@ const isPythonFunction = (node: NodeKind): boolean =>
   node.kind === "function" && node.language === "python";
 
 const nodeDir = (paths: Paths): string => join(paths.work, "node");
+const PYTHON_TEST_FILE = /^(?:test_[\w.-]+|\w[\w.-]*_test)\.py$/;
 
-async function copyNode(paths: Paths, folder: string): Promise<string> {
+async function copyNode(
+  paths: Paths,
+  folder: string,
+  options: { omitPythonTestScripts?: boolean } = {},
+): Promise<string> {
   const source = join(paths.root, folder);
   const target = nodeDir(paths);
   await rm(target, { recursive: true, force: true });
   await cp(source, target, {
     recursive: true,
-    filter: (path) => path !== join(source, REGISTRATION_FILE),
+    filter: (path) =>
+      path !== join(source, REGISTRATION_FILE) &&
+      (!options.omitPythonTestScripts ||
+        dirname(path) !== source ||
+        !PYTHON_TEST_FILE.test(basename(path))),
   });
   return target;
 }
@@ -740,7 +755,9 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
   const node = await nodeKindOfFolder(paths, folder);
   if (node.kind !== "agent") await requirePinnedUip();
   if (node.kind === "agent" || isPythonFunction(node)) {
-    const dir = await copyNode(paths, folder);
+    const dir = await copyNode(paths, folder, {
+      omitPythonTestScripts: isPythonFunction(node),
+    });
     const file = join(dir, ENTRY_POINTS_FILE);
     const committed = await readFile(file, "utf8").catch(() => {
       throw new PackRejected([
@@ -845,11 +862,7 @@ export async function testNode(deps: Deps, paths: Paths): Promise<void> {
   if (node.kind === "agent" || isPythonFunction(node)) {
     const dir = await copyNode(paths, folder);
     const files = (await readdir(dir, { withFileTypes: true }))
-      .filter(
-        (file) =>
-          file.isFile() &&
-          /^(?:test_[\w.-]+|\w[\w.-]*_test)\.py$/.test(file.name),
-      )
+      .filter((file) => file.isFile() && PYTHON_TEST_FILE.test(file.name))
       .map(({ name }) => name)
       .sort();
     if (files.length === 0) {
