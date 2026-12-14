@@ -1,12 +1,13 @@
 import base64
 import io
 import json
-import unittest
 from pathlib import Path
 
 from pypdf import PdfReader
 
 from main import PdfIn, pdf
+
+FIXTURES = ("info", "extract-text-page-range", "select-pages", "merge", "rotate")
 
 
 def page_contents(encoded_pdf: str) -> list[tuple[str, int]]:
@@ -14,35 +15,20 @@ def page_contents(encoded_pdf: str) -> list[tuple[str, int]]:
     return [(page.extract_text(), page.rotation) for page in reader.pages]
 
 
-class PdfFixtures(unittest.TestCase):
-    def check_fixture(self, name: str) -> None:
-        fixtures = Path(__file__).with_name("fixtures")
-        fixture = json.loads((fixtures / f"{name}.json").read_text(encoding="utf-8"))
-        expected = fixture["output"]
-        actual = pdf(PdfIn.model_validate(fixture["input"])).model_dump()
-        expected_file = expected.pop("file")
-        actual_file = actual.pop("file")
-        self.assertEqual(actual, expected)
-        if expected_file:
-            self.assertEqual(page_contents(actual_file), page_contents(expected_file))
-        else:
-            self.assertEqual(actual_file, "")
-
-    def test_info(self) -> None:
-        self.check_fixture("info")
-
-    def test_extract_text_page_range(self) -> None:
-        self.check_fixture("extract-text-page-range")
-
-    def test_select_pages(self) -> None:
-        self.check_fixture("select-pages")
-
-    def test_merge(self) -> None:
-        self.check_fixture("merge")
-
-    def test_rotate(self) -> None:
-        self.check_fixture("rotate")
+def check_fixture(name: str) -> None:
+    path = Path(__file__).with_name("fixtures") / f"{name}.json"
+    fixture = json.loads(path.read_text(encoding="utf-8"))
+    expected = fixture["output"]
+    actual = pdf(PdfIn.model_validate(fixture["input"])).model_dump()
+    expected_file = expected.pop("file")
+    actual_file = actual.pop("file")
+    assert actual == expected, name
+    if expected_file:
+        assert page_contents(actual_file) == page_contents(expected_file), name
+    else:
+        assert actual_file == "", name
 
 
 if __name__ == "__main__":
-    unittest.main()
+    for fixture_name in FIXTURES:
+        check_fixture(fixture_name)
