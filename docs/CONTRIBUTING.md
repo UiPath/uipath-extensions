@@ -45,10 +45,17 @@ After `uip extension init`, a passing `uip extension validate` prints `GateLibra
 
 #### TypeScript function
 
+Check `npm config get @uipath:registry` first. If your user settings point to a private registry, the generated lockfile can fail validation even when the SDK version is correct. For a new public extension on macOS or Linux, replace the first command below with `npm_config_userconfig=/dev/null npm_config_registry=https://registry.npmjs.org/ uip function new <name> --language ts`. This ignores your user npm settings for that command only. Use it where direct access to public npm is allowed.
+
 ```sh
 uip function new <name> --language ts
 cd <name>
 uip extension init --id <publisher>.<name> --yes --path .
+```
+
+Check `license` in `uipath-extensions.json`. Add the full text of that license to a file named `LICENSE` at the node root if it is missing. For the default `Apache-2.0`, you can copy [the repository license](../LICENSE). With gate library 0.1.37, a missing file fails the `license-file` check.
+
+```sh
 uip extension validate --path .
 ```
 
