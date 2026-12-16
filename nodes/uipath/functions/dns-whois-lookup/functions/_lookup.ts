@@ -1,0 +1,283 @@
+import { FunctionError } from "@uipath/coded-functions-js-sdk";
+import { DEFAULT_RECORD_TYPES, RECORD_TYPES, type RecordType } from "./_schema.ts";
+
+export const DNS_TIMEOUT_MS = 4000;
+export const RDAP_TIMEOUT_MS = 6000;
+// rdap.org sits behind Cloudflare, which answers 403 to the default "node" user agent.
+const USER_AGENT = "uipath-dns-whois-lookup (+https://github.com/UiPath/uipath-extensions)";
+
+const TYPE_CODES: Record<RecordType, number> = {
+  A: 1,
+  NS: 2,
+  CNAME: 5,
+  SOA: 6,
+  MX: 15,
+  TXT: 16,
+  AAAA: 28,
+  CAA: 257,
+};
+
+const RCODES = ["NOERROR", "FORMERR", "SERVFAIL", "NXDOMAIN", "NOTIMP", "REFUSED"];
+
+export interface MxRecord {
+  priority: number;
+  exchange: string;
+}
+
+export type DnsRecords = Partial<Record<Exclude<RecordType, "MX">, string[]>> & {
+  MX?: MxRecord[];
+};
+
+export interface Registration {
+  rdapAvailable: boolean;
+  registered: boolean;
+  reason: string;
+  registrar: string;
+  registrarIanaId: string;
+  created: string;
+  expires: string;
+  updated: string;
+  status: string[];
+  nameservers: string[];
+  dnssec: boolean;
+  source: string;
+}
+
+const invalidDomain = (value: string) =>
+  new FunctionError(
+    `"${value}" is not a domain name. Pass a name such as example.com.`,
+    { errorCode: "DNS_WHOIS_INVALID_DOMAIN" },
+  );
+
+const LABEL = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/;
+
+export function normalizeDomain(value: unknown): string {
+  if (typeof value !== "string") throw invalidDomain(String(value));
+  const raw = value.trim();
+  let host = raw.includes("://") ? raw : `https://${raw}`;
+  try {
+    host = new URL(host).hostname;
+  } catch {
+    throw invalidDomain(raw);
+  }
+  host = host.toLowerCase().replace(/\.$/, "");
+  const labels = host.split(".");
+  if (
+    host.length > 253 ||
+    labels.length < 2 ||
+    !labels.every((label) => LABEL.test(label)) ||
+    !/[a-z]/.test(labels[labels.length - 1])
+  ) {
+    throw invalidDomain(raw);
+  }
+  return host;
+}
+
+export function resolveRecordTypes(value: unknown): RecordType[] {
+  if (value === undefined || value === null) return DEFAULT_RECORD_TYPES;
+  const known: readonly string[] = RECORD_TYPES;
+  if (!Array.isArray(value) || !value.every((type) => typeof type === "string" && known.includes(type))) {
+    throw new FunctionError(
+      `recordTypes must be a list of ${RECORD_TYPES.join(", ")}.`,
+      { errorCode: "DNS_WHOIS_INVALID_RECORD_TYPE" },
+    );
+  }
+  return value.length ? [...new Set(value as RecordType[])] : DEFAULT_RECORD_TYPES;
+}
+
+const stripDot = (name: string) => name.replace(/\.$/, "").toLowerCase();
+
+export function joinTxt(data: string): string {
+  const chunks = data.match(/"((?:[^"\\]|\\.)*)"/g);
+  if (!chunks || !data.trim().startsWith('"')) return data;
+  return chunks.map((chunk) => chunk.slice(1, -1).replace(/\\(.)/g, "$1")).join("");
+}
+
+interface DohAnswer {
+  type: number;
+  data: string;
+}
+
+interface DohResponse {
+  Status: number;
+  Answer?: DohAnswer[];
+}
+
+export function parseAnswers(type: RecordType, body: DohResponse): string[] | MxRecord[] {
+  const answers = (body.Answer ?? []).filter((answer) => answer.type === TYPE_CODES[type]);
+  switch (type) {
+    case "MX":
+      return answers
+        .map((answer) => {
+          const [priority, exchange = ""] = answer.data.trim().split(/\s+/);
+          return { priority: Number.parseInt(priority, 10), exchange: stripDot(exchange) };
+        })
+        .filter((mx) => Number.isInteger(mx.priority))
+        .sort((a, b) => a.priority - b.priority);
+    case "NS":
+    case "CNAME":
+      return answers.map((answer) => stripDot(answer.data));
+    case "TXT":
+      return answers.map((answer) => joinTxt(answer.data));
+    default:
+      return answers.map((answer) => answer.data);
+  }
+}
+
+const causeCode = (error: Error) => {
+  const code = (error.cause as { code?: unknown } | undefined)?.code;
+  return typeof code === "string" ? `(${code})` : "";
+};
+
+const describeError = (error: unknown, timeoutMs: number) =>
+  error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")
+    ? `timed out after ${timeoutMs / 1000} s`
+    : error instanceof Error
+      ? [error.message, causeCode(error)].filter(Boolean).join(" ")
+      : String(error);
+
+async function queryDns(domain: string, type: RecordType): Promise<DohResponse> {
+  const response = await fetch(
+    `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`,
+    {
+      headers: { accept: "application/dns-json" },
+      signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const body = (await response.json()) as DohResponse;
+  if (typeof body?.Status !== "number") throw new Error("the answer is not DNS JSON");
+  return body;
+}
+
+export async function lookupDns(domain: string, types: RecordType[]) {
+  const results = await Promise.allSettled(types.map((type) => queryDns(domain, type)));
+  const dns: DnsRecords = {};
+  const warnings: string[] = [];
+  const statuses: number[] = [];
+  results.forEach((result, index) => {
+    const type = types[index];
+    if (result.status === "rejected") {
+      warnings.push(`${type} lookup failed: ${describeError(result.reason, DNS_TIMEOUT_MS)}.`);
+      return;
+    }
+    statuses.push(result.value.Status);
+    (dns as Record<string, unknown>)[type] = parseAnswers(type, result.value);
+  });
+  if (statuses.length === 0) {
+    throw new FunctionError(
+      `DNS lookup failed for ${domain}. ${warnings.join(" ")}`,
+      { errorCode: "DNS_WHOIS_DNS_UNAVAILABLE" },
+    );
+  }
+  const code = statuses.includes(3) ? 3 : (statuses.find((status) => status !== 0) ?? 0);
+  return { dnsStatus: RCODES[code] ?? `RCODE${code}`, dns, warnings };
+}
+
+interface RdapEntity {
+  roles?: string[];
+  vcardArray?: unknown[];
+  publicIds?: { type?: string; identifier?: string }[];
+}
+
+interface RdapDomain {
+  status?: string[];
+  events?: { eventAction?: string; eventDate?: string }[];
+  entities?: RdapEntity[];
+  nameservers?: { ldhName?: string }[];
+  secureDNS?: { delegationSigned?: boolean };
+}
+
+const emptyRegistration = (fields: Partial<Registration>): Registration => ({
+  rdapAvailable: false,
+  registered: false,
+  reason: "",
+  registrar: "",
+  registrarIanaId: "",
+  created: "",
+  expires: "",
+  updated: "",
+  status: [],
+  nameservers: [],
+  dnssec: false,
+  source: "",
+  ...fields,
+});
+
+export function parseRdap(body: RdapDomain, source: string): Registration {
+  const event = (action: string) =>
+    body.events?.find((entry) => entry.eventAction === action)?.eventDate ?? "";
+  const registrar = body.entities?.find((entity) => entity.roles?.includes("registrar"));
+  const card = registrar?.vcardArray?.[1];
+  const fn = Array.isArray(card)
+    ? card.find((property) => Array.isArray(property) && property[0] === "fn")
+    : undefined;
+  const name = Array.isArray(fn) ? fn[3] : undefined;
+  const ianaId = registrar?.publicIds?.find((id) => id.type === "IANA Registrar ID")?.identifier;
+  return emptyRegistration({
+    rdapAvailable: true,
+    registered: true,
+    registrar: typeof name === "string" ? name : "",
+    registrarIanaId: ianaId ?? "",
+    created: event("registration"),
+    expires: event("expiration"),
+    updated: event("last changed"),
+    status: Array.isArray(body.status) ? body.status.map(String) : [],
+    nameservers: (body.nameservers ?? [])
+      .map((ns) => (ns.ldhName ? stripDot(ns.ldhName) : ""))
+      .filter(Boolean),
+    dnssec: body.secureDNS?.delegationSigned === true,
+    source,
+  });
+}
+
+const tldOf = (domain: string) => domain.slice(domain.lastIndexOf(".") + 1);
+
+export async function lookupRegistration(domain: string): Promise<Registration> {
+  let response: Response;
+  try {
+    response = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+      headers: { accept: "application/rdap+json, application/json", "user-agent": USER_AGENT },
+      signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
+    });
+  } catch (error) {
+    return emptyRegistration({
+      reason: `The RDAP lookup ${describeError(error, RDAP_TIMEOUT_MS)}.`,
+    });
+  }
+  const source = response.url || `https://rdap.org/domain/${domain}`;
+  const answeredByRegistry = new URL(source).hostname !== "rdap.org";
+  if (response.status === 404) {
+    return answeredByRegistry
+      ? emptyRegistration({
+          rdapAvailable: true,
+          reason:
+            "The registry has no record of this name. It is not registered, or it is a subdomain: pass the registered domain, such as example.com.",
+          source,
+        })
+      : emptyRegistration({
+          reason: `The .${tldOf(domain)} registry offers no RDAP service, so no registration data is available.`,
+        });
+  }
+  if (response.status === 429) {
+    const retry = response.headers.get("retry-after");
+    return emptyRegistration({
+      reason: `The RDAP server is rate limiting requests (HTTP 429)${retry ? `; retry after ${retry} s` : ""}.`,
+      source,
+    });
+  }
+  if (!response.ok) {
+    return emptyRegistration({
+      reason: `The RDAP server answered HTTP ${response.status}.`,
+      source,
+    });
+  }
+  try {
+    return parseRdap((await response.json()) as RdapDomain, source);
+  } catch (error) {
+    return emptyRegistration({
+      reason: `The RDAP answer could not be read: ${describeError(error, RDAP_TIMEOUT_MS)}.`,
+      source,
+    });
+  }
+}

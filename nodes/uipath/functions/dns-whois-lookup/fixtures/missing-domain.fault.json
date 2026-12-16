@@ -1,0 +1,7 @@
+{
+  "operation": "dnsWhoisLookup",
+  "input": {
+    "recordTypes": ["A"]
+  },
+  "error": "domain is required"
+}

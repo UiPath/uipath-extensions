@@ -1,0 +1,30 @@
+{
+  "operation": "dnsWhoisLookup",
+  "input": {
+    "domain": "github.com",
+    "recordTypes": ["A", "MX"]
+  },
+  "output": {
+    "domain": "github.com",
+    "dnsStatus": "NOERROR",
+    "dns": {
+      "A": ["140.82.112.3"],
+      "MX": [{ "priority": 0, "exchange": "github-com.mail.protection.outlook.com" }]
+    },
+    "registration": {
+      "rdapAvailable": true,
+      "registered": true,
+      "reason": "",
+      "registrar": "MarkMonitor Inc.",
+      "registrarIanaId": "292",
+      "created": "2007-10-09T18:20:50Z",
+      "expires": "2028-10-09T18:20:50Z",
+      "updated": "2026-09-07T09:22:52Z",
+      "status": ["client delete prohibited", "client transfer prohibited", "client update prohibited"],
+      "nameservers": ["dns1.p08.nsone.net", "ns-421.awsdns-52.com"],
+      "dnssec": false,
+      "source": "https://rdap.verisign.com/com/v1/domain/github.com"
+    },
+    "warnings": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "operation": "dnsWhoisLookup",
+  "input": {
+    "domain": "https://www.spiegel.de/politik/"
+  },
+  "output": {
+    "domain": "www.spiegel.de",
+    "dnsStatus": "NOERROR",
+    "dns": {
+      "A": ["128.65.210.8"],
+      "AAAA": [],
+      "MX": [],
+      "NS": [],
+      "TXT": []
+    },
+    "registration": {
+      "rdapAvailable": false,
+      "registered": false,
+      "reason": "The .de registry offers no RDAP service, so no registration data is available.",
+      "registrar": "",
+      "registrarIanaId": "",
+      "created": "",
+      "expires": "",
+      "updated": "",
+      "status": [],
+      "nameservers": [],
+      "dnssec": false,
+      "source": ""
+    },
+    "warnings": []
+  }
+}

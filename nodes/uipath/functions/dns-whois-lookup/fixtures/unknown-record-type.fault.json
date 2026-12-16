@@ -1,0 +1,8 @@
+{
+  "operation": "dnsWhoisLookup",
+  "input": {
+    "domain": "example.com",
+    "recordTypes": ["PTR"]
+  },
+  "error": "recordTypes items must be one of A, AAAA, CNAME, MX, NS, TXT, SOA, CAA"
+}

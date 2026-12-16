@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "DNS & WHOIS Lookup",
+    "description": "Look up the DNS records of a domain and its registration data, such as registrar, creation date and expiry date, with no API key.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "dns",
+    "whois",
+    "rdap",
+    "domain",
+    "security"
+  ],
+  "operations": [
+    {
+      "name": "dnsWhoisLookup",
+      "description": "Returns A, AAAA, MX, NS, TXT or other DNS records through Google Public DNS, and the registrar, dates, status and name servers through RDAP via rdap.org."
+    }
+  ]
+}
