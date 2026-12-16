@@ -74,10 +74,11 @@ NOT_NUMERIC = re.compile(r"[^\d.,\-]")
 EMPTY_VALUES = frozenset({"", "--", "-", chr(0x2014)})
 # "Total: Account" is a footer row, "total plumbing" is a search term.
 TOTAL_ROW = re.compile(r"^total\s*(:|$)", re.IGNORECASE)
-# A comma before one or two final digits, or after a dot, is a decimal comma: "12,5", "1.234,56".
-DECIMAL_COMMA = re.compile(r",\d{1,2}$|\.\d{3},")
-# A dot before one or two final digits, or after a comma, is a decimal point: "0.33", "1,204.50".
-DECIMAL_POINT = re.compile(r"\.\d{1,2}$|,\d{3}\.")
+# A comma before one or two final digits, after a dot, or after a lone 0 is a decimal comma: "12,5",
+# "1.234,56", "0,125".
+DECIMAL_COMMA = re.compile(r",\d{1,2}$|\.\d{3},|^-?0,\d")
+# The same three shapes with the marks swapped are a decimal point: "0.33", "1,204.50", "0.125".
+DECIMAL_POINT = re.compile(r"\.\d{1,2}$|,\d{3}\.|^-?0\.\d")
 # A dot before exactly three digits reads as a decimal here, though some locales mean thousands.
 AMBIGUOUS_DOT = re.compile(r"^-?[1-9]\d{0,2}\.\d{3}$")
 # "men's" is one word, so a negative keyword keeps its apostrophe.
@@ -243,7 +244,8 @@ def _find_columns(cells: list[str]) -> tuple[dict[str, int], str] | None:
     return columns, keys[columns["cost"]][1]
 
 
-def uses_decimal_comma(values: list[str], column: str) -> bool:
+def decimal_evidence(values: list[str], column: str) -> bool | None:
+    """True for a decimal comma, False for a decimal point, None when no value tells them apart."""
     cleaned = [NOT_NUMERIC.sub("", value) for value in values]
     comma = next((value for value in cleaned if DECIMAL_COMMA.search(value)), None)
     point = next((value for value in cleaned if DECIMAL_POINT.search(value)), None)
@@ -252,7 +254,7 @@ def uses_decimal_comma(values: list[str], column: str) -> bool:
             f"the {column} column mixes decimal marks, such as {point} and {comma}; "
             "export the report with one number format"
         )
-    return comma is not None
+    return True if comma else False if point else None
 
 
 def parse_number(text: str, decimal_comma: bool = False) -> Decimal:
@@ -300,19 +302,23 @@ def parse_report(text: str) -> Report:
     bad: list[int] = []
     data: list[tuple[int, list[str]]] = []
     for line_number, cells in numbered[header_at + 1 :]:
-        if TOTAL_ROW.match(cells[0].strip()):
+        term = cells[columns["term"]].strip() if len(cells) > columns["term"] else ""
+        if TOTAL_ROW.match(term) or (TOTAL_ROW.match(cells[0].strip()) and term in EMPTY_VALUES):
             totals += 1
-        elif len(cells) <= max(columns.values()) or not cells[columns["term"]].strip():
+        elif len(cells) <= max(columns.values()) or not term:
             bad.append(line_number)
         else:
             data.append((line_number, cells))
+    values = {role: [cells[columns[role]] for _, cells in data] for role in ("cost", "conversions")}
+    evidence = {role: decimal_evidence(column, role) for role, column in values.items()}
     decimal_comma: dict[str, bool] = {}
-    for role in ("cost", "conversions"):
-        values = [cells[columns[role]] for _, cells in data]
-        decimal_comma[role] = uses_decimal_comma(values, role)
+    for role, other in (("cost", "conversions"), ("conversions", "cost")):
+        # A column with no telling value follows the other column, then the separator.
+        found = evidence[role] if evidence[role] is not None else evidence[other]
+        decimal_comma[role] = found if found is not None else separator == "semicolon"
         if decimal_comma[role]:
             notes.append(f"Read the comma as the decimal mark in the {role} column.")
-        elif any(AMBIGUOUS_DOT.match(NOT_NUMERIC.sub("", value)) for value in values):
+        elif any(AMBIGUOUS_DOT.match(NOT_NUMERIC.sub("", value)) for value in values[role]):
             notes.append(
                 f"Read values such as 1.234 in the {role} column with the dot as the decimal mark. "
                 "If the report uses the dot for thousands, export it with a decimal comma instead."
@@ -551,7 +557,7 @@ def meets_baseline(row: Row, baseline: Decimal) -> bool:
 
 
 def phrase_is_safe(fragment: str, keep: list[Row], protected: list[str]) -> bool:
-    """A phrase negative must not block a converting term that is kept, or a protected term."""
+    """A phrase negative must not block a kept term, or a protected phrase."""
     words = _words(fragment)
     if any(_contains_phrase(_words(row.term), words) for row in keep):
         return False
@@ -583,10 +589,16 @@ def assemble(
             flag = None
         if judge_row(row, baseline, floor, flag, report.currency):
             flags[row.id] = flag
-    # Every converting term that stays unflagged must stay reachable after the negatives.
-    keep = [row for row in report.rows if row.conversions > 0 and row.id not in flags]
+    # A negative must not block a protected term, or a converting term that gets no negative itself.
+    keep = [
+        row
+        for row in report.rows
+        if is_protected(row.term, protected) or (row.conversions > 0 and flags.get(row.id) is None)
+    ]
+    converting = {tuple(_words(row.term)) for row in keep if row.conversions > 0}
     flagged: list[tuple[Row, Finding]] = []
     narrowed = 0
+    reviewed = 0
     for row in report.rows:
         if row.id not in flags:
             continue
@@ -595,6 +607,15 @@ def assemble(
             narrowed += 1
             flag = IntentFlag("", flag.reason)
         finding = judge_row(row, baseline, floor, flag, report.currency)
+        if finding and finding.action == "add_negative_exact" and tuple(_words(row.term)) in converting:
+            reviewed += 1
+            finding = finding.model_copy(
+                update={
+                    "action": "review",
+                    "negative_keyword": "",
+                    "reason": f"{finding.reason} The same term converts in another row, so an exact negative would block it.",
+                }
+            )
         if finding:
             flagged.append((row, finding))
     if kept_on_target:
@@ -603,10 +624,15 @@ def assemble(
         )
     if narrowed:
         notes.append(
-            f"Proposed an exact negative for {narrowed} term(s), because the phrase would also block a converting term that is not flagged, or a protected term."
+            f"Proposed an exact negative for {narrowed} term(s), because the phrase would also block a converting or protected term."
+        )
+    if reviewed:
+        notes.append(
+            f"Proposed review instead of an exact negative for {reviewed} term(s) that also convert in another row."
         )
     flagged.sort(key=lambda pair: (-pair[0].cost, pair[0].id))
-    total_cost = cents(sum((row.cost for row in report.rows), Decimal(0)))
+    # Totals add the per-row cents, so flagged_cost never exceeds total_cost.
+    total_cost = sum((cents(row.cost) for row in report.rows), Decimal(0))
     total_conversions = sum((row.conversions for row in report.rows), Decimal(0))
     flagged_cost = sum((cents(row.cost) for row, _ in flagged), Decimal(0))
     share = cents(flagged_cost / total_cost * 100) if total_cost > 0 else Decimal(0)
@@ -655,12 +681,16 @@ async def audit(state: GraphInput) -> dict:
         floor = cents(Decimal(str(state.min_spend)))
     elif baseline > 0:
         floor = cents(baseline * DEFAULT_FLOOR_MULTIPLE)
+    elif not candidates:
+        floor = Decimal(0)
     else:
         raise ValueError(
             "the report has no conversions outside the protected terms, so give a target_cpa or a "
             "min_spend to judge spend against"
         )
-    if baseline == 0:
+    if not candidates:
+        notes.append("Every term is protected, so no term was judged.")
+    elif baseline == 0:
         if any(row.conversions > 0 for row in report.rows):
             notes.append(
                 "Only protected terms have conversions, so the high_cpa rule did not run."
@@ -673,9 +703,7 @@ async def audit(state: GraphInput) -> dict:
     business = state.business_description.strip()
     if not business:
         notes.append("No business_description, so the intent check did not run.")
-    elif not candidates:
-        notes.append("Every term is protected, so the intent check did not run.")
-    else:
+    elif candidates:
         try:
             intent = await asyncio.wait_for(
                 judge_intent(business, candidates, run), INTENT_DEADLINE_SECONDS

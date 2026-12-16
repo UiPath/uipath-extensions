@@ -603,3 +603,82 @@ def test_output_schema_forbids_extra_properties():
     schema = main.GraphOutput.model_json_schema()
     assert schema["additionalProperties"] is False
     assert schema["$defs"]["Finding"]["additionalProperties"] is False
+
+
+def test_three_decimal_comma_conversions_follow_the_other_column():
+    report = main.parse_report("Search term;Cost;Conversions\na;10,00;0,125\nb;5,50;1\n")
+    assert [row.conversions for row in report.rows] == [Decimal("0.125"), Decimal(1)]
+
+
+def test_a_leading_zero_comma_is_a_decimal_comma():
+    report = main.parse_report("Search term;Cost;Conversions\na;10;0,125\n")
+    assert report.rows[0].conversions == Decimal("0.125")
+
+
+def test_a_column_without_evidence_follows_a_semicolon_separator():
+    report = main.parse_report("Search term;Cost;Conversions\na;1,234;2\n")
+    assert report.rows[0].cost == Decimal("1.234")
+
+
+def test_a_campaign_named_total_is_not_a_total_row():
+    text = "Campaign,Search term,Cost,Conversions\nTotal,leak,10,1\nSearch,pipe,5,1\nTotal: Account,--,15,2\nSearch,Total,1,0\n"
+    report = main.parse_report(text)
+    assert [row.term for row in report.rows] == ["leak", "pipe"]
+    assert report.skipped == 2
+
+
+async def test_a_phrase_must_not_block_a_converting_review_row(monkeypatch):
+    text = "Search term,Cost,Conversions\nplumber jobs,10,0\nplumber austin,300,2\nleak repair,40,1\n"
+    script(monkeypatch, reply([{"id": 1, "fragment": "plumber", "reason": "Job seeker."}]))
+    out = await run(report_csv=text, target_cpa=50, business_description="Plumbing repair.")
+    by_term = {f["search_term"]: f for f in out["findings"]}
+    assert by_term["plumber austin"]["action"] == "review"
+    assert (by_term["plumber jobs"]["action"], by_term["plumber jobs"]["negative_keyword"]) == (
+        "add_negative_exact",
+        "plumber jobs",
+    )
+
+
+async def test_an_exact_negative_becomes_review_when_the_term_converts_in_another_row(monkeypatch):
+    script(monkeypatch)
+    text = "Search term,Campaign,Ad group,Cost,Conversions\nleak repair,S,A,60,0\nLeak Repair,S,A,30,2\n"
+    out = await run(report_csv=text, target_cpa=50, min_spend=40)
+    finding = out["findings"][0]
+    assert (finding["search_term"], finding["rule"], finding["action"], finding["negative_keyword"]) == (
+        "leak repair",
+        "zero_conversions",
+        "review",
+        "",
+    )
+    assert finding["reason"].endswith("The same term converts in another row, so an exact negative would block it.")
+
+
+async def test_a_report_with_every_term_protected_returns_totals(monkeypatch):
+    calls = script(monkeypatch)
+    out = await run(
+        report_csv="Search term,Cost,Conversions\nacme a,10,1\nacme b,5,0\n",
+        protected_terms=["acme"],
+        business_description="Plumbing repair.",
+    )
+    assert calls == []
+    assert (out["findings"], out["total_cost"], out["min_spend"], out["intent_check"]) == ([], 15.0, 0.0, "skipped")
+    assert "Every term is protected, so no term was judged." in out["notes"]
+
+
+async def test_a_phrase_must_not_block_a_protected_row_without_conversions(monkeypatch):
+    text = "Search term,Cost,Conversions\nacme plumbing jobs,10,0\nfree jobs board,10,0\nleak,40,1\n"
+    script(monkeypatch, reply([{"id": 2, "fragment": "jobs", "reason": "Job seeker."}]))
+    out = await run(
+        report_csv=text, target_cpa=50, min_spend=40, business_description="Plumbing repair.", protected_terms=["acme"]
+    )
+    assert [(f["search_term"], f["action"], f["negative_keyword"]) for f in out["findings"]] == [
+        ("free jobs board", "add_negative_exact", "free jobs board")
+    ]
+
+
+async def test_the_flagged_share_never_exceeds_one_hundred(monkeypatch):
+    script(monkeypatch)
+    rows = "".join(f"t{i},1005000,0\n" for i in range(3))
+    text = "search_term_view.search_term,metrics.cost_micros,metrics.conversions\n" + rows
+    out = await run(report_csv=text, min_spend=1)
+    assert (out["total_cost"], out["flagged_cost"], out["flagged_share"]) == (3.03, 3.03, 100.0)
