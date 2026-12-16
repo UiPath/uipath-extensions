@@ -1,0 +1,22 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "id": "24330feb-b1ad-48c5-bba6-42fa65d39e14",
+  "runtimeOptions": {
+    "isConversational": false
+  },
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [
+      "assets/icon.png"
+    ],
+    "filesExcluded": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "agent.mermaid"
+    ],
+    "directoriesExcluded": [],
+    "includeUvLock": true
+  },
+  "functions": {},
+  "agents": {}
+}

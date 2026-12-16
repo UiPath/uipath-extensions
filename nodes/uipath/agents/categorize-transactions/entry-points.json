@@ -1,0 +1,174 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "09b4e0f2-5317-4455-bfd5-51a4d10d7359",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "transactions": {
+                        "description": "CSV text with a header row. Needs the columns id, description and amount; every other column, such as date or memo, is passed to the model as context. At most 100 lines; the whole input must stay within 10000 characters.",
+                        "minLength": 1,
+                        "title": "Transactions",
+                        "type": "string"
+                    },
+                    "categories": {
+                        "description": "The closed list of accounts. Every line gets one of these or is flagged.",
+                        "items": {
+                            "description": "One account of the chart the lines are sorted into.",
+                            "properties": {
+                                "id": {
+                                    "description": "Account id or code, such as 6100. Returned as category_id.",
+                                    "maxLength": 40,
+                                    "minLength": 1,
+                                    "title": "Id",
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "description": "Account name, such as Meals. The model answers with this name, so make each one distinct.",
+                                    "maxLength": 80,
+                                    "minLength": 1,
+                                    "title": "Name",
+                                    "type": "string"
+                                },
+                                "hint": {
+                                    "default": "",
+                                    "description": "Optional note on what belongs here, such as restaurants and coffee with clients.",
+                                    "maxLength": 200,
+                                    "title": "Hint",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name"
+                            ],
+                            "title": "Category",
+                            "type": "object"
+                        },
+                        "maxItems": 60,
+                        "minItems": 2,
+                        "title": "Categories",
+                        "type": "array"
+                    },
+                    "payee_rules": {
+                        "description": "Optional rules. The first matching rule sets the account of a line; the line is flagged rule_mismatch when the model picks another account. Add rules for payees whose account the text cannot tell, such as personal versus business spending: the model is often wrong there without flagging the line.",
+                        "items": {
+                            "description": "A payee text that always maps to one account.",
+                            "properties": {
+                                "match": {
+                                    "description": "Payee text, such as wework. Matched as whole words after case, punctuation, digits and card prefixes are removed.",
+                                    "maxLength": 100,
+                                    "minLength": 1,
+                                    "title": "Match",
+                                    "type": "string"
+                                },
+                                "category_id": {
+                                    "description": "Id of the account the rule assigns.",
+                                    "maxLength": 40,
+                                    "minLength": 1,
+                                    "title": "Category Id",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "match",
+                                "category_id"
+                            ],
+                            "title": "PayeeRule",
+                            "type": "object"
+                        },
+                        "maxItems": 50,
+                        "title": "Payee Rules",
+                        "type": "array"
+                    },
+                    "check_passes": {
+                        "default": 0,
+                        "description": "Extra sampled passes, 0 to 2, compared with the main pass. A line they disagree on is flagged. 0 by default: in testing they flagged few extra lines, and each pass is one more model call.",
+                        "maximum": 2,
+                        "minimum": 0,
+                        "title": "Check Passes",
+                        "type": "integer"
+                    },
+                    "min_margin": {
+                        "default": 5.0,
+                        "description": "Lowest gap in log-probability between the model's first and second choice of account, read from its token probabilities. A line below it is flagged low_margin. 5 by default, 0 turns the check off.",
+                        "maximum": 20,
+                        "minimum": 0,
+                        "title": "Min Margin",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "transactions",
+                    "categories"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "json_result": {
+                        "description": "JSON array, one object per line in input order: id, category_id and category (null when the model gave no valid account), source (model or rule), needs_review, signals (the checks that flagged the line), margin and reason.",
+                        "title": "Json Result",
+                        "type": "string"
+                    },
+                    "line_count": {
+                        "description": "Number of transaction lines.",
+                        "title": "Line Count",
+                        "type": "integer"
+                    },
+                    "review_count": {
+                        "description": "Number of lines with needs_review true.",
+                        "title": "Review Count",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "json_result",
+                    "line_count",
+                    "review_count"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "categorize",
+                        "name": "categorize",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "categorize",
+                        "label": null
+                    },
+                    {
+                        "source": "categorize",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

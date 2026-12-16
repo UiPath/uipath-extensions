@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.categorize-transactions",
+  "Description": "Sorts bank and card transactions into your chart of accounts and flags the lines a person should review.",
+  "MainFile": null
+}
