@@ -209,7 +209,8 @@ class PassResult:
 
 def parse_transactions(text: str) -> list[Line]:
     # A spreadsheet export often starts with a byte order mark, which would hide the "id" column.
-    reader = csv.reader(io.StringIO(text.removeprefix("\ufeff")))
+    # strict, so an unclosed quote is an error rather than a cell that swallows the rows after it.
+    reader = csv.reader(io.StringIO(text.removeprefix("\ufeff")), strict=True)
     rows: list[tuple[int, list[str]]] = []
     try:
         for row in reader:
@@ -228,6 +229,9 @@ def parse_transactions(text: str) -> list[Line]:
             )
     if len(set(header)) != len(header):
         raise ValueError("transactions has a repeated column name")
+    if "number" in header:
+        # The model refers to lines by a generated "number" field, which a column of that name would replace.
+        raise ValueError('transactions cannot have a column named "number"; rename it')
     body = rows[1:]
     if not body:
         raise ValueError("transactions has a header but no lines")
@@ -283,10 +287,11 @@ def _fold(char: str) -> str:
 
 def normalize(text: str) -> str:
     """Payee text as lowercase words, without card prefixes, accents, store numbers, digits or punctuation."""
-    text = _CARD_PREFIX.sub("", text.strip())
     # NFKC first turns full-width Latin and half-width katakana into their usual forms,
-    # with each voicing mark joined to its kana.
-    composed = unicodedata.normalize("NFKC", text).casefold()
+    # with each voicing mark joined to its kana, so a full-width card prefix is stripped too.
+    composed = _CARD_PREFIX.sub(
+        "", unicodedata.normalize("NFKC", text.strip()).casefold()
+    )
     words = _WORD.findall("".join(_fold(char) for char in composed))
     return " ".join(word for word in words if word not in _NOISE_WORDS)
 
@@ -375,7 +380,8 @@ def _margin(reply: Reply, starts: list[int], begin: int, end: int) -> float | No
     gaps: list[float] = []
     for index, start in enumerate(starts):
         token_end = start + len(reply.logprobs[index].get("token", ""))
-        if token_end <= begin or start >= end:
+        # The token that starts right at the end decides whether the name stops or goes on.
+        if token_end <= begin or start > end:
             continue
         top = sorted(
             (

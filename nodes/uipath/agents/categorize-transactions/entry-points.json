@@ -4,7 +4,7 @@
     "entryPoints": [
         {
             "filePath": "agent",
-            "uniqueId": "09b4e0f2-5317-4455-bfd5-51a4d10d7359",
+            "uniqueId": "f2288365-df78-4c86-aecf-ca77679687fd",
             "type": "agent",
             "input": {
                 "type": "object",

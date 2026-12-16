@@ -564,3 +564,50 @@ def test_unspaced_scripts_match_inside_words_others_only_whole_words(
 def test_voicing_marks_and_hangul_syllables_stay_distinct(match, description, hit):
     rule = main.PayeeRule(match=match, category_id="x")
     assert (main.rule_for(description, [rule]) is rule) is hit
+
+
+def test_a_column_named_number_is_rejected():
+    with pytest.raises(ValueError, match='column named "number"'):
+        main.parse_transactions(
+            "id,description,amount,number\nt1,UBER,-3,999\nt2,CAFE,-4,1"
+        )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'id,description,amount\nt1,1,"UNCLOSED\nt2,2,x\nt3,3,y',
+        'id,amount,description\nt1,1,"UNCLOSED\nt2,2,x\nt3,3,y',
+    ],
+)
+def test_an_unclosed_quote_is_an_error_not_swallowed_rows(text):
+    with pytest.raises(ValueError, match="not valid CSV"):
+        main.parse_transactions(text)
+
+
+def test_margin_counts_the_token_that_ends_a_shorter_name():
+    # "Travel" then "|" (gap 0.1 to " Expenses"): the choice to stop the name was close.
+    tokens = [("1", 20.0), ("|", 20.0), ("Travel", 20.0), ("|", 0.1), ("trip", 20.0)]
+    reply_ = main.Reply(
+        "1|Travel|trip",
+        [
+            {
+                "token": t,
+                "logprob": 0.0,
+                "top_logprobs": [
+                    {"token": t, "logprob": 0.0},
+                    {"token": "?", "logprob": -g},
+                ],
+            }
+            for t, g in tokens
+        ],
+    )
+    categories = [
+        main.Category(id="1", name="Travel"),
+        main.Category(id="2", name="Travel Expenses"),
+    ]
+    assert main.parse_pass(reply_, 1, categories).picks[1].margin == 0.1
+
+
+def test_a_full_width_card_prefix_is_stripped():
+    assert main.normalize("ＳＱ ＊WEWORK") == main.normalize("SQ *WEWORK") == "wework"
