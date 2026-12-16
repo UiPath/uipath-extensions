@@ -212,6 +212,14 @@ describe("round", () => {
     assert.equal(result({ ...second, date: "2026-11-01T05:30:00Z", mode: "up" }), "2026-11-01T01:00:00.000-05:00");
   });
 
+  it("rounds both occurrences of a repeated half hour to the next clock hour", () => {
+    for (const offset of ["+11:00", "+10:30"]) {
+      const input = { operation: "round", date: `2026-04-05T01:45:00${offset}`, timeZone: "Australia/Lord_Howe", unit: "hour" } as const;
+      assert.equal(result({ ...input, mode: "up" }), "2026-04-05T02:00:00.000+10:30");
+      assert.equal(result({ ...input, mode: "nearest" }), "2026-04-05T02:00:00.000+10:30");
+    }
+  });
+
   it("rounds to clock hours across a 30 minute change", () => {
     const after = { operation: "round", date: "2026-10-03T15:40:00Z", timeZone: "Australia/Lord_Howe", unit: "hour" } as const;
     assert.equal(result(after), "2026-10-04T02:30:00.000+11:00");
