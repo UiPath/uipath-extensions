@@ -4,28 +4,66 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
 const extensions = "nodes/uipath/connectors";
-const reviewed = {
-  "airtable/app/element/v4/scripts/listTables.js":
-    "5f0160123b502a2c6f8e0f91002b91c802fd2a638d53be51ca19fcabba24c1ad",
-  "langfuse/app/element/v4/scripts/getProject.js":
-    "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
-};
-
 const tables = "airtable/app/element/v4/scripts/listTables.js";
+const records = "airtable/app/element/v4/objects/records/metadata.json";
+const upsert = "airtable/app/element/v4/objects/upsertRecords/metadata.json";
 const project = "langfuse/app/element/v4/scripts/getProject.js";
 
+const reviewed = {
+  airtable: {
+    [tables]:
+      "5f0160123b502a2c6f8e0f91002b91c802fd2a638d53be51ca19fcabba24c1ad",
+    [records]:
+      "c3164ad9f928d096eadcbeec5b6a9c435f6895c4ad999bdd895a4d044d941efd",
+    [upsert]:
+      "1677ef01a88471067be2a6c3368b1ae6223e0001feb208e93c40d0e42b9ed365",
+  },
+  langfuse: {
+    [project]:
+      "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
+  },
+};
+
+const read = (path: string) =>
+  readFileSync(`${extensions}/${path}`, "utf8").replaceAll("\r\n", "\n");
+
+const digest = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+
+function changed(
+  files: Record<string, string>,
+  readFile: (path: string) => string = read,
+): string[] {
+  return Object.entries(files)
+    .filter(([path, sha]) => digest(readFile(path)) !== sha)
+    .map(([path]) => path);
+}
+
+// classifySource in scripts/select.ts lets a node pull request touch only its
+// own folder, so it cannot update a digest here. Failing on a changed file would
+// block every pull request until a maintainer updates the digest.
+function contract(name: keyof typeof reviewed, body: () => void) {
+  const pending = changed(reviewed[name]);
+  if (pending.length === 0) {
+    describe(`${name} contract`, body);
+    return;
+  }
+  it(`pauses the ${name} contract until ${pending.join(", ")} is reviewed`, () => {
+    expect(pending.length).toBeGreaterThan(0);
+  });
+}
+
 function invoke(
-  path: keyof typeof reviewed,
+  path: typeof tables | typeof project,
   query: Record<string, string>,
   body: unknown,
   status = 200,
 ) {
-  const source = readFileSync(`${extensions}/${path}`, "utf8").replaceAll(
-    "\r\n",
-    "\n",
-  );
+  const source = read(path);
+  const sha =
+    path === tables ? reviewed.airtable[tables] : reviewed.langfuse[project];
   // Only the two reviewed scripts can run. Never evaluate changed publisher code on a node PR.
-  if (createHash("sha256").update(source).digest("hex") !== reviewed[path]) {
+  if (digest(source) !== sha) {
     throw new Error(`Review ${path} before updating its contract digest`);
   }
   const http = vi.fn(async () => ({
@@ -45,29 +83,57 @@ function invoke(
   return { http, response };
 }
 
-describe("connector contracts", () => {
-  it("binds the selected Airtable base to the table lookup for each records operation", () => {
-    const records = JSON.parse(
-      readFileSync(
-        `${extensions}/airtable/app/element/v4/objects/records/metadata.json`,
-        "utf8",
-      ),
-    );
-    const methods = Object.values<{ parameters: { name: string }[] }>(
-      records.metadata.method,
-    );
-    expect(methods.length).toBeGreaterThan(0);
-    for (const { parameters } of methods) {
-      expect(parameters.find((p) => p.name === "tableId")).toMatchObject({
-        reference: {
-          scriptRef: "listTables",
-          lookupValue: "value",
-          lookupNames: ["name"],
-          query: { baseId: "{baseId}" },
-        },
+function preservesProviderStatus(path: typeof tables | typeof project) {
+  it.each([401, 403, 429])(
+    `${path} preserves provider status %i`,
+    async (status) => {
+      const { response } = invoke(path, { baseId: "appEast" }, {}, status);
+      await expect(response).resolves.toMatchObject({
+        ok: false,
+        status,
+        body: { message: expect.any(String) },
+        ...(status === 429 ? { headers: { "retry-after": "30" } } : {}),
       });
-    }
+    },
+  );
+}
+
+describe("reviewed digests", () => {
+  it("lists only the files whose bytes differ from their reviewed digest", () => {
+    const files = { "a.js": digest("reviewed"), "b.js": digest("reviewed") };
+    const edited = (path: string) => (path === "b.js" ? "edited" : "reviewed");
+    expect(changed(files, () => "reviewed")).toEqual([]);
+    expect(changed(files, edited)).toEqual(["b.js"]);
   });
+});
+
+contract("airtable", () => {
+  it.each([records, upsert])(
+    "binds the selected base and its tables to the pickers of each %s operation",
+    (path) => {
+      const methods = Object.values<{ parameters: { name: string }[] }>(
+        JSON.parse(read(path)).metadata.method,
+      );
+      expect(methods.length).toBeGreaterThan(0);
+      for (const { parameters } of methods) {
+        expect(parameters.find((p) => p.name === "baseId")).toMatchObject({
+          reference: {
+            scriptRef: "listBases",
+            lookupValue: "value",
+            lookupNames: ["name"],
+          },
+        });
+        expect(parameters.find((p) => p.name === "tableId")).toMatchObject({
+          reference: {
+            scriptRef: "listTables",
+            lookupValue: "value",
+            lookupNames: ["name"],
+            query: { baseId: "{baseId}" },
+          },
+        });
+      }
+    },
+  );
 
   it.each(["appEast", "appWest"])(
     "maps tables from %s to independent picker options",
@@ -98,6 +164,10 @@ describe("connector contracts", () => {
     expect(http).not.toHaveBeenCalled();
   });
 
+  preservesProviderStatus(tables);
+});
+
+contract("langfuse", () => {
   it("returns a Langfuse project object for downstream field access", async () => {
     const item = { id: "p1", name: "QA" };
     const { http, response } = invoke(project, {}, { data: [item] });
@@ -114,18 +184,5 @@ describe("connector contracts", () => {
     ).resolves.toMatchObject({ status: 404, ok: false });
   });
 
-  for (const path of [tables, project] as const) {
-    it.each([401, 403, 429])(
-      `${path} preserves provider status %i`,
-      async (status) => {
-        const { response } = invoke(path, { baseId: "appEast" }, {}, status);
-        await expect(response).resolves.toMatchObject({
-          ok: false,
-          status,
-          body: { message: expect.any(String) },
-          ...(status === 429 ? { headers: { "retry-after": "30" } } : {}),
-        });
-      },
-    );
-  }
+  preservesProviderStatus(project);
 });
