@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Audit Ad Spend",
+    "description": "Finds wasted spend in a Google Ads or Microsoft Ads search terms report and proposes negative keywords. Code computes every figure; a model judges intent only. Nothing is applied.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["advertising", "google-ads", "ppc", "audit", "ai"],
+  "operations": [
+    {
+      "name": "audit",
+      "description": "Flags search terms with spend and no conversions, a cost per conversion above twice the target, or off-target intent, and proposes an exact or phrase negative keyword for each."
+    }
+  ]
+}

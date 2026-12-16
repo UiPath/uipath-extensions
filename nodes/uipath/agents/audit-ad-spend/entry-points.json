@@ -1,0 +1,280 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "d75dcaeb-7e8f-48fe-bfd4-b8b72e66f7e4",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "report_csv": {
+                        "description": "A search terms report as CSV text, as Google Ads or Microsoft Ads exports it, comma, tab or semicolon separated. Title lines, Total rows, currency signs and thousands separators are handled. Needs a search term, a cost and a conversions column.",
+                        "maxLength": 10000,
+                        "title": "Report Csv",
+                        "type": "string"
+                    },
+                    "target_cpa": {
+                        "default": 0,
+                        "description": "Target cost per conversion. 0 uses the report's own cost per conversion.",
+                        "minimum": 0,
+                        "title": "Target Cpa",
+                        "type": "number"
+                    },
+                    "min_spend": {
+                        "default": 0,
+                        "description": "Spend at which a term with no conversions counts as waste. 0 uses twice the baseline cost per conversion.",
+                        "minimum": 0,
+                        "title": "Min Spend",
+                        "type": "number"
+                    },
+                    "business_description": {
+                        "default": "",
+                        "description": "What the business sells and to whom. Turns on the intent check, one model call. Empty skips it.",
+                        "maxLength": 500,
+                        "title": "Business Description",
+                        "type": "string"
+                    },
+                    "protected_terms": {
+                        "description": "Words or phrases, such as your brand, whose search terms are never flagged.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 50,
+                        "title": "Protected Terms",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "report_csv"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "findings": {
+                        "description": "Flagged search terms, highest cost first.",
+                        "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "search_term": {
+                                    "description": "The search term, as in the report.",
+                                    "title": "Search Term",
+                                    "type": "string"
+                                },
+                                "campaign": {
+                                    "description": "Its campaign, empty when the report has none.",
+                                    "title": "Campaign",
+                                    "type": "string"
+                                },
+                                "ad_group": {
+                                    "description": "Its ad group, empty when the report has none.",
+                                    "title": "Ad Group",
+                                    "type": "string"
+                                },
+                                "cost": {
+                                    "description": "Spend on the term, rounded to the cent.",
+                                    "title": "Cost",
+                                    "type": "number"
+                                },
+                                "conversions": {
+                                    "description": "Conversions, fractions kept.",
+                                    "title": "Conversions",
+                                    "type": "number"
+                                },
+                                "cpa": {
+                                    "description": "Cost per conversion to the cent, 0 when there are no conversions.",
+                                    "title": "Cpa",
+                                    "type": "number"
+                                },
+                                "rule": {
+                                    "description": "zero_conversions and high_cpa come from the numbers, irrelevant_intent from the model.",
+                                    "enum": [
+                                        "zero_conversions",
+                                        "high_cpa",
+                                        "irrelevant_intent"
+                                    ],
+                                    "title": "Rule",
+                                    "type": "string"
+                                },
+                                "off_target_intent": {
+                                    "description": "True when the model judged the searcher's intent off target.",
+                                    "title": "Off Target Intent",
+                                    "type": "boolean"
+                                },
+                                "action": {
+                                    "description": "The proposed change. Nothing is applied.",
+                                    "enum": [
+                                        "add_negative_exact",
+                                        "add_negative_phrase",
+                                        "review"
+                                    ],
+                                    "title": "Action",
+                                    "type": "string"
+                                },
+                                "negative_keyword": {
+                                    "description": "The negative keyword to add, empty for review.",
+                                    "title": "Negative Keyword",
+                                    "type": "string"
+                                },
+                                "reason": {
+                                    "description": "Why, with every figure computed from the report.",
+                                    "title": "Reason",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "search_term",
+                                "campaign",
+                                "ad_group",
+                                "cost",
+                                "conversions",
+                                "cpa",
+                                "rule",
+                                "off_target_intent",
+                                "action",
+                                "negative_keyword",
+                                "reason"
+                            ],
+                            "title": "Finding",
+                            "type": "object"
+                        },
+                        "title": "Findings",
+                        "type": "array"
+                    },
+                    "currency": {
+                        "description": "Currency code from the report, empty when it names none.",
+                        "title": "Currency",
+                        "type": "string"
+                    },
+                    "total_cost": {
+                        "description": "Spend over every parsed row.",
+                        "title": "Total Cost",
+                        "type": "number"
+                    },
+                    "total_conversions": {
+                        "description": "Conversions over every parsed row.",
+                        "title": "Total Conversions",
+                        "type": "number"
+                    },
+                    "flagged_cost": {
+                        "description": "Spend over the flagged rows.",
+                        "title": "Flagged Cost",
+                        "type": "number"
+                    },
+                    "flagged_share": {
+                        "description": "flagged_cost as a percentage of total_cost.",
+                        "title": "Flagged Share",
+                        "type": "number"
+                    },
+                    "baseline_cpa": {
+                        "description": "Cost per conversion the rules compare against.",
+                        "title": "Baseline Cpa",
+                        "type": "number"
+                    },
+                    "baseline_source": {
+                        "description": "target_cpa when given, otherwise the report's own cost per conversion, protected terms left out.",
+                        "enum": [
+                            "target_cpa",
+                            "report"
+                        ],
+                        "title": "Baseline Source",
+                        "type": "string"
+                    },
+                    "min_spend": {
+                        "description": "Spend floor used by the zero_conversions rule.",
+                        "title": "Min Spend",
+                        "type": "number"
+                    },
+                    "rows_parsed": {
+                        "description": "Data rows read.",
+                        "title": "Rows Parsed",
+                        "type": "integer"
+                    },
+                    "rows_skipped": {
+                        "description": "Rows below the header that were not read, Total rows included.",
+                        "title": "Rows Skipped",
+                        "type": "integer"
+                    },
+                    "model_calls": {
+                        "description": "Model calls made, 0 to 2.",
+                        "title": "Model Calls",
+                        "type": "integer"
+                    },
+                    "intent_check": {
+                        "description": "ran, skipped when there is no business description, or failed. When failed, the findings come from the numbers only and notes say why.",
+                        "enum": [
+                            "ran",
+                            "skipped",
+                            "failed"
+                        ],
+                        "title": "Intent Check",
+                        "type": "string"
+                    },
+                    "notes": {
+                        "description": "What was skipped or assumed, one line each.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Notes",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "findings",
+                    "currency",
+                    "total_cost",
+                    "total_conversions",
+                    "flagged_cost",
+                    "flagged_share",
+                    "baseline_cpa",
+                    "baseline_source",
+                    "min_spend",
+                    "rows_parsed",
+                    "rows_skipped",
+                    "model_calls",
+                    "intent_check",
+                    "notes"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "audit",
+                        "name": "audit",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "audit",
+                        "label": null
+                    },
+                    {
+                        "source": "audit",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

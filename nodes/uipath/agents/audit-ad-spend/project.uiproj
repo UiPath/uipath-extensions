@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.audit-ad-spend",
+  "Description": "Audits a search terms report for wasted ad spend and proposes negative keywords.",
+  "MainFile": null
+}
