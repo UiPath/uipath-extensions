@@ -107,10 +107,19 @@ describe("expectedVersions", () => {
     ).toEqual([{ id: "acme/data-cleanup", version: "1.0.0" }]);
   });
 
-  it("expects nothing for a yank", () => {
+  it("expects the control entry for a yank", () => {
     expect(
       expectedVersions(parse(["1.0.0", "listed"]), parse(["1.0.0", "yanked"])),
-    ).toEqual([]);
+    ).toEqual([
+      {
+        id: "acme/data-cleanup",
+        version: "1.0.0",
+        control: {
+          status: "yanked",
+          package: "uipath-extensions.acme.data-cleanup",
+        },
+      },
+    ]);
   });
 });
 
@@ -335,7 +344,7 @@ describe("renderStatus", () => {
     [
       "ready, no version",
       { state: "ready-no-version", runUrl: url },
-      "**Status: Published.** The index build finished and the index is updated.",
+      "**Status: Build completed.** No version change was verified.",
     ],
     [
       "failed",
@@ -697,6 +706,17 @@ async function execute(scenario: Scenario = {}) {
   };
 }
 
+const withdrawal = (status: string, sequence = 1795544649) => ({
+  "index-prod-1795544649/index.json": { items: [] },
+  "index-prod-1795544649/control.json": {
+    sequence,
+    yanked: [],
+    blocked: [],
+    [status]: [
+      { package: "uipath-extensions.acme.data-cleanup", version: "1.0.0" },
+    ],
+  },
+});
 const READY_ASSETS = schema1("index-prod-1795544649", "1.1.0");
 const passingRun = (): RunSpec[] => [finished(11, "success", 5, 200)];
 
@@ -911,9 +931,54 @@ describe("publish verdict per node version", () => {
     expect(result.downloads).toEqual([]);
   });
 
+  it("keeps watching when an earlier successful run has not published the version", async () => {
+    const result = await execute({
+      runsAt: (elapsed) => [
+        finished(11, "success", 5, 100),
+        elapsed < 100
+          ? active(12, "in_progress", 101)
+          : finished(12, "success", 101, 200),
+      ],
+      tagsAt: (elapsed) =>
+        elapsed < 100 ? ["index-prod-1000"] : ["index-prod-2000"],
+      assets: retriedAssets,
+    });
+    expect(result.code).toBe(0);
+    expect(result.bodies.some((body) => body.includes("Publishing."))).toBe(
+      true,
+    );
+    expect(line(result)).toContain("sequence 2000");
+  });
+
+  it("keeps the retry grace period when an older success lacks the version", async () => {
+    const result = await execute({
+      catalogOk: (id) => id !== 12,
+      runsAt: (elapsed) => [
+        finished(11, "success", 1, 4),
+        finished(12, "failure", 5, 10),
+        ...(elapsed < 40 ? [] : [finished(13, "success", 20, 40)]),
+      ],
+      tagsAt: (elapsed) =>
+        elapsed < 40 ? ["index-prod-1000"] : ["index-prod-2000"],
+      assets: retriedAssets,
+    });
+    expect(result.code).toBe(0);
+    expect(line(result)).toContain("sequence 2000");
+  });
+
+  it("can finish early when the expected version is already present", async () => {
+    const result = await execute({
+      runsAt: () => [...passingRun(), active(12, "in_progress", 101)],
+      assets: READY_ASSETS,
+    });
+    expect(result.code).toBe(0);
+    expect(result.clock.t).toBe(START);
+  });
+
   it("waits for the retry of a yank when publish (prod) failed", async () => {
     const result = await execute({
       head: reg(["1.0.0", "yanked"]),
+      assets: withdrawal("yanked"),
       base: reg(["1.0.0", "listed"]),
       runsAt: (elapsed) => [
         finished(11, "failure", 5, 100),
@@ -932,7 +997,7 @@ describe("publish verdict per node version", () => {
     ).toEqual([
       expect.stringMatching(/^\*\*Status: Merged\.\*\* /),
       "**Status: Publishing.** The index build is running.",
-      "@alice **Status: Published.** The index build finished and the index is updated.",
+      expect.stringContaining("is yanked"),
     ]);
   });
 
@@ -1089,17 +1154,154 @@ describe("publishStatus", () => {
     expect(result.comments[0]?.body).toContain("**Status: Published.**");
   });
 
-  it("reads ready, no version, for a yank", async () => {
+  it.each(["yanked", "blocked"])(
+    "checks that a %s version is hidden and in control.json",
+    async (status) => {
+      const result = await execute({
+        head: reg(["1.0.0", status]),
+        runsAt: passingRun,
+        assets: withdrawal(status),
+      });
+      expect(result.code).toBe(0);
+      expect(line(result)).toContain(`is ${status}`);
+      expect(result.downloads.map((a) => a[6])).toEqual([
+        "index.json",
+        "control.json",
+      ]);
+    },
+  );
+
+  it.each([
+    ["unidentifiable index item", { items: [{}] }],
+    ["invalid index id", { items: [{ id: "invalid" }] }],
+    [
+      "invalid version",
+      {
+        items: [{ id: "acme/data-cleanup", versions: [{ version: "broken" }] }],
+      },
+    ],
+  ])("cannot verify a withdrawal with an %s", async (_label, index) => {
     const result = await execute({
       head: reg(["1.0.0", "yanked"]),
-      base: reg(["1.0.0", "listed"]),
       runsAt: passingRun,
+      assets: {
+        ...withdrawal("yanked"),
+        "index-prod-1795544649/index.json": index,
+      },
+    });
+    expect(result.code).toBe(1);
+    expect(line(result)).toContain("Published state unknown");
+  });
+
+  it.each([
+    [
+      "still listed with build metadata",
+      {
+        ...withdrawal("blocked"),
+        ...schema2("index-prod-1795544649", "1.0.0+build"),
+      },
+    ],
+    [
+      "still listed",
+      {
+        ...withdrawal("blocked"),
+        ...schema1("index-prod-1795544649", "1.0.0"),
+      },
+    ],
+    ["only yanked", withdrawal("yanked")],
+    [
+      "wrong package",
+      {
+        ...withdrawal("blocked"),
+        "index-prod-1795544649/control.json": {
+          sequence: 1795544649,
+          blocked: [{ package: "other", version: "1.0.0" }],
+        },
+      },
+    ],
+    [
+      "wrong version",
+      {
+        ...withdrawal("blocked"),
+        "index-prod-1795544649/control.json": {
+          sequence: 1795544649,
+          blocked: [
+            {
+              package: "uipath-extensions.acme.data-cleanup",
+              version: "2.0.0",
+            },
+          ],
+        },
+      },
+    ],
+  ])("does not claim a block when %s", async (_why, assets) => {
+    const result = await execute({
+      head: reg(["1.0.0", "blocked"]),
+      runsAt: passingRun,
+      assets,
+    });
+    expect(result.code).toBe(1);
+    expect(line(result)).toContain("Publish failed");
+  });
+
+  it("keeps the node link for a listing alongside a withdrawal", async () => {
+    const result = await execute({
+      head: reg(["1.0.0", "yanked"], ["1.1.0", "listed"]),
+      runsAt: passingRun,
+      assets: { ...withdrawal("yanked"), ...READY_ASSETS },
     });
     expect(result.code).toBe(0);
-    expect(result.downloads).toEqual([]);
-    expect(result.comments[0]?.body.split("\n").slice(1).join("\n")).toBe(
-      "@alice **Status: Published.** The index build finished and the index is updated.",
-    );
+    expect(line(result)).toContain("is yanked");
+    expect(result.comments[0]?.body).toContain(NODE_URL("acme/data-cleanup"));
+  });
+
+  it("verifies a block of an already yanked version with one download per asset", async () => {
+    const result = await execute({
+      base: reg(["1.0.0", "yanked"], ["1.1.0", "listed"]),
+      head: reg(["1.0.0", "blocked"], ["1.1.0", "yanked"]),
+      runsAt: passingRun,
+      assets: {
+        "index-prod-1795544649/index.json": { items: [] },
+        "index-prod-1795544649/control.json": {
+          sequence: 1795544649,
+          blocked: [
+            {
+              package: "uipath-extensions.acme.data-cleanup",
+              version: "1.0.0+build",
+            },
+          ],
+          yanked: [
+            {
+              package: "uipath-extensions.acme.data-cleanup",
+              version: "1.1.0",
+            },
+          ],
+        },
+      },
+    });
+    expect(result.code).toBe(0);
+    expect(line(result)).toContain("is blocked");
+    expect(line(result)).toContain("is yanked");
+    expect(result.downloads).toHaveLength(2);
+  });
+
+  it("does not verify a yank against another generation", async () => {
+    const result = await execute({
+      head: reg(["1.0.0", "yanked"]),
+      runsAt: passingRun,
+      assets: withdrawal("yanked", 100),
+    });
+    expect(result.code).toBe(1);
+    expect(line(result)).toContain("Published state unknown");
+  });
+
+  it("reports a completed build without claiming a deleted registration was published", async () => {
+    const result = await execute({
+      files: [{ filename: NODE_FILE, status: "removed" }],
+      runsAt: passingRun,
+    });
+    expect(line(result)).toContain("Build completed");
+    expect(line(result)).not.toContain("Published");
   });
 
   it("expects nothing from a change that touches no registration", async () => {
@@ -1108,7 +1310,9 @@ describe("publishStatus", () => {
       runsAt: passingRun,
     });
     expect(result.code).toBe(0);
-    expect(result.comments[0]?.body).toContain("index is updated");
+    expect(result.comments[0]?.body).toContain(
+      "No version change was verified",
+    );
   });
 
   it("ignores a flat registration file", async () => {
@@ -1116,7 +1320,9 @@ describe("publishStatus", () => {
       files: [{ filename: "nodes/acme/data-cleanup.yaml", status: "modified" }],
       runsAt: passingRun,
     });
-    expect(result.comments[0]?.body).toContain("index is updated");
+    expect(result.comments[0]?.body).toContain(
+      "No version change was verified",
+    );
   });
 
   it("ignores a registration in a folder that is outside a kind folder", async () => {
@@ -1131,7 +1337,9 @@ describe("publishStatus", () => {
       runsAt: passingRun,
     });
     expect(result.code).toBe(0);
-    expect(result.comments[0]?.body).toContain("index is updated");
+    expect(result.comments[0]?.body).toContain(
+      "No version change was verified",
+    );
   });
 
   it("expects the new version of a node and links its kind folder", async () => {
@@ -1155,7 +1363,9 @@ describe("publishStatus", () => {
       files: [{ filename: "nodes/acme/functions/registration.yaml" }],
       runsAt: passingRun,
     });
-    expect(result.comments[0]?.body).toContain("index is updated");
+    expect(result.comments[0]?.body).toContain(
+      "No version change was verified",
+    );
   });
 
   it("expects every listed version of a registration that is new", async () => {
@@ -1436,8 +1646,8 @@ describe("publishStatus", () => {
   it("keeps a confirmed missing version when another lookup keeps failing", async () => {
     const result = await execute({
       runsAt: passingRun,
-      head: reg(["1.0.0", "listed"], ["1.1.0", "listed"], ["1.2.0", "listed"]),
-      assets: schema1("index-prod-1795544649", "1.0.0"),
+      head: reg(["1.1.0", "listed"], ["1.0.0", "yanked"]),
+      assets: schema1("index-prod-1795544649", "0.9.0"),
       downloadFails: (call) => call > 2,
     });
     expect(result.code).toBe(1);

@@ -1,6 +1,6 @@
 # Contributing
 
-<!-- verified-at: 01d8eddefaed1e391092c896d468982b53137c15 -->
+<!-- verified-at: 79ad22f6a3208d548609ff89f9e70aae0dc14fcc -->
 
 This page has two parts. Part 1 is for people who publish a node. Part 2 is for people who maintain this repo. To set up a local checkout first, read [ONBOARDING.md](ONBOARDING.md). For the full rule list, read [AGENTS.md](../AGENTS.md), which this page does not copy.
 
@@ -434,7 +434,7 @@ One status comment on your pull request shows the current step, apart from the g
 - Changes requested.
 - Approved. A code owner merges once every required review and check passes.
 
-After the merge, the same comment moves through Merged and Publishing to Published (`scripts/publish-status.ts::renderStatus`). The Published text links to your node folder when the build had a new version to check. If publication goes wrong, the comment reads Publish failed, Publishing delayed or Published state unknown, and says what happens next. Only a comment after the merge can mention you.
+After the merge, the same comment moves through Merged and Publishing to Published (`scripts/publish-status.ts::renderStatus`). For a new version, the check looks for it in the production index. If an earlier build does not include it and another build is pending, the check waits. For a yank or block, the version must be absent from the index and have the requested status in the same release of `control.json`. When there is no version change to verify, the comment says Build completed. If publication goes wrong, the comment reads Publish failed, Publishing delayed or Published state unknown, and says what happens next. Only a comment after the merge can mention you.
 
 ### When a gate fails
 

@@ -14,6 +14,7 @@ import {
   type SourceRegistration,
 } from "./registration.ts";
 import { packageTag } from "./releases.ts";
+import { isVersion, precedenceKey } from "./versions.ts";
 
 export const STATUS_MARKER = "<!-- uipath-extensions:publish-status -->";
 const BUILD_WORKFLOW = "build-index.yml";
@@ -35,6 +36,7 @@ export interface Expected {
   id: string;
   version: string;
   folder?: string;
+  control?: { status: "blocked" | "yanked"; package: string };
 }
 
 export interface WatchRun {
@@ -109,16 +111,21 @@ export function expectedVersions(
   base: SourceRegistration | undefined,
   head: SourceRegistration,
 ): Expected[] {
-  const listed = (registration: SourceRegistration | undefined) =>
-    new Set(
-      (registration?.approved ?? [])
-        .filter((entry) => entry.status === "listed")
-        .map((entry) => entry.version),
-    );
-  const before = listed(base);
-  return [...listed(head)]
-    .filter((version) => !before.has(version))
-    .map((version) => ({ id: head.id, version }));
+  const before = new Map(base?.approved.map((e) => [e.version, e.status]));
+  const changes: Expected[] = [];
+  for (const { version, status } of head.approved) {
+    const previous = before.get(version);
+    if (previous === status) continue;
+    if (status === "listed") changes.push({ id: head.id, version });
+    else if (previous && (status === "yanked" || status === "blocked")) {
+      changes.push({
+        id: head.id,
+        version,
+        control: { status, package: head.package },
+      });
+    }
+  }
+  return changes;
 }
 
 const laterUpdate = (a: WatchRun, b: WatchRun): WatchRun =>
@@ -174,20 +181,32 @@ export function renderStatus(
         return "**Status: Merged.** The index build was started. It usually takes about 5 minutes.";
       case "building":
         return "**Status: Publishing.** The index build is running.";
-      case "ready":
+      case "ready": {
+        const summary = status.items.some((item) => item.control)
+          ? `${status.items
+              .map((item) =>
+                item.control
+                  ? `${code(item)} is ${item.control.status} in the prod control list and absent from the index.`
+                  : `${code(item)} is listed in the prod index.`,
+              )
+              .join(" ")} Verified sequence ${status.sequence}.`
+          : `${names(status.items)} ${be(status.items)} in the prod index (sequence ${status.sequence}).`;
         return [
-          `**Status: Published.** ${names(status.items)} ${be(status.items)} in the prod index (sequence ${status.sequence}).`,
+          `**Status: Published.** ${summary}`,
           ...status.items.flatMap((item) =>
-            item.folder === undefined
+            item.control || item.folder === undefined
               ? []
               : [`Node: https://github.com/${repo}/tree/main/${item.folder}`],
           ),
         ].join("\n");
+      }
       case "ready-no-version":
-        return "**Status: Published.** The index build finished and the index is updated.";
+        return "**Status: Build completed.** No version change was verified.";
       case "failed":
         return `**Status: Publish failed.** The index build failed${inJobs(status.jobs)}. It retries once by itself and again at the next hourly run.`;
       case "not-in-index":
+        if (status.missing.some((item) => item.control))
+          return `**Status: Publish failed.** The prod index and control list do not reflect the expected changes for ${names(status.missing)}. Ask a maintainer to read the run log.`;
         return `**Status: Publish failed.** The index build finished, but ${names(status.missing)} ${be(status.missing)} not in the prod index. Ask a maintainer to read the run log.`;
       case "unverified":
         return "**Status: Published state unknown.** The index build finished, but the status check could not read the prod index. Ask a maintainer to check the index.";
@@ -281,8 +300,11 @@ export function judge(
   expected: Expected[],
 ): "success" | "failure" | "dry" {
   if (failedLegs(jobs, expected).length > 0) return "failure";
-  // With no version to look up, a failed publish means the catalog copied the older index.
-  if (expected.length === 0 && failedPublish(jobs).length > 0) {
+  // A withdrawal alone should not pass on a catalog copy after a failed publish.
+  if (
+    expected.every((item) => item.control) &&
+    failedPublish(jobs).length > 0
+  ) {
     return "failure";
   }
   if (
@@ -332,6 +354,7 @@ async function watch(
   });
   let unretried: WatchRun | undefined;
   let announced: number | undefined;
+  let waitingOn: string | undefined;
   let failedPolls = 0;
   const path = `repos/${inputs.wfRepo}/actions/workflows/${BUILD_WORKFLOW}/runs?per_page=30&created=${encodeURIComponent(`>=${since}`)}`;
   const gh = async <T>(call: () => Promise<T>): Promise<T | undefined> => {
@@ -380,7 +403,17 @@ async function watch(
     }
     if (runs) {
       failedPolls = 0;
-      const decision = nextState(runs, timing.now(), timing.graceMs);
+      const active = runs.filter((run) => run.status !== "completed");
+      let decision = nextState(runs, timing.now(), timing.graceMs);
+      // Several merges can share a build. Recheck a missing version when a
+      // different run succeeds or the last pending build finishes.
+      if (
+        decision.action === "verify" &&
+        active.length &&
+        waitingOn === attemptKey(decision.run.id, decision.run.updatedAt)
+      ) {
+        decision = nextState(active, timing.now(), timing.graceMs);
+      }
       if (decision.action === "verify") {
         const { run } = decision;
         const status = await verify(
@@ -390,16 +423,25 @@ async function watch(
           expected,
           deadline,
         );
-        if (
-          status.state !== "not-in-index" ||
-          run.runConclusion === "success"
-        ) {
-          return status;
+        if (status.state !== "not-in-index") return status;
+        const key = attemptKey(run.id, run.updatedAt);
+        if (run.runConclusion === "success") {
+          // A later failed build can still dispatch its automatic retry.
+          const pending = runs.filter(
+            (other) =>
+              other.status !== "completed" ||
+              (other.conclusion === "failure" &&
+                Date.parse(other.updatedAt) > Date.parse(run.updatedAt)),
+          );
+          if (pending.length === 0) return status;
+          waitingOn = key;
+          decision = nextState(pending, timing.now(), timing.graceMs);
+        } else {
+          // The run broke before it published the version, so a retry still can.
+          const judgement = judged.get(key);
+          if (judgement) judgement.verdict = "failure";
+          run.conclusion = "failure";
         }
-        // The run broke before it published the version, so a retry still can.
-        const judgement = judged.get(attemptKey(run.id, run.updatedAt));
-        if (judgement) judgement.verdict = "failure";
-        run.conclusion = "failure";
       }
       if (decision.action === "failed") return failedStatus(decision.run);
       unretried = unretriedFailure(runs);
@@ -439,11 +481,8 @@ async function latestIndexTag(
 type Lookup = "found" | "absent" | "error";
 
 interface Versioned {
-  versions?: { version?: string }[];
+  versions?: { version: string }[];
 }
-
-const lookupVersion = (doc: Versioned, version: string): Lookup =>
-  (doc.versions ?? []).some((v) => v.version === version) ? "found" : "absent";
 
 async function lookup(
   deps: Deps,
@@ -451,35 +490,84 @@ async function lookup(
   tag: string,
   item: Expected,
   until: number,
+  cache: Map<string, string>,
 ): Promise<Lookup> {
   const match = PATTERNS.node.exec(item.id);
   if (!match) return "absent";
-  const download = (asset: string) =>
-    deps.wfRun(
+  const download = async (asset: string) => {
+    const cached = cache.get(asset);
+    if (cached !== undefined) return { code: 0, stdout: cached, stderr: "" };
+    const result = await deps.wfRun(
       "gh",
       ["release", "download", tag, "-R", wfRepo, "-p", asset, "-O", "-"],
       // execFile reads a timeout of 0 as no limit.
       { timeout: Math.max(1, until - deps.timing.now()) },
     );
+    if (result.code === 0) cache.set(asset, result.stdout);
+    return result;
+  };
   const index = await download("index.json");
   if (index.code !== 0) return "error";
   try {
     const { items } = JSON.parse(index.stdout) as {
       items: (Versioned & { id: string })[];
     };
-    const entry = items.find((candidate) => candidate.id === item.id);
-    if (!entry) return "absent";
-    if (entry.versions) return lookupVersion(entry, item.version);
+    // Absence is only evidence when every row can be identified.
+    if (
+      !Array.isArray(items) ||
+      items.some(
+        (row) => typeof row.id !== "string" || !PATTERNS.node.test(row.id),
+      )
+    )
+      return "error";
+    const matches = items.filter((candidate) => candidate.id === item.id);
+    if (matches.length > 1) return "error";
+    const [entry] = matches;
+    if (entry) {
+      let versions = entry.versions;
+      if (!versions) {
+        const detail = await download(`nodes__${match[1]}__${match[2]}.json`);
+        if (detail.code !== 0) {
+          return !item.control && NO_ASSET.test(detail.stderr)
+            ? "absent"
+            : "error";
+        }
+        versions = (JSON.parse(detail.stdout) as Versioned).versions;
+      }
+      if (
+        !Array.isArray(versions) ||
+        versions.some((v) => !isVersion(v.version))
+      )
+        return "error";
+      const listed = versions.some((v) =>
+        item.control
+          ? precedenceKey(v.version) === precedenceKey(item.version)
+          : v.version === item.version,
+      );
+      if (listed) return item.control ? "absent" : "found";
+    }
+    if (!item.control) return "absent";
+    const control = await download("control.json");
+    if (control.code !== 0) return "error";
+    const data = JSON.parse(control.stdout);
+    const { status, package: pkg } = item.control;
+    const entries = data[status];
+    if (
+      !Number.isSafeInteger(data.sequence) ||
+      `index-prod-${data.sequence}` !== tag ||
+      !Array.isArray(entries)
+    )
+      return "error";
+    return entries.some(
+      (e) =>
+        e.package === pkg &&
+        isVersion(e.version) &&
+        precedenceKey(e.version) === precedenceKey(item.version),
+    )
+      ? "found"
+      : "absent";
   } catch {
-    return "error";
-  }
-  const detail = await download(`nodes__${match[1]}__${match[2]}.json`);
-  if (detail.code !== 0) {
-    return NO_ASSET.test(detail.stderr) ? "absent" : "error";
-  }
-  try {
-    return lookupVersion(JSON.parse(detail.stdout) as Versioned, item.version);
-  } catch {
+    cache.clear();
     return "error";
   }
 }
@@ -529,12 +617,13 @@ async function verify(
     return { state: "not-in-index", runUrl: run.url, missing: expected };
   }
   const missing: Expected[] = [];
+  const cache = new Map<string, string>();
   let unverified = false;
   for (const item of expected) {
     const found = await retried(
       deps,
       until,
-      () => lookup(deps, wfRepo, latest.tag, item, until),
+      () => lookup(deps, wfRepo, latest.tag, item, until, cache),
       (result) => result !== "error",
     );
     if (!found) unverified = true;
