@@ -116,7 +116,7 @@ export function parseAnswers(type: RecordType, body: DohResponse): string[] | Mx
         .sort((a, b) => a.priority - b.priority);
     case "NS":
     case "CNAME":
-      return answers.map((answer) => stripDot(answer.data));
+      return answers.map((answer) => (answer.data === "." ? "." : stripDot(answer.data)));
     case "TXT":
       return answers.map((answer) => joinTxt(answer.data));
     default:
@@ -161,7 +161,12 @@ export async function lookupDns(domain: string, types: RecordType[]) {
       warnings.push(`${type} lookup failed: ${describeError(result.reason, DNS_TIMEOUT_MS)}.`);
       return;
     }
-    statuses.push(result.value.Status);
+    const status = result.value.Status;
+    statuses.push(status);
+    if (status !== 0 && status !== 3) {
+      warnings.push(`${type} lookup failed: DNS answered ${RCODES[status] ?? `RCODE${status}`}.`);
+      return;
+    }
     (dns as Record<string, unknown>)[type] = parseAnswers(type, result.value);
   });
   if (statuses.length === 0) {

@@ -137,6 +137,12 @@ describe("parseAnswers", () => {
     ]);
   });
 
+  it("keeps the root name \".\" for NS and CNAME and still reads MX \".\" as a null MX", () => {
+    assert.deepEqual(parseAnswers("CNAME", { Status: 0, Answer: [{ type: 5, data: "." }] }), ["."]);
+    assert.deepEqual(parseAnswers("NS", { Status: 0, Answer: [{ type: 2, data: "." }] }), ["."]);
+    assert.deepEqual(parseAnswers("MX", { Status: 0, Answer: [{ type: 15, data: "0 ." }] }), [{ priority: 0, exchange: "" }]);
+  });
+
   it("returns an empty list when there is no answer", () => {
     assert.deepEqual(parseAnswers("AAAA", { Status: 0 }), []);
   });
@@ -292,6 +298,20 @@ describe("handler", () => {
       handler({ domain: "example.com", recordTypes: ["A"] }, ctx),
       (error: unknown) => error instanceof FunctionError && error.errorCode === "DNS_WHOIS_DNS_UNAVAILABLE",
     );
+  });
+
+  it("warns and leaves out a type whose DNS answer is SERVFAIL or another error code", async () => {
+    const answers = doh({ A: ["192.0.2.1"] });
+    stubFetch((url, init) => {
+      const type = url.searchParams.get("type");
+      if (type === "MX") return json({ Status: 2 });
+      if (type === "TXT") return json({ Status: 9 });
+      return answers(url, init);
+    }, () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    const result = await handler({ domain: "example.com", recordTypes: ["A", "MX", "TXT"] }, ctx);
+    assert.deepEqual(result.dns, { A: ["192.0.2.1"] });
+    assert.deepEqual(result.warnings, ["MX lookup failed: DNS answered SERVFAIL.", "TXT lookup failed: DNS answered RCODE9."]);
+    assert.equal(result.dnsStatus, "SERVFAIL");
   });
 
   it("adds the cause code of a network failure to the warning", async () => {
