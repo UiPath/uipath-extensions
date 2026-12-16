@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "uipath-extensions.uipath.review-contract",
+  "Description": "Reviews a contract against your playbook and returns each deviation with its severity, quote and counter-wording.",
+  "MainFile": null
+}

@@ -1,0 +1,24 @@
+[project]
+name = "uipath-extensions.uipath.review-contract"
+version = "1.0.0"
+description = "Reviews a contract against your playbook and returns each deviation with its severity, quote and counter-wording."
+license = "Apache-2.0"
+authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
+dependencies = [
+    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+    "openai>=1.0",
+    "httpx>=0.27",
+]
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.uv]
+# Lock only releases at least 14 days old, the age the index gate accepts without review.
+# UiPath's own packages are exempt: no uipath-langchain 0.21 release is 14 days old yet.
+exclude-newer = "2026-12-02T00:00:00Z"
+exclude-newer-package = { uipath = "2026-12-05T00:00:00Z", uipath-langchain = "2026-12-05T00:00:00Z", uipath-platform = "2026-12-05T00:00:00Z" }

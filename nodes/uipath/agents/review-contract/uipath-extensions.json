@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Review Contract",
+    "description": "Checks a contract against your playbook. Returns each deviation with a severity, the quoted clause and counter-wording, to route to legal. Not legal advice.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["legal", "contract-review", "ai", "playbook", "compliance"],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Places each playbook position at standard, fallback, outside fallback, never accept or missing, and returns the findings, the highest severity and the counts."
+    }
+  ]
+}

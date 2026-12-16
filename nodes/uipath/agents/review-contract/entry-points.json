@@ -1,0 +1,279 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "370170a4-885d-4bdd-9c51-332ce35e6e4f",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "contract_text": {
+                        "description": "Full text of the contract, up to 100,000 characters.",
+                        "maxLength": 100000,
+                        "title": "Contract Text",
+                        "type": "string"
+                    },
+                    "playbook": {
+                        "description": "The positions to check the contract against, up to 25.",
+                        "items": {
+                            "description": "One playbook position: what we want, what we can live with, and what we never accept.",
+                            "properties": {
+                                "clause": {
+                                    "description": "Short unique name of the topic, such as Limitation of liability.",
+                                    "maxLength": 100,
+                                    "minLength": 1,
+                                    "title": "Clause",
+                                    "type": "string"
+                                },
+                                "standard": {
+                                    "description": "Our preferred position, such as Liability capped at 12 months of fees.",
+                                    "maxLength": 2000,
+                                    "minLength": 1,
+                                    "title": "Standard",
+                                    "type": "string"
+                                },
+                                "fallbacks": {
+                                    "description": "Positions we accept when the standard is refused, up to 5.",
+                                    "items": {
+                                        "maxLength": 1000,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "maxItems": 5,
+                                    "title": "Fallbacks",
+                                    "type": "array"
+                                },
+                                "never_accept": {
+                                    "description": "Terms we never accept, such as Unlimited liability, up to 5.",
+                                    "items": {
+                                        "maxLength": 1000,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "maxItems": 5,
+                                    "title": "Never Accept",
+                                    "type": "array"
+                                },
+                                "absent_is_standard": {
+                                    "default": false,
+                                    "description": "True when the standard is that the term is absent, such as no automatic renewal, so a contract silent on the topic meets it.",
+                                    "title": "Absent Is Standard",
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "clause",
+                                "standard"
+                            ],
+                            "title": "Position",
+                            "type": "object"
+                        },
+                        "maxItems": 25,
+                        "minItems": 1,
+                        "title": "Playbook",
+                        "type": "array"
+                    },
+                    "our_side": {
+                        "default": "",
+                        "description": "The party we act for, such as customer or vendor. Empty when the playbook says.",
+                        "maxLength": 200,
+                        "title": "Our Side",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contract_text",
+                    "playbook"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "findings": {
+                        "description": "One finding per position the contract does not meet, most severe first. Positions at standard are only counted.",
+                        "items": {
+                            "properties": {
+                                "clause": {
+                                    "description": "The playbook clause name.",
+                                    "title": "Clause",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "fallback, outside_fallback, never_accept or missing.",
+                                    "enum": [
+                                        "fallback",
+                                        "outside_fallback",
+                                        "never_accept",
+                                        "missing"
+                                    ],
+                                    "title": "Status",
+                                    "type": "string"
+                                },
+                                "severity": {
+                                    "description": "Set from the status: medium for fallback, high for outside_fallback or missing, critical for never_accept.",
+                                    "enum": [
+                                        "medium",
+                                        "high",
+                                        "critical"
+                                    ],
+                                    "title": "Severity",
+                                    "type": "string"
+                                },
+                                "quote": {
+                                    "description": "The contract passage, up to 400 characters. Empty when missing.",
+                                    "title": "Quote",
+                                    "type": "string"
+                                },
+                                "quote_verified": {
+                                    "description": "True when the quote was found in the contract text. False means check it by hand.",
+                                    "title": "Quote Verified",
+                                    "type": "boolean"
+                                },
+                                "deviation": {
+                                    "description": "How the contract differs from the standard position.",
+                                    "title": "Deviation",
+                                    "type": "string"
+                                },
+                                "suggested_wording": {
+                                    "description": "Wording that would meet the standard position.",
+                                    "title": "Suggested Wording",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "clause",
+                                "status",
+                                "severity",
+                                "quote",
+                                "quote_verified",
+                                "deviation",
+                                "suggested_wording"
+                            ],
+                            "title": "Finding",
+                            "type": "object"
+                        },
+                        "title": "Findings",
+                        "type": "array"
+                    },
+                    "highest_severity": {
+                        "description": "The most severe finding, or none when every position is met. Route on this.",
+                        "enum": [
+                            "none",
+                            "medium",
+                            "high",
+                            "critical"
+                        ],
+                        "title": "Highest Severity",
+                        "type": "string"
+                    },
+                    "counts": {
+                        "properties": {
+                            "standard": {
+                                "description": "Positions the contract meets.",
+                                "title": "Standard",
+                                "type": "integer"
+                            },
+                            "fallback": {
+                                "description": "Positions met only by a fallback.",
+                                "title": "Fallback",
+                                "type": "integer"
+                            },
+                            "outside_fallback": {
+                                "description": "Positions worse than every fallback.",
+                                "title": "Outside Fallback",
+                                "type": "integer"
+                            },
+                            "never_accept": {
+                                "description": "Positions hit by a never-accept term.",
+                                "title": "Never Accept",
+                                "type": "integer"
+                            },
+                            "missing": {
+                                "description": "Positions the contract does not address.",
+                                "title": "Missing",
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "standard",
+                            "fallback",
+                            "outside_fallback",
+                            "never_accept",
+                            "missing"
+                        ],
+                        "title": "Counts",
+                        "type": "object"
+                    },
+                    "unverified_standard": {
+                        "description": "Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Those without a quote or a reply are reported as missing. Check these by hand.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Unverified Standard",
+                        "type": "array"
+                    },
+                    "silent_standard": {
+                        "description": "Positions marked absent_is_standard that count as standard because the contract says nothing on them.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Silent Standard",
+                        "type": "array"
+                    },
+                    "disclaimer": {
+                        "description": "Not legal advice. Always the same text.",
+                        "title": "Disclaimer",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "findings",
+                    "highest_severity",
+                    "counts",
+                    "unverified_standard",
+                    "silent_standard",
+                    "disclaimer"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "review",
+                        "name": "review",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "review",
+                        "label": null
+                    },
+                    {
+                        "source": "review",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}
