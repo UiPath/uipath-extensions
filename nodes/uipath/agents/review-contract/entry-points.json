@@ -4,7 +4,7 @@
     "entryPoints": [
         {
             "filePath": "agent",
-            "uniqueId": "370170a4-885d-4bdd-9c51-332ce35e6e4f",
+            "uniqueId": "2e7c143f-a241-44fa-9595-33fe1dea2365",
             "type": "agent",
             "input": {
                 "type": "object",
@@ -127,7 +127,7 @@
                                     "type": "string"
                                 },
                                 "quote_verified": {
-                                    "description": "True when the quote was found in the contract text. False means check it by hand.",
+                                    "description": "True when the quote was found whole in the contract, or the contract has nothing to quote for a missing position. False means check it by hand.",
                                     "title": "Quote Verified",
                                     "type": "boolean"
                                 },
@@ -207,7 +207,7 @@
                         "type": "object"
                     },
                     "unverified_standard": {
-                        "description": "Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Those without a quote or a reply are reported as missing. Check these by hand.",
+                        "description": "Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Each is reported as a missing finding. Check these by hand.",
                         "items": {
                             "type": "string"
                         },

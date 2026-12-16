@@ -194,7 +194,7 @@ class Finding(BaseModel):
         description=f"The contract passage, up to {MAX_QUOTE_CHARS} characters. Empty when missing."
     )
     quote_verified: bool = Field(
-        description="True when the quote was found in the contract text. False means check it by hand."
+        description="True when the quote was found whole in the contract, or the contract has nothing to quote for a missing position. False means check it by hand."
     )
     deviation: str = Field(description="How the contract differs from the standard position.")
     suggested_wording: str = Field(description="Wording that would meet the standard position.")
@@ -217,7 +217,7 @@ class GraphOutput(BaseModel):
     )
     counts: Counts = Field(description="How many positions got each status.")
     unverified_standard: list[str] = Field(
-        description="Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Those without a quote or a reply are reported as missing. Check these by hand."
+        description="Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Each is reported as a missing finding. Check these by hand."
     )
     silent_standard: list[str] = Field(
         description="Positions marked absent_is_standard that count as standard because the contract says nothing on them."
@@ -355,19 +355,15 @@ def _normal(text: str) -> str:
 
 
 def quote_found(quote: str, contract: str) -> bool:
-    """True when every piece of the quote, split at any ellipsis, appears in order in the contract."""
-    haystack = _normal(contract)
-    start = 0
-    pieces = [_normal(piece) for piece in ELLIPSIS.split(quote)]
-    pieces = [piece for piece in pieces if piece]
-    if not pieces:
+    """True when the quote, as one contiguous passage, appears in the contract.
+
+    A quote with an ellipsis is never found: the elided words can carry a "not" that turns the term
+    around, so only a passage copied whole proves what the contract says.
+    """
+    if ELLIPSIS.search(quote):
         return False
-    for piece in pieces:
-        at = haystack.find(piece, start)
-        if at < 0:
-            return False
-        start = at + len(piece)
-    return True
+    needle = _normal(quote)
+    return bool(needle) and needle in _normal(contract)
 
 
 Check = Literal["verified", "unverified", "silent"]
@@ -377,28 +373,31 @@ def check_placement(
     placement: Placement, position: Position, contract: str, last: bool
 ) -> tuple[Placement, Check, str]:
     """Decide how far a placement can be trusted, and name the defect when it should be asked again."""
-    silent = placement.status == "missing" or (placement.status == "standard" and not placement.quote)
-    if silent and position.absent_is_standard:
-        # Only the caller can declare that silence meets the standard, never the model.
+    if placement.status == "missing" and position.absent_is_standard:
+        # Only the caller can declare that silence meets the standard, never the model, and only a
+        # reply that says the contract is silent counts as silence.
         return Placement(placement.clause, "standard", "", "", ""), "silent", ""
-    if placement.status == "standard" and not placement.quote:
-        if last:
-            # Never let an unquoted standard hide a gap: it counts as missing and stays flagged.
-            missing = Placement(
-                placement.clause,
-                "missing",
-                "",
-                "The model placed this position at standard but quoted no passage of the contract that meets it.",
-                "",
-            )
-            return missing, "unverified", ""
-        return placement, "unverified", '"quote" is empty, so quote the passage that meets the standard or use the status missing'
-    if placement.status in ("standard", "never_accept"):
-        if len(placement.quote.split()) < MIN_QUOTE_WORDS:
-            return placement, "unverified", f'"quote" is too short, so quote at least {MIN_QUOTE_WORDS} words of the passage'
-        if not quote_found(placement.quote, contract):
-            return placement, "unverified", '"quote" is not in the contract, so copy the passage exactly'
-    return placement, "verified", ""
+    if placement.status not in ("standard", "never_accept"):
+        return placement, "verified", ""
+    if not placement.quote:
+        problem = '"quote" is empty, so quote the passage your status rests on or use the status missing'
+    elif len(placement.quote.split()) < MIN_QUOTE_WORDS:
+        problem = f'"quote" is too short, so quote at least {MIN_QUOTE_WORDS} words of the passage'
+    elif not quote_found(placement.quote, contract):
+        problem = '"quote" is not in the contract, so copy one passage exactly, with no ellipsis'
+    else:
+        return placement, "verified", ""
+    if last and placement.status == "standard":
+        # An unproven standard must never hide a gap: it counts as missing and stays flagged.
+        missing = Placement(
+            placement.clause,
+            "missing",
+            "",
+            "The model placed this position at standard but quoted no passage found in the contract that meets it.",
+            "",
+        )
+        return missing, "unverified", problem
+    return placement, "unverified", problem
 
 
 async def place_one(
@@ -416,7 +415,6 @@ async def place_one(
             if not is_transient(error):
                 raise
             problem = f"the call failed with {type(error).__name__}"
-            replied = False
             if not last:
                 await asyncio.sleep(RETRY_DELAY_SECONDS * 2**attempt)
             continue
@@ -433,11 +431,11 @@ async def place_one(
         retry = f"Your last reply was rejected: {problem}. Answer again with the JSON object only."
         messages = [*messages_for(state, position), HumanMessage(retry)]
     if replied:
-        # The gateway answered but the model never gave a usable reply: one position must not sink
+        # The gateway answered at least once but the model never gave a usable reply: one position must not sink
         # the whole review, so it is reported as missing and flagged for a check by hand.
         note = f"No valid review in {MAX_ATTEMPTS} attempts, the last problem was: {problem}"
         return Placement(position.clause, "missing", "", _cut(note, MAX_DEVIATION_CHARS), ""), "unverified"
-    # The gateway itself kept failing, so nothing was reviewed: fail the run rather than guess.
+    # Every attempt failed in transport, so nothing was reviewed: fail the run rather than guess.
     raise ValueError(
         f'the model gave no valid review of "{position.clause}" in {MAX_ATTEMPTS} attempts, '
         f"the last problem was: {problem}"
@@ -474,10 +472,13 @@ def build_output(placements: list[tuple[Placement, Check]], contract: str) -> Gr
                 status=placement.status,
                 severity=SEVERITY[placement.status],
                 quote=placement.quote,
-                quote_verified=placement.status == "missing"
-                or (
-                    len(placement.quote.split()) >= MIN_QUOTE_WORDS
-                    and quote_found(placement.quote, contract)
+                quote_verified=check != "unverified"
+                and (
+                    placement.status == "missing"
+                    or (
+                        len(placement.quote.split()) >= MIN_QUOTE_WORDS
+                        and quote_found(placement.quote, contract)
+                    )
                 ),
                 deviation=placement.deviation,
                 suggested_wording=placement.suggested_wording,

@@ -12,8 +12,7 @@
     "filesExcluded": [
       "AGENTS.md",
       "CLAUDE.md",
-      "agent.mermaid",
-      "test_main.py"
+      "agent.mermaid"
     ],
     "directoriesExcluded": [],
     "includeUvLock": true
