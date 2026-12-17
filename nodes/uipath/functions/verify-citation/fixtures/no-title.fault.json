@@ -1,0 +1,7 @@
+{
+  "operation": "verifyCitation",
+  "input": {
+    "doi": "10.1038/nature14539"
+  },
+  "error": "title is required"
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Verify Citation",
+    "description": "Check that a scholarly reference exists in Crossref and OpenAlex, to catch citations an LLM made up.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "citation",
+    "doi",
+    "crossref",
+    "openalex",
+    "hallucination",
+    "research"
+  ],
+  "operations": [
+    {
+      "name": "verifyCitation",
+      "description": "Look up one reference by DOI, title and authors and return verified, mismatch, not_found or unverifiable with per-field scores."
+    }
+  ]
+}

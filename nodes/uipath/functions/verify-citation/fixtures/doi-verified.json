@@ -1,0 +1,102 @@
+{
+  "operation": "verifyCitation",
+  "input": {
+    "title": "Deep learning",
+    "authors": [
+      "Yann LeCun",
+      "Yoshua Bengio",
+      "Geoffrey Hinton"
+    ],
+    "year": 2015,
+    "venue": "Nature",
+    "doi": "10.1038/nature14539"
+  },
+  "output": {
+    "verdict": "verified",
+    "summary": "Matches crossref record \"Deep learning\" (DOI 10.1038/nature14539).",
+    "matched": true,
+    "reasons": [],
+    "fieldScores": [
+      {
+        "field": "title",
+        "status": "match",
+        "score": 1,
+        "claimed": "Deep learning",
+        "found": "Deep learning"
+      },
+      {
+        "field": "authors",
+        "status": "match",
+        "score": 1,
+        "claimed": "Yann LeCun; Yoshua Bengio; Geoffrey Hinton",
+        "found": "Yann LeCun; Yoshua Bengio; Geoffrey Hinton"
+      },
+      {
+        "field": "year",
+        "status": "match",
+        "score": 1,
+        "claimed": "2015",
+        "found": "2015"
+      },
+      {
+        "field": "venue",
+        "status": "match",
+        "score": 1,
+        "claimed": "Nature",
+        "found": "Nature"
+      },
+      {
+        "field": "doi",
+        "status": "match",
+        "score": 1,
+        "claimed": "10.1038/nature14539",
+        "found": "10.1038/nature14539"
+      }
+    ],
+    "candidates": [
+      {
+        "source": "crossref",
+        "doi": "10.1038/nature14539",
+        "title": "Deep learning",
+        "authors": [
+          "Yann LeCun",
+          "Yoshua Bengio",
+          "Geoffrey Hinton"
+        ],
+        "year": 2015,
+        "venue": "Nature",
+        "score": 1,
+        "titleScore": 1
+      },
+      {
+        "source": "openalex",
+        "doi": "10.1038/nature14539",
+        "title": "Deep learning",
+        "authors": [
+          "Yann LeCun",
+          "Yoshua Bengio",
+          "Geoffrey E. Hinton"
+        ],
+        "year": 2015,
+        "venue": "Nature",
+        "score": 1,
+        "titleScore": 1
+      }
+    ],
+    "sourcesChecked": [
+      {
+        "source": "crossref",
+        "call": "doi",
+        "status": "ok",
+        "detail": "HTTP 200"
+      },
+      {
+        "source": "openalex",
+        "call": "doi",
+        "status": "ok",
+        "detail": "HTTP 200, $0.0739 of daily budget left"
+      }
+    ],
+    "elapsedMs": 313
+  }
+}

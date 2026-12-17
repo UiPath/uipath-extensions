@@ -1,0 +1,7 @@
+{
+  "operation": "verifyCitation",
+  "input": {
+    "title": "   "
+  },
+  "error": "title must contain a non-space character"
+}
