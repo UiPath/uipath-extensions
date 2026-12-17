@@ -152,9 +152,9 @@ async function execute(context) {
   try {
     const reread = await intsvc.http({ method: 'GET', url: idPath, query: { organization_id: zb.organizationId } });
     const rereadBody = vendorBody(reread);
-    if (!zohoFailed(reread, rereadBody) && rereadBody.invoice) return json(200, rereadBody.invoice);
+    if (!zohoFailed(reread, rereadBody) && rereadBody.invoice) return json(200, { ...rereadBody.invoice, mark_as_sent_status: 'sent' });
   } catch (e) {
     // Fall through to the invoice already created.
   }
-  return json(200, { ...invoice, status: 'sent' });
+  return json(200, { ...invoice, status: 'sent', mark_as_sent_status: 'sent' });
 }

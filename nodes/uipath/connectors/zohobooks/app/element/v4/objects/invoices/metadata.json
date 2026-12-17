@@ -107,7 +107,7 @@
       "name": "mark_as_sent_status",
       "type": "string",
       "displayName": "Mark as sent status",
-      "description": "Unconfirmed when the invoice was created but Zoho Books did not confirm that it was marked as sent. Use Get Invoice with the returned Invoice ID to check its status.",
+      "description": "Sent when Mark as sent was requested and Zoho Books confirmed it. Unconfirmed when the invoice was created but Zoho Books did not confirm that it was marked as sent. Use Get Invoice with the returned Invoice ID to check its status.",
       "method": {
         "POST": {
           "response": true,

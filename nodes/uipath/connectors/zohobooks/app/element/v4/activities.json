@@ -47,7 +47,7 @@
   {
     "name": "RecordPayment",
     "displayName": "Record Payment",
-    "description": "Record a payment received from a customer and apply it to one open invoice, draft or sent.",
+    "description": "Record a payment received from a customer and apply it to one open invoice, draft or sent. Zoho Books has no idempotency key for payments, so if a call times out, check for the payment first (for example by reference number) before you retry. A retry can record the payment twice.",
     "activityType": "api",
     "activitySubType": "Curated",
     "objectName": "customerpayments",
