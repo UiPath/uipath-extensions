@@ -1,11 +1,12 @@
 [project]
 name = "uipath-extensions.uipath.extract-structured"
-version = "0.0.5"
+version = "0.0.6"
 description = "Pulls the fields you name out of a text and returns them as a JSON object."
 license = "Apache-2.0"
 authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
 dependencies = [
-    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+    "uipath>=2.16.3, <2.17.0",
+    "uipath-langchain[bedrock,vertex]>=0.22.0, <0.23.0",
 ]
 requires-python = ">=3.11"
 
