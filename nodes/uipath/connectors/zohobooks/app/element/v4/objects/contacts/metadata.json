@@ -1,0 +1,394 @@
+{
+  "name": "contacts",
+  "path": "/contacts",
+  "elementKey": "custom-community-zohobooks",
+  "displayName": "Contacts",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Contacts",
+        "method": "GET",
+        "path": "/contacts",
+        "scriptRef": "searchContacts",
+        "parameters": [
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "email",
+            "type": "query",
+            "description": "Optional. Find contacts with this exact email address.",
+            "displayName": "Email"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "name",
+            "type": "query",
+            "description": "Optional. Find contacts whose name contains this text.",
+            "displayName": "Name contains"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "searchText",
+            "type": "query",
+            "description": "Optional. Text matched against contact name, company name and other contact details.",
+            "displayName": "Search text"
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "contactType",
+            "type": "query",
+            "description": "Optional. customer or vendor. Empty returns both. Works with status active or all.",
+            "displayName": "Contact type",
+            "enum": [
+              {
+                "value": "customer"
+              },
+              {
+                "value": "vendor"
+              }
+            ]
+          },
+          {
+            "dataType": "string",
+            "source": "request",
+            "name": "status",
+            "type": "query",
+            "description": "active (the default), inactive or all.",
+            "displayName": "Status",
+            "defaultValue": "active",
+            "enum": [
+              {
+                "value": "active"
+              },
+              {
+                "value": "inactive"
+              },
+              {
+                "value": "all"
+              }
+            ]
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Contact",
+        "method": "POST",
+        "path": "/contacts",
+        "scriptRef": "createContact"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "contact_id"
+    ]
+  },
+  "fields": {
+    "contact_id": {
+      "name": "contact_id",
+      "type": "string",
+      "displayName": "Contact ID",
+      "description": "ID of the contact. Use it as the customer ID of an invoice or payment.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "contact_name": {
+      "name": "contact_name",
+      "type": "string",
+      "displayName": "Contact name",
+      "description": "Display name of the customer or vendor, for example Acme Ltd.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "company_name": {
+      "name": "company_name",
+      "type": "string",
+      "displayName": "Company name",
+      "description": "Optional. Legal or company name.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "contact_type": {
+      "name": "contact_type",
+      "type": "string",
+      "displayName": "Contact type",
+      "description": "customer (the default) or vendor.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "customer"
+        },
+        {
+          "value": "vendor"
+        }
+      ],
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "active or inactive.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "email": {
+      "name": "email",
+      "type": "string",
+      "displayName": "Email",
+      "description": "Optional. Email of the primary contact person.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "phone": {
+      "name": "phone",
+      "type": "string",
+      "displayName": "Phone",
+      "description": "Optional. Phone of the primary contact person.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "currency_code": {
+      "name": "currency_code",
+      "type": "string",
+      "displayName": "Currency",
+      "description": "Currency code of the contact, for example USD.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "outstanding_receivable_amount": {
+      "name": "outstanding_receivable_amount",
+      "type": "number",
+      "displayName": "Outstanding receivable",
+      "description": "Amount the customer still owes, in the contact's currency.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_time": {
+      "name": "created_time",
+      "type": "string",
+      "displayName": "Created time",
+      "description": "When the contact was created.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "last_modified_time": {
+      "name": "last_modified_time",
+      "type": "string",
+      "displayName": "Last modified time",
+      "description": "When the contact was last changed.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "first_name": {
+      "name": "first_name",
+      "type": "string",
+      "displayName": "First name",
+      "description": "Optional. First name of the primary contact person.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "last_name": {
+      "name": "last_name",
+      "type": "string",
+      "displayName": "Last name",
+      "description": "Optional. Last name of the primary contact person.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "website": {
+      "name": "website",
+      "type": "string",
+      "displayName": "Website",
+      "description": "Optional. Website of the contact.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "payment_terms": {
+      "name": "payment_terms",
+      "type": "integer",
+      "displayName": "Payment terms (days)",
+      "description": "Optional. Days until an invoice is due, for example 30.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "notes": {
+      "name": "notes",
+      "type": "string",
+      "displayName": "Notes",
+      "description": "Optional. Internal notes about the contact.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

@@ -1,0 +1,677 @@
+{
+  "name": "invoices",
+  "path": "/invoices",
+  "elementKey": "custom-community-zohobooks",
+  "displayName": "Invoices",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GETBYID": {
+        "operation": "Retrieve",
+        "description": "Retrieve an Invoice by ID",
+        "method": "GET",
+        "path": "/invoices/invoice_id",
+        "scriptRef": "getInvoice",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "type": "query",
+            "source": "request",
+            "dataType": "string",
+            "required": true,
+            "displayName": "Invoice ID",
+            "description": "ID of the invoice, for example the one Create Invoice returns.",
+            "design": {
+              "position": "primary"
+            }
+          }
+        ]
+      },
+      "POST": {
+        "operation": "Create",
+        "description": "Create an Invoice",
+        "method": "POST",
+        "path": "/invoices",
+        "scriptRef": "createInvoice"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "invoice_id"
+    ]
+  },
+  "fields": {
+    "invoice_id": {
+      "name": "invoice_id",
+      "type": "string",
+      "displayName": "Invoice ID",
+      "description": "ID of the invoice.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "invoice_number": {
+      "name": "invoice_number",
+      "type": "string",
+      "displayName": "Invoice number",
+      "description": "Optional. Set only to override automatic numbering.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "status": {
+      "name": "status",
+      "type": "string",
+      "displayName": "Status",
+      "description": "draft, sent, overdue, partially_paid, paid or void.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "customer_id": {
+      "name": "customer_id",
+      "type": "string",
+      "displayName": "Customer",
+      "description": "The customer to bill. Pick from the list, or pass a contact ID.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "searchContacts",
+        "lookupValue": "contact_id",
+        "lookupNames": [
+          "contact_name"
+        ],
+        "query": {
+          "contactType": "customer"
+        }
+      },
+      "custom": "no"
+    },
+    "customer_name": {
+      "name": "customer_name",
+      "type": "string",
+      "displayName": "Customer name",
+      "description": "Name of the customer.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "string",
+      "displayName": "Invoice date",
+      "description": "Optional. YYYY-MM-DD. Zoho Books uses today when empty.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "due_date": {
+      "name": "due_date",
+      "type": "string",
+      "displayName": "Due date",
+      "description": "Optional. YYYY-MM-DD. Zoho Books uses the customer's payment terms when empty.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "reference_number": {
+      "name": "reference_number",
+      "type": "string",
+      "displayName": "Reference number",
+      "description": "Optional. For example a purchase order number.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "currency_code": {
+      "name": "currency_code",
+      "type": "string",
+      "displayName": "Currency",
+      "description": "Currency code, for example USD.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "sub_total": {
+      "name": "sub_total",
+      "type": "number",
+      "displayName": "Subtotal",
+      "description": "Total before tax.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "tax_total": {
+      "name": "tax_total",
+      "type": "number",
+      "displayName": "Tax",
+      "description": "Total tax.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "total": {
+      "name": "total",
+      "type": "number",
+      "displayName": "Total",
+      "description": "Invoice total.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "balance": {
+      "name": "balance",
+      "type": "number",
+      "displayName": "Balance due",
+      "description": "Amount still unpaid.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "invoice_url": {
+      "name": "invoice_url",
+      "type": "string",
+      "displayName": "Invoice link",
+      "description": "Link the customer can open to view the invoice.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_time": {
+      "name": "created_time",
+      "type": "string",
+      "displayName": "Created time",
+      "description": "When the invoice was created.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "last_modified_time": {
+      "name": "last_modified_time",
+      "type": "string",
+      "displayName": "Last modified time",
+      "description": "When the invoice was last changed.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items": {
+      "name": "line_items",
+      "type": "array",
+      "displayName": "Line items",
+      "description": "Optional when Item name or Item ID is set. JSON array of lines, each with item_id or name, plus rate and quantity, for example [{\"name\":\"Consulting\",\"rate\":100,\"quantity\":2}]. A line can also carry discount (an amount or a percentage such as \"10%\") and other Zoho Books line fields such as tax_id.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "request": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].line_item_id": {
+      "name": "line_items[*].line_item_id",
+      "type": "string",
+      "displayName": "Line item ID",
+      "description": "ID of the line.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].item_id": {
+      "name": "line_items[*].item_id",
+      "type": "string",
+      "displayName": "Item ID",
+      "description": "ID of the item, when the line uses one.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].name": {
+      "name": "line_items[*].name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the line.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].description": {
+      "name": "line_items[*].description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Description of the line.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].rate": {
+      "name": "line_items[*].rate",
+      "type": "number",
+      "displayName": "Rate",
+      "description": "Price per unit.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].quantity": {
+      "name": "line_items[*].quantity",
+      "type": "number",
+      "displayName": "Quantity",
+      "description": "Quantity.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "line_items[*].item_total": {
+      "name": "line_items[*].item_total",
+      "type": "number",
+      "displayName": "Line total",
+      "description": "Rate times quantity, after discount.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "item_name": {
+      "name": "item_name",
+      "type": "string",
+      "displayName": "Item name",
+      "description": "Name of a single line, when Line items is empty. Needs Rate.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "item_id": {
+      "name": "item_id",
+      "type": "string",
+      "displayName": "Item ID",
+      "description": "ID of a saved Zoho Books item for a single line, when Line items is empty.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "item_description": {
+      "name": "item_description",
+      "type": "string",
+      "displayName": "Item description",
+      "description": "Optional. Description of the single line.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "rate": {
+      "name": "rate",
+      "type": "number",
+      "displayName": "Rate",
+      "description": "Price per unit of the single line.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "quantity": {
+      "name": "quantity",
+      "type": "number",
+      "displayName": "Quantity",
+      "description": "Quantity of the single line. Zoho Books uses 1 when empty.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "notes": {
+      "name": "notes",
+      "type": "string",
+      "displayName": "Customer notes",
+      "description": "Optional. Notes printed on the invoice.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "terms": {
+      "name": "terms",
+      "type": "string",
+      "displayName": "Terms and conditions",
+      "description": "Optional. Terms printed on the invoice.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "mark_as_sent": {
+      "name": "mark_as_sent",
+      "type": "boolean",
+      "displayName": "Mark as sent",
+      "description": "Optional. When true, the invoice is marked as sent (open) without emailing the customer. When false or empty, it stays a draft.",
+      "method": {
+        "POST": {
+          "request": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "payment_made": {
+      "name": "payment_made",
+      "type": "number",
+      "displayName": "Amount paid",
+      "description": "Total of the payments applied to the invoice.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "last_payment_date": {
+      "name": "last_payment_date",
+      "type": "string",
+      "displayName": "Last payment date",
+      "description": "Date of the latest payment, YYYY-MM-DD. Empty when unpaid.",
+      "method": {
+        "GETBYID": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GETBYID"
+        },
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

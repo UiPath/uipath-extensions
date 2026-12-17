@@ -1,0 +1,139 @@
+{
+  "name": "organizations",
+  "path": "/organizations",
+  "elementKey": "custom-community-zohobooks",
+  "displayName": "Organizations",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "GET": {
+        "operation": "List",
+        "description": "List Organizations",
+        "method": "GET",
+        "path": "/organizations",
+        "scriptRef": "listOrganizations"
+      }
+    },
+    "hasSearchables": false,
+    "primaryKey": [
+      "organization_id"
+    ]
+  },
+  "fields": {
+    "organization_id": {
+      "name": "organization_id",
+      "type": "string",
+      "displayName": "Organization ID",
+      "description": "ID of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "name": {
+      "name": "name",
+      "type": "string",
+      "displayName": "Name",
+      "description": "Name of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "is_default_org": {
+      "name": "is_default_org",
+      "type": "boolean",
+      "displayName": "Default organization",
+      "description": "True for the account's default organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "is_connection_org": {
+      "name": "is_connection_org",
+      "type": "boolean",
+      "displayName": "Used by this connection",
+      "description": "True for the organization the activities of this connection work in.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "currency_code": {
+      "name": "currency_code",
+      "type": "string",
+      "displayName": "Currency",
+      "description": "Base currency of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "country": {
+      "name": "country",
+      "type": "string",
+      "displayName": "Country",
+      "description": "Country of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "time_zone": {
+      "name": "time_zone",
+      "type": "string",
+      "displayName": "Time zone",
+      "description": "Time zone of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    },
+    "plan_name": {
+      "name": "plan_name",
+      "type": "string",
+      "displayName": "Plan",
+      "description": "Zoho Books plan of the organization.",
+      "method": {
+        "GET": {
+          "response": true,
+          "responseCurated": true,
+          "name": "GET"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

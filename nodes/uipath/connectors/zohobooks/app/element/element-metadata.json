@@ -1,0 +1,35 @@
+{
+  "name": "Zoho Books",
+  "key": "custom-community-zohobooks",
+  "isActive": true,
+  "image": "/elements/design-community-zohobooks/image",
+  "documentationUrl": "",
+  "description": "Create contacts, invoices and customer payments in Zoho Books, and look up contacts, invoices and organizations.",
+  "hasNativeDiscovery": false,
+  "hasCustomObjectDiscovery": false,
+  "hasCustomFieldDiscovery": false,
+  "hasExtensions": false,
+  "isPrivate": true,
+  "vendorAPIType": "REST",
+  "appName": "Zoho Books",
+  "vendorName": "Zoho Books",
+  "lifecycleStage": "CUSTOM",
+  "discoveryType": "static",
+  "tags": "CUSTOM",
+  "hasObjectDiscovery": false,
+  "hasFieldDiscovery": false,
+  "shouldLocaliseOnlyCurated": true,
+  "hasEvents": false,
+  "dapCompatible": true,
+  "minimumDapVersion": null,
+  "activityColor": "#6B7882",
+  "hasHttpRequest": false,
+  "categories": [
+    "Finance and accounting"
+  ],
+  "unifiedTypesCompatible": true,
+  "latestVersion": "1.0.0",
+  "flags": {
+    "v4Compatible": true
+  }
+}

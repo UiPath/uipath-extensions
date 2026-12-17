@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Zoho Books",
+    "description": "Create contacts, invoices and customer payments in Zoho Books, and look up contacts, invoices and organizations."
+  },
+  "tags": [
+    "finance-and-accounting"
+  ]
+}

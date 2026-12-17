@@ -1,0 +1,337 @@
+{
+  "name": "customerpayments",
+  "path": "/customerpayments",
+  "elementKey": "custom-community-zohobooks",
+  "displayName": "Customerpayments",
+  "type": "standard",
+  "subType": "standard",
+  "custom": "no",
+  "metadata": {
+    "method": {
+      "POST": {
+        "operation": "Create",
+        "description": "Create a Customerpayment",
+        "method": "POST",
+        "path": "/customerpayments",
+        "scriptRef": "recordPayment"
+      }
+    },
+    "hasSearchables": false
+  },
+  "fields": {
+    "payment_id": {
+      "name": "payment_id",
+      "type": "string",
+      "displayName": "Payment ID",
+      "description": "ID of the payment.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "primaryKey": true,
+      "custom": "no"
+    },
+    "payment_number": {
+      "name": "payment_number",
+      "type": "string",
+      "displayName": "Payment number",
+      "description": "Number of the payment.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "customer_name": {
+      "name": "customer_name",
+      "type": "string",
+      "displayName": "Customer name",
+      "description": "Name of the customer.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "unused_amount": {
+      "name": "unused_amount",
+      "type": "number",
+      "displayName": "Unused amount",
+      "description": "Part of the amount not applied to an invoice.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "currency_code": {
+      "name": "currency_code",
+      "type": "string",
+      "displayName": "Currency",
+      "description": "Currency code.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "invoices": {
+      "name": "invoices",
+      "type": "array",
+      "displayName": "Invoices",
+      "description": "Invoices the payment was applied to.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "invoices[*].invoice_id": {
+      "name": "invoices[*].invoice_id",
+      "type": "string",
+      "displayName": "Invoice ID",
+      "description": "ID of the invoice.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "invoices[*].invoice_number": {
+      "name": "invoices[*].invoice_number",
+      "type": "string",
+      "displayName": "Invoice number",
+      "description": "Number of the invoice.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "invoices[*].amount_applied": {
+      "name": "invoices[*].amount_applied",
+      "type": "number",
+      "displayName": "Amount applied",
+      "description": "Amount applied to this invoice.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "created_time": {
+      "name": "created_time",
+      "type": "string",
+      "displayName": "Created time",
+      "description": "When the payment was recorded.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "customer_id": {
+      "name": "customer_id",
+      "type": "string",
+      "displayName": "Customer",
+      "description": "The customer who paid.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "searchContacts",
+        "lookupValue": "contact_id",
+        "lookupNames": [
+          "contact_name"
+        ],
+        "query": {
+          "contactType": "customer"
+        }
+      },
+      "custom": "no"
+    },
+    "invoice_id": {
+      "name": "invoice_id",
+      "type": "string",
+      "displayName": "Invoice",
+      "description": "The open invoice this payment pays. Lists the customer's invoices that are not paid or void, drafts included.",
+      "method": {
+        "POST": {
+          "request": true,
+          "required": true,
+          "requestCurated": true,
+          "name": "POST"
+        }
+      },
+      "reference": {
+        "scriptRef": "listOpenInvoices",
+        "lookupValue": "invoice_id",
+        "lookupNames": [
+          "label"
+        ],
+        "query": {
+          "customer_id": "{customer_id}"
+        }
+      },
+      "custom": "no"
+    },
+    "amount": {
+      "name": "amount",
+      "type": "number",
+      "displayName": "Amount",
+      "description": "Amount received, applied in full to the invoice.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "date": {
+      "name": "date",
+      "type": "string",
+      "displayName": "Payment date",
+      "description": "Optional. YYYY-MM-DD. When empty, the current date in UTC, which can be a day off the organization's local date near midnight.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "payment_mode": {
+      "name": "payment_mode",
+      "type": "string",
+      "displayName": "Payment mode",
+      "description": "How the customer paid.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "required": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "enum": [
+        {
+          "value": "cash"
+        },
+        {
+          "value": "check"
+        },
+        {
+          "value": "creditcard"
+        },
+        {
+          "value": "banktransfer"
+        },
+        {
+          "value": "bankremittance"
+        },
+        {
+          "value": "autotransaction"
+        },
+        {
+          "value": "others"
+        }
+      ],
+      "custom": "no"
+    },
+    "reference_number": {
+      "name": "reference_number",
+      "type": "string",
+      "displayName": "Reference number",
+      "description": "Optional. For example a cheque or transfer number.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "description": {
+      "name": "description",
+      "type": "string",
+      "displayName": "Description",
+      "description": "Optional. Note on the payment.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "account_id": {
+      "name": "account_id",
+      "type": "string",
+      "displayName": "Deposit account ID",
+      "description": "Optional. ID of the cash or bank account the money went to. Zoho Books picks its default when empty.",
+      "method": {
+        "POST": {
+          "request": true,
+          "response": true,
+          "requestCurated": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    }
+  }
+}

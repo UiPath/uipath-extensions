@@ -1,0 +1,56 @@
+[
+  {
+    "name": "ListOrganizations",
+    "displayName": "List Organizations",
+    "description": "List the Zoho Books organizations the signed-in user can open, and show which one this connection uses.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "organizations",
+    "methodName": "GET"
+  },
+  {
+    "name": "SearchContacts",
+    "displayName": "Search Contacts",
+    "description": "Find customers and vendors by email, name or free text.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "GET"
+  },
+  {
+    "name": "CreateContact",
+    "displayName": "Create Contact",
+    "description": "Create a customer or vendor, with an optional primary contact person.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "contacts",
+    "methodName": "POST"
+  },
+  {
+    "name": "GetInvoice",
+    "displayName": "Get Invoice",
+    "description": "Read an invoice with its status, totals, amount paid, balance due and lines.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "invoices",
+    "methodName": "GETBYID"
+  },
+  {
+    "name": "CreateInvoice",
+    "displayName": "Create Invoice",
+    "description": "Create an invoice for a customer, as a draft or marked as sent without emailing it.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "invoices",
+    "methodName": "POST"
+  },
+  {
+    "name": "RecordPayment",
+    "displayName": "Record Payment",
+    "description": "Record a payment received from a customer and apply it to one open invoice, draft or sent.",
+    "activityType": "api",
+    "activitySubType": "Curated",
+    "objectName": "customerpayments",
+    "methodName": "POST"
+  }
+]
