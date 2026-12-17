@@ -174,7 +174,7 @@ async def test_quote_is_verified_against_the_contract(monkeypatch):
 
 async def test_texts_are_capped(monkeypatch):
     long = "word " * 400
-    script(monkeypatch, {"Payment terms": [row("outside_fallback", long, long, long)]})
+    script(monkeypatch, {"Payment terms": [row("outside_fallback", "within 60 days", long, long)]})
     out = await run(playbook=[position("Payment terms")])
     finding = out["findings"][0]
     assert len(finding["quote"]) <= main.MAX_QUOTE_CHARS
@@ -646,3 +646,39 @@ async def test_only_transport_failures_fail_the_run(monkeypatch):
     failing_then(monkeypatch, [TimeoutError(), openai.APIConnectionError(request=_request()), TimeoutError()], "{}")
     with pytest.raises(ValueError, match="in 3 attempts"):
         await run(playbook=[position("Payment terms")])
+
+
+async def test_over_long_quote_is_rejected_and_retried(monkeypatch):
+    long = "word " * 400
+    calls = script(monkeypatch, {"Payment terms": [row("fallback", long), row("standard")]})
+    out = await run(playbook=[position("Payment terms")])
+    assert out["counts"]["standard"] == 1
+    assert len(calls) == 2
+    assert "over 400 characters" in calls[1][1][-1].content
+
+
+async def test_over_long_quote_on_every_attempt_is_flagged_not_cut(monkeypatch):
+    long = "word " * 400
+    script(monkeypatch, {"Payment terms": [row("fallback", long)] * 3})
+    out = await run(playbook=[position("Payment terms")])
+    assert [f["status"] for f in out["findings"]] == ["missing"]
+    assert out["unverified_standard"] == ["Payment terms"]
+
+
+def missing_with_passages():
+    return json.dumps({"passages": ["Either party may audit"], "quote": "", "deviation": "", "status": "missing", "suggested_wording": ""})
+
+
+async def test_missing_with_listed_passages_is_rejected_and_retried(monkeypatch):
+    calls = script(monkeypatch, {"Audit": [missing_with_passages(), row("missing")]})
+    out = await run(playbook=[position("Audit", standard="No audit rights.", absent_is_standard=True)])
+    assert len(calls) == 2
+    assert "lists text" in calls[1][1][-1].content
+    assert out["silent_standard"] == ["Audit"]
+
+
+async def test_missing_with_listed_passages_on_every_attempt_is_not_silent_standard(monkeypatch):
+    script(monkeypatch, {"Audit": [missing_with_passages()] * 3})
+    out = await run(playbook=[position("Audit", standard="No audit rights.", absent_is_standard=True)])
+    assert out["silent_standard"] == []
+    assert out["unverified_standard"] == ["Audit"]

@@ -294,13 +294,17 @@ def _reject_constant(name: str):
     raise BadReplyError(f"the reply holds {name}, which is not valid JSON")
 
 
-def _text(row: dict, key: str, cap: int) -> str:
+def _text(row: dict, key: str, cap: int, strict: bool = False) -> str:
     value = row.get(key, "")
     if value is None:
         value = ""
     if not isinstance(value, str):
         raise BadReplyError(f'"{key}" must be a string')
-    return _cut(value.strip(), cap)
+    value = value.strip()
+    if strict and len(value) > cap:
+        # A cut quote is still a substring of the contract, so it would verify while it may say the opposite.
+        raise BadReplyError(f'"{key}" is over {cap} characters, so quote a shorter passage')
+    return _cut(value, cap)
 
 
 def _cut(value: str, cap: int) -> str:
@@ -330,9 +334,12 @@ def parse_reply(answer: str, clause: str) -> Placement:
         shown = repr(data.get("status"))[:60]
         keys = ", ".join(sorted(str(key) for key in data)[:8])
         raise BadReplyError(f'"status" is {shown}, not one of {", ".join(STATUSES)} (reply keys: {keys})')
+    passages = data.get("passages")
+    if status == "missing" and isinstance(passages, list) and any(isinstance(p, str) and p.strip() for p in passages):
+        raise BadReplyError('"status" is missing but "passages" lists text, so quote it or leave passages empty')
     if status == "standard":
-        return Placement(clause, status, _text(data, "quote", MAX_QUOTE_CHARS), "", "")
-    quote = "" if status == "missing" else _text(data, "quote", MAX_QUOTE_CHARS)
+        return Placement(clause, status, _text(data, "quote", MAX_QUOTE_CHARS, strict=True), "", "")
+    quote = "" if status == "missing" else _text(data, "quote", MAX_QUOTE_CHARS, strict=True)
     if status != "missing" and not quote:
         raise BadReplyError('"quote" is empty, so give the passage or use the status missing')
     deviation = _text(data, "deviation", MAX_DEVIATION_CHARS)
