@@ -493,6 +493,7 @@
     "truncatedProperties": {
       "name": "truncatedProperties",
       "type": "array",
+      "displayName": "Truncated properties",
       "description": "Names of properties that Notion cut short: a relation with more than 25 items, or a people property with 25 or more. The values for these are incomplete. Do not write them back with Update Row, because a write replaces the whole list. Update Row refuses to.",
       "method": {
         "GET": {
