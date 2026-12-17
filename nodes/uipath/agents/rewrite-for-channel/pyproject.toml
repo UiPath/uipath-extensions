@@ -1,11 +1,12 @@
 [project]
 name = "uipath-extensions.uipath.rewrite-for-channel"
-version = "1.0.4"
+version = "1.0.5"
 description = "Rewrites a text for email, Slack, SMS, LinkedIn or X, within the length limit of the channel."
 license = "Apache-2.0"
 authors = [{ name = "Ray Ge", email = "ray.ge@uipath.com" }]
 dependencies = [
-    "uipath-langchain[bedrock,vertex]>=0.21.0, <0.22.0",
+    "uipath>=2.16.3, <2.17.0",
+    "uipath-langchain[bedrock,vertex]>=0.22.0, <0.23.0",
 ]
 requires-python = ">=3.11"
 
@@ -17,6 +18,14 @@ asyncio_mode = "auto"
 
 [tool.uv]
 # Lock only releases at least 14 days old, the age the index gate accepts without review.
-# UiPath's own packages are exempt: no uipath-langchain 0.21 release is 14 days old yet.
 exclude-newer = "2026-11-21T00:00:00Z"
-exclude-newer-package = { uipath = "2026-12-05T00:00:00Z", uipath-langchain = "2026-12-05T00:00:00Z", uipath-platform = "2026-12-05T00:00:00Z" }
+
+# The packer needs uipath >=2.16.3 and its matching runtime and model clients.
+[tool.uv.exclude-newer-package]
+uipath = "2026-12-17T00:00:00Z"
+uipath-core = "2026-12-17T00:00:00Z"
+uipath-langchain = "2026-12-17T00:00:00Z"
+uipath-langchain-client = "2026-12-17T00:00:00Z"
+uipath-llm-client = "2026-12-17T00:00:00Z"
+uipath-platform = "2026-12-17T00:00:00Z"
+uipath-runtime = "2026-12-17T00:00:00Z"
