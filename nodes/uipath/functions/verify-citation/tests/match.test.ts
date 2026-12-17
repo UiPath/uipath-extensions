@@ -227,20 +227,26 @@ describe("authors", () => {
     );
   });
 
-  it("ignores et al. and judges against a record list that visibly ends early", () => {
+  it("keeps unchecked authors unknown when the record ends in et al.", () => {
     const record = work({
       title: "ImageNet classification",
       authors: ["Krizhevsky", "et al."],
     });
-    const scored = scoreRecord(
-      {
-        title: "ImageNet classification",
-        authors: ["Alex Krizhevsky", "Ilya Sutskever", "et al."],
-      },
+    const claimed = {
+      title: record.title,
+      authors: ["Alex Krizhevsky", "Fake Person"],
+    };
+    const incomplete = scoreRecord(claimed, record);
+    assert.equal(
+      incomplete.fields.find((item) => item.field === "authors")?.status,
+      "unknown",
+    );
+    const complete = scoreRecord(
+      { title: record.title, authors: ["Alex Krizhevsky", "et al."] },
       record,
     );
     assert.equal(
-      scored.fields.find((item) => item.field === "authors")?.status,
+      complete.fields.find((item) => item.field === "authors")?.status,
       "match",
     );
   });

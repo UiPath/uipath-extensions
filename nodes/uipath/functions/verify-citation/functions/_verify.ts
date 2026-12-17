@@ -136,7 +136,9 @@ function fieldReasons(scored: Scored, reference: Reference): Reason[] {
         field: item.field,
         message: missing
           ? `No ${item.field} given, so it was not compared.`
-          : `The record has no ${item.field}, so it was not compared.`,
+          : item.field === "authors"
+            ? "The record lacks enough author evidence to check the claim."
+            : `The record has no ${item.field}, so it was not compared.`,
       });
     } else if (item.status === "mismatch") {
       reasons.push({
@@ -350,7 +352,7 @@ export async function verify(
           : "The title matches a record, but the DOI could not be checked.";
     } else if (reference.authors && field(identified, "authors").status === "unknown") {
       verdict = "unverifiable";
-      summary = "The title matches a record, but the record has no author evidence for the supplied authors.";
+      summary = "The title matches a record, but the available author evidence could not verify all supplied authors.";
     } else {
       verdict = "verified";
       summary = `Matches ${identified.record.source} record "${identified.record.title}"${identified.record.doi ? ` (DOI ${identified.record.doi})` : ""}.`;

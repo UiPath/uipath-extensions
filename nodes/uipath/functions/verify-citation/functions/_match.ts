@@ -544,20 +544,16 @@ export function scoreRecord(reference: Reference, record: WorkRecord): Scored {
       authorFound(name, foundAuthors),
     ).length;
     const truncated =
+      hits < claimedAuthors.length &&
       record.authors.some((name) => ET_AL.test(name.trim())) &&
-      foundAuthors.length < claimedAuthors.length &&
       authorFound(claimedAuthors[0], foundAuthors.slice(0, 1));
     const overlap =
-      Math.round(
-        Math.min(
-          1,
-          hits / (truncated ? foundAuthors.length : claimedAuthors.length),
-        ) * 1000,
-      ) / 1000;
+      Math.round((hits / claimedAuthors.length) * 1000) / 1000;
     fields.push({
       field: "authors",
-      status:
-        overlap === 1
+      status: truncated
+        ? "unknown"
+        : hits === claimedAuthors.length
           ? "match"
           : overlap >= AUTHOR_MATCH &&
               authorFound(claimedAuthors[0], foundAuthors)

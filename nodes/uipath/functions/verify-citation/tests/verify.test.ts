@@ -84,6 +84,24 @@ const codes = (output: { reasons: { code: string }[] }) =>
   output.reasons.map((reason) => reason.code);
 
 describe("DOI path", () => {
+  it("does not verify a coauthor omitted by a truncated DOI record", async () => {
+    const doi = "10.1038/nature14539";
+    stub([
+      [/api\.crossref\.org\/works\/10\.1038\/nature14539/, missing],
+      [
+        /api\.openalex\.org\/works\/doi:/,
+        json(openAlexWork(doi, "Deep learning", ["Yann LeCun", "et al."], 2015)),
+      ],
+    ]);
+    const output = await verify({
+      title: "Deep learning",
+      doi,
+      authors: ["Yann LeCun", "Fake Person"],
+    });
+    assert.equal(output.verdict, "unverifiable");
+    assert.ok(codes(output).includes("authors_unknown"));
+  });
+
   it("verifies from the DOI record without searching", async () => {
     stub([
       [
