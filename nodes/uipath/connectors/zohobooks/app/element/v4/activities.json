@@ -38,7 +38,7 @@
   {
     "name": "CreateInvoice",
     "displayName": "Create Invoice",
-    "description": "Create an invoice for a customer, as a draft or marked as sent without emailing it.",
+    "description": "Create an invoice as a draft or mark it as sent without emailing it. If marking it as sent is unconfirmed, use the returned Invoice ID to check its status.",
     "activityType": "api",
     "activitySubType": "Curated",
     "objectName": "invoices",

@@ -103,6 +103,34 @@
       },
       "custom": "no"
     },
+    "mark_as_sent_status": {
+      "name": "mark_as_sent_status",
+      "type": "string",
+      "displayName": "Mark as sent status",
+      "description": "Unconfirmed when the invoice was created but Zoho Books did not confirm that it was marked as sent. Use Get Invoice with the returned Invoice ID to check its status.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
+    "mark_as_sent_message": {
+      "name": "mark_as_sent_message",
+      "type": "string",
+      "displayName": "Mark as sent message",
+      "description": "Details of an unconfirmed mark-as-sent request for the invoice that was created.",
+      "method": {
+        "POST": {
+          "response": true,
+          "responseCurated": true,
+          "name": "POST"
+        }
+      },
+      "custom": "no"
+    },
     "customer_id": {
       "name": "customer_id",
       "type": "string",

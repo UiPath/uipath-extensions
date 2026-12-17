@@ -133,12 +133,19 @@ async function execute(context) {
   if (!markAsSent || !invoice.invoice_id) return json(200, invoice);
 
   const idPath = `${zb.base}/invoices/${encodeURIComponent(invoice.invoice_id)}`;
-  const sent = await intsvc.http({ method: 'POST', url: `${idPath}/status/sent`, query: { organization_id: zb.organizationId } });
-  const sentBody = vendorBody(sent);
-  if (zohoFailed(sent, sentBody)) {
-    const answer = failure(sent, sentBody, 'mark the invoice as sent');
-    answer.body.message = `Invoice ${invoice.invoice_number} (${invoice.invoice_id}) was created as a draft, but marking it as sent failed: ${answer.body.message} Do not run Create Invoice again for it. Mark this invoice as sent in Zoho Books, or read it with Get Invoice.`;
-    return answer;
+  const partial = (detail) => json(200, {
+    ...invoice,
+    mark_as_sent_status: 'unconfirmed',
+    mark_as_sent_message: `Invoice ${invoice.invoice_id} was created. ${detail} Check this invoice with Get Invoice before marking it as sent. Create Invoice again would create another invoice.`,
+  });
+  try {
+    const sent = await intsvc.http({ method: 'POST', url: `${idPath}/status/sent`, query: { organization_id: zb.organizationId } });
+    const sentBody = vendorBody(sent);
+    if (zohoFailed(sent, sentBody)) {
+      return partial(`Zoho Books rejected the mark-as-sent request (HTTP ${sent.status}).`);
+    }
+  } catch {
+    return partial('Zoho Books did not confirm that the invoice was marked as sent.');
   }
   // The invoice exists and is sent, so a failed read-back still answers with it rather than inviting a duplicate retry.
   try {
