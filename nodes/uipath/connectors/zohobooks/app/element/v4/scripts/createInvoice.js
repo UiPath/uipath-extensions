@@ -142,7 +142,8 @@ async function execute(context) {
     const sent = await intsvc.http({ method: 'POST', url: `${idPath}/status/sent`, query: { organization_id: zb.organizationId } });
     const sentBody = vendorBody(sent);
     if (zohoFailed(sent, sentBody)) {
-      return partial(`Zoho Books rejected the mark-as-sent request (HTTP ${sent.status}).`);
+      const reason = sentBody && typeof sentBody === 'object' && typeof sentBody.message === 'string' ? sentBody.message.trim().replace(/\.$/, '') : '';
+      return partial(`Zoho Books rejected the mark-as-sent request (HTTP ${sent.status})${reason ? `: ${reason}` : ''}.`);
     }
   } catch {
     return partial('Zoho Books did not confirm that the invoice was marked as sent.');
