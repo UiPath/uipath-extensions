@@ -261,11 +261,21 @@ def parse_number(text: str, decimal_comma: bool = False) -> Decimal:
     value = text.strip()
     if value in EMPTY_VALUES:
         return Decimal(0)
-    value = NOT_NUMERIC.sub("", value)
-    if decimal_comma:
-        value = value.replace(".", "").replace(",", ".")
-    else:
-        value = value.replace(",", "")
+    accounting = value.startswith("(") and value.endswith(")")
+    if accounting:
+        value = value[1:-1].strip()
+    mark, grouping = (",", ".") if decimal_comma else (".", ",")
+    escaped_mark, escaped_group = re.escape(mark), re.escape(grouping)
+    integer = rf"(?:\d+|\d{{1,3}}(?:{escaped_group}\d{{3}})+|\d{{1,3}}(?:[ \u00a0\u202f]\d{{3}})+)"
+    amount = rf"(?:{integer}(?:{escaped_mark}\d+)?|{escaped_mark}\d+)"
+    parts = re.fullmatch(
+        rf"(?P<sign>[+-]?)\s*(?P<prefix>[$€£¥₹]?)\s*(?P<amount>{amount})\s*(?P<suffix>[$€£¥₹]?)",
+        value,
+    )
+    if not parts or (accounting and parts["sign"]) or (parts["prefix"] and parts["suffix"]):
+        raise ValueError(f"not a number: {text!r}")
+    digits = re.sub(r"[ \u00a0\u202f]", "", parts["amount"]).replace(grouping, "").replace(mark, ".")
+    value = ("-" if accounting else parts["sign"]) + digits
     try:
         number = Decimal(value)
     except InvalidOperation as error:

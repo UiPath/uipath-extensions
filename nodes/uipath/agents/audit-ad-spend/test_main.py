@@ -272,6 +272,9 @@ def test_parses_a_bom_and_currency_in_the_header():
         ("12,5", True, "12.5"),
         ("1.234,56", True, "1234.56"),
         ("1.234", True, "1234"),
+        ("($25.00)", False, "-25.00"),
+        ("(1.234,56 €)", True, "-1234.56"),
+        ("1\N{NARROW NO-BREAK SPACE}234,56 €", True, "1234.56"),
     ],
 )
 def test_parse_number(text, decimal_comma, value):
@@ -314,9 +317,15 @@ def test_parses_a_tab_separated_export():
     assert report.notes[0] == "Read the report as tab separated."
 
 
-def test_parse_number_rejects_text():
+@pytest.mark.parametrize("value", ["n/a", "credit 25.00", "2x5", "1,2,3", "(-25.00)"])
+def test_parse_number_rejects_text(value):
     with pytest.raises(ValueError):
-        main.parse_number("n/a")
+        main.parse_number(value)
+
+
+def test_report_rejects_an_accounting_credit():
+    report = main.parse_report("Search term,Cost,Conversions\ncredit,(25.00),1\nspend,10,1\n")
+    assert [row.cost for row in report.rows] == [Decimal(10)]
 
 
 def test_a_report_without_the_needed_columns_fails():
