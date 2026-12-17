@@ -200,6 +200,47 @@ describe("pypi license scan", () => {
     ]);
   });
 
+  it("queries OSV for a locked agent dependency without fetching license metadata", async () => {
+    const s = createPypiLicenseScanner(
+      async (url) => {
+        expect(url).toBe("https://api.osv.dev/v1/vulns/PYSEC-2026-4403");
+        return { database_specific: { severity: "CRITICAL" } };
+      },
+      async (url, body) => {
+        expect(url).toBe("https://api.osv.dev/v1/querybatch");
+        expect(body).toEqual({
+          queries: [
+            {
+              package: { ecosystem: "PyPI", name: "orjson" },
+              version: "3.13.0",
+            },
+          ],
+        });
+        return { results: [{ vulns: [{ id: "PYSEC-2026-4403" }] }] };
+      },
+      {
+        exempt: [],
+        vulnerabilitiesOnly: true,
+        parseToml: parseWith([pkg("orjson", "3.13.0")]),
+      },
+    );
+    expect(await s.scan(dir)).toEqual({
+      licenses: [],
+      vulnerabilities: [
+        { id: "PYSEC-2026-4403", package: "orjson", severity: "critical" },
+      ],
+    });
+  });
+
+  it("fails closed when an OSV batch entry is missing", async () => {
+    const s = scanner(
+      [pkg("a")],
+      [meta("a", { license_expression: "MIT" })],
+      async () => ({ results: [null] }),
+    );
+    await expect(s.scan(dir)).rejects.toThrow("unexpected shape");
+  });
+
   it("throws on git and url sources", async () => {
     for (const source of [
       { git: "https://x/y.git" },

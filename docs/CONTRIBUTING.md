@@ -95,7 +95,7 @@ uip extension validate --path .
 
 Only an SDK older than 0.1.28 needs the `uv lock` line. From SDK 0.1.28, `uip extension init` runs `uv lock` itself. With an older SDK, `init` renames the package to `uipath-extensions.<publisher>.<name>` and leaves no `uv.lock` that matches, so without the new lock `validate` fails with `uv.lock must hold the project ... found 0`.
 
-An agent may use any publisher, as a function does. For every agent the gate job reports `agent-parity` as `review` (`scripts/run-gates.ts::agentResults`), because the Python agent gates do not check identity, version, vendor settings, secrets, contract, package contents, or license and CVE, so a reviewer checks those areas. A pull request under `nodes/uipath/` needs an author with write access to this repository.
+An agent may use any publisher, as a function does. With a gate library that includes `pypi-cve`, the gate job checks locked PyPI dependencies against OSV (`scripts/run-gates.ts::scannerFor`). It still reports `agent-parity` as `review` for areas that need manual review, including dependency licenses (`scripts/run-gates.ts::agentResults`). A pull request under `nodes/uipath/` needs an author with write access to this repository.
 
 #### Connector
 
@@ -223,7 +223,7 @@ After the merge, run `uip extension submit` again as the author of the node pull
 
 The SDK can lag behind `main`, and for Python it has no copy at all. `uip extension validate` on a JavaScript node checks the copy of the list that ships in the SDK, which can be older than `main`. If `validate` refuses a package that is already on `main`, upgrade the SDK and run `validate` again. `validate` on a Python function does not read the list (see the README of [`@uipath/uipath-extensions-sdk`](https://www.npmjs.com/package/@uipath/uipath-extensions-sdk)), so a missing package shows up first in index CI, after the node pull request is open. Compare the PyPI packages in `uv.lock`, except `uipath`, with `policy/python-allowed-dependencies.yaml` yourself before you run `submit`.
 
-A package on the list is not accepted yet. The node pull request still runs `dependency-tree` for JavaScript, `pypi-dependency-tree` for Python and `license-cve` for both. `pypi-dependency-tree` reports a `review` finding, not a failure, for a package uploaded less than 14 days ago. Check the license before you open the policy pull request. A license exemption is also a `policy/` file, so the node pull request cannot carry it.
+A package on the list still goes through `dependency-tree` for JavaScript or `pypi-dependency-tree` for Python. Functions run `license-cve`. Agents run `pypi-cve` when the pinned gate library supplies it. `pypi-dependency-tree` reports a `review` finding for a package uploaded less than 14 days ago. Check the license before you open the policy pull request. A license exemption is also a `policy/` file, so the node pull request cannot carry it.
 
 ### Node built-in imports
 

@@ -73,6 +73,7 @@ export function createPypiLicenseScanner(
   opts: {
     exempt: string[];
     overrides?: Record<string, string>;
+    vulnerabilitiesOnly?: boolean;
     parseToml: (text: string) => unknown;
   },
 ): LicenseScanClient {
@@ -82,6 +83,9 @@ export function createPypiLicenseScanner(
       const lock = opts.parseToml(
         await readFile(join(rootDir, "uv.lock"), "utf8"),
       ) as { package?: Entry[] };
+      if (!Array.isArray(lock?.package) || lock.package.length === 0) {
+        throw new Error("uv.lock has no package entries");
+      }
       const project = (
         opts.parseToml(
           await readFile(join(rootDir, "pyproject.toml"), "utf8"),
@@ -101,7 +105,7 @@ export function createPypiLicenseScanner(
         string,
         { name: string; version: string; exempt: boolean }
       >();
-      for (const { name, version, source } of lock.package ?? []) {
+      for (const { name, version, source } of lock.package) {
         if (typeof name !== "string" || typeof version !== "string") {
           throw new Error(
             `unscannable dependency ${String(name)}@${String(version)}`,
@@ -118,25 +122,25 @@ export function createPypiLicenseScanner(
           !registry.startsWith("https://pypi.org/")
         ) {
           if (exempt.has(key)) continue;
-          throw new Error(
-            `unscannable dependency ${name}@${version} from ${JSON.stringify(source)}`,
-          );
+          throw new Error(`unscannable dependency ${name}@${version}`);
         }
         seen.set(key, { name, version, exempt: exempt.has(key) });
       }
       const packages = [...seen.values()];
       // An exemption covers the license only: every PyPI package still goes to OSV.
-      const licenses = await mapLimit(
-        packages.filter((p) => !p.exempt),
-        CONCURRENCY,
-        async ({ name, version }) => ({
-          name,
-          version,
-          license:
-            overrides.get(normalizePyName(name)) ??
-            licenseOf(await getJson(releaseUrl(name, version))),
-        }),
-      );
+      const licenses = opts.vulnerabilitiesOnly
+        ? []
+        : await mapLimit(
+            packages.filter((p) => !p.exempt),
+            CONCURRENCY,
+            async ({ name, version }) => ({
+              name,
+              version,
+              license:
+                overrides.get(normalizePyName(name)) ??
+                licenseOf(await getJson(releaseUrl(name, version))),
+            }),
+          );
       const found: { id: string; package: string }[] = [];
       for (let at = 0; at < packages.length; at += BATCH) {
         const chunk = packages.slice(at, at + BATCH);
@@ -153,6 +157,9 @@ export function createPypiLicenseScanner(
           throw new Error("OSV querybatch answered an unexpected shape");
         }
         results.forEach((result, i) => {
+          if (!result || typeof result !== "object" || Array.isArray(result)) {
+            throw new Error("OSV querybatch answered an unexpected shape");
+          }
           if (result?.next_page_token) throw new Error("OSV result is paged");
           for (const vuln of result?.vulns ?? []) {
             if (typeof vuln?.id !== "string")

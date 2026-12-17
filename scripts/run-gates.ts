@@ -799,15 +799,19 @@ function pythonFunctionResults(library: Library): GateResult[] {
 }
 
 const AGENT_PARITY_GAPS =
-  "identity, version, vendor settings, secrets, contract, package contents, and license and CVE";
+  "identity, version, vendor settings, secrets, contract, package contents, and license";
 
 function agentResults(library: Library): GateResult[] {
+  const gates = library.PYTHON_AGENT_GATES ?? [];
+  const gaps = gates.some(({ id }) => id === "pypi-cve")
+    ? AGENT_PARITY_GAPS
+    : `${AGENT_PARITY_GAPS} and CVE`;
   const results = [
     reviewResult("agent-parity", [
-      `the Python agent gates do not cover ${AGENT_PARITY_GAPS}, so a reviewer checks those areas`,
+      `the Python agent gates do not cover ${gaps}, so a reviewer checks those areas`,
     ]),
   ];
-  if (!library.PYTHON_AGENT_GATES?.length) {
+  if (!gates.length) {
     results.push(
       failure(
         "agent-gates",
@@ -878,6 +882,13 @@ export async function scannerFor(
   isolated: Run,
 ) {
   const { parseTomlText } = library;
+  if (prepared.kind === "agent" && parseTomlText) {
+    return createPypiLicenseScanner(fetchJson, postJson, {
+      exempt: [],
+      vulnerabilitiesOnly: true,
+      parseToml: tomlParser(parseTomlText),
+    });
+  }
   return prepared.kind === "function" &&
     prepared.language === "python" &&
     parseTomlText

@@ -219,9 +219,9 @@ describe("scannerFor", () => {
     ).toContain("package-lock.json");
   });
 
-  it("uses the npm scanner for an agent", async () => {
+  it("uses the PyPI scanner for an agent", async () => {
     expect(
       await lockRead({ kind: "agent", language: "python" }, withToml),
-    ).toContain("package-lock.json");
+    ).toContain("uv.lock");
   });
 });
