@@ -65,7 +65,7 @@ export default defineFunction({
         type: "string",
         enum: ["verified", "mismatch", "not_found", "unverifiable"],
         description:
-          "verified: a record matches. mismatch: a record or the DOI exists but a field disagrees. not_found: no record matches. unverifiable: a source failed, so no verdict.",
+          "verified: a record matches. mismatch: a record or the DOI exists but a field disagrees. not_found: no record matches. unverifiable: a source failed or the record lacks evidence needed to check the citation.",
       },
       summary: {
         type: "string",

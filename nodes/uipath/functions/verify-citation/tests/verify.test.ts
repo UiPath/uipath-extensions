@@ -479,6 +479,23 @@ describe("failures are unverifiable, never not_found", () => {
     assert.equal(output.verdict, "unverifiable");
   });
 
+  it("keeps a title match unverifiable when the record lacks the supplied authors", async () => {
+    stub([
+      [
+        /api\.crossref\.org\/works\?/,
+        json({
+          message: {
+            items: [crossrefWork("10.1038/nature14539", "Deep learning", [], 2015, "Nature")],
+          },
+        }),
+      ],
+      [/api\.openalex\.org\/works\?/, json({ results: [] })],
+    ]);
+    const output = await verify(DEEP_LEARNING);
+    assert.equal(output.verdict, "unverifiable");
+    assert.ok(codes(output).includes("authors_unknown"));
+  });
+
   it("skips calls once the time budget is spent", async () => {
     stub([[/./, json({ results: [] })]]);
     let clock = 0;

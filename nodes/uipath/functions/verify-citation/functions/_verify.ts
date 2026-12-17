@@ -253,7 +253,11 @@ export async function verify(
       searchOpenAlexByAuthor,
     ]) {
       const found = ranked.find(isSameWork);
-      if (found && disagreements(found).length === 0) break;
+      if (
+        found &&
+        disagreements(found).length === 0 &&
+        (!reference.authors || field(found, "authors").status !== "unknown")
+      ) break;
       calls.push(...(await all([next(reference, access)])));
       ranked = rank(
         reference,
@@ -339,6 +343,9 @@ export async function verify(
       summary = calls.some((call) => call.keyRejected)
         ? `The title matches a record, but the DOI could not be checked because OpenAlex rejected openAlexApiKey. ${KEY_HINT}`
         : "The title matches a record, but the DOI could not be checked.";
+    } else if (reference.authors && field(identified, "authors").status === "unknown") {
+      verdict = "unverifiable";
+      summary = "The title matches a record, but the record has no author evidence for the supplied authors.";
     } else {
       verdict = "verified";
       summary = `Matches ${identified.record.source} record "${identified.record.title}"${identified.record.doi ? ` (DOI ${identified.record.doi})` : ""}.`;
