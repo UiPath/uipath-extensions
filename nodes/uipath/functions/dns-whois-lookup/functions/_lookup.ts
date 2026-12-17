@@ -1,4 +1,3 @@
-import { isIP } from "node:net";
 import { FunctionError } from "@uipath/coded-functions-js-sdk";
 import { DEFAULT_RECORD_TYPES, RECORD_TYPES, type RecordType } from "./_schema.ts";
 
@@ -265,9 +264,36 @@ const tldOf = (domain: string) => domain.slice(domain.lastIndexOf(".") + 1);
 
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
-// rdap.org redirects to the registry, so the target is attacker-influenced data. Allow one
-// https hop to a named public host and refuse IP literals, credentials, ports and local names.
-function registryTarget(location: string | null, base: string): URL | undefined {
+const rdapInit = (): RequestInit => ({
+  headers: { accept: "application/rdap+json, application/json", "user-agent": USER_AGENT },
+  signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
+  redirect: "manual",
+});
+
+// The registry RDAP servers this node may call after rdap.org redirects. The hosts come from
+// the IANA RDAP bootstrap file for com, net, org, info, biz, ai, dev, app, xyz, uk, ca, online,
+// site and tech. Each origin is a literal so the outbound-hosts gate can read it. A redirect to
+// any other host is refused, whatever name it uses and wherever that name resolves.
+const REGISTRY_REQUESTS: Record<string, (path: string) => Promise<Response>> = {
+  "rdap.verisign.com": (path) => fetch(`https://rdap.verisign.com/${path}`, rdapInit()),
+  "rdap.publicinterestregistry.org": (path) =>
+    fetch(`https://rdap.publicinterestregistry.org/${path}`, rdapInit()),
+  "rdap.identitydigital.services": (path) =>
+    fetch(`https://rdap.identitydigital.services/${path}`, rdapInit()),
+  "rdap.nic.biz": (path) => fetch(`https://rdap.nic.biz/${path}`, rdapInit()),
+  "pubapi.registry.google": (path) => fetch(`https://pubapi.registry.google/${path}`, rdapInit()),
+  "rdap.centralnic.com": (path) => fetch(`https://rdap.centralnic.com/${path}`, rdapInit()),
+  "rdap.nominet.uk": (path) => fetch(`https://rdap.nominet.uk/${path}`, rdapInit()),
+  "rdap.ca.fury.ca": (path) => fetch(`https://rdap.ca.fury.ca/${path}`, rdapInit()),
+  "rdap.radix.host": (path) => fetch(`https://rdap.radix.host/${path}`, rdapInit()),
+};
+
+// Returns the request for a redirect target, or undefined when the target is not an https URL
+// on a listed registry host without credentials or a port.
+function registryRequest(
+  location: string | null,
+  base: string,
+): { send: () => Promise<Response>; href: string } | undefined {
   if (!location) return undefined;
   let target: URL;
   try {
@@ -275,32 +301,27 @@ function registryTarget(location: string | null, base: string): URL | undefined 
   } catch {
     return undefined;
   }
-  const host = target.hostname.replace(/^\[|\]$/g, "");
-  const local = !host.includes(".") || /\.(localhost|local|internal|lan|home\.arpa)$/.test(host);
+  const send = Object.hasOwn(REGISTRY_REQUESTS, target.hostname)
+    ? REGISTRY_REQUESTS[target.hostname]
+    : undefined;
   const refused =
+    !send ||
     target.protocol !== "https:" ||
     target.username !== "" ||
     target.password !== "" ||
-    target.port !== "" ||
-    isIP(host) !== 0 ||
-    local;
-  return refused ? undefined : target;
+    target.port !== "";
+  if (refused) return undefined;
+  return { send: () => send(target.pathname.slice(1) + target.search), href: target.href };
 }
 
 async function fetchRdap(domain: string): Promise<{ response: Response; requested: string }> {
   const requested = `https://rdap.org/domain/${encodeURIComponent(domain)}`;
-  const send = (url: string) =>
-    fetch(url, {
-      headers: { accept: "application/rdap+json, application/json", "user-agent": USER_AGENT },
-      signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
-      redirect: "manual",
-    });
-  const first = await send(requested);
+  const first = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, rdapInit());
   if (!REDIRECT_STATUSES.includes(first.status)) return { response: first, requested };
   await first.body?.cancel();
-  const target = registryTarget(first.headers.get("location"), requested);
+  const target = registryRequest(first.headers.get("location"), requested);
   if (!target) throw new RedirectRefused();
-  return { response: await send(target.href), requested: target.href };
+  return { response: await target.send(), requested: target.href };
 }
 
 class RedirectRefused extends Error {

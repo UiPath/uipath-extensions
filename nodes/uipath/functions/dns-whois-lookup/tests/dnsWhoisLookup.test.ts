@@ -234,7 +234,33 @@ describe("RDAP redirect", () => {
     assert.ok(registryCall?.init?.signal instanceof AbortSignal);
   });
 
+  for (const host of [
+    "rdap.verisign.com",
+    "rdap.publicinterestregistry.org",
+    "rdap.identitydigital.services",
+    "rdap.nic.biz",
+    "pubapi.registry.google",
+    "rdap.centralnic.com",
+    "rdap.nominet.uk",
+    "rdap.ca.fury.ca",
+    "rdap.radix.host",
+  ]) {
+    it(`follows a redirect to the listed registry ${host}`, async () => {
+      const location = `https://${host}/rdap/domain/example.com?x=1`;
+      stubFetch(doh({}), redirect(location), () => json(RDAP_COM));
+      const result = await handler({ domain: "example.com" }, ctx);
+      assert.equal(result.registration.registered, true);
+      assert.equal(result.registration.source, location);
+      const registryCall = calls.find((call) => call.url.hostname === host);
+      assert.equal(registryCall?.url.pathname, "/rdap/domain/example.com");
+      assert.equal(registryCall?.url.search, "?x=1");
+    });
+  }
+
   for (const location of [
+    "https://x.attacker.example/rdap/domain/example.com",
+    "https://rdap.verisign.com.attacker.example/com/v1/domain/example.com",
+    "https://rdap.org/domain/example.com",
     "http://169.254.169.254/latest/meta-data",
     "http://rdap.verisign.com/com/v1/domain/example.com",
     "https://169.254.169.254/latest",
