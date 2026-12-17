@@ -143,7 +143,10 @@ export function normalizeDoi(doi: string | undefined): string {
 }
 
 export function isDoi(doi: string): boolean {
-  return /^10\.\d{4,9}\/\S+$/.test(doi);
+  return (
+    /^10\.\d{4,9}\/\S+$/.test(doi) &&
+    !doi.split("/").some((part) => part === "." || part === "..")
+  );
 }
 
 function levenshtein(a: string, b: string): number {

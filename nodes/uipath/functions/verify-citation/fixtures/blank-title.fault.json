@@ -3,5 +3,5 @@
   "input": {
     "title": "   "
   },
-  "error": "title must contain a non-space character"
+  "error": "title must not be blank."
 }

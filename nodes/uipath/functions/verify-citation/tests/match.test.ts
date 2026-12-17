@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  AUTHOR_MATCH,
+  TITLE_CLOSE,
+  TITLE_MATCH,
   disagreements,
   isDoi,
   normalize,
@@ -69,6 +72,10 @@ describe("normalize", () => {
     assert.equal(normalizeDoi("10.1000/%E0%A4%A"), "10.1000/%e0%a4%a");
     assert.equal(isDoi("10.1038/nature14539"), true);
     assert.equal(isDoi("n/a"), false);
+    assert.equal(isDoi("10.1038/../nature14539"), false);
+    assert.equal(isDoi("10.1038/./nature14539"), false);
+    assert.equal(isDoi("10.1038/nature14539/.."), false);
+    assert.equal(isDoi("10.1038/a.b..c"), true);
   });
 });
 
@@ -600,5 +607,46 @@ describe("queries", () => {
       authorAnchoredFilter({ title: "Generative Adversarial Nets" }),
       undefined,
     );
+  });
+});
+
+describe("threshold edges", () => {
+  const title = (claimed: string, found: string) =>
+    scoreRecord({ title: claimed }, work({ title: found })).fields[0];
+
+  it("calls a title at exactly TITLE_CLOSE partial and just under it a mismatch", () => {
+    assert.equal(titleSimilarity("abcdefghij", ["abcdefgxyj"]), TITLE_CLOSE);
+    assert.equal(title("abcdefghij", "abcdefgxyj").status, "partial");
+    assert.ok(titleSimilarity("abcdefghij", ["abcdefgxyz"]) < TITLE_CLOSE);
+    assert.equal(title("abcdefghij", "abcdefgxyz").status, "mismatch");
+  });
+
+  it("caps a subtitle-only match just under TITLE_MATCH so it stays partial", () => {
+    const score = titleSimilarity(
+      "Prospect Theory: A Field Study of Insurance Choices",
+      ["Prospect Theory"],
+    );
+    assert.equal(score, Math.round((TITLE_MATCH - 0.001) * 1000) / 1000);
+    assert.equal(
+      title(
+        "Prospect Theory: A Field Study of Insurance Choices",
+        "Prospect Theory",
+      ).status,
+      "partial",
+    );
+  });
+
+  it("needs half of the claimed authors and the first one to call authors partial", () => {
+    const record = work({
+      title: "Array programming with NumPy",
+      authors: ["Charles R. Harris", "K. Jarrod Millman"],
+    });
+    const status = (authors: string[]) =>
+      scoreRecord({ title: "Array programming with NumPy", authors }, record)
+        .fields[1].status;
+    assert.equal(AUTHOR_MATCH, 0.5);
+    assert.equal(status(["C. Harris", "A. Nobody"]), "partial");
+    assert.equal(status(["A. Nobody", "C. Harris"]), "mismatch");
+    assert.equal(status(["C. Harris", "A. Nobody", "B. Someone"]), "mismatch");
   });
 });

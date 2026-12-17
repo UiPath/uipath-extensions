@@ -67,6 +67,9 @@ export function inputProblem(input: VerifyInput): string | undefined {
   if (typeof input.title !== "string" || input.title.trim() === "") {
     return "title must not be blank.";
   }
+  if (input.year !== undefined && !Number.isInteger(input.year)) {
+    return "year must be an integer.";
+  }
   const contact = input.contactEmail;
   if (
     contact !== undefined &&
@@ -296,11 +299,11 @@ export async function verify(
         message: `DOI ${claimedDoi} belongs to a different work: "${doiFound.title}" (${doiFound.year || "no year"}).`,
       });
     } else if (doiState === "not_found") {
-      fieldScores.push(doiScore(claimedDoi, "", "mismatch"));
+      fieldScores.push(doiScore(claimedDoi, "", "unknown"));
       reasons.push({
         code: "doi_not_found",
         field: "doi",
-        message: `DOI ${claimedDoi} is not registered with Crossref or OpenAlex.`,
+        message: `DOI ${claimedDoi} was not found in Crossref or OpenAlex. Other DOI agencies such as DataCite are not checked.`,
       });
     } else {
       fieldScores.push(doiScore(claimedDoi, "", "unknown"));
@@ -342,7 +345,9 @@ export async function verify(
       verdict = "unverifiable";
       summary = calls.some((call) => call.keyRejected)
         ? `The title matches a record, but the DOI could not be checked because OpenAlex rejected openAlexApiKey. ${KEY_HINT}`
-        : "The title matches a record, but the DOI could not be checked.";
+        : doiState === "not_found"
+          ? "The title matches a record, but the DOI was not found in Crossref or OpenAlex, so it could not be checked."
+          : "The title matches a record, but the DOI could not be checked.";
     } else if (reference.authors && field(identified, "authors").status === "unknown") {
       verdict = "unverifiable";
       summary = "The title matches a record, but the record has no author evidence for the supplied authors.";
@@ -355,18 +360,6 @@ export async function verify(
     summary =
       "The DOI does not point to this work, and no record matches the title.";
     if (best) reasons.unshift(...fieldReasons(best, reference));
-  } else if (doiState === "not_found") {
-    verdict = "mismatch";
-    summary = calls.some((call) => call.status === "error")
-      ? "The cited DOI is not registered with Crossref or OpenAlex. The title search was incomplete, but the DOI alone rules the reference out as cited."
-      : "The cited DOI is not registered with Crossref or OpenAlex, and no record matches the title.";
-    reasons.push({
-      code: "no_candidate",
-      field: "title",
-      message: best
-        ? `The closest title scored ${field(best, "title").score}, below the match threshold.`
-        : "The searches returned no records.",
-    });
   } else if (calls.some((call) => call.status === "error")) {
     verdict = "unverifiable";
     const errors = calls.filter((call) => call.status === "error");

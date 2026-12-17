@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, it } from "node:test";
 import { inputProblem, verify } from "../functions/_verify.ts";
 import verifyCitation from "../functions/verifyCitation.ts";
@@ -188,7 +189,7 @@ describe("DOI path", () => {
     });
   });
 
-  it("fails a DOI that is registered nowhere, even when the title matches", async () => {
+  it("does not verify a DOI found in neither source, even when the title matches", async () => {
     stub([
       [/works\/10\.1038\/nature99999|doi:10\.1038\/nature99999/, missing],
       [/api\.crossref\.org\/works\?/, json({ message: { items: [LECUN] } })],
@@ -198,11 +199,16 @@ describe("DOI path", () => {
       ...DEEP_LEARNING,
       doi: "10.1038/nature99999",
     });
-    assert.equal(output.verdict, "mismatch");
+    assert.equal(output.verdict, "unverifiable");
     assert.ok(codes(output).includes("doi_not_found"));
+    assert.equal(
+      output.fieldScores.find((item) => item.field === "doi")?.status,
+      "unknown",
+    );
+    assert.match(output.summary, /not found in Crossref or OpenAlex/);
   });
 
-  it("calls an unregistered DOI with an unknown title a mismatch", async () => {
+  it("calls a DOI found in neither source with an unknown title not_found", async () => {
     stub([
       [/works\/10\.1145\/3368089\.0000|doi:10\.1145/, missing],
       [/api\.crossref\.org\/works\?/, json({ message: { items: [LECUN] } })],
@@ -214,7 +220,7 @@ describe("DOI path", () => {
       year: 2020,
       doi: "10.1145/3368089.0000",
     });
-    assert.equal(output.verdict, "mismatch");
+    assert.equal(output.verdict, "not_found");
     assert.ok(codes(output).includes("doi_not_found"));
     assert.ok(codes(output).includes("no_candidate"));
     assert.equal(
@@ -568,7 +574,7 @@ describe("OpenAlex budget", () => {
     );
   });
 
-  it("calls a DOI that 404s everywhere a mismatch even when a search hits the budget", async () => {
+  it("keeps a DOI that 404s everywhere unverifiable when a search hits the budget", async () => {
     stub([
       [/works\/10\.1038\/nature99999|doi:10\.1038\/nature99999/, missing],
       [/api\.crossref\.org\/works\?/, json({ message: { items: [] } })],
@@ -585,8 +591,9 @@ describe("OpenAlex budget", () => {
       ...DEEP_LEARNING,
       doi: "10.1038/nature99999",
     });
-    assert.equal(output.verdict, "mismatch");
+    assert.equal(output.verdict, "unverifiable");
     assert.ok(codes(output).includes("doi_not_found"));
+    assert.match(output.summary, /daily budget/);
   });
 
   it("does not treat a 429 with budget left as budget exhaustion", async () => {
@@ -893,7 +900,83 @@ describe("requests", () => {
   });
 });
 
+describe("source failures on the search path", () => {
+  it("maps a 503 on the Crossref search to unverifiable, not not_found", async () => {
+    stub([
+      [/api\.crossref\.org\/works\?/, () => new Response("", { status: 503 })],
+      [/api\.openalex\.org\/works\?/, json({ results: [] })],
+    ]);
+    const output = await verify({ title: "An invented paper on nothing" });
+    assert.equal(output.verdict, "unverifiable");
+    assert.ok(
+      output.sourcesChecked.some(
+        (call) =>
+          call.source === "crossref" &&
+          call.call === "search" &&
+          call.status === "error" &&
+          call.detail.includes("HTTP 503"),
+      ),
+    );
+  });
+
+  it("maps a 200 that is not JSON to unverifiable", async () => {
+    stub([
+      [
+        /api\.crossref\.org\/works\?/,
+        () => new Response("<html>maintenance</html>", { status: 200 }),
+      ],
+      [/api\.openalex\.org\/works\?/, json({ results: [] })],
+    ]);
+    const output = await verify({ title: "An invented paper on nothing" });
+    assert.equal(output.verdict, "unverifiable");
+    assert.ok(
+      output.sourcesChecked.some((call) => call.detail === "response was not JSON"),
+    );
+    assert.ok(codes(output).includes("source_error"));
+  });
+
+  it("maps a timeout to unverifiable and reports it as timed out", async () => {
+    stub([
+      [
+        /api\.crossref\.org\/works\?/,
+        () => Promise.reject(new DOMException("signal timed out", "TimeoutError")),
+      ],
+      [/api\.openalex\.org\/works\?/, json({ results: [] })],
+    ]);
+    const output = await verify({ title: "An invented paper on nothing" });
+    assert.equal(output.verdict, "unverifiable");
+    assert.ok(output.sourcesChecked.some((call) => call.detail === "timed out"));
+  });
+});
+
+describe("DOI path segments", () => {
+  it("rejects a DOI with dot segments without a DOI lookup", async () => {
+    stub([
+      [/api\.crossref\.org\/works\?/, json({ message: { items: [] } })],
+      [/api\.openalex\.org\/works\?/, json({ results: [] })],
+    ]);
+    const output = await verify({
+      ...DEEP_LEARNING,
+      doi: "10.1038/../../works",
+    });
+    assert.ok(codes(output).includes("doi_invalid"));
+    assert.ok(!output.sourcesChecked.some((call) => call.call === "doi"));
+    assert.ok(!requested.some((url) => /works\/10\.|works\/doi:/.test(url)));
+    assert.notEqual(output.verdict, "verified");
+  });
+});
+
 describe("input checks", () => {
+  it("rejects a year that is not an integer", () => {
+    assert.equal(
+      inputProblem({ title: "x", year: "2015" as unknown as number }),
+      "year must be an integer.",
+    );
+    assert.equal(inputProblem({ title: "x", year: 2015.5 }), "year must be an integer.");
+    assert.equal(inputProblem({ title: "x", year: 2015 }), undefined);
+    assert.equal(inputProblem({ title: "x" }), undefined);
+  });
+
   it("rejects a contact email with a line break or no domain", () => {
     assert.equal(
       inputProblem({ title: "x", contactEmail: "a@b.org\r\nX-Evil: 1" }),
@@ -922,4 +1005,27 @@ describe("handler", () => {
       /title must not be blank/,
     );
   });
+});
+
+describe("fault fixtures", () => {
+  const dir = new URL("../fixtures/", import.meta.url);
+  const faults = readdirSync(dir).filter((name) => name.endsWith(".fault.json"));
+
+  it("finds the fault fixtures", () => {
+    assert.ok(faults.length >= 3);
+  });
+
+  for (const name of faults) {
+    it(`${name} fails with the error the handler throws`, async () => {
+      const fixture = JSON.parse(readFileSync(new URL(name, dir), "utf8"));
+      await assert.rejects(
+        async () =>
+          verifyCitation.handler(
+            fixture.input,
+            {} as Parameters<typeof verifyCitation.handler>[1],
+          ),
+        (error: Error) => error.message === fixture.error,
+      );
+    });
+  }
 });

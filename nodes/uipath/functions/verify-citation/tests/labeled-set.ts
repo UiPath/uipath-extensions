@@ -436,9 +436,9 @@ export const labeledSet: LabeledReference[] = [
   },
 ];
 
-export const realHoldout: LabeledReference[] = [
+export const edgeCases: LabeledReference[] = [
   {
-    id: "holdout-01",
+    id: "edge-01",
     label: "real",
     title:
       "System-level thermal optimization of forced-air cooling for compact high-power electronic systems: Application to a GaN MMIC amplifier",
@@ -448,7 +448,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.2298/tsci260314080j",
   },
   {
-    id: "holdout-02",
+    id: "edge-02",
     label: "real",
     title:
       "Impact of interpass temperature on the microstructure and mechanical properties of super duplex stainless steel in CW-GMA additive manufacturing",
@@ -457,7 +457,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "Journal of Manufacturing Processes",
   },
   {
-    id: "holdout-03",
+    id: "edge-03",
     label: "real",
     title:
       "Analyse des Sportdiskurses im deutschen Fernsehen: Eine kritische Diskursanalyse der Sportschau-Beiträge nach Siegfried Jäger",
@@ -467,7 +467,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.21608/tjhss.2026.498158.1399",
   },
   {
-    id: "holdout-04",
+    id: "edge-04",
     label: "real",
     title:
       "Contrasting Effects of Expenditure and Contract Design in Bundled Telecommunication Services",
@@ -478,7 +478,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.7737/jkorms.2025.50.4.017",
   },
   {
-    id: "holdout-05",
+    id: "edge-05",
     label: "real",
     title:
       "Desafios e oportunidades no ensino de ciências biológicas: eficácia das metodologias ativas e integração de tecnologias educacionais",
@@ -488,7 +488,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.55905/rdelosv18.n65-123",
   },
   {
-    id: "holdout-06",
+    id: "edge-06",
     label: "real",
     title:
       "تغذية راجعة من التدريسي أم من الذكاء الاصطناعي؟ تفضيلات طلبة الجامعات الدارسين للغة الإنجليزية بوصفها لغة أجنبية، وثقتهم بها، وأنماط استخدامهم لها في مهام الكتابة الأكاديمية",
@@ -498,7 +498,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.66026/wppz8r46",
   },
   {
-    id: "holdout-07",
+    id: "edge-07",
     label: "real",
     title:
       "Flower‐Like Polyaniline‐Modified Yttrium Phosphate Nanocomposite: An Effective Adsorbent for Cr(VI) Removal via Adsorption–Reduction Mechanism",
@@ -507,7 +507,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "Advanced Engineering Materials",
   },
   {
-    id: "holdout-08",
+    id: "edge-08",
     label: "real",
     title:
       "Analytical Investigation of Time-Dependent Two-Dimensional Non-Newtonian Boundary Layer Equations",
@@ -517,7 +517,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.3390/math12233863.",
   },
   {
-    id: "holdout-09",
+    id: "edge-09",
     label: "real",
     title: "Ihre nächsten Schritte",
     authors: ["Ematinger R", "Schulze S"],
@@ -526,7 +526,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.1007/978-3-658-20925-4_5",
   },
   {
-    id: "holdout-10",
+    id: "edge-10",
     label: "real",
     title: "Ethics for Moral Fundamentalists",
     authors: ["Fesmire S"],
@@ -534,7 +534,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "Beyond Moral Fundamentalism",
   },
   {
-    id: "holdout-11",
+    id: "edge-11",
     label: "real",
     title: "Introduction to Nanocellulose Composites",
     authors: ["Amelia D", "Rushdan AI", "Mahardika M"],
@@ -543,7 +543,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.1201/9781003640875-2",
   },
   {
-    id: "holdout-12",
+    id: "edge-12",
     label: "real",
     title: "Electromagnetic Theory",
     authors: ["Basu PK", "Dhasmana H"],
@@ -551,7 +551,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.1007/978-3-031-12318-4",
   },
   {
-    id: "holdout-13",
+    id: "edge-13",
     label: "real",
     title:
       "Level Doubling Network and Ripple Correlation Control MPPT Algorithm for Grid-Connected Photovoltaic Systems",
@@ -560,7 +560,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "Springer Theses",
   },
   {
-    id: "holdout-14",
+    id: "edge-14",
     label: "real",
     title: "疼痛门诊患者的护理安全隐患分析及应对对策分析研究",
     authors: ["洪正霞"],
@@ -569,7 +569,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.69979/3029-2808.26.03.027",
   },
   {
-    id: "holdout-15",
+    id: "edge-15",
     label: "real",
     title: "近二十五年对外汉语教材研究文献分析——基于CiteSpace的可视化分析",
     authors: ["Amarbayasgalan B"],
@@ -578,7 +578,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.20961/mandarinable.v4i1.2286",
   },
   {
-    id: "holdout-16",
+    id: "edge-16",
     label: "real",
     title:
       "我国医学科学评价领域研究结构现状分析———基于近十年医学评价研究论文的计量学分析",
@@ -587,7 +587,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "实用医学研究",
   },
   {
-    id: "holdout-17",
+    id: "edge-17",
     label: "real",
     title: "基于层次分析法的高校导视系统设计方法研究",
     authors: ["朱田田", "赵文强"],
@@ -596,7 +596,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.71411/cds-2025-v1i1-522",
   },
   {
-    id: "holdout-18",
+    id: "edge-18",
     label: "real",
     title:
       "Исследование реконструкции: анализ полицейской филологии. Дело Ласло Райка",
@@ -606,7 +606,7 @@ export const realHoldout: LabeledReference[] = [
     doi: "10.54359/ps.v2i5.979",
   },
   {
-    id: "holdout-19",
+    id: "edge-19",
     label: "real",
     title:
       "Исследование и сравнительный анализ методов оптимизации, используемых при обучении нейронных сетей",
@@ -615,7 +615,7 @@ export const realHoldout: LabeledReference[] = [
     venue: "Вестник ВГУ. Серия: Системный анализ и информационные технологии",
   },
   {
-    id: "holdout-20",
+    id: "edge-20",
     label: "real",
     title: "Исследование проблем безработицы и еѐ статистический анализ",
     authors: ["Рыжкова СА"],

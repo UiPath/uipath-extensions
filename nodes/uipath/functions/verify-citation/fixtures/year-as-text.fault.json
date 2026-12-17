@@ -4,5 +4,5 @@
     "title": "Deep learning",
     "year": "2015"
   },
-  "error": "year must be an integer"
+  "error": "year must be an integer."
 }

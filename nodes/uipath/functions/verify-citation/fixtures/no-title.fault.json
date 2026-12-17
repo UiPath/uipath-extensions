@@ -3,5 +3,5 @@
   "input": {
     "doi": "10.1038/nature14539"
   },
-  "error": "title is required"
+  "error": "title must not be blank."
 }

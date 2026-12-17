@@ -133,7 +133,14 @@ export function fromOpenAlex(item: unknown): WorkRecord | undefined {
 }
 
 function doiPath(doi: string): string {
-  return doi.split("/").map(encodeURIComponent).join("/");
+  return doi
+    .split("/")
+    .map((part) =>
+      part === "." || part === ".."
+        ? part.replaceAll(".", "%2E")
+        : encodeURIComponent(part),
+    )
+    .join("/");
 }
 
 function query(params: Record<string, string | undefined>): string {
