@@ -244,9 +244,23 @@ def _find_columns(cells: list[str]) -> tuple[dict[str, int], str] | None:
     return columns, keys[columns["cost"]][1]
 
 
+def _numeric_cells(values: list[str]) -> list[str]:
+    """The cells that read as a number in either format, stripped to digits and marks."""
+    kept = []
+    for value in values:
+        for decimal_comma in (True, False):
+            try:
+                parse_number(value, decimal_comma)
+            except ValueError:
+                continue
+            kept.append(NOT_NUMERIC.sub("", value))
+            break
+    return kept
+
+
 def decimal_evidence(values: list[str], column: str) -> bool | None:
     """True for a decimal comma, False for a decimal point, None when no value tells them apart."""
-    cleaned = [NOT_NUMERIC.sub("", value) for value in values]
+    cleaned = _numeric_cells(values)
     comma = next((value for value in cleaned if DECIMAL_COMMA.search(value)), None)
     point = next((value for value in cleaned if DECIMAL_POINT.search(value)), None)
     if comma and point:
@@ -328,7 +342,7 @@ def parse_report(text: str) -> Report:
         decimal_comma[role] = found if found is not None else separator == "semicolon"
         if decimal_comma[role]:
             notes.append(f"Read the comma as the decimal mark in the {role} column.")
-        elif any(AMBIGUOUS_DOT.match(NOT_NUMERIC.sub("", value)) for value in values[role]):
+        elif any(AMBIGUOUS_DOT.match(value) for value in _numeric_cells(values[role])):
             notes.append(
                 f"Read values such as 1.234 in the {role} column with the dot as the decimal mark. "
                 "If the report uses the dot for thousands, export it with a decimal comma instead."
@@ -517,7 +531,7 @@ def judge_row(
     high_cpa_limit = cents(baseline * HIGH_CPA_MULTIPLE)
     rule = None
     reasons = []
-    if row.conversions == 0 and cents(row.cost) >= floor:
+    if row.conversions == 0 and row.cost > 0 and cents(row.cost) >= floor:
         rule = "zero_conversions"
         reasons.append(
             f"Spent {money(row.cost, currency)} with no conversions, at or above the "
@@ -682,6 +696,8 @@ async def audit(state: GraphInput) -> dict:
     source: BaselineSource
     if state.target_cpa > 0:
         baseline, source = cents(Decimal(str(state.target_cpa))), "target_cpa"
+        if baseline == 0:
+            raise ValueError("target_cpa rounds to 0.00, so give an amount of at least 0.01")
     else:
         source = "report"
         total_cost = sum((row.cost for row in candidates), Decimal(0))
@@ -689,6 +705,8 @@ async def audit(state: GraphInput) -> dict:
         baseline = cents(total_cost / total_conversions) if total_conversions > 0 else Decimal(0)
     if state.min_spend > 0:
         floor = cents(Decimal(str(state.min_spend)))
+        if floor == 0:
+            raise ValueError("min_spend rounds to 0.00, so give an amount of at least 0.01")
     elif baseline > 0:
         floor = cents(baseline * DEFAULT_FLOOR_MULTIPLE)
     elif not candidates:

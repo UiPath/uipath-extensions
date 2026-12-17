@@ -301,6 +301,15 @@ def test_a_column_with_both_decimal_marks_fails():
         main.parse_report(text)
 
 
+def test_a_malformed_cell_is_not_decimal_mark_evidence():
+    text = "Search term,Cost,Conversions\nleak repair,10.25,1\npipe repair,\"draft12,34\",1\n"
+    report = main.parse_report(text)
+    assert [row.cost for row in report.rows] == [Decimal("10.25")]
+    assert not any("mixes decimal marks" in note for note in report.notes)
+    assert main.decimal_evidence(["10.25", "draft12,34"], "cost") is False
+    assert main.decimal_evidence(["12,34", "draft10.25"], "cost") is True
+
+
 def test_an_ambiguous_dot_value_is_noted():
     report = main.parse_report("Search term,Cost,Conversions\nleak repair,1.234,1\n")
     assert report.rows[0].cost == Decimal("1.234")
@@ -660,6 +669,19 @@ async def test_an_exact_negative_becomes_review_when_the_term_converts_in_anothe
         "",
     )
     assert finding["reason"].endswith("The same term converts in another row, so an exact negative would block it.")
+
+
+@pytest.mark.parametrize("field", ["target_cpa", "min_spend"])
+async def test_an_amount_that_rounds_to_zero_is_rejected(monkeypatch, field):
+    script(monkeypatch)
+    with pytest.raises(ValueError, match=f"{field} rounds to 0.00"):
+        await run(report_csv="Search term,Cost,Conversions\nleak,50,0\n", **{field: 0.004})
+
+
+async def test_a_zero_cost_row_is_not_a_zero_conversion_finding(monkeypatch):
+    script(monkeypatch)
+    out = await run(report_csv="Search term,Cost,Conversions\nfree click,0,0\nleak,50,0\n", min_spend=20)
+    assert [f["search_term"] for f in out["findings"]] == ["leak"]
 
 
 async def test_a_report_with_every_term_protected_returns_totals(monkeypatch):
