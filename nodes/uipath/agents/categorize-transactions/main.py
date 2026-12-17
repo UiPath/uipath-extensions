@@ -207,6 +207,9 @@ class PassResult:
     picks: dict[int, Pick] = field(default_factory=dict)
 
 
+AMOUNT = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+
+
 def parse_transactions(text: str) -> list[Line]:
     # A spreadsheet export often starts with a byte order mark, which would hide the "id" column.
     # strict, so an unclosed quote is an error rather than a cell that swallows the rows after it.
@@ -254,6 +257,8 @@ def parse_transactions(text: str) -> list[Line]:
             raise ValueError(f'transactions id "{line_id}" appears twice')
         if not record["description"]:
             raise ValueError(f'transactions line "{line_id}" has no description')
+        if not AMOUNT.fullmatch(record["amount"]):
+            raise ValueError(f'transactions line "{line_id}" has an invalid amount')
         seen.add(line_id)
         lines.append(Line(line_id, record, record["description"]))
     return lines

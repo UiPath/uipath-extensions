@@ -286,6 +286,17 @@ def test_tokens_that_do_not_spell_the_text_give_no_margin():
     assert picks[1].margin is None and picks[1].index == 0
 
 
+@pytest.mark.parametrize("amount", ["", "five", "NaN", "Infinity"])
+def test_invalid_amount_is_rejected_before_payee_classification(amount):
+    with pytest.raises(ValueError, match='transactions line "t1" has an invalid amount'):
+        main.GraphInput.model_validate(
+            state_with(
+                transactions=f"id,description,amount\nt1,UBER,{amount}",
+                payee_rules=[{"match": "uber", "category_id": "6520"}],
+            )
+        )
+
+
 async def test_payee_rule_sets_the_account_and_flags_a_model_mismatch(monkeypatch):
     script(monkeypatch, reply("1|Meals|x", "2|Meals|y"), AGREE, AGREE)
     rules = [
