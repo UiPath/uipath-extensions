@@ -215,7 +215,7 @@ class GraphOutput(BaseModel):
     highest_severity: Literal["none", "medium", "high", "critical"] = Field(
         description="The most severe finding, or none when every position is met. Route on this."
     )
-    counts: Counts = Field(description="How many positions got each status.")
+    counts: Counts
     unverified_standard: list[str] = Field(
         description="Positions with no verified answer: placed at standard without a quote found in the contract, or with no valid reply in 3 attempts. Each is reported as a missing finding. Check these by hand."
     )
