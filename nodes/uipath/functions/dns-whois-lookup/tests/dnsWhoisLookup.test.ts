@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { FunctionError, type FunctionContext } from "@uipath/coded-functions-js-sdk";
 import lookup from "../functions/dnsWhoisLookup.ts";
-import { joinTxt, normalizeDomain, parseAnswers, parseRdap, resolveRecordTypes } from "../functions/_lookup.ts";
+import {
+  joinTxt,
+  MAX_DOH_BYTES,
+  MAX_RDAP_BYTES,
+  normalizeDomain,
+  parseAnswers,
+  parseRdap,
+  readJsonCapped,
+  resolveRecordTypes,
+} from "../functions/_lookup.ts";
 import { lookupOutput } from "../functions/_schema.ts";
 
 const ctx = { user: null, robot: null, platform: null, params: {}, headers: {} } satisfies FunctionContext;
@@ -52,13 +61,14 @@ const RDAP_COM = {
 
 const calls: { url: URL; init?: RequestInit }[] = [];
 
-function stubFetch(dns: Route, rdap: Route) {
+function stubFetch(dns: Route, rdap: Route, registry?: Route) {
   calls.length = 0;
   mock.method(globalThis, "fetch", async (input: string | URL, init?: RequestInit) => {
     const url = new URL(String(input));
     calls.push({ url, init });
     if (url.hostname === "dns.google") return dns(url, init);
     if (url.hostname === "rdap.org") return rdap(url, init);
+    if (registry && url.hostname !== "dns.google") return registry(url, init);
     throw new Error(`unexpected host ${url.hostname}`);
   });
 }
@@ -195,6 +205,114 @@ describe("parseRdap", () => {
     assert.equal(registration.updated, "2026-09-25T06:26:58Z");
     assert.deepEqual(registration.nameservers, []);
     assert.equal(registration.dnssec, false);
+  });
+});
+
+const redirect = (location: string, status = 302): Route => () =>
+  new Response(null, { status, headers: { location } });
+
+const oversize = (bytes: number) => new Response(`{"pad":"${"x".repeat(bytes)}"}`, { status: 200 });
+
+describe("RDAP redirect", () => {
+  it("asks rdap.org without following redirects", async () => {
+    stubFetch(doh({}), () => json(RDAP_COM, {}, "https://rdap.org/domain/example.com"));
+    await handler({ domain: "example.com" }, ctx);
+    assert.equal(calls.find((call) => call.url.hostname === "rdap.org")?.init?.redirect, "manual");
+  });
+
+  it("follows one https redirect to a registry host and reports it as the source", async () => {
+    stubFetch(
+      doh({}),
+      redirect("https://rdap.verisign.com/com/v1/domain/example.com"),
+      () => json(RDAP_COM),
+    );
+    const result = await handler({ domain: "example.com" }, ctx);
+    assert.equal(result.registration.registered, true);
+    assert.equal(result.registration.source, "https://rdap.verisign.com/com/v1/domain/example.com");
+    const registryCall = calls.find((call) => call.url.hostname === "rdap.verisign.com");
+    assert.equal(registryCall?.init?.redirect, "manual");
+    assert.ok(registryCall?.init?.signal instanceof AbortSignal);
+  });
+
+  for (const location of [
+    "http://169.254.169.254/latest/meta-data",
+    "http://rdap.verisign.com/com/v1/domain/example.com",
+    "https://169.254.169.254/latest",
+    "https://127.0.0.1/x",
+    "https://[::1]/x",
+    "https://2130706433/x",
+    "https://localhost/x",
+    "https://registry.internal/x",
+    "https://intranet/x",
+    "https://user:pw@rdap.verisign.com/x",
+    "https://rdap.verisign.com:8443/x",
+    "file:///etc/passwd",
+  ]) {
+    it(`refuses a redirect to ${location}`, async () => {
+      let registryCalls = 0;
+      stubFetch(doh({ A: ["192.0.2.1"] }), redirect(location), () => {
+        registryCalls += 1;
+        return json(RDAP_COM);
+      });
+      const result = await handler({ domain: "example.com" }, ctx);
+      assert.equal(registryCalls, 0);
+      assert.equal(result.registration.rdapAvailable, false);
+      assert.match(result.registration.reason, /not allowed, so it was not followed/);
+      assert.deepEqual(result.dns.A, ["192.0.2.1"]);
+    });
+  }
+
+  it("refuses a redirect with no Location header", async () => {
+    stubFetch(doh({}), () => new Response(null, { status: 302 }));
+    const result = await handler({ domain: "example.com" }, ctx);
+    assert.match(result.registration.reason, /not allowed, so it was not followed/);
+  });
+
+  it("does not follow a second redirect", async () => {
+    stubFetch(
+      doh({}),
+      redirect("https://rdap.verisign.com/a"),
+      redirect("http://169.254.169.254/b"),
+    );
+    const result = await handler({ domain: "example.com" }, ctx);
+    assert.equal(result.registration.rdapAvailable, false);
+    assert.equal(result.registration.reason, "The RDAP server answered HTTP 302.");
+    assert.equal(calls.filter((call) => call.url.hostname === "169.254.169.254").length, 0);
+  });
+});
+
+describe("response size cap", () => {
+  it("reads a JSON body under the cap", async () => {
+    assert.deepEqual(await readJsonCapped(json({ a: 1 }), 1024), { a: 1 });
+  });
+
+  it("rejects a body over the cap while streaming", async () => {
+    await assert.rejects(readJsonCapped(oversize(2048), 1024), /larger than 1 KB/);
+  });
+
+  it("rejects on a declared Content-Length over the cap", async () => {
+    const response = new Response("{}", { headers: { "content-length": "5000" } });
+    await assert.rejects(readJsonCapped(response, 1024), /larger than 1 KB/);
+  });
+
+  it("warns instead of reading an oversize DNS answer", async () => {
+    stubFetch(
+      (url) => (url.searchParams.get("type") === "A" ? oversize(MAX_DOH_BYTES + 1) : doh({ NS: ["a.iana-servers.net."] })(url)),
+      () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"),
+    );
+    const result = await handler({ domain: "example.com", recordTypes: ["A", "NS"] }, ctx);
+    assert.deepEqual(result.dns, { NS: ["a.iana-servers.net"] });
+    assert.match(result.warnings[0], /^A lookup failed: the answer is larger than 256 KB/);
+  });
+
+  it("reports an oversize RDAP answer as unreadable", async () => {
+    stubFetch(doh({}), () => {
+      const response = oversize(MAX_RDAP_BYTES + 1);
+      Object.defineProperty(response, "url", { value: "https://rdap.verisign.com/x" });
+      return response;
+    });
+    const result = await handler({ domain: "example.com" }, ctx);
+    assert.match(result.registration.reason, /could not be read: the answer is larger than 1024 KB/);
   });
 });
 

@@ -1,8 +1,11 @@
+import { isIP } from "node:net";
 import { FunctionError } from "@uipath/coded-functions-js-sdk";
 import { DEFAULT_RECORD_TYPES, RECORD_TYPES, type RecordType } from "./_schema.ts";
 
 export const DNS_TIMEOUT_MS = 4000;
 export const RDAP_TIMEOUT_MS = 6000;
+export const MAX_DOH_BYTES = 256 * 1024;
+export const MAX_RDAP_BYTES = 1024 * 1024;
 // rdap.org sits behind Cloudflare, which answers 403 to the default "node" user agent.
 const USER_AGENT = "uipath-dns-whois-lookup (+https://github.com/UiPath/uipath-extensions)";
 
@@ -136,6 +139,29 @@ const describeError = (error: unknown, timeoutMs: number) =>
       ? [error.message, causeCode(error)].filter(Boolean).join(" ")
       : String(error);
 
+export async function readJsonCapped(response: Response, maxBytes: number): Promise<unknown> {
+  const tooLarge = () => new Error(`the answer is larger than ${maxBytes / 1024} KB`);
+  if (Number(response.headers.get("content-length")) > maxBytes) {
+    await response.body?.cancel();
+    throw tooLarge();
+  }
+  const reader = response.body?.getReader();
+  if (!reader) return JSON.parse("");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
 async function queryDns(domain: string, type: RecordType): Promise<DohResponse> {
   const response = await fetch(
     `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`,
@@ -145,7 +171,7 @@ async function queryDns(domain: string, type: RecordType): Promise<DohResponse> 
     },
   );
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const body = (await response.json()) as DohResponse;
+  const body = (await readJsonCapped(response, MAX_DOH_BYTES)) as DohResponse;
   if (typeof body?.Status !== "number") throw new Error("the answer is not DNS JSON");
   return body;
 }
@@ -237,19 +263,63 @@ export function parseRdap(body: RdapDomain, source: string): Registration {
 
 const tldOf = (domain: string) => domain.slice(domain.lastIndexOf(".") + 1);
 
-export async function lookupRegistration(domain: string): Promise<Registration> {
-  let response: Response;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+
+// rdap.org redirects to the registry, so the target is attacker-influenced data. Allow one
+// https hop to a named public host and refuse IP literals, credentials, ports and local names.
+function registryTarget(location: string | null, base: string): URL | undefined {
+  if (!location) return undefined;
+  let target: URL;
   try {
-    response = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+    target = new URL(location, base);
+  } catch {
+    return undefined;
+  }
+  const host = target.hostname.replace(/^\[|\]$/g, "");
+  const local = !host.includes(".") || /\.(localhost|local|internal|lan|home\.arpa)$/.test(host);
+  const refused =
+    target.protocol !== "https:" ||
+    target.username !== "" ||
+    target.password !== "" ||
+    target.port !== "" ||
+    isIP(host) !== 0 ||
+    local;
+  return refused ? undefined : target;
+}
+
+async function fetchRdap(domain: string): Promise<{ response: Response; requested: string }> {
+  const requested = `https://rdap.org/domain/${encodeURIComponent(domain)}`;
+  const send = (url: string) =>
+    fetch(url, {
       headers: { accept: "application/rdap+json, application/json", "user-agent": USER_AGENT },
       signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
+      redirect: "manual",
     });
+  const first = await send(requested);
+  if (!REDIRECT_STATUSES.includes(first.status)) return { response: first, requested };
+  await first.body?.cancel();
+  const target = registryTarget(first.headers.get("location"), requested);
+  if (!target) throw new RedirectRefused();
+  return { response: await send(target.href), requested: target.href };
+}
+
+class RedirectRefused extends Error {
+  constructor() {
+    super("was sent to a location that is not allowed, so it was not followed");
+  }
+}
+
+export async function lookupRegistration(domain: string): Promise<Registration> {
+  let response: Response;
+  let requested: string;
+  try {
+    ({ response, requested } = await fetchRdap(domain));
   } catch (error) {
     return emptyRegistration({
       reason: `The RDAP lookup ${describeError(error, RDAP_TIMEOUT_MS)}.`,
     });
   }
-  const source = response.url || `https://rdap.org/domain/${domain}`;
+  const source = response.url || requested;
   const answeredByRegistry = new URL(source).hostname !== "rdap.org";
   if (response.status === 404) {
     return answeredByRegistry
@@ -277,7 +347,7 @@ export async function lookupRegistration(domain: string): Promise<Registration> 
     });
   }
   try {
-    return parseRdap((await response.json()) as RdapDomain, source);
+    return parseRdap((await readJsonCapped(response, MAX_RDAP_BYTES)) as RdapDomain, source);
   } catch (error) {
     return emptyRegistration({
       reason: `The RDAP answer could not be read: ${describeError(error, RDAP_TIMEOUT_MS)}.`,
