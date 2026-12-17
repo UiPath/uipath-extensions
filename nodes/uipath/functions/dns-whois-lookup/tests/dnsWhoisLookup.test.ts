@@ -3,6 +3,7 @@ import { afterEach, describe, it, mock } from "node:test";
 import { FunctionError, type FunctionContext } from "@uipath/coded-functions-js-sdk";
 import lookup from "../functions/dnsWhoisLookup.ts";
 import {
+  isRdapDomain,
   joinTxt,
   MAX_DOH_BYTES,
   MAX_RDAP_BYTES,
@@ -80,7 +81,7 @@ describe("normalizeDomain", () => {
     assert.equal(normalizeDomain("  Example.COM. "), "example.com");
     assert.equal(normalizeDomain("https://www.example.co.uk/path?q=1"), "www.example.co.uk");
     assert.equal(normalizeDomain("example.com/path"), "example.com");
-    assert.equal(normalizeDomain("https://user:secret@Example.com:8443/x"), "example.com");
+    assert.equal(normalizeDomain("https://Example.com:8443/x"), "example.com");
     assert.equal(normalizeDomain("example.com:53"), "example.com");
     assert.equal(normalizeDomain("_dmarc.example.com"), "_dmarc.example.com");
   });
@@ -89,7 +90,18 @@ describe("normalizeDomain", () => {
     assert.equal(normalizeDomain("bücher.de"), "xn--bcher-kva.de");
   });
 
-  for (const bad of ["example", "1.2.3.4", "-bad.com", "a..com", "exa mple.com", "http://", `${"a".repeat(64)}.com`]) {
+  for (const bad of [
+    "example",
+    "1.2.3.4",
+    "-bad.com",
+    "a..com",
+    "exa mple.com",
+    "http://",
+    `${"a".repeat(64)}.com`,
+    "example.com@evil.com",
+    "user@example.com",
+    "https://user:secret@example.com:8443/x",
+  ]) {
     it(`rejects ${JSON.stringify(bad)}`, () => {
       assert.throws(
         () => normalizeDomain(bad),
@@ -167,6 +179,16 @@ describe("joinTxt", () => {
   it("leaves unquoted text as it is", () => {
     assert.equal(joinTxt("v=spf1 -all"), "v=spf1 -all");
   });
+
+  it("decodes a three-digit decimal escape to its character", () => {
+    assert.equal(joinTxt('"a\\032b"'), "a b");
+    assert.equal(joinTxt('"tab\\009end" "\\092"'), "tab\tend\\");
+  });
+
+  it("keeps the whole value when quoted text is followed by anything else", () => {
+    assert.equal(joinTxt('"quoted" tail'), '"quoted" tail');
+    assert.equal(joinTxt('"a" b "c"'), '"a" b "c"');
+  });
 });
 
 describe("parseRdap", () => {
@@ -205,6 +227,55 @@ describe("parseRdap", () => {
     assert.equal(registration.updated, "2026-09-25T06:26:58Z");
     assert.deepEqual(registration.nameservers, []);
     assert.equal(registration.dnssec, false);
+  });
+
+  it("keeps only string values for dates, the IANA ID, status and name servers", () => {
+    const registration = parseRdap(
+      {
+        events: [
+          { eventAction: "registration", eventDate: 1995 },
+          { eventAction: "expiration", eventDate: { at: "2027" } },
+        ],
+        entities: [{ roles: ["registrar"], publicIds: [{ type: "IANA Registrar ID", identifier: 376 }] }],
+        status: ["active", { code: "x" }, 7],
+        nameservers: [{ ldhName: 5 }, { ldhName: "NS1.EXAMPLE.NET." }],
+      } as never,
+      "s",
+    );
+    assert.equal(registration.created, "");
+    assert.equal(registration.expires, "");
+    assert.equal(registration.registrarIanaId, "");
+    assert.deepEqual(registration.status, ["active"]);
+    assert.deepEqual(registration.nameservers, ["ns1.example.net"]);
+  });
+
+  it("does not take an entity whose roles is a string for the registrar", () => {
+    const registration = parseRdap(
+      {
+        entities: [
+          { roles: "registrar-x", vcardArray: ["vcard", [["fn", {}, "text", "Wrong Entity"]]] },
+        ],
+      } as never,
+      "s",
+    );
+    assert.equal(registration.registrar, "");
+  });
+});
+
+describe("isRdapDomain", () => {
+  for (const [name, body] of [
+    ["an empty object", {}],
+    ["an array", []],
+    ["a string", "ok"],
+    ["null", null],
+    ["an RDAP error object", { errorCode: 500, title: "Internal Error" }],
+  ] as const) {
+    it(`rejects ${name}`, () => assert.equal(isRdapDomain(body), false));
+  }
+
+  it("accepts a domain object by objectClassName or by ldhName", () => {
+    assert.equal(isRdapDomain({ objectClassName: "domain" }), true);
+    assert.equal(isRdapDomain({ ldhName: "example.com" }), true);
   });
 });
 
@@ -273,6 +344,10 @@ describe("RDAP redirect", () => {
     "https://user:pw@rdap.verisign.com/x",
     "https://rdap.verisign.com:8443/x",
     "file:///etc/passwd",
+    "https://rdap.verisign.com./com/v1/domain/example.com",
+    "https://localhost./x",
+    "https://metadata.google.internal./x",
+    "https://169-254-169-254.nip.io/x",
   ]) {
     it(`refuses a redirect to ${location}`, async () => {
       let registryCalls = 0;
@@ -285,6 +360,39 @@ describe("RDAP redirect", () => {
       assert.equal(result.registration.rdapAvailable, false);
       assert.match(result.registration.reason, /not allowed, so it was not followed/);
       assert.deepEqual(result.dns.A, ["192.0.2.1"]);
+    });
+  }
+
+  it("reports an unregistered domain when the registry it was redirected to answers 404", async () => {
+    const location = "https://rdap.verisign.com/com/v1/domain/nope.com";
+    stubFetch(
+      doh({}, 3),
+      redirect(location),
+      () => json({ errorCode: 404, title: "Not Found" }, { status: 404 }),
+    );
+    const result = await handler({ domain: "nope.com" }, ctx);
+    assert.equal(result.registration.rdapAvailable, true);
+    assert.equal(result.registration.registered, false);
+    assert.equal(result.registration.source, location);
+    assert.match(result.registration.reason, /no record/);
+  });
+
+  for (const [name, body] of [
+    ["an empty object", {}],
+    ["an array", []],
+    ["a string", "ok"],
+    ["an RDAP error object", { errorCode: 500, title: "Internal Error" }],
+  ] as const) {
+    it(`does not report ${name} from the registry as a registration`, async () => {
+      stubFetch(
+        doh({}),
+        redirect("https://rdap.verisign.com/com/v1/domain/example.com"),
+        () => json(body),
+      );
+      const result = await handler({ domain: "example.com" }, ctx);
+      assert.equal(result.registration.rdapAvailable, false);
+      assert.equal(result.registration.registered, false);
+      assert.equal(result.registration.reason, "The RDAP answer is not a domain record.");
     });
   }
 
@@ -324,7 +432,7 @@ describe("response size cap", () => {
   it("warns instead of reading an oversize DNS answer", async () => {
     stubFetch(
       (url) => (url.searchParams.get("type") === "A" ? oversize(MAX_DOH_BYTES + 1) : doh({ NS: ["a.iana-servers.net."] })(url)),
-      () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"),
+      () => json(RDAP_COM),
     );
     const result = await handler({ domain: "example.com", recordTypes: ["A", "NS"] }, ctx);
     assert.deepEqual(result.dns, { NS: ["a.iana-servers.net"] });
@@ -332,11 +440,7 @@ describe("response size cap", () => {
   });
 
   it("reports an oversize RDAP answer as unreadable", async () => {
-    stubFetch(doh({}), () => {
-      const response = oversize(MAX_RDAP_BYTES + 1);
-      Object.defineProperty(response, "url", { value: "https://rdap.verisign.com/x" });
-      return response;
-    });
+    stubFetch(doh({}), redirect("https://rdap.verisign.com/x"), () => oversize(MAX_RDAP_BYTES + 1));
     const result = await handler({ domain: "example.com" }, ctx);
     assert.match(result.registration.reason, /could not be read: the answer is larger than 1024 KB/);
   });
@@ -346,7 +450,8 @@ describe("handler", () => {
   it("returns DNS records and the registration of a registered domain", async () => {
     stubFetch(
       doh({ A: ["93.184.215.14"], AAAA: ["2606:2800:21f:cb07:6820:80da:af6b:8b2c"], MX: ["0 ."], NS: ["a.iana-servers.net."], TXT: ['"v=spf1 -all"'] }),
-      () => json(RDAP_COM, {}, "https://rdap.verisign.com/com/v1/domain/example.com"),
+      redirect("https://rdap.verisign.com/com/v1/domain/example.com"),
+      () => json(RDAP_COM),
     );
     const result = await handler({ domain: "Example.com" }, ctx);
     assert.equal(result.domain, "example.com");
@@ -363,7 +468,7 @@ describe("handler", () => {
   });
 
   it("sends a user agent and a timeout on the RDAP request, and asks only the requested types", async () => {
-    stubFetch(doh({ CAA: ['0 issue "letsencrypt.org"'] }), () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    stubFetch(doh({ CAA: ['0 issue "letsencrypt.org"'] }), () => json(RDAP_COM));
     const result = await handler({ domain: "example.com", recordTypes: ["CAA"] }, ctx);
     assert.deepEqual(result.dns, { CAA: ['0 issue "letsencrypt.org"'] });
     const dnsCalls = calls.filter((call) => call.url.hostname === "dns.google");
@@ -377,7 +482,11 @@ describe("handler", () => {
   });
 
   it("reports NXDOMAIN and an unregistered domain when the registry answers 404", async () => {
-    stubFetch(doh({}, 3), () => json({ errorCode: 404, title: "Not Found" }, { status: 404 }, "https://rdap.verisign.com/com/v1/domain/nope.com"));
+    stubFetch(
+      doh({}, 3),
+      redirect("https://rdap.verisign.com/com/v1/domain/nope.com"),
+      () => json({ errorCode: 404, title: "Not Found" }, { status: 404 }),
+    );
     const result = await handler({ domain: "nope.com" }, ctx);
     assert.equal(result.dnsStatus, "NXDOMAIN");
     assert.equal(result.registration.rdapAvailable, true);
@@ -412,14 +521,10 @@ describe("handler", () => {
   });
 
   it("does not throw on another RDAP status or an unreadable body", async () => {
-    stubFetch(doh({}), () => json({}, { status: 503 }, "https://rdap.example/x"));
+    stubFetch(doh({}), redirect("https://rdap.verisign.com/x"), () => json({}, { status: 503 }));
     assert.equal((await handler({ domain: "example.com" }, ctx)).registration.reason, "The RDAP server answered HTTP 503.");
     mock.restoreAll();
-    stubFetch(doh({}), () => {
-      const response = new Response("<html>", { status: 200 });
-      Object.defineProperty(response, "url", { value: "https://rdap.example/x" });
-      return response;
-    });
+    stubFetch(doh({}), redirect("https://rdap.verisign.com/x"), () => new Response("<html>", { status: 200 }));
     assert.match((await handler({ domain: "example.com" }, ctx)).registration.reason, /could not be read/);
   });
 
@@ -429,15 +534,34 @@ describe("handler", () => {
       if (url.searchParams.get("type") === "TXT") throw new DOMException("timeout", "TimeoutError");
       if (url.searchParams.get("type") === "MX") return json({}, { status: 502 });
       return answers(url, init);
-    }, () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    }, () => json(RDAP_COM));
     const result = await handler({ domain: "example.com" }, ctx);
     assert.deepEqual(result.dns.A, ["192.0.2.1"]);
     assert.equal(result.dns.TXT, undefined);
     assert.deepEqual(result.warnings, ["MX lookup failed: HTTP 502.", "TXT lookup failed: timed out after 4 s."]);
   });
 
+  for (const [name, answer] of [
+    ["a non-array Answer", { Status: 0, Answer: "nope" }],
+    ["an Answer object", { Status: 0, Answer: { type: 15, data: "0 ." } }],
+    ["an entry without data", { Status: 0, Answer: [{ type: 15 }] }],
+    ["a null entry", { Status: 0, Answer: [null] }],
+    ["an entry with a numeric data", { Status: 0, Answer: [{ type: 15, data: 5 }] }],
+  ] as const) {
+    it(`turns ${name} into a warning and keeps the other record types`, async () => {
+      const answers = doh({ A: ["192.0.2.1"] });
+      stubFetch(
+        (url, init) => (url.searchParams.get("type") === "MX" ? json(answer) : answers(url, init)),
+        () => json(RDAP_COM),
+      );
+      const result = await handler({ domain: "example.com", recordTypes: ["A", "MX"] }, ctx);
+      assert.deepEqual(result.dns, { A: ["192.0.2.1"] });
+      assert.deepEqual(result.warnings, ["MX lookup failed: the answer is not DNS JSON."]);
+    });
+  }
+
   it("throws when every DNS lookup fails", async () => {
-    stubFetch(() => json({}, { status: 500 }), () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    stubFetch(() => json({}, { status: 500 }), () => json(RDAP_COM));
     await assert.rejects(
       handler({ domain: "example.com", recordTypes: ["A"] }, ctx),
       (error: unknown) => error instanceof FunctionError && error.errorCode === "DNS_WHOIS_DNS_UNAVAILABLE",
@@ -451,7 +575,7 @@ describe("handler", () => {
       if (type === "MX") return json({ Status: 2 });
       if (type === "TXT") return json({ Status: 9 });
       return answers(url, init);
-    }, () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    }, () => json(RDAP_COM));
     const result = await handler({ domain: "example.com", recordTypes: ["A", "MX", "TXT"] }, ctx);
     assert.deepEqual(result.dns, { A: ["192.0.2.1"] });
     assert.deepEqual(result.warnings, ["MX lookup failed: DNS answered SERVFAIL.", "TXT lookup failed: DNS answered RCODE9."]);
@@ -461,7 +585,7 @@ describe("handler", () => {
   it("faults when every DNS response has a failure code", async () => {
     stubFetch(
       (url) => json({ Status: url.searchParams.get("type") === "A" ? 2 : 5 }),
-      () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"),
+      () => json(RDAP_COM),
     );
     await assert.rejects(
       handler({ domain: "example.com", recordTypes: ["A", "MX"] }, ctx),
@@ -477,7 +601,7 @@ describe("handler", () => {
       }
       if (url.searchParams.get("type") === "TXT") throw new TypeError("fetch failed");
       return answers(url, init);
-    }, () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"));
+    }, () => json(RDAP_COM));
     const result = await handler({ domain: "example.com", recordTypes: ["A", "MX", "TXT"] }, ctx);
     assert.deepEqual(result.warnings, ["MX lookup failed: fetch failed (ENOTFOUND).", "TXT lookup failed: fetch failed."]);
   });

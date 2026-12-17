@@ -56,13 +56,14 @@ const LABEL = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/;
 export function normalizeDomain(value: unknown): string {
   if (typeof value !== "string") throw invalidDomain(String(value));
   const raw = value.trim();
-  let host = raw.includes("://") ? raw : `https://${raw}`;
+  let url: URL;
   try {
-    host = new URL(host).hostname;
+    url = new URL(raw.includes("://") ? raw : `https://${raw}`);
   } catch {
     throw invalidDomain(raw);
   }
-  host = host.toLowerCase().replace(/\.$/, "");
+  if (url.username || url.password) throw invalidDomain(raw);
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
   const labels = host.split(".");
   if (
     host.length > 253 ||
@@ -89,10 +90,18 @@ export function resolveRecordTypes(value: unknown): RecordType[] {
 
 const stripDot = (name: string) => name.replace(/\.$/, "").toLowerCase();
 
+const QUOTED_CHUNK = '"(?:[^"\\\\]|\\\\.)*"';
+const ONLY_QUOTED_CHUNKS = new RegExp(`^\\s*${QUOTED_CHUNK}(?:\\s+${QUOTED_CHUNK})*\\s*$`);
+
+const unescapeChunk = (chunk: string) =>
+  chunk.replace(/\\(\d{3}|.)/g, (_match, escape: string) =>
+    escape.length === 3 ? String.fromCharCode(Number(escape)) : escape,
+  );
+
 export function joinTxt(data: string): string {
-  const chunks = data.match(/"((?:[^"\\]|\\.)*)"/g);
-  if (!chunks || !data.trim().startsWith('"')) return data;
-  return chunks.map((chunk) => chunk.slice(1, -1).replace(/\\(.)/g, "$1")).join("");
+  if (!ONLY_QUOTED_CHUNKS.test(data)) return data;
+  const chunks = data.match(new RegExp(QUOTED_CHUNK, "g")) ?? [];
+  return chunks.map((chunk) => unescapeChunk(chunk.slice(1, -1))).join("");
 }
 
 interface DohAnswer {
@@ -104,6 +113,18 @@ interface DohResponse {
   Status: number;
   Answer?: DohAnswer[];
 }
+
+const isDohAnswerList = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  (Array.isArray(value) &&
+    value.every(
+      (entry) =>
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof entry.type === "number" &&
+        typeof entry.data === "string",
+    ));
 
 export function parseAnswers(type: RecordType, body: DohResponse): string[] | MxRecord[] {
   const answers = (body.Answer ?? []).filter((answer) => answer.type === TYPE_CODES[type]);
@@ -171,7 +192,9 @@ async function queryDns(domain: string, type: RecordType): Promise<DohResponse> 
   );
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const body = (await readJsonCapped(response, MAX_DOH_BYTES)) as DohResponse;
-  if (typeof body?.Status !== "number") throw new Error("the answer is not DNS JSON");
+  if (typeof body?.Status !== "number" || !isDohAnswerList(body.Answer)) {
+    throw new Error("the answer is not DNS JSON");
+  }
   return body;
 }
 
@@ -210,6 +233,8 @@ interface RdapEntity {
 }
 
 interface RdapDomain {
+  objectClassName?: unknown;
+  ldhName?: unknown;
   status?: string[];
   events?: { eventAction?: string; eventDate?: string }[];
   entities?: RdapEntity[];
@@ -233,10 +258,20 @@ const emptyRegistration = (fields: Partial<Registration>): Registration => ({
   ...fields,
 });
 
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+
+export function isRdapDomain(body: unknown): body is RdapDomain {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return false;
+  const { objectClassName, ldhName } = body as RdapDomain;
+  return objectClassName === "domain" || typeof ldhName === "string";
+}
+
 export function parseRdap(body: RdapDomain, source: string): Registration {
   const event = (action: string) =>
-    body.events?.find((entry) => entry.eventAction === action)?.eventDate ?? "";
-  const registrar = body.entities?.find((entity) => entity.roles?.includes("registrar"));
+    text(body.events?.find((entry) => entry.eventAction === action)?.eventDate);
+  const registrar = body.entities?.find(
+    (entity) => Array.isArray(entity.roles) && entity.roles.includes("registrar"),
+  );
   const card = registrar?.vcardArray?.[1];
   const fn = Array.isArray(card)
     ? card.find((property) => Array.isArray(property) && property[0] === "fn")
@@ -247,13 +282,15 @@ export function parseRdap(body: RdapDomain, source: string): Registration {
     rdapAvailable: true,
     registered: true,
     registrar: typeof name === "string" ? name : "",
-    registrarIanaId: ianaId ?? "",
+    registrarIanaId: text(ianaId),
     created: event("registration"),
     expires: event("expiration"),
     updated: event("last changed"),
-    status: Array.isArray(body.status) ? body.status.map(String) : [],
+    status: Array.isArray(body.status)
+      ? body.status.filter((entry): entry is string => typeof entry === "string")
+      : [],
     nameservers: (body.nameservers ?? [])
-      .map((ns) => (ns.ldhName ? stripDot(ns.ldhName) : ""))
+      .map((ns) => (text(ns.ldhName) ? stripDot(text(ns.ldhName)) : ""))
       .filter(Boolean),
     dnssec: body.secureDNS?.delegationSigned === true,
     source,
@@ -368,7 +405,11 @@ export async function lookupRegistration(domain: string): Promise<Registration> 
     });
   }
   try {
-    return parseRdap((await readJsonCapped(response, MAX_RDAP_BYTES)) as RdapDomain, source);
+    const body = await readJsonCapped(response, MAX_RDAP_BYTES);
+    if (!isRdapDomain(body)) {
+      return emptyRegistration({ reason: "The RDAP answer is not a domain record.", source });
+    }
+    return parseRdap(body, source);
   } catch (error) {
     return emptyRegistration({
       reason: `The RDAP answer could not be read: ${describeError(error, RDAP_TIMEOUT_MS)}.`,

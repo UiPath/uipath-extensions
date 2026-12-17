@@ -41,12 +41,12 @@ export const lookupOutput = schema({
     dnsStatus: {
       type: "string",
       description:
-        "DNS response code: NOERROR when the name exists, NXDOMAIN when it does not, or another code such as SERVFAIL.",
+        "DNS response code: NOERROR when the name exists, or NXDOMAIN when it does not. A lookup that gets any other code, such as SERVFAIL, is left out of dns and named in warnings.",
     },
     dns: {
       type: "object",
       description:
-        "Records found for each requested type. A type that was not requested is left out, and a type with no records is an empty list.",
+        "Records found for each requested type. A type that was not requested is left out, and so is a type whose lookup failed (see warnings). A type with no records is an empty list.",
       properties: {
         A: { type: "array", items: { type: "string" }, description: "IPv4 addresses." },
         AAAA: { type: "array", items: { type: "string" }, description: "IPv6 addresses." },
@@ -115,7 +115,7 @@ export const lookupOutput = schema({
       ],
       additionalProperties: false,
     },
-    warnings: { type: "array", items: { type: "string" }, description: "DNS lookups that failed, for example a timeout for one record type. Empty when every lookup answered." },
+    warnings: { type: "array", items: { type: "string" }, description: "DNS lookups that failed, for example a timeout for one record type. Empty when every DNS lookup answered. A failed RDAP lookup is not listed here: see registration.reason." },
   },
   required: ["domain", "dnsStatus", "dns", "registration", "warnings"],
   additionalProperties: false,
