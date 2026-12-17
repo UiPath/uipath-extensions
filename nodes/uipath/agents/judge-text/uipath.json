@@ -12,6 +12,7 @@
     "filesExcluded": [
       "AGENTS.md",
       "CLAUDE.md",
+      "registration.yaml",
       "agent.mermaid",
       "test_main.py"
     ],
