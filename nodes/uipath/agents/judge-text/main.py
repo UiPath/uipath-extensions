@@ -60,9 +60,7 @@ class Criterion(BaseModel):
         max_length=1000,
         description="What a high score means for this criterion.",
     )
-    scale: Scale = Field(
-        default_factory=Scale, description="Score range, 1 to 5 by default."
-    )
+    scale: Scale = Field(default_factory=Scale)
     weight: float = Field(
         default=1.0,
         gt=0,
