@@ -19,6 +19,7 @@
             "dataType": "string",
             "source": "request",
             "name": "search",
+            "displayName": "Search",
             "type": "query",
             "description": "Search term. Matches name, description, labels and category."
           },
@@ -26,6 +27,7 @@
             "dataType": "string",
             "source": "request",
             "name": "category",
+            "displayName": "Category",
             "type": "query",
             "description": "Only voices of this category.",
             "enum": [
@@ -78,6 +80,7 @@
             "dataType": "string",
             "source": "request",
             "name": "sort",
+            "displayName": "Sort",
             "type": "query",
             "description": "The field to sort by.",
             "enum": [

@@ -38,6 +38,7 @@
             "dataType": "string",
             "source": "request",
             "name": "search",
+            "displayName": "Search",
             "type": "query",
             "description": "Search term to filter the items by."
           },
@@ -45,6 +46,7 @@
             "dataType": "string",
             "source": "request",
             "name": "source",
+            "displayName": "Source",
             "type": "query",
             "description": "Only items from this source.",
             "enum": [
