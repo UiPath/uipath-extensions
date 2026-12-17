@@ -162,11 +162,11 @@ export async function lookupDns(domain: string, types: RecordType[]) {
       return;
     }
     const status = result.value.Status;
-    statuses.push(status);
     if (status !== 0 && status !== 3) {
       warnings.push(`${type} lookup failed: DNS answered ${RCODES[status] ?? `RCODE${status}`}.`);
       return;
     }
+    statuses.push(status);
     (dns as Record<string, unknown>)[type] = parseAnswers(type, result.value);
   });
   if (statuses.length === 0) {
@@ -175,8 +175,7 @@ export async function lookupDns(domain: string, types: RecordType[]) {
       { errorCode: "DNS_WHOIS_DNS_UNAVAILABLE" },
     );
   }
-  const code = statuses.includes(3) ? 3 : (statuses.find((status) => status !== 0) ?? 0);
-  return { dnsStatus: RCODES[code] ?? `RCODE${code}`, dns, warnings };
+  return { dnsStatus: statuses.includes(3) ? "NXDOMAIN" : "NOERROR", dns, warnings };
 }
 
 interface RdapEntity {

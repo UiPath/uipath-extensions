@@ -311,7 +311,18 @@ describe("handler", () => {
     const result = await handler({ domain: "example.com", recordTypes: ["A", "MX", "TXT"] }, ctx);
     assert.deepEqual(result.dns, { A: ["192.0.2.1"] });
     assert.deepEqual(result.warnings, ["MX lookup failed: DNS answered SERVFAIL.", "TXT lookup failed: DNS answered RCODE9."]);
-    assert.equal(result.dnsStatus, "SERVFAIL");
+    assert.equal(result.dnsStatus, "NOERROR");
+  });
+
+  it("faults when every DNS response has a failure code", async () => {
+    stubFetch(
+      (url) => json({ Status: url.searchParams.get("type") === "A" ? 2 : 5 }),
+      () => json(RDAP_COM, {}, "https://rdap.verisign.com/x"),
+    );
+    await assert.rejects(
+      handler({ domain: "example.com", recordTypes: ["A", "MX"] }, ctx),
+      (error: unknown) => error instanceof FunctionError && error.errorCode === "DNS_WHOIS_DNS_UNAVAILABLE",
+    );
   });
 
   it("adds the cause code of a network failure to the warning", async () => {
