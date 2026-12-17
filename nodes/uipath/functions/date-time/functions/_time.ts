@@ -245,7 +245,7 @@ function startOf(ms: number, unit: Unit, zone: string): number {
 function nextBoundary(start: number, unit: Unit, zone: string): number {
   const ahead = add(start, 1, unit, zone);
   const aligned = startOf(ahead, unit, zone);
-  // A partial-hour rollback can leave the elapsed hour inside the same clock hour.
+  // Adding one elapsed hour across a 30-minute rollback can land back in the same clock hour.
   if (unit === "hour" && aligned === start) {
     const p = partsIn(start, zone);
     return checkRange(fromParts({ ...p, hour: p.hour + 1 }, zone));

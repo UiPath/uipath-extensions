@@ -212,12 +212,26 @@ describe("round", () => {
     assert.equal(result({ ...second, date: "2026-11-01T05:30:00Z", mode: "up" }), "2026-11-01T01:00:00.000-05:00");
   });
 
-  it("rounds both occurrences of a repeated half hour to the next clock hour", () => {
+  it("rounds both occurrences of a repeated half hour up to the next clock hour", () => {
     for (const offset of ["+11:00", "+10:30"]) {
       const input = { operation: "round", date: `2026-04-05T01:45:00${offset}`, timeZone: "Australia/Lord_Howe", unit: "hour" } as const;
       assert.equal(result({ ...input, mode: "up" }), "2026-04-05T02:00:00.000+10:30");
-      assert.equal(result({ ...input, mode: "nearest" }), "2026-04-05T02:00:00.000+10:30");
     }
+  });
+
+  it("rounds a repeated half hour to the nearest clock hour, with a tie going up", () => {
+    const input = { operation: "round", timeZone: "Australia/Lord_Howe", unit: "hour", mode: "nearest" } as const;
+    // 01:45+11:00 is 45 minutes from both 01:00+11:00 and 01:30+10:30, so the tie goes to the later boundary.
+    assert.equal(result({ ...input, date: "2026-04-05T01:45:00+11:00" }), "2026-04-05T02:00:00.000+10:30");
+    // 01:45+10:30 is 15 minutes from the next clock hour.
+    assert.equal(result({ ...input, date: "2026-04-05T01:45:00+10:30" }), "2026-04-05T02:00:00.000+10:30");
+  });
+
+  it("rounds up from before the repeated half hour to the next clock hour", () => {
+    assert.equal(
+      result({ operation: "round", date: "2026-04-05T01:15:00+11:00", timeZone: "Australia/Lord_Howe", unit: "hour", mode: "up" }),
+      "2026-04-05T02:00:00.000+10:30",
+    );
   });
 
   it("rounds to clock hours across a 30 minute change", () => {
