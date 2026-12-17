@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten'",
@@ -17,9 +17,13 @@ resolution-markers = [
 exclude-newer = "2026-11-21T00:00:00Z"
 
 [options.exclude-newer-package]
-uipath = "2026-12-05T00:00:00Z"
-uipath-langchain = "2026-12-05T00:00:00Z"
-uipath-platform = "2026-12-05T00:00:00Z"
+uipath = "2026-12-17T00:00:00Z"
+uipath-llm-client = "2026-12-17T00:00:00Z"
+uipath-langchain = "2026-12-17T00:00:00Z"
+uipath-platform = "2026-12-17T00:00:00Z"
+uipath-runtime = "2026-12-17T00:00:00Z"
+uipath-langchain-client = "2026-12-17T00:00:00Z"
+uipath-core = "2026-12-17T00:00:00Z"
 
 [[package]]
 name = "a2a-sdk"
@@ -2497,6 +2501,20 @@ wheels = [
 ]
 
 [[package]]
+name = "opentelemetry-instrumentation-logging"
+version = "0.66b2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-instrumentation" },
+    { name = "opentelemetry-semantic-conventions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/23/2f/900c10a10c780f06c0e90e885e5fdcb95f93a91efbd73d3b87d11c6ac72a/opentelemetry_instrumentation_logging-0.66b2.tar.gz", hash = "sha256:a94210291ae10395ad617c2b69bd7c2e10f77818b8beac11368460f47c370eb1", size = 20350, upload-time = "2026-10-29T17:38:34.161Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6d/52/1f18b14487fa599f96537b2550c7096f824216fedeeb03fdb7f0f67db847/opentelemetry_instrumentation_logging-0.66b2-py3-none-any.whl", hash = "sha256:6141bc09a7868235172748e8a2cd9806549d742b4f5019ce2a571e8c157e5e7d", size = 15926, upload-time = "2026-10-29T17:37:36.938Z" },
+]
+
+[[package]]
 name = "opentelemetry-sdk"
 version = "1.45.2"
 source = { registry = "https://pypi.org/simple" }
@@ -3929,7 +3947,7 @@ wheels = [
 
 [[package]]
 name = "uipath"
-version = "2.15.12"
+version = "2.16.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "applicationinsights" },
@@ -3939,6 +3957,7 @@ dependencies = [
     { name = "httpx" },
     { name = "mermaid-builder" },
     { name = "mockito" },
+    { name = "opentelemetry-instrumentation-logging" },
     { name = "pathlib" },
     { name = "pydantic-function-models" },
     { name = "pyjwt" },
@@ -3954,30 +3973,31 @@ dependencies = [
     { name = "uipath-platform" },
     { name = "uipath-runtime" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/27/db/ea16b233aaa3f20e63bbbb0b6965dc50fdf718682edc729127785c10e35a/uipath-2.15.12.tar.gz", hash = "sha256:2d91c916471071f747556522b9a8c8ebfc8b747d3fbf23ad7ff7c9e556dc0e42", size = 4657235, upload-time = "2026-11-26T08:45:47.026Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/74/eb709fe15486e61ea313ca7d2cf285c5e082c729d0dceb976e450867226e/uipath-2.16.6.tar.gz", hash = "sha256:6996bfdae02d42a4bb3ec45ef23adbcc5f9006b46d7ff8cd09571601bddce94e", size = 4766189, upload-time = "2026-12-16T11:30:33.111Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7f/8a/db8dbba5711ad6fed3b35be38f5503e27666752b2bfd19a107b0c53ffc69/uipath-2.15.12-py3-none-any.whl", hash = "sha256:23922cd40e303eef76a53aeb9b195b58aa4f315ad5a0a042c85c66fc811b58f6", size = 471505, upload-time = "2026-11-26T08:45:44.232Z" },
+    { url = "https://files.pythonhosted.org/packages/19/d4/26941a9990a45ae52ccef699d839c766d8256ea24392ade5ac9baca8f472/uipath-2.16.6-py3-none-any.whl", hash = "sha256:e65e5d7ab79578709db858529cb0cd3741d20e992b5cc1d1a7392ff0de2ace72", size = 531398, upload-time = "2026-12-16T11:30:30.604Z" },
 ]
 
 [[package]]
 name = "uipath-core"
-version = "0.5.35"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "opentelemetry-instrumentation" },
     { name = "opentelemetry-sdk" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4c/41/59aee7fed8f99b5436ae46395407d398ea23afd3bfb86722548f21997922/uipath_core-0.5.35.tar.gz", hash = "sha256:5a6d1d3aa2922afc2b8cabe0330a4e6b5521579e1615b921155c753cd1f5c5c3", size = 131459, upload-time = "2026-11-19T15:15:23.964Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/ff/d30ec5ef4c075436b69f73447806e6197e98f1a9d6df9d5142b804b0d2b7/uipath_core-0.6.1.tar.gz", hash = "sha256:1b7eff14ce4d979a57678b3fa9a4c18f9a57ac5541c168aa37a927b18e326a03", size = 131970, upload-time = "2026-12-11T15:09:14.134Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b9/29/b3dca487c3092ad243621a9d66410519841a63172ab3750e4292201a2cef/uipath_core-0.5.35-py3-none-any.whl", hash = "sha256:483d1a5dba8a35f5b52cb89cfc01dc19d3fca9f791f33230709834b60ad7c007", size = 55397, upload-time = "2026-11-19T15:15:22.4Z" },
+    { url = "https://files.pythonhosted.org/packages/00/c1/28267a4788efd25ff7fc992fa50f13e023f0c15048e9ac63696c6b7fec70/uipath_core-0.6.1-py3-none-any.whl", hash = "sha256:67cda3aff5d1716f86d60f50a53b7beec05e51bf52c5785f5d26bdae8191d6fa", size = 55580, upload-time = "2026-12-11T15:09:12.528Z" },
 ]
 
 [[package]]
 name = "uipath-extensions-uipath-draft-reply"
-version = "1.0.4"
+version = "1.0.5"
 source = { virtual = "." }
 dependencies = [
+    { name = "uipath" },
     { name = "uipath-langchain", extra = ["bedrock", "vertex"] },
 ]
 
@@ -3988,7 +4008,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "uipath-langchain", extras = ["bedrock", "vertex"], specifier = ">=0.21.0,<0.22.0" }]
+requires-dist = [
+    { name = "uipath", specifier = ">=2.16.3,<2.17.0" },
+    { name = "uipath-langchain", extras = ["bedrock", "vertex"], specifier = ">=0.22.0,<0.23.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -4007,7 +4030,7 @@ wheels = [
 
 [[package]]
 name = "uipath-langchain"
-version = "0.21.17"
+version = "0.22.40"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "a2a-sdk" },
@@ -4035,9 +4058,9 @@ dependencies = [
     { name = "uipath-platform" },
     { name = "uipath-runtime" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/61/0cc0c775d3088192fb7fe080bff4e73b5179576f9c4ea8aec11d1a2db189/uipath_langchain-0.21.17.tar.gz", hash = "sha256:b194082dafce81c77ad8714fed10bf2e2b2790b960636a2a61fe4342ee8c3ebc", size = 5512548, upload-time = "2026-12-04T22:32:10.588Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/8b/bafe2721435272aacf81341808915e6825d613cfd38e7428b4006dfbd0d7/uipath_langchain-0.22.40.tar.gz", hash = "sha256:ab9aa1c53ee61a46af18b7e1196108d74ded1c1f7d4b4d201339a56b2498ca7e", size = 5752766, upload-time = "2026-12-16T11:59:00.478Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/6c/2d56b0c2cff41295194b51967ec6931403ec3120049e3fd34081126ed942/uipath_langchain-0.21.17-py3-none-any.whl", hash = "sha256:b991d6e87a76211ca58e9d3b820bba5d84ec53ddd47cf87cb3b274bb3adce315", size = 564589, upload-time = "2026-12-04T22:32:08.096Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/7b/ce97958a63375c75c30bd8339aa5332b2b8df674e5c7bdb131d6efa95a74/uipath_langchain-0.22.40-py3-none-any.whl", hash = "sha256:86e58f5a8f19a9ed2133e8d6a2c2341b7f0f454903034ce6e2a85ce94c152364", size = 660343, upload-time = "2026-12-16T11:58:58.069Z" },
 ]
 
 [package.optional-dependencies]
@@ -4051,15 +4074,15 @@ vertex = [
 
 [[package]]
 name = "uipath-langchain-client"
-version = "1.23.2"
+version = "1.24.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langchain" },
     { name = "uipath-llm-client" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/71/10/e15d407a68442bd4c79836ce94640d20251749763d41ed211610b1d1e9f7/uipath_langchain_client-1.23.2.tar.gz", hash = "sha256:0e8b17a6493f5cf8e61391986d438b43f7069d6fa11e6042dcb13512b0ff402c", size = 48602, upload-time = "2026-11-13T08:11:35.902Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/49/77dfa6d2af3d51f04e816cd7f2dfc1a4876554542b18c8fec1cef9c80425/uipath_langchain_client-1.24.3.tar.gz", hash = "sha256:6df905159b4bf5d8d1c0a35090a57ba9dc12fa70252d03685d191f046f6d8822", size = 50783, upload-time = "2026-12-15T05:01:04.209Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e6/34/c32cd24fcb2e30edcb4a88ab9c07a5297184ae8da818f306a0a0ccb0f641/uipath_langchain_client-1.23.2-py3-none-any.whl", hash = "sha256:c72c3300746d5bcfb13f348a6006678a62e6d64719b658af2ca296760e8e81a6", size = 54896, upload-time = "2026-11-13T08:11:37.066Z" },
+    { url = "https://files.pythonhosted.org/packages/af/4e/dfa5b572f4076eff575536ce0e1d8ddc5392f3d8196747fbea67b7cb4583/uipath_langchain_client-1.24.3-py3-none-any.whl", hash = "sha256:40260b38175c255a928661ca182777557883767e8d05ec95732e369c7bd21108", size = 56822, upload-time = "2026-12-15T05:01:02.716Z" },
 ]
 
 [package.optional-dependencies]
@@ -4077,7 +4100,7 @@ openai = [
 
 [[package]]
 name = "uipath-llm-client"
-version = "1.23.1"
+version = "1.24.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -4086,14 +4109,14 @@ dependencies = [
     { name = "tenacity" },
     { name = "uipath-platform" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/db/e1/b719c2557bc644590c7f72823f2155f2d41e391ca3ffea76ec8d3125e04c/uipath_llm_client-1.23.1.tar.gz", hash = "sha256:cc702450b0110bf0d2b19dd98c252077ae877f97f54ef6010c1c5e1148173082", size = 12565662, upload-time = "2026-11-11T13:42:08.736Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fd/23/5ae9d6ec7c2076509f3e65c8967b2226a882f9fbc20ffe9f51ae2981f5af/uipath_llm_client-1.24.2.tar.gz", hash = "sha256:5ae25c371a7becf291afdfbe013aa3c63417d3374df575a776ab5e263ee5db31", size = 12597374, upload-time = "2026-12-15T11:05:56.161Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/66/a11018e184deed37e35da160a6ef11af019b29c38a39097b0e493dace55e/uipath_llm_client-1.23.1-py3-none-any.whl", hash = "sha256:ed65189fba17f7179907641bbb64998d02bc0a842a46f72b089f817fec29b5a4", size = 81472, upload-time = "2026-11-11T13:42:07.094Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/97/0f2e0a995122ffefe0c6141e7d96b9d30902e04b77d6672013a71ebc1485/uipath_llm_client-1.24.2-py3-none-any.whl", hash = "sha256:dcf8fedb71bd5c86c747f48b10e78a88eae54a73fdb67961dcc59586f0837896", size = 84247, upload-time = "2026-12-15T11:05:54.62Z" },
 ]
 
 [[package]]
 name = "uipath-platform"
-version = "0.3.25"
+version = "0.3.43"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -4105,23 +4128,23 @@ dependencies = [
     { name = "truststore" },
     { name = "uipath-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/af/3696fd3cd2b96ad85014a2f4f4501339257008230852747ae2ec9430d7ec/uipath_platform-0.3.25.tar.gz", hash = "sha256:598855c88b423db1fee7ba0e5b615befed59c5260b30012305d9c81e90dfcaed", size = 627787, upload-time = "2026-12-04T12:16:52.958Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4a/1a/9bd7ecbf56571f2a7e2e0e8559beb2f1841e4ff78253b60ccd9e47776592/uipath_platform-0.3.43.tar.gz", hash = "sha256:5d66657d50dc2ecf9ed28cdd8301aad82bd3372ef12e1f90262764c97ae7072a", size = 669304, upload-time = "2026-12-16T14:40:41.717Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2f/58/31928ee2a4504dc7d0b3ad2176af82f089e8239a24bf5c1299d1433dc9c1/uipath_platform-0.3.25-py3-none-any.whl", hash = "sha256:9dc703847c6a49f3bbdab1f08195433e55ba2b7218367b5f01974a7bc6e2fd01", size = 405166, upload-time = "2026-12-04T12:16:51.338Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/1b/032fdfd67285d02555a59db16bef2176f44fbcb5403ab19fbaf030dd36d5/uipath_platform-0.3.43-py3-none-any.whl", hash = "sha256:ed10d9d1781193545aa0914c5ca6741f1c257c24189e3e755a8ba1dec68d2969", size = 429617, upload-time = "2026-12-16T14:40:40.092Z" },
 ]
 
 [[package]]
 name = "uipath-runtime"
-version = "0.13.6"
+version = "0.13.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "chardet" },
     { name = "uipath-core" },
     { name = "vadersentiment" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/93/814e6b131a56f50263e54afb3ff1418c867e5032b11bd6e8d8f9692079ed/uipath_runtime-0.13.6.tar.gz", hash = "sha256:c972adfd0dab64fef12df97752d399da74f4adbefd4591926620b274591c23bc", size = 251878, upload-time = "2026-10-21T15:21:02.522Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d9/df/75efde38f3c71c265d0fac540f9de429d91380688d63d871d313f4ab9ab0/uipath_runtime-0.13.11.tar.gz", hash = "sha256:cd12cc3d2a36654ac668780a688e3718a75179ce2a2853ead571690404343d93", size = 262968, upload-time = "2026-12-10T20:06:47.881Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/57/ab2d341faf52c51bc839a6b3b70d71dbd642e164310807a9fd1f853be17e/uipath_runtime-0.13.6-py3-none-any.whl", hash = "sha256:aea899202cb357d6398f14809e3a079e4329be3bb14e2f49b70e6ad598430939", size = 98608, upload-time = "2026-10-21T15:21:00.953Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/75/629abb0f9465295a898ea125dccfa7ceea4f12a5d90a63bb57143b70edc5/uipath_runtime-0.13.11-py3-none-any.whl", hash = "sha256:29a6f61721b4482631d8b1810d195be57531bbae5a6417739f736f4b55c4f8ce", size = 103344, upload-time = "2026-12-10T20:06:46.171Z" },
 ]
 
 [[package]]
