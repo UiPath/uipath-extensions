@@ -111,6 +111,7 @@ class GraphInput(BaseModel):
         description=(
             "CSV text with a header row. Needs the columns id, description and amount; "
             "every other column, such as date or memo, is passed to the model as context. "
+            "An amount is a plain decimal with a leading - for money out, and has no currency symbol or thousands separator. "
             f"At most {MAX_LINES} lines; the whole input must stay within {MAX_INPUT_CHARS} characters."
         ),
     )

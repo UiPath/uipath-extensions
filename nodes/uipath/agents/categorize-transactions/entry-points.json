@@ -10,7 +10,7 @@
                 "type": "object",
                 "properties": {
                     "transactions": {
-                        "description": "CSV text with a header row. Needs the columns id, description and amount; every other column, such as date or memo, is passed to the model as context. At most 100 lines; the whole input must stay within 10000 characters.",
+                        "description": "CSV text with a header row. Needs the columns id, description and amount; every other column, such as date or memo, is passed to the model as context. An amount is a plain decimal with a leading - for money out, and has no currency symbol or thousands separator. At most 100 lines; the whole input must stay within 10000 characters.",
                         "minLength": 1,
                         "title": "Transactions",
                         "type": "string"
