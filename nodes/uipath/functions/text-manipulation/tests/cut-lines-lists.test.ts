@@ -226,7 +226,7 @@ describe("split and join", () => {
   test("an empty separator and a bad regex are refused", () => {
     fails({ operation: "split", text: "abc", separator: "" }, "INVALID_INPUT", "must not be empty");
     fails({ operation: "split", text: "abc", separator: "(", useRegex: true }, "INVALID_REGEX");
-    fails({ operation: "split", text: "abc", separator: "(a+)+$", useRegex: true }, "UNSAFE_REGEX");
+    fails({ operation: "split", text: "abc", separator: "(a)\\1", useRegex: true }, "UNSAFE_REGEX");
     fails({ operation: "split", text: "abc" }, "INVALID_INPUT", '"separator" is required');
   });
 

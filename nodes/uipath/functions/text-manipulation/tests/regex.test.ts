@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { expand, normalizeFlags, probe, probeCacheSize } from "../functions/_regex.ts";
+import { expand, normalizeFlags } from "../functions/_regex.ts";
 import { call, fails, textOf } from "./helpers.ts";
 
 describe("regexReplace", () => {
@@ -66,7 +66,7 @@ describe("regexReplace", () => {
   });
 
   test("the v flag works and cannot be combined with u", () => {
-    assert.equal(textOf({ operation: "regexReplace", text: "abc123", pattern: "[\\p{L}--[b]]", flags: "v", replacement: "_" }), "_b_123");
+    assert.equal(textOf({ operation: "regexReplace", text: "abc123", pattern: "[\\p{L}]", flags: "v", replacement: "_" }), "___123");
     fails({ operation: "regexReplace", text: "a", pattern: "a", flags: "uv" }, "INVALID_REGEX_FLAGS", "cannot be used together");
   });
 
@@ -124,15 +124,53 @@ describe("regex pattern checks", () => {
     fails({ operation: "regexReplace", text: "a", pattern: "a".repeat(2001) }, "INVALID_REGEX", "limit is 2000");
   });
 
-  test("nested unbounded repeats are refused before they run", () => {
-    for (const pattern of ["(a+)+$", "(a*)*", "(\\w+\\s?)+$", "(.*)*x", "((a+)b?)+", "(?:\\d+\\.?)*$", "(\\p{L}+\\s?)+"]) {
-      fails({ operation: "regexReplace", text: "a".repeat(40), pattern }, "UNSAFE_REGEX", "exponential");
+  test("patterns that backtrack in a native engine run in linear time on large text", () => {
+    const patterns = [
+      "(a+)+$", "(a*)*b", "(\\w+\\s?)+$", "(.*)*x", "^(a|a)*$", "(a|ab)+c", "(a{1,2})+$", "(a{1,2}a)+$",
+      "a*a*a*a*a*a*b", "a*x?a*x?a*x?a*x?a*x?a*b", "a*aa*aa*aa*aa*aa*b", "(a*)(a*)(a*)(a*)(a*)(a*)b",
+      `^(?:${"(?:a|a)".repeat(12)}){3}$`, "^(?:a*a*b)*$", `(?:a{${"0".repeat(45)}1,})+b`, "(\\p{L}|\\p{N})+$", "(😀|😀😀)+$",
+    ];
+    const text = `${"a".repeat(200_000)}!`;
+    const started = Date.now();
+    for (const pattern of patterns) {
+      assert.equal(call({ operation: "regexExtract", text, pattern }).matched, false, pattern);
     }
+    assert.ok(Date.now() - started < 20_000, `took ${Date.now() - started} ms`);
   });
 
-  test("overlapping repeated alternation is refused", () => {
-    fails({ operation: "regexReplace", text: "aaaa", pattern: "(a|a)*$" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexReplace", text: "aaaa", pattern: "(a|ab)+c" }, "UNSAFE_REGEX", "alternation");
+  test("backreferences, lookaheads and other features without a linear-time match are refused", () => {
+    for (const pattern of ["(\\w{2})\\1", "(?<x>a)\\k<x>", "a(?=b)", "a(?!b)", "(?=(a+)+$)a", "(?<=(a))b", "a{1001}", "\\p{Script=Greek}"]) {
+      fails({ operation: "regexExtract", text: "a", pattern }, "UNSAFE_REGEX", "does not run");
+    }
+    fails({ operation: "regexExtract", text: "a", pattern: "[\\p{L}--[b]]", flags: "v" }, "UNSAFE_REGEX", "class set syntax");
+    fails({ operation: "split", text: "abc", separator: "a(?=b)", useRegex: true }, "UNSAFE_REGEX");
+  });
+
+  test("backreferences 8 and 9 are refused, not read as digits", () => {
+    fails({ operation: "regexExtract", text: "abcdefghh", pattern: "(a)(b)(c)(d)(e)(f)(g)(h)\\8" }, "UNSAFE_REGEX", "numbered backreference");
+    fails({ operation: "regexExtract", text: "abcdefghii", pattern: "(a)(b)(c)(d)(e)(f)(g)(h)(i)\\9" }, "UNSAFE_REGEX", "numbered backreference");
+    assert.equal(call({ operation: "regexExtract", text: "a\\8", pattern: "a\\\\8" }).text, "a\\8");
+    assert.equal(call({ operation: "regexExtract", text: "a\0", pattern: "a\\0" }).matched, true);
+  });
+
+  test("a large pattern only runs on text its size allows", () => {
+    assert.equal(call({ operation: "regexExtract", text: `${"a".repeat(20_000)}!c`, pattern: "(?:a?){1000}c" }).text, "c");
+    fails({ operation: "regexExtract", text: `${"a".repeat(50_000)}!c`, pattern: "(?:a?){1000}c" }, "INPUT_TOO_LARGE", "may run on text of up to");
+  });
+
+  test("a pattern that compiles to more than 10000 steps is refused", () => {
+    fails({ operation: "regexExtract", text: "a", pattern: "a{1000}".repeat(11) }, "INVALID_REGEX", "The limit is 10000");
+    assert.equal(call({ operation: "regexExtract", text: "a".repeat(1000), pattern: "a{1000}" }).matched, true);
+  });
+
+  test("a run whose searches each scan to the end of the text stops after 5 seconds", () => {
+    fails({ operation: "regexExtract", text: "a".repeat(60_000), pattern: "a.*b|a", extractAll: true }, "INPUT_TOO_LARGE", "5 seconds");
+  });
+
+  test("named groups do not read inherited object properties", () => {
+    assert.equal(textOf({ operation: "regexReplace", text: "x", pattern: "(?<n>x)", replacement: "[$<toString>]" }), "[]");
+    assert.equal(textOf({ operation: "regexReplace", text: "x", pattern: "(?<n>x)", replacement: "[$<constructor>|$<n>]" }), "[|x]");
+    assert.deepEqual(call({ operation: "regexExtract", text: "x", pattern: "(?<__proto__>x)", groupName: "__proto__" }).items, ["x"]);
   });
 
   test("safe repeated groups are accepted", () => {
@@ -141,48 +179,19 @@ describe("regex pattern checks", () => {
     }
   });
 
-  test("the unsafe check sees groups behind a character class or an escape", () => {
-    fails({ operation: "regexReplace", text: "a", pattern: "([a-z+]+)+$" }, "UNSAFE_REGEX");
-    fails({ operation: "regexReplace", text: "a", pattern: "(\\)+)+$" }, "UNSAFE_REGEX");
-    fails({ operation: "regexReplace", text: "a", pattern: "(\\u{61}+)+$" }, "UNSAFE_REGEX");
+  test("safe patterns that the old shape check had to inspect still run", () => {
     assert.doesNotThrow(() => call({ operation: "regexReplace", text: "a)", pattern: "(\\)\\()+x?", replacement: "" }));
-  });
-
-  test("alternation whose branches can start with the same character is refused", () => {
-    fails({ operation: "regexReplace", text: "a", pattern: "(\\w|\\d)*$" }, "UNSAFE_REGEX", "start with the same character");
-    fails({ operation: "regexReplace", text: "a", pattern: "(a|A)+$", flags: "i" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexReplace", text: "a", pattern: "(?:x|y|)+z" }, "UNSAFE_REGEX");
-    for (const pattern of ["(foo|bar)*", "(?:\\d|[a-z])*x", "(a|b)+", "(?:https?|ftp)://"]) {
-      assert.doesNotThrow(() => call({ operation: "regexReplace", text: "foo", pattern, replacement: "" }), pattern);
+    for (const pattern of ["(foo|bar)*", "(?:\\d|[a-z])*x", "(a|b)+", "(?:https?|ftp)://", "(ab?){2}", "(a{1,2}-a)+$"]) {
+      assert.doesNotThrow(() => call({ operation: "regexReplace", text: "foo aa-aa", pattern, replacement: "" }), pattern);
     }
-    assert.doesNotThrow(() => call({ operation: "regexReplace", text: "a", pattern: "(a|A)+$", replacement: "" }));
+    assert.equal(call({ operation: "regexReplace", text: `b${"a".repeat(1_999)}`, pattern: "a*a*b", replacement: "" }).count, 1);
+    assert.equal(call({ operation: "regexReplace", text: `${" ".repeat(500_000)}x`, pattern: "\\s+$", replacement: "" }).count, 0);
   });
 
-  test("a repeated group that can match nothing is refused", () => {
-    fails({ operation: "regexReplace", text: "a", pattern: "(a?){30}a{30}" }, "UNSAFE_REGEX", "match nothing");
-    fails({ operation: "regexReplace", text: "a", pattern: "(a*|b)+" }, "UNSAFE_REGEX");
-    assert.doesNotThrow(() => call({ operation: "regexReplace", text: "ab", pattern: "(ab?){2}", replacement: "" }));
-  });
-
-  test("neighbouring repeats that can match the same characters shrink the allowed text", () => {
-    const quick = `b${"a".repeat(1_999)}`;
-    assert.equal(call({ operation: "regexReplace", text: quick, pattern: "a*a*b", replacement: "" }).count, 1);
-    fails({ operation: "regexReplace", text: "a".repeat(2_001), pattern: "a*a*b", replacement: "" }, "INPUT_TOO_LARGE", "up to 2000 characters");
-    fails({ operation: "regexReplace", text: "a".repeat(301), pattern: "a*a*a*b", replacement: "" }, "INPUT_TOO_LARGE", "up to 300 characters");
-    fails({ operation: "regexReplace", text: "a".repeat(101), pattern: "a*a*a*a*b", replacement: "" }, "INPUT_TOO_LARGE", "up to 100 characters");
-    fails({ operation: "regexReplace", text: "aab", pattern: "a*a*a*a*a*a*b", replacement: "" }, "UNSAFE_REGEX", "power 7");
-  });
-
-  test("neighbouring repeats over different characters are not counted together", () => {
-    const text = `${"1 ".repeat(20_000)}x`;
-    assert.equal(call({ operation: "regexReplace", text, pattern: "\\d+\\s*x", replacement: "" }).count, 1);
-    assert.equal(call({ operation: "regexExtract", text: "a".repeat(40_000), pattern: "a+\\d*b?" }).matched, true);
-  });
-
-  test("a pattern that can backtrack is limited to 50000 characters", () => {
-    fails({ operation: "regexReplace", text: `${" ".repeat(50_001)}x`, pattern: "\\s+$", replacement: "" }, "INPUT_TOO_LARGE", "up to 50000 characters");
-    fails({ operation: "regexExtract", text: "1".repeat(60_000), pattern: "\\d+\\." }, "INPUT_TOO_LARGE", "Split the text first");
-    assert.equal(call({ operation: "regexReplace", text: `${" ".repeat(49_999)}x`, pattern: "\\s+$", replacement: "" }).count, 0);
+  test("the m flag ends a line only at \\n, as RE2 does", () => {
+    assert.equal(call({ operation: "regexExtract", text: "a\nb\nc", pattern: "^b$", flags: "m" }).matched, true);
+    assert.equal(call({ operation: "regexExtract", text: "a\r\nb\r\nc", pattern: "^b$", flags: "m" }).matched, false);
+    assert.equal(call({ operation: "regexExtract", text: "a\r\nb\r\nc", pattern: "^b\\r?$", flags: "m" }).text, "b\r");
   });
 
   test("a pattern with nothing to backtrack into may run on the full text size", () => {
@@ -192,36 +201,31 @@ describe("regex pattern checks", () => {
     fails({ operation: "regexExtract", text: "x".repeat(1_000_001), pattern: "x" }, "INPUT_TOO_LARGE");
   });
 
-  test("a repeated group that ends in a bounded variable part is refused", () => {
-    for (const pattern of ["(a{1,2})+$", "(a{1,2}){30}$", "(?:a{1,2}b?)+$", "(\\d{1,3}\\d?)*$"]) {
-      fails({ operation: "regexExtract", text: `${"a".repeat(40)}!`, pattern }, "UNSAFE_REGEX", "variable-length");
-    }
+  test("bounded repeated groups run", () => {
     for (const pattern of ["(\\d{1,3}\\.){3}\\d{1,3}", "(?:[A-Z][a-z]{1,10}\\s?)+", "(?:a{2})+", "(?:ab?){2}"]) {
       assert.doesNotThrow(() => call({ operation: "regexExtract", text: "1.2.3.4 Ab Cd", pattern }), pattern);
     }
   });
 
   test("a literal bracket inside a class does not hide the rest of a u pattern", () => {
-    fails({ operation: "regexExtract", text: `[${"a".repeat(40)}!`, pattern: "[[](a+)+$" }, "UNSAFE_REGEX", "exponential");
     fails({ operation: "regexExtract", text: "a", pattern: "[[](a+)+$", flags: "v" }, "INVALID_REGEX");
     assert.equal(call({ operation: "regexExtract", text: "x[y", pattern: "[[]" }).matched, true);
-    assert.equal(call({ operation: "regexExtract", text: "abc", pattern: "[[a]--[b]]+", flags: "v" }).text, "a");
   });
 
-  test("alternatives are told apart by their characters, so an unproven pair counts as overlapping", () => {
-    fails({ operation: "regexExtract", text: `${"β".repeat(40)}!`, pattern: "(β|ββ)+$" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexExtract", text: "a", pattern: "([α-ω]|β)+$" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexExtract", text: "a", pattern: "(\\p{L}|\\p{N})+$" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexExtract", text: "a", pattern: "(😀|😀😀)+$" }, "UNSAFE_REGEX", "alternation");
-    fails({ operation: "regexExtract", text: "a", pattern: "(😀{1,2})+$" }, "UNSAFE_REGEX");
-    for (const pattern of ["(α|β)+$", "(中|文)+", "(😀|😁)+"]) {
-      assert.doesNotThrow(() => call({ operation: "regexExtract", text: "αβ中😀", pattern }), pattern);
+  test("alternatives over non-ASCII characters match", () => {
+    for (const [pattern, text, items] of [
+      ["(α|β)+$", "xαβ", ["αβ"]],
+      ["(中|文)+", "中文 文", ["中文", "文"]],
+      ["(😀|😁)+", "😀😁 😁", ["😀😁", "😁"]],
+    ] as const) {
+      const out = call({ operation: "regexExtract", text, pattern, extractAll: true });
+      assert.equal(out.matched, true, pattern);
+      assert.equal(out.text, items[0], pattern);
+      assert.deepEqual(out.items, items, pattern);
     }
+    assert.equal(call({ operation: "regexExtract", text: "αβγ", pattern: "^(α|β)+$" }).matched, false);
   });
 
-  test("lookaround content is checked too", () => {
-    fails({ operation: "regexReplace", text: "a", pattern: "(?=(a+)+$)a" }, "UNSAFE_REGEX");
-  });
 });
 
 describe("regexExtract", () => {
@@ -276,18 +280,9 @@ describe("regexExtract", () => {
     fails({ operation: "regexExtract", text: "a".repeat(60_000), pattern: "a", extractAll: true }, "TOO_MANY_MATCHES", "50000");
   });
 
-  test("overlapping captures cannot push the extracted values past the output limit", () => {
-    fails(
-      { operation: "regexExtract", text: "a".repeat(10_000), pattern: "(?=(a+))", group: 1, extractAll: true },
-      "OUTPUT_TOO_LARGE",
-      "in total",
-    );
-    assert.equal(call({ operation: "regexExtract", text: "a".repeat(1_000), pattern: "(?=(a+))", group: 1, extractAll: true }).count, 1_000);
-  });
-
-  test("lookbehind and backreferences work", () => {
+  test("lookbehind works", () => {
     assert.deepEqual(call({ operation: "regexExtract", text: "$10 and 20", pattern: "(?<=\\$)\\d+", extractAll: true }).items, ["10"]);
-    assert.deepEqual(call({ operation: "regexExtract", text: "abab xyxz", pattern: "(\\w{2})\\1", extractAll: true }).items, ["abab"]);
+    assert.deepEqual(call({ operation: "regexExtract", text: "a1 b2", pattern: "(?<!a)\\d", extractAll: true }).items, ["2"]);
   });
 });
 
@@ -308,11 +303,6 @@ test("bounds one expanded replacement before it allocates the full result", () =
   fails({ operation: "regexReplace", text: "a".repeat(100_000), pattern: "a+", replacement: "$&".repeat(1000) }, "OUTPUT_TOO_LARGE");
 });
 
-test("rejects overlapping required tails in repeated groups", () => {
-  fails({ operation: "regexReplace", text: "a", pattern: "(a{1,2}a)+$" }, "UNSAFE_REGEX");
-  assert.doesNotThrow(() => call({ operation: "regexReplace", text: "aa-aa", pattern: "(a{1,2}-a)+$", replacement: "x" }));
-});
-
 test("replacement expansion stops before evaluating the full template", () => {
   let reads = 0;
   const match = new Proxy(Object.assign(["a".repeat(100_000)], { index: 0, input: "" }), {
@@ -320,11 +310,4 @@ test("replacement expansion stops before evaluating the full template", () => {
   }) as RegExpExecArray;
   assert.throws(() => expand("$&".repeat(1000), match, ""), { errorCode: "OUTPUT_TOO_LARGE" });
   assert.ok(reads < 100, `expanded ${reads} tokens`);
-});
-
-test("regex probe cache evicts entries at its bound", () => {
-  const first = probe("x0000", "");
-  for (let i = 0; i < 1100; i++) probe(`x${String(i).padStart(4, "0")}`, "");
-  assert.ok(probeCacheSize() <= 1024);
-  assert.notEqual(probe("x0000", ""), first);
 });

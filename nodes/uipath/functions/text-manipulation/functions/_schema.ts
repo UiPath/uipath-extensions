@@ -51,12 +51,12 @@ export const textInput = schema({
     pattern: {
       type: "string",
       description:
-        "regexReplace and regexExtract. A JavaScript regular expression without the surrounding slashes. Unicode mode is on, so \\p{L} and \\p{Lu} work and . matches one full character. At most 2000 characters. Patterns that can take exponential time, such as (a+)+ or (\\w|\\d)*, are refused. A pattern that can backtrack (a repeat followed by more pattern) only runs on text of up to 50000 characters, and fewer when neighbouring repeats can match the same characters, such as a*a*b (2000, 300 or 100). Split longer text first, for example by lines.",
+        "regexReplace and regexExtract. A JavaScript regular expression without the surrounding slashes. Unicode mode is on, so \\p{L} and \\p{Lu} work and . matches one full character. At most 2000 characters. Patterns run on an engine that matches in linear time (RE2), so backreferences (\\1, \\k<name>), lookaheads ((?=...), (?!...)), captures inside a lookbehind, repeat counts over 1000 and the class set syntax of the v flag are refused. Lookbehind without captures works. A large pattern runs only on shorter text, and a run stops after 5 seconds.",
     },
     flags: {
       type: "string",
       description:
-        "regexReplace, regexExtract and split with useRegex. Regex flags, any of i (ignore case), m (^ and $ match at every line), s (. matches line breaks), u (Unicode, on by default), v (Unicode sets) and d. g is set for you. Example: im.",
+        "regexReplace, regexExtract and split with useRegex. Regex flags, any of i (ignore case), m (^ and $ match at every line, ending at \\n only), s (. matches line breaks), u (Unicode, on by default), v (Unicode sets) and d. g is set for you. Example: im.",
     },
     extractAll: {
       type: "boolean",
