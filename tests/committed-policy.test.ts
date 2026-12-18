@@ -20,7 +20,7 @@ import {
   checkLockfileUrls,
 } from "../scripts/lockfile.ts";
 import { KIND_FOLDERS } from "../scripts/node-path.ts";
-import { readList, readMap } from "../scripts/policy-files.ts";
+import { readAdvisories, readList, readMap } from "../scripts/policy-files.ts";
 
 describe("the committed dependency allow list", () => {
   it("lists the runtime SDK that every node depends on", async () => {
@@ -105,6 +105,21 @@ describe("the committed license exemptions", () => {
   });
 });
 
+describe("the committed accepted advisories", () => {
+  it("accept only the four orjson advisories until 2027-01-31", async () => {
+    const advisories = await readAdvisories(".", "accepted-advisories.yaml");
+
+    expect(advisories).toEqual(
+      [
+        "PYSEC-2026-4403",
+        "PYSEC-2026-4404",
+        "PYSEC-2026-4405",
+        "PYSEC-2026-4406",
+      ].map((id) => ({ id, package: "orjson", expires: "2027-01-31" })),
+    );
+  });
+});
+
 describe("the committed CODEOWNERS", () => {
   const rules = readFileSync(new URL("../CODEOWNERS", import.meta.url), "utf8")
     .split("\n")
@@ -116,12 +131,16 @@ describe("the committed CODEOWNERS", () => {
     });
 
   // GitHub takes the owners from the last line that matches, so the connector line follows the catch-all.
-  it("gives every path to the team and the connector folders to the shield team", () => {
+  it("gives every path to the team, the connector folders to the shield team and the accepted advisories to the security team", () => {
     expect(rules).toEqual([
       { path: "*", owners: ["@UiPath/maestro-dlg-backend"] },
       {
         path: `/nodes/*/${KIND_FOLDERS.connector}/`,
         owners: ["@UiPath/integration-service-shield"],
+      },
+      {
+        path: "/policy/accepted-advisories.yaml",
+        owners: ["@UiPath/uipath-extensions-security"],
       },
     ]);
   });
