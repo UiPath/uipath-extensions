@@ -1,2 +1,3 @@
 * @UiPath/maestro-dlg-backend
 /nodes/*/connectors/ @UiPath/integration-service-shield
+/policy/accepted-advisories.yaml @UiPath/uipath-extensions-security

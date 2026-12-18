@@ -97,8 +97,9 @@ describe("loadLibrary", () => {
     expectTypeOf<
       Exclude<keyof Library, (typeof LIBRARY_NAMES)[number]>
     >().toEqualTypeOf<never>();
+    // acceptedAdvisories is optional, so the library defaults leave it out.
     expectTypeOf<
-      Exclude<keyof Policy, (typeof POLICY_KEYS)[number]>
+      Exclude<keyof Policy, (typeof POLICY_KEYS)[number] | "acceptedAdvisories">
     >().toEqualTypeOf<never>();
   });
 });

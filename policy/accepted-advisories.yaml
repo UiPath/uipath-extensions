@@ -1,0 +1,23 @@
+# High and critical advisories the license-cve gate reports as review, not as a failure,
+# through the whole UTC day in `expires`. Each entry needs the advisory id, the package,
+# the expiry date (YYYY-MM-DD) and the reason. The security team approves every entry.
+#
+# orjson 3.13.0: no fixed release exists, and every release since 2.0.10 is affected.
+# UiPath Python nodes lock it through uipath -> pysignalr, which imports it only for
+# cloud debugging. Remove these entries once a fixed orjson ships and the nodes relock.
+- id: PYSEC-2026-4403
+  package: orjson
+  expires: "2027-01-31"
+  reason: No fixed orjson release; pulled in through uipath -> pysignalr.
+- id: PYSEC-2026-4404
+  package: orjson
+  expires: "2027-01-31"
+  reason: No fixed orjson release; pulled in through uipath -> pysignalr.
+- id: PYSEC-2026-4405
+  package: orjson
+  expires: "2027-01-31"
+  reason: No fixed orjson release; pulled in through uipath -> pysignalr.
+- id: PYSEC-2026-4406
+  package: orjson
+  expires: "2027-01-31"
+  reason: No fixed orjson release; pulled in through uipath -> pysignalr.
