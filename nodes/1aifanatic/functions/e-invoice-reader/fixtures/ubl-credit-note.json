@@ -1,0 +1,65 @@
+{
+  "operation": "readEInvoice",
+  "input": {
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ubl:CreditNote xmlns:ubl=\"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>CN-2026-0007</cbc:ID>\n  <cbc:IssueDate>2026-12-10</cbc:IssueDate>\n  <cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>CC-4410</cbc:BuyerReference>\n  <cac:AccountingSupplierParty>\n    <cac:Party>\n      <cac:PostalAddress>\n        <cac:Country>\n          <cbc:IdentificationCode>BE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>BE0123456789</cbc:CompanyID>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Fabrikam Office NV</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty>\n    <cac:Party>\n      <cac:PostalAddress>\n        <cac:Country>\n          <cbc:IdentificationCode>BE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Tailspin Logistics BV</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingCustomerParty>\n  <cac:PaymentMeans>\n    <cbc:PaymentMeansCode>30</cbc:PaymentMeansCode>\n    <cbc:PaymentDueDate>2027-01-09</cbc:PaymentDueDate>\n  </cac:PaymentMeans>\n  <cac:TaxTotal>\n    <cbc:TaxAmount currencyID=\"EUR\">21.00</cbc:TaxAmount>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">100.00</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">21.00</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>21</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n  </cac:TaxTotal>\n  <cac:LegalMonetaryTotal>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">100.00</cbc:LineExtensionAmount>\n    <cbc:TaxExclusiveAmount currencyID=\"EUR\">100.00</cbc:TaxExclusiveAmount>\n    <cbc:TaxInclusiveAmount currencyID=\"EUR\">121.00</cbc:TaxInclusiveAmount>\n    <cbc:PayableAmount currencyID=\"EUR\">121.00</cbc:PayableAmount>\n  </cac:LegalMonetaryTotal>\n  <cac:CreditNoteLine>\n    <cbc:ID>1</cbc:ID>\n    <cbc:CreditedQuantity unitCode=\"C62\">4</cbc:CreditedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">100.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Name>Returned toner cartridge</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>21</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">25.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:CreditNoteLine>\n</ubl:CreditNote>\n"
+  },
+  "output": {
+    "syntax": "UBL",
+    "documentType": "CREDIT_NOTE",
+    "customizationId": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+    "profileId": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0",
+    "invoiceNumber": "CN-2026-0007",
+    "issueDate": "2026-12-10",
+    "dueDate": "2027-01-09",
+    "typeCode": "381",
+    "currency": "EUR",
+    "buyerReference": "CC-4410",
+    "purchaseOrderReference": "",
+    "seller": {
+      "name": "Fabrikam Office NV",
+      "vatId": "BE0123456789",
+      "legalId": "",
+      "countryCode": "BE"
+    },
+    "buyer": {
+      "name": "Tailspin Logistics BV",
+      "vatId": "",
+      "legalId": "",
+      "countryCode": "BE"
+    },
+    "paymentAccounts": [],
+    "lines": [
+      {
+        "id": "1",
+        "name": "Returned toner cartridge",
+        "quantity": 4,
+        "unitCode": "C62",
+        "unitPrice": 25,
+        "netAmount": 100,
+        "vatCategory": "S",
+        "vatRate": 21
+      }
+    ],
+    "vatBreakdown": [
+      {
+        "category": "S",
+        "rate": 21,
+        "taxableAmount": 100,
+        "taxAmount": 21
+      }
+    ],
+    "totals": {
+      "lineTotal": 100,
+      "allowanceTotal": null,
+      "chargeTotal": null,
+      "taxExclusive": 100,
+      "taxTotal": 21,
+      "taxInclusive": 121,
+      "prepaid": null,
+      "rounding": null,
+      "payable": 121
+    },
+    "checksPassed": true,
+    "failedChecks": []
+  }
+}

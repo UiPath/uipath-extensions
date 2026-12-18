@@ -1,0 +1,6 @@
+{
+  "operation": "readEInvoice",
+  "input": {
+    "xml": 42
+  }
+}

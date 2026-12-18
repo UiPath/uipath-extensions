@@ -1,0 +1,96 @@
+{
+  "operation": "readEInvoice",
+  "input": {
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>INV-2026-0042</cbc:ID>\n  <cbc:IssueDate>2026-12-01</cbc:IssueDate>\n  <cbc:DueDate>2026-12-31</cbc:DueDate>\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>CC-4410</cbc:BuyerReference>\n  <cac:OrderReference>\n    <cbc:ID>PO-7781</cbc:ID>\n  </cac:OrderReference>\n  <cac:AccountingSupplierParty>\n    <cac:Party>\n      <cac:PartyName>\n        <cbc:Name>Northwind Supplies</cbc:Name>\n      </cac:PartyName>\n      <cac:PostalAddress>\n        <cbc:CityName>Amsterdam</cbc:CityName>\n        <cac:Country>\n          <cbc:IdentificationCode>NL</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>NL123456789B01</cbc:CompanyID>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Northwind Supplies B.V.</cbc:RegistrationName>\n        <cbc:CompanyID>12345678</cbc:CompanyID>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty>\n    <cac:Party>\n      <cac:PostalAddress>\n        <cbc:CityName>Berlin</cbc:CityName>\n        <cac:Country>\n          <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>DE123456789</cbc:CompanyID>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Contoso Retail GmbH</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingCustomerParty>\n  <cac:PaymentMeans>\n    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n    <cac:PayeeFinancialAccount>\n      <cbc:ID>NL91ABNA0417164300</cbc:ID>\n      <cac:FinancialInstitutionBranch>\n        <cbc:ID>TESTNL2A</cbc:ID>\n      </cac:FinancialInstitutionBranch>\n    </cac:PayeeFinancialAccount>\n  </cac:PaymentMeans>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReason>Volume discount</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n    <cac:TaxCategory>\n      <cbc:ID>S</cbc:ID>\n      <cbc:Percent>25</cbc:Percent>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:TaxCategory>\n  </cac:AllowanceCharge>\n  <cac:TaxTotal>\n    <cbc:TaxAmount currencyID=\"EUR\">175.00</cbc:TaxAmount>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">700.00</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">175.00</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>25</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">100.00</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>Z</cbc:ID>\n        <cbc:Percent>0</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n  </cac:TaxTotal>\n  <cac:LegalMonetaryTotal>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">850.00</cbc:LineExtensionAmount>\n    <cbc:TaxExclusiveAmount currencyID=\"EUR\">800.00</cbc:TaxExclusiveAmount>\n    <cbc:TaxInclusiveAmount currencyID=\"EUR\">975.00</cbc:TaxInclusiveAmount>\n    <cbc:AllowanceTotalAmount currencyID=\"EUR\">50.00</cbc:AllowanceTotalAmount>\n    <cbc:PayableAmount currencyID=\"EUR\">975.00</cbc:PayableAmount>\n  </cac:LegalMonetaryTotal>\n  <cac:InvoiceLine>\n    <cbc:ID>1</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"C62\">10</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">500.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Name>Office chair</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>25</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">50.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n  <cac:InvoiceLine>\n    <cbc:ID>2</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"C62\">2</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">250.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Name>Standing desk</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>25</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">125.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n  <cac:InvoiceLine>\n    <cbc:ID>3</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"C62\">1</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">100.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Name>Safety training booklet</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>Z</cbc:ID>\n        <cbc:Percent>0</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n</Invoice>\n"
+  },
+  "output": {
+    "syntax": "UBL",
+    "documentType": "INVOICE",
+    "customizationId": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0",
+    "profileId": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0",
+    "invoiceNumber": "INV-2026-0042",
+    "issueDate": "2026-12-01",
+    "dueDate": "2026-12-31",
+    "typeCode": "380",
+    "currency": "EUR",
+    "buyerReference": "CC-4410",
+    "purchaseOrderReference": "PO-7781",
+    "seller": {
+      "name": "Northwind Supplies B.V.",
+      "vatId": "NL123456789B01",
+      "legalId": "12345678",
+      "countryCode": "NL"
+    },
+    "buyer": {
+      "name": "Contoso Retail GmbH",
+      "vatId": "DE123456789",
+      "legalId": "",
+      "countryCode": "DE"
+    },
+    "paymentAccounts": [
+      {
+        "accountId": "NL91ABNA0417164300",
+        "bic": "TESTNL2A"
+      }
+    ],
+    "lines": [
+      {
+        "id": "1",
+        "name": "Office chair",
+        "quantity": 10,
+        "unitCode": "C62",
+        "unitPrice": 50,
+        "netAmount": 500,
+        "vatCategory": "S",
+        "vatRate": 25
+      },
+      {
+        "id": "2",
+        "name": "Standing desk",
+        "quantity": 2,
+        "unitCode": "C62",
+        "unitPrice": 125,
+        "netAmount": 250,
+        "vatCategory": "S",
+        "vatRate": 25
+      },
+      {
+        "id": "3",
+        "name": "Safety training booklet",
+        "quantity": 1,
+        "unitCode": "C62",
+        "unitPrice": 100,
+        "netAmount": 100,
+        "vatCategory": "Z",
+        "vatRate": 0
+      }
+    ],
+    "vatBreakdown": [
+      {
+        "category": "S",
+        "rate": 25,
+        "taxableAmount": 700,
+        "taxAmount": 175
+      },
+      {
+        "category": "Z",
+        "rate": 0,
+        "taxableAmount": 100,
+        "taxAmount": 0
+      }
+    ],
+    "totals": {
+      "lineTotal": 850,
+      "allowanceTotal": 50,
+      "chargeTotal": null,
+      "taxExclusive": 800,
+      "taxTotal": 175,
+      "taxInclusive": 975,
+      "prepaid": null,
+      "rounding": null,
+      "payable": 975
+    },
+    "checksPassed": true,
+    "failedChecks": []
+  }
+}
