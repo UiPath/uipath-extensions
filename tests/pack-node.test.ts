@@ -829,6 +829,21 @@ describe("installNodeDependencies", () => {
     expect(calls).toEqual([]);
   });
 
+  it("rejects a lockfile entry that holds hasShrinkwrap before npm runs", async () => {
+    await writeLock(
+      lockOf({
+        "node_modules/wrapped": npmEntry("wrapped", { hasShrinkwrap: true }),
+      }),
+    );
+    const { deps, calls } = harness();
+    await expect(
+      installNodeDependencies(deps, { dir: dir(), work }),
+    ).rejects.toThrow(
+      "the node lockfile: wrapped@2.9.1: hasShrinkwrap makes npm install packages that the lockfile does not list",
+    );
+    expect(calls).toEqual([]);
+  });
+
   it("surfaces the npm error when the install fails", async () => {
     await writeLock(NODE_LOCK);
     const { deps } = harness(() =>
@@ -910,6 +925,21 @@ describe("checkLockfileUrls", () => {
       "b@1.0.0: has no integrity hash",
     ]);
     expect(checkLockfileTarballs(lock)).toHaveLength(1);
+  });
+
+  it.each([
+    ["hasShrinkwrap", true],
+    ["hasShrinkwrap", false],
+    ["_hasShrinkwrap", true],
+    ["bundleDependencies", ["b"]],
+    ["bundledDependencies", ["b"]],
+  ])("rejects an entry that holds %s", (key, value) => {
+    const lock = lockPackages({
+      "node_modules/x": npmEntry("x", { [key]: value }),
+    });
+    expect(checkLockfileUrls(lock)).toEqual([
+      `x@2.9.1: ${key} makes npm install packages that the lockfile does not list`,
+    ]);
   });
 
   it("checks an entry outside node_modules too", () => {
