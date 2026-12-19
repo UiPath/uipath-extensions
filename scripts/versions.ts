@@ -34,8 +34,9 @@ export function parseVersion(text: string): Version | undefined {
 export const isVersion = (text: unknown): text is string =>
   typeof text === "string" && parseVersion(text) !== undefined;
 
+// NuGet compares versions without case, so 1.0.0-RC.1 and 1.0.0-rc.1 are one package.
 export const precedenceKey = (version: string): string =>
-  version.split("+")[0] ?? version;
+  (version.split("+")[0] ?? version).toLowerCase();
 
 export function ordinal(a: string, b: string): number {
   if (a === b) return 0;

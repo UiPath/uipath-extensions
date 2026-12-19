@@ -121,6 +121,13 @@ describe("the committed accepted advisories", () => {
 });
 
 describe("the committed CODEOWNERS", () => {
+  // GitHub reads .github/ and docs/ before the root file, so a second file would replace these rules.
+  it("is the only CODEOWNERS file", () => {
+    for (const path of [".github/CODEOWNERS", "docs/CODEOWNERS"]) {
+      expect(existsSync(new URL(`../${path}`, import.meta.url))).toBe(false);
+    }
+  });
+
   const rules = readFileSync(new URL("../CODEOWNERS", import.meta.url), "utf8")
     .split("\n")
     .map((line) => line.trim())

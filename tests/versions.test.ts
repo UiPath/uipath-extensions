@@ -108,4 +108,8 @@ describe("precedenceKey", () => {
     expect(precedenceKey("1.2.3-rc.1+build.5")).toBe("1.2.3-rc.1");
     expect(precedenceKey("1.2.3")).toBe("1.2.3");
   });
+
+  it("ignores case, as NuGet does", () => {
+    expect(precedenceKey("1.0.0-RC.1")).toBe(precedenceKey("1.0.0-rc.1"));
+  });
 });
