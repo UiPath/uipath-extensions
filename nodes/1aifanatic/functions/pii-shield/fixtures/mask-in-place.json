@@ -1,0 +1,28 @@
+{
+  "operation": "shieldText",
+  "input": {
+    "operation": "mask",
+    "text": "SSN 123-45-6789 and IBAN GB82 WEST 1234 5698 7654 32.",
+    "mode": "mask"
+  },
+  "output": {
+    "operation": "mask",
+    "text": "SSN ***-**-6789 and IBAN GB** **** **** **** **54 32.",
+    "findings": [
+      {
+        "type": "US_SSN",
+        "start": 4,
+        "end": 15,
+        "replacement": "***-**-6789"
+      },
+      {
+        "type": "IBAN",
+        "start": 25,
+        "end": 52,
+        "replacement": "GB** **** **** **** **54 32"
+      }
+    ],
+    "tokens": {},
+    "unknownTokens": []
+  }
+}

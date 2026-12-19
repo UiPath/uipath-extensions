@@ -1,0 +1,20 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      "biome.json",
+      "tsconfig.typecheck.json",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "README_TEMPLATE.md",
+      "commitlint.config.mjs"
+    ],
+    "directoriesExcluded": [".github", "tests", "docs"]
+  },
+  "functions": {
+    "shieldText": "functions/shieldText.ts:default"
+  },
+  "targetRuntime": "javascript"
+}

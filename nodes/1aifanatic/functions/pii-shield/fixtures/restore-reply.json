@@ -1,0 +1,18 @@
+{
+  "operation": "shieldText",
+  "input": {
+    "operation": "restore",
+    "text": "Case note: refund the duplicate charge on [CARD_1] and call [PHONE_1]. Ignore [CARD_9].",
+    "tokens": {
+      "[CARD_1]": "4111 1111 1111 1111",
+      "[PHONE_1]": "+1 415 555 0100"
+    }
+  },
+  "output": {
+    "operation": "restore",
+    "text": "Case note: refund the duplicate charge on 4111 1111 1111 1111 and call +1 415 555 0100. Ignore [CARD_9].",
+    "findings": [],
+    "tokens": {},
+    "unknownTokens": ["[CARD_9]"]
+  }
+}
