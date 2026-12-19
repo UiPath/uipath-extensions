@@ -251,7 +251,7 @@ function regexReplaceOp(input: TextInput): TextOutput {
 function regexExtractOp(input: TextInput): TextOutput {
   const text = textOf(input);
   const prepared = patternOf(input);
-  const info = groupInfo(prepared.pattern, prepared.flags);
+  const info = groupInfo(prepared);
   const groupName = input.groupName ?? null;
   const group = input.group ?? 0;
   if (groupName !== null && !info.names.includes(groupName)) {
