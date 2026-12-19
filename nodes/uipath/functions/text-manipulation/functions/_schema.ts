@@ -51,7 +51,7 @@ export const textInput = schema({
     pattern: {
       type: "string",
       description:
-        "regexReplace and regexExtract. A JavaScript regular expression without the surrounding slashes. Unicode mode is on, so \\p{L} and \\p{Lu} work and . matches one full character. At most 2000 characters. Patterns run on an engine that matches in linear time (RE2), so backreferences (\\1, \\k<name>), lookaheads ((?=...), (?!...)), captures inside a lookbehind, repeat counts over 1000 and the class set syntax of the v flag are refused. Lookbehind without captures works. A large pattern runs only on shorter text, and a run stops after 5 seconds.",
+        "regexReplace and regexExtract. A JavaScript regular expression without the surrounding slashes. Unicode mode is on, so \\p{L} and \\p{Lu} work and . matches one full character. At most 2000 characters. Patterns run on an engine that matches in linear time (RE2), so backreferences (\\1, \\k<name>), lookaheads ((?=...), (?!...)), captures inside a lookbehind, repeat counts over 1000, the class set syntax of the v flag and some Unicode properties, such as \\p{ASCII}, \\p{ID_Start} and Script_Extensions, are refused. \\p{...} takes general categories (\\p{L}, \\p{Letter}), scripts by their full name (\\p{Script=Greek}) and binary properties such as \\p{Alphabetic}. Lookbehind without captures works. A large pattern runs only on shorter text, and a run stops after 5 seconds.",
     },
     flags: {
       type: "string",

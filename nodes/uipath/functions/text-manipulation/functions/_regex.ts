@@ -11,11 +11,37 @@ const MAX_WORK = 50_000_000;
 const MAX_PROGRAM_SIZE = 10_000;
 const MAX_RUN_MS = 5_000;
 const BACKREFERENCE = /(?:^|[^\\])(?:\\\\)*\\[1-9]/;
+const PROPERTY = /(?<!\\)((?:\\\\)*)\\([pP])\{([^}]*)\}/g;
+// RE2 knows general categories only by their short names and scripts only by their long names.
+const GENERAL_CATEGORIES = new Map<string, string>([
+  ["Letter", "L"], ["Cased_Letter", "LC"], ["Uppercase_Letter", "Lu"], ["Lowercase_Letter", "Ll"],
+  ["Titlecase_Letter", "Lt"], ["Modifier_Letter", "Lm"], ["Other_Letter", "Lo"], ["Mark", "M"],
+  ["Combining_Mark", "M"], ["Nonspacing_Mark", "Mn"], ["Spacing_Mark", "Mc"], ["Enclosing_Mark", "Me"],
+  ["Number", "N"], ["Decimal_Number", "Nd"], ["digit", "Nd"], ["Letter_Number", "Nl"], ["Other_Number", "No"],
+  ["Punctuation", "P"], ["punct", "P"], ["Connector_Punctuation", "Pc"], ["Dash_Punctuation", "Pd"],
+  ["Open_Punctuation", "Ps"], ["Close_Punctuation", "Pe"], ["Initial_Punctuation", "Pi"],
+  ["Final_Punctuation", "Pf"], ["Other_Punctuation", "Po"], ["Symbol", "S"], ["Math_Symbol", "Sm"],
+  ["Currency_Symbol", "Sc"], ["Modifier_Symbol", "Sk"], ["Other_Symbol", "So"], ["Separator", "Z"],
+  ["Space_Separator", "Zs"], ["Line_Separator", "Zl"], ["Paragraph_Separator", "Zp"], ["Other", "C"],
+  ["Control", "Cc"], ["cntrl", "Cc"], ["Format", "Cf"], ["Surrogate", "Cs"], ["Private_Use", "Co"],
+  ["Unassigned", "Cn"],
+]);
+
+function re2Properties(source: string): string {
+  return source.replace(PROPERTY, (whole, run: string, kind: string, body: string) => {
+    const [key, value] = body.includes("=") ? body.split("=", 2) : [undefined, body];
+    let name: string | undefined;
+    if (key === undefined) name = GENERAL_CATEGORIES.get(body);
+    else if (key === "General_Category" || key === "gc") name = GENERAL_CATEGORIES.get(value ?? "") ?? value;
+    else if (key === "Script" || key === "sc") name = value;
+    return name === undefined ? whole : `${run}\\${kind}{${name}}`;
+  });
+}
 
 function unsupported(reason: string): never {
   return fail(
     "UNSAFE_REGEX",
-    `The regex pattern uses a feature this node does not run (${reason}). Patterns run on an engine that cannot backtrack, so backreferences (\\1, \\k<name>), lookaheads ((?=...), (?!...)), captures inside a lookbehind, repeat counts over 1000, the class set syntax of the v flag and \\p{Script=...} are not supported. Rewrite the pattern without them, for example extract the text first and compare it in a later step.`,
+    `The regex pattern uses a feature this node does not run (${reason}). Patterns run on an engine that cannot backtrack, so backreferences (\\1, \\k<name>), lookaheads ((?=...), (?!...)), captures inside a lookbehind, repeat counts over 1000 and the class set syntax of the v flag are not supported. Unicode properties work for general categories (\\p{L}, \\p{Letter}), scripts by their full name (\\p{Script=Greek}) and some binary properties (\\p{Alphabetic}, \\p{White_Space}), but not for others such as \\p{ASCII} or \\p{ID_Start}, Script_Extensions or four-letter script codes. Rewrite the pattern without them, for example extract the text first and compare it in a later step.`,
   );
 }
 
@@ -60,11 +86,13 @@ export function prepare(pattern: string, flags: string): Prepared {
   if (BACKREFERENCE.test(pattern)) unsupported("a numbered backreference");
   let re: RE2JS;
   try {
-    re = RE2JS.compile(RE2JS.translateRegExp(native), RE2JS.LOOKBEHINDS);
+    re = RE2JS.compile(re2Properties(RE2JS.translateRegExp(native)), RE2JS.LOOKBEHINDS);
   } catch (error) {
     if (!(error instanceof RE2JSException)) throw error;
     unsupported(error.message);
   }
+  // Compiling comes before this check. RE2's repeat limit of 1000 and the 2000-character pattern limit bound it:
+  // the largest program, a{1000} repeated 285 times, takes about 125 ms and 150 MB of heap to build.
   if (re.programSize() > MAX_PROGRAM_SIZE) {
     fail(
       "INVALID_REGEX",

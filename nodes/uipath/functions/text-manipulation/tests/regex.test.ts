@@ -139,11 +139,28 @@ describe("regex pattern checks", () => {
   });
 
   test("backreferences, lookaheads and other features without a linear-time match are refused", () => {
-    for (const pattern of ["(\\w{2})\\1", "(?<x>a)\\k<x>", "a(?=b)", "a(?!b)", "(?=(a+)+$)a", "(?<=(a))b", "a{1001}", "\\p{Script=Greek}"]) {
+    for (const pattern of ["(\\w{2})\\1", "(?<x>a)\\k<x>", "a(?=b)", "a(?!b)", "(?=(a+)+$)a", "(?<=(a))b", "a{1001}"]) {
       fails({ operation: "regexExtract", text: "a", pattern }, "UNSAFE_REGEX", "does not run");
     }
     fails({ operation: "regexExtract", text: "a", pattern: "[\\p{L}--[b]]", flags: "v" }, "UNSAFE_REGEX", "class set syntax");
     fails({ operation: "split", text: "abc", separator: "a(?=b)", useRegex: true }, "UNSAFE_REGEX");
+  });
+
+  test("Unicode properties work by long general category names and full script names", () => {
+    const text = "Aé1 αβ Ж";
+    assert.deepEqual(call({ operation: "regexExtract", text, pattern: "\\p{Letter}+", extractAll: true }).items, ["Aé", "αβ", "Ж"]);
+    assert.deepEqual(call({ operation: "regexExtract", text, pattern: "\\p{General_Category=Uppercase_Letter}", extractAll: true }).items, ["A", "Ж"]);
+    assert.deepEqual(call({ operation: "regexExtract", text, pattern: "\\p{gc=Lu}", extractAll: true }).items, ["A", "Ж"]);
+    assert.deepEqual(call({ operation: "regexExtract", text, pattern: "[\\p{Script=Greek}\\p{sc=Cyrillic}]+", extractAll: true }).items, ["αβ", "Ж"]);
+    assert.equal(textOf({ operation: "regexReplace", text, pattern: "\\P{Letter}", replacement: "" }), "AéαβЖ");
+    assert.deepEqual(call({ operation: "regexExtract", text, pattern: "\\p{Alphabetic}+", extractAll: true }).items, ["Aé", "αβ", "Ж"]);
+    assert.equal(textOf({ operation: "regexReplace", text: "\\p{Letter}", pattern: "\\\\p", replacement: "#" }), "#{Letter}");
+  });
+
+  test("other Unicode properties are refused with a message that names them", () => {
+    for (const pattern of ["\\p{ASCII}", "\\p{ID_Start}", "\\p{Script_Extensions=Greek}", "\\p{sc=Grek}"]) {
+      fails({ operation: "regexExtract", text: "a", pattern }, "UNSAFE_REGEX", "Unicode properties");
+    }
   });
 
   test("backreferences 8 and 9 are refused, not read as digits", () => {
