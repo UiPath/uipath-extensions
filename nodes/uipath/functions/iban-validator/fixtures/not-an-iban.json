@@ -1,0 +1,5 @@
+{
+  "operation": "ibanValidator",
+  "input": { "iban": "hello" },
+  "output": { "valid": false, "iban": "HELLO", "formatted": "HELL O", "countryCode": "HE", "reason": "format" }
+}

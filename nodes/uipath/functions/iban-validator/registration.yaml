@@ -1,0 +1,11 @@
+id: uipath/iban-validator
+package: uipath-extensions.uipath.iban-validator
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-16
+maintainers:
+  - login: nikhil-maryala
+    id: 87343340

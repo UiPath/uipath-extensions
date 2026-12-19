@@ -1,0 +1,5 @@
+{
+  "operation": "ibanValidator",
+  "input": { "iban": "de89370400440532013000" },
+  "output": { "valid": true, "iban": "DE89370400440532013000", "formatted": "DE89 3704 0044 0532 0130 00", "countryCode": "DE", "reason": "" }
+}

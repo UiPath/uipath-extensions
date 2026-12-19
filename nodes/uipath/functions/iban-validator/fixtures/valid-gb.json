@@ -1,0 +1,5 @@
+{
+  "operation": "ibanValidator",
+  "input": { "iban": "GB82 WEST 1234 5698 7654 32" },
+  "output": { "valid": true, "iban": "GB82WEST12345698765432", "formatted": "GB82 WEST 1234 5698 7654 32", "countryCode": "GB", "reason": "" }
+}

@@ -1,0 +1,4 @@
+{
+  "operation": "ibanValidator",
+  "input": { "iban": 12345 }
+}

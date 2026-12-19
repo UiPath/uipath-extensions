@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "IBAN Validator",
+    "description": "Check that an IBAN has the correct format, country length and check digits, offline.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "iban",
+    "bank",
+    "payment",
+    "validation",
+    "finance"
+  ],
+  "operations": [
+    {
+      "name": "ibanValidator",
+      "description": "Check one IBAN and return whether it is valid, its normalized and grouped forms, its country code and the reason when it is not valid."
+    }
+  ]
+}
