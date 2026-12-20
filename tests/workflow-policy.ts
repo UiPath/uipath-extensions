@@ -531,6 +531,11 @@ function jobProblems(jobs: Record<string, Doc>): string[] {
       "the report step must post on github.event.workflow_run.head_sha as HEAD_SHA and compare the gate report with needs.select.outputs.head_sha as PR_HEAD_SHA",
     );
   }
+  if (reportEnv.EVENT !== TRIGGER_EVENT) {
+    problems.push(
+      "the report step must receive github.event.workflow_run.event as EVENT",
+    );
+  }
   if (reportEnv.MEMBER !== expression("needs.membership.outputs.member")) {
     problems.push(
       "the report step must read needs.membership.outputs.member as MEMBER and nothing else",

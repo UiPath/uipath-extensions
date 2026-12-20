@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   acceptance,
   CLA_CONTEXT,
@@ -13,7 +13,15 @@ import {
   versionOf,
 } from "../scripts/cla.ts";
 import type { GhApi } from "../scripts/gh-api.ts";
-import { type Call, fakeApi, HEAD, REPO, type Routes } from "./fake-api.ts";
+import {
+  ALL_OPEN_PULLS,
+  type Call,
+  fakeApi,
+  HEAD,
+  QUEUE_REFS,
+  REPO,
+  type Routes,
+} from "./fake-api.ts";
 
 const AUTHOR = { login: "octo-dev", id: 4242 };
 const OTHER = { login: "someone-else", id: 9 };
@@ -85,7 +93,12 @@ const api = (comments: IssueComment[], routes: Routes = {}) =>
       [AGREEMENT_NOW]: [{ sha: AGREEMENT_SHA }],
       ...routes.get,
     },
-    getAll: { [COMMENTS]: comments, ...routes.getAll },
+    getAll: {
+      [COMMENTS]: comments,
+      [QUEUE_REFS]: [],
+      [ALL_OPEN_PULLS]: [],
+      ...routes.getAll,
+    },
     raw: {
       [textAt(AGREEMENT_SHA)]: agreementText(VERSION),
       [textAt(OLD_AGREEMENT_SHA)]: agreementText(),
@@ -110,6 +123,7 @@ const readsInTurn = (gh: GhApi, lists: IssueComment[][]): GhApi => {
 
 const inputs = (patch: Partial<ClaReportInputs> = {}): ClaReportInputs => ({
   repo: REPO,
+  event: "pull_request",
   runUrl: RUN_URL,
   headSha: HEAD,
   selectResult: "success",
@@ -498,5 +512,89 @@ describe("recheckCla", () => {
 
     expect(await recheckCla(gh, REPO, 7)).toBe("skipped");
     expect(calls).toEqual([]);
+  });
+});
+
+describe("cla on a commit that another pull request shares", () => {
+  const QUEUE_REF = {
+    ref: "refs/heads/gh-readonly-queue/main/pr-5-0000000",
+    object: { sha: HEAD },
+  };
+  const failed = {
+    [STATUS]: { statuses: [{ context: CLA_CONTEXT, state: "failure" }] },
+  };
+  const open = (number: number) => ({ number, head: { sha: HEAD } });
+  const quiet = () => vi.spyOn(console, "log").mockImplementation(() => {});
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("does not pass the check from a newer pull request that holds a record", async () => {
+    quiet();
+    const { api: gh, calls } = api([recorded()], {
+      ...lastEditedBy("github-actions"),
+      get: failed,
+      getAll: { [ALL_OPEN_PULLS]: [open(5), open(7)] },
+    });
+
+    expect(await recheckCla(gh, REPO, 7)).toBe("skipped");
+    expect(calls).toEqual([]);
+  });
+
+  it("does not pass the check of the older pull request while a newer one shares its head", async () => {
+    quiet();
+    const { api: gh, calls } = api([recorded()], {
+      ...lastEditedBy("github-actions"),
+      get: failed,
+      getAll: { [ALL_OPEN_PULLS]: [open(7), open(9)] },
+    });
+
+    expect(await recheckCla(gh, REPO, 7)).toBe("skipped");
+    expect(calls).toEqual([]);
+  });
+
+  it("does not pass the check on a merge queue commit", async () => {
+    quiet();
+    const { api: gh, calls } = api([request(), accepts()], {
+      get: failed,
+      getAll: { [QUEUE_REFS]: [QUEUE_REF], [ALL_OPEN_PULLS]: [open(7)] },
+    });
+
+    expect(await recheckCla(gh, REPO, 7)).toBe("skipped");
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    [
+      "an older open pull request has the same head",
+      { [ALL_OPEN_PULLS]: [open(5), open(7)] },
+    ],
+    [
+      "a newer open pull request has the same head",
+      { [ALL_OPEN_PULLS]: [open(7), open(9)] },
+    ],
+    ["the head is a merge queue commit", { [QUEUE_REFS]: [QUEUE_REF] }],
+  ])(
+    "posts no status and no request from the gate when %s",
+    async (_name, getAll) => {
+      quiet();
+      const { api: gh, calls } = api([], { getAll });
+
+      expect(await reportCla(gh, inputs())).toBe("skipped");
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it("posts the check of a merge queue run on its queue commit", async () => {
+    const { api: gh, calls } = api([], {
+      getAll: { [QUEUE_REFS]: [QUEUE_REF], [ALL_OPEN_PULLS]: [open(5)] },
+    });
+
+    expect(await reportCla(gh, inputs({ event: "merge_group" }))).toBe(
+      "failure",
+    );
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "failure", context: CLA_CONTEXT }),
+    ]);
   });
 });

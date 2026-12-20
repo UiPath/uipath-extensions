@@ -920,11 +920,20 @@ async function changedFileCount(
   input: SelectInput,
   pr: number,
 ): Promise<number | string> {
-  const { changed_files: changed, head } = (await api.get(
-    `repos/${input.repo}/pulls/${pr}`,
-  )) as { changed_files?: unknown; head?: { sha?: unknown } };
+  const {
+    changed_files: changed,
+    head,
+    base,
+  } = (await api.get(`repos/${input.repo}/pulls/${pr}`)) as {
+    changed_files?: unknown;
+    head?: { sha?: unknown };
+    base?: { ref?: unknown };
+  };
   if (head?.sha !== input.headSha) {
     return `The head of the pull request moved to ${oneLine(String(head?.sha), 40)} while select ran`;
+  }
+  if (base?.ref !== input.defaultBranch) {
+    return `The base of the pull request moved to ${oneLine(String(base?.ref), 100)} while select ran`;
   }
   if (typeof changed !== "number" || !Number.isInteger(changed)) {
     return `The pull request reports no count of changed files (found ${oneLine(String(changed), 20)})`;

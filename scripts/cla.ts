@@ -7,7 +7,7 @@ import {
   runMain,
 } from "./gh-api.ts";
 import { check } from "./patterns.ts";
-import { ownComment, postStatus } from "./post-report.ts";
+import { ownComment, postStatus, sharedHeadProblem } from "./post-report.ts";
 
 export const CLA_CONTEXT = "cla";
 export const CLA_MARKER = "<!-- uipath-extensions:cla -->";
@@ -51,6 +51,7 @@ interface CommitStatus {
 
 export interface ClaReportInputs {
   repo: string;
+  event: string;
   runUrl: string;
   headSha: string;
   selectResult: string;
@@ -270,7 +271,19 @@ const readPull = async (
 export async function reportCla(
   api: GhApi,
   input: ClaReportInputs,
-): Promise<ClaVerdict> {
+): Promise<ClaVerdict | "skipped"> {
+  if (input.event !== "merge_group") {
+    const shared = await sharedHeadProblem(
+      api,
+      input.repo,
+      input.pr,
+      input.headSha,
+    );
+    if (shared) {
+      console.log(`::warning::no ${CLA_CONTEXT} status posted: ${shared}`);
+      return "skipped";
+    }
+  }
   const status = (state: "success" | "error", description: string) =>
     postStatus(
       api,
@@ -329,6 +342,11 @@ export async function recheckCla(
     (status) => status.context === CLA_CONTEXT,
   );
   if (latest?.state !== "failure") return "skipped";
+  const shared = await sharedHeadProblem(api, repo, pr, headSha);
+  if (shared) {
+    console.log(`::warning::no ${CLA_CONTEXT} status posted: ${shared}`);
+    return "skipped";
+  }
   return checkCla(api, repo, pr, headSha, pull);
 }
 

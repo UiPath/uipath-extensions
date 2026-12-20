@@ -10,6 +10,7 @@ import {
   postStatus,
   type ReportView,
   renderReport,
+  sharedHeadProblem,
   upsertComment,
 } from "./post-report.ts";
 import { refreshStatus } from "./pr-status.ts";
@@ -17,6 +18,7 @@ import { errorLine } from "./select.ts";
 
 export interface ReportInputs {
   repo: string;
+  event: string;
   runUrl: string;
   headSha: string;
   prHeadSha: string;
@@ -35,7 +37,7 @@ export interface ReportDeps {
 }
 
 export interface Outcome {
-  verdict: "success" | "failure";
+  verdict: "success" | "failure" | "skipped";
 }
 
 const failedIds = (results: GateResult[]): string =>
@@ -49,9 +51,22 @@ export async function report(
   input: ReportInputs,
 ): Promise<Outcome> {
   const { api } = deps;
+  if (input.event !== "merge_group") {
+    const shared = await sharedHeadProblem(
+      api,
+      input.repo,
+      input.pr,
+      input.headSha,
+    );
+    if (shared) {
+      console.log(`::warning::no validate status posted: ${shared}`);
+      return { verdict: "skipped" };
+    }
+  }
   const status = async (
     state: "success" | "failure" | "error",
     description: string,
+    view?: Omit<ReportView, "node" | "version" | "runUrl">,
   ) => {
     await postStatus(
       api,
@@ -61,6 +76,7 @@ export async function report(
       description,
       input.runUrl,
     );
+    if (view) await comment(view);
     try {
       await refreshStatus(api, input.repo, input.prHeadSha, input.headSha);
     } catch (error) {
@@ -82,8 +98,11 @@ export async function report(
       }),
     );
   const stop = async (message: string, results: GateResult[] = []) => {
-    await comment({ verdict: "failure", problems: [message], results });
-    await status("failure", message);
+    await status("failure", message, {
+      verdict: "failure",
+      problems: [message],
+      results,
+    });
     return { verdict: "failure" } as const;
   };
 
@@ -99,12 +118,11 @@ export async function report(
     return { verdict: "success" };
   }
   if (input.kind === "invalid") {
-    await comment({
+    await status("failure", input.reason, {
       verdict: "failure",
       problems: [input.reason],
       results: [],
     });
-    await status("failure", input.reason);
     return { verdict: "failure" };
   }
   if (input.kind !== "source") {
@@ -156,14 +174,10 @@ export async function report(
     );
   }
 
-  await comment({
-    verdict: "success",
-    problems: [],
-    results: handOff.results,
-  });
   await status(
     "success",
     "All gates passed. A person reads the pull request diff.",
+    { verdict: "success", problems: [], results: handOff.results },
   );
   return { verdict: "success" };
 }
@@ -176,6 +190,7 @@ if (isEntryPoint(import.meta.url)) {
     const headSha = check("commit", requireEnv("HEAD_SHA"));
     const input: ReportInputs = {
       repo: check("repo", requireEnv("REPO")),
+      event: requireEnv("EVENT"),
       runUrl: requireEnv("RUN_URL"),
       headSha,
       prHeadSha: check("commit", optional("PR_HEAD_SHA") || headSha),

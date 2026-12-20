@@ -163,6 +163,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event.workflow_run.event }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PR_HEAD_SHA: ${{ needs.select.outputs.head_sha }}
           SELECT_RESULT: ${{ needs.select.result }}
