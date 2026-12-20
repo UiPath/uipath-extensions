@@ -20,6 +20,7 @@ import {
   isKindFolder,
   kindFolderProblem,
   type NodeLocation,
+  nodeFoldersOf,
   nodeIdOf,
   oldNodeFolderProblem,
   parseNodeFolder,
@@ -513,6 +514,40 @@ async function authorProblem(
   return `${login} is not in maintainers of an existing node under nodes/${publisher}/, so only a listed maintainer of that publisher or a repository writer can add a node there`;
 }
 
+// A deleted node keeps its folder in the history of the default branch, and the
+// last registration there names who may register the id again.
+async function retiredProblem(
+  api: GhApi,
+  input: SelectInput,
+  author: PullRequest["user"],
+  node: string,
+): Promise<string | undefined> {
+  let retired = false;
+  let listed = true;
+  for (const folder of nodeFoldersOf(node)) {
+    const commits = await api.get(
+      `repos/${input.repo}/commits?sha=${input.baseSha}&path=${folder}&per_page=1`,
+    );
+    if (!Array.isArray(commits)) {
+      throw new Error(`the history of ${folder} could not be read`);
+    }
+    const [last] = commits as { parents?: { sha?: unknown }[] }[];
+    if (last === undefined) continue;
+    retired = true;
+    const parent = check("commit", last.parents?.[0]?.sha, "parent commit");
+    const text = await readAt(
+      api,
+      input.repo,
+      `${folder}/${REGISTRATION_FILE}`,
+      parent,
+    );
+    if (!text || !lists(asSourceRegistration(text), author)) listed = false;
+  }
+  if (!retired || listed) return undefined;
+  if (await canWrite(api, input.repo, author.login)) return undefined;
+  return `${oneLine(author.login, 40)} is not in maintainers of the last ${REGISTRATION_FILE} of ${node}, which was deleted from ${input.defaultBranch}, so only one of them or a repository writer can register it again`;
+}
+
 const CONNECTOR_ID_PART = /^[a-z0-9]+$/;
 const MAX_CONNECTOR_ID_PARTS = 70;
 
@@ -786,6 +821,10 @@ async function selectSource(
       `A first registration needs a maintainers list in ${REGISTRATION_FILE}. List the people who may submit versions, each with a lowercase GitHub login and the numeric user id`,
     );
   }
+  if (current === undefined) {
+    const retired = await retiredProblem(api, input, author, node);
+    if (retired) return invalid(retired);
+  }
   const notAuthorized = await authorProblem(api, input, author, atBase, folder);
   if (notAuthorized) return invalid(notAuthorized);
   const sourceChanged = files.some((file) =>
@@ -814,6 +853,14 @@ async function selectSource(
     folderBase === undefined ? "flat" : "folder",
   );
   if (locked.length > 0) return invalid(locked.join("; "));
+  const added = head.approved
+    .slice(current?.approved.length ?? 0)
+    .map((entry) => entry.version);
+  if (added.some((entry) => entry !== version)) {
+    return invalid(
+      `A pull request adds one approved entry, for version ${version} in ${manifest}, and this one adds ${oneLine(added.join(", "), 100)}`,
+    );
+  }
   // sourceLockProblems has already refused any move back toward listed.
   const registrationOnly = files.every(
     (file) =>

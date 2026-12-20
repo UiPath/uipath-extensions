@@ -11,7 +11,15 @@ import {
   type SelectInput,
   selectPullRequest,
 } from "../scripts/select.ts";
-import { BASE, fakeApi, HEAD, OPEN_PULLS, REPO } from "./fake-api.ts";
+import {
+  BASE,
+  fakeApi,
+  HEAD,
+  historyOf,
+  noHistory,
+  OPEN_PULLS,
+  REPO,
+} from "./fake-api.ts";
 
 const FOLDER = "nodes/acme/functions/data-cleanup";
 const AGENT_FOLDER = "nodes/acme/agents/data-cleanup";
@@ -228,6 +236,7 @@ function setup(options: Setup = {}) {
     [`repos/${REPO}/contents/nodes/${publisher}/${kind}?ref=${BASE}`]: [
       { name: "other", type: "dir", sha: TREE_SHA },
     ],
+    ...noHistory(`${publisher}/${name}`),
     ...options.get,
     [`repos/${REPO}/git/trees/${TREE_SHA}?recursive=1`]: {
       tree: options.tree ?? GOOD_TREE,
@@ -721,17 +730,20 @@ describe("selectPullRequest for a source folder", () => {
         ).toMatchObject({ kind: "source", version: "0.2.0" });
       });
 
-      it("still runs the gate when it rewrites the reason of an unmoved entry", async () => {
+      it("rejects a rewritten reason of an unmoved entry", async () => {
         const base = twoEntries("listed", "yanked");
         expect(
-          await selectEdit({
+          await reasonOf({
+            files: EDIT,
             base,
             head: twoEntries("blocked", "yanked").replace(
               /Replaced\.(?![\s\S]*Replaced\.)/,
               "Another reason.",
             ),
           }),
-        ).toMatchObject({ kind: "source" });
+        ).toBe(
+          "0.2.0: status_reason cannot change while the status stays yanked",
+        );
       });
 
       it("still runs the gate when the source changes with the yank", async () => {
@@ -859,6 +871,63 @@ describe("selectPullRequest for a source folder", () => {
           pkg: packageJson("0.2.0"),
         }),
       ).toContain("0.2.0 is a new entry and must be listed");
+    });
+
+    it("rejects a pull request that drops the maintainers list", async () => {
+      expect(
+        await reasonOf({
+          base: folderRegistration("0.1.0"),
+          head: bareRegistration("0.1.0", "0.2.0"),
+          pkg: packageJson("0.2.0"),
+        }),
+      ).toBe("maintainers cannot be removed in this pull request");
+    });
+
+    it.each([
+      [
+        "a second new version",
+        folderRegistration("0.1.0", "0.2.0", "0.3.0"),
+        "0.3.0",
+        "0.2.0, 0.3.0",
+      ],
+      [
+        "a version the manifest does not name",
+        folderRegistration("0.1.0", "0.2.0"),
+        "0.1.0",
+        "0.2.0",
+      ],
+    ])("rejects %s", async (_name, head, version, added) => {
+      expect(
+        await reasonOf({
+          base: folderRegistration("0.1.0"),
+          head,
+          pkg: packageJson(version),
+          files: [file(`${FOLDER}/registration.yaml`, "modified")],
+        }),
+      ).toBe(
+        `A pull request adds one approved entry, for version ${version} in package.json, and this one adds ${added}`,
+      );
+    });
+
+    it("rejects a first registration with two versions", async () => {
+      expect(
+        await reasonOf({
+          head: folderRegistration("0.1.0", "0.2.0"),
+          pkg: packageJson("0.2.0"),
+        }),
+      ).toBe(
+        "A pull request adds one approved entry, for version 0.2.0 in package.json, and this one adds 0.1.0, 0.2.0",
+      );
+    });
+
+    it.each([
+      ["status_reason", "status_reason: Replaced.", "status_reason: Fixed."],
+      ["status_date", "status_date: 2026-12-02", "status_date: 2026-12-03"],
+    ])("rejects a changed %s of a blocked entry", async (key, was, now) => {
+      const blocked = withMaintainers(yankFirst("blocked"), AUTHOR);
+      expect(await reasonForEdit(blocked, blocked.replace(was, now))).toBe(
+        `0.1.0: ${key} cannot change while the status stays blocked`,
+      );
     });
 
     it("rejects a first registration added as blocked", async () => {
@@ -1046,6 +1115,44 @@ describe("selectPullRequest for a source folder", () => {
       await expect(
         selectPullRequest(setup({ absent: [BASE_PUBLISHER] }), input),
       ).rejects.toThrow("cannot be called new");
+    });
+
+    describe("an id whose folder was deleted", () => {
+      const PARENT = "c".repeat(40);
+      const deleted = (role: Setup["role"], user = AUTHOR): Setup => ({
+        user,
+        role,
+        absent: [BASE_PUBLISHER],
+        head: withMaintainers(folderRegistration("0.2.0"), user),
+        pkg: packageJson("0.2.0"),
+        get: {
+          [BASE_ROOT]: [entryNamed("uipath")],
+          [historyOf(FOLDER)]: [
+            { sha: "f".repeat(40), parents: [{ sha: PARENT }] },
+          ],
+        },
+        raw: {
+          [`repos/${REPO}/contents/${FOLDER}/registration.yaml?ref=${PARENT}`]:
+            folderRegistration("0.1.0"),
+        },
+      });
+      const STRANGER = { login: "someone-else", id: 999 };
+
+      it("rejects an author who is not in its last maintainers", async () => {
+        expect(await reasonOf(deleted("read", STRANGER))).toBe(
+          "someone-else is not in maintainers of the last registration.yaml of acme/data-cleanup, which was deleted from main, so only one of them or a repository writer can register it again",
+        );
+      });
+
+      it.each([
+        ["a listed maintainer", deleted("read")],
+        ["a repository writer", deleted("write", STRANGER)],
+      ])("selects %s", async (_name, options) => {
+        expect(await selectPullRequest(setup(options), input)).toMatchObject({
+          kind: "source",
+          version: "0.2.0",
+        });
+      });
     });
   });
 
