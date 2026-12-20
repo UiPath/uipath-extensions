@@ -522,8 +522,7 @@ async function retiredProblem(
   author: PullRequest["user"],
   node: string,
 ): Promise<string | undefined> {
-  let retired = false;
-  let listed = true;
+  let latest: { folder: string; parent: string; at: number } | undefined;
   for (const folder of nodeFoldersOf(node)) {
     const commits = await api.get(
       `repos/${input.repo}/commits?sha=${input.baseSha}&path=${folder}&per_page=1`,
@@ -531,19 +530,27 @@ async function retiredProblem(
     if (!Array.isArray(commits)) {
       throw new Error(`the history of ${folder} could not be read`);
     }
-    const [last] = commits as { parents?: { sha?: unknown }[] }[];
+    const [last] = commits as {
+      parents?: { sha?: unknown }[];
+      commit?: { committer?: { date?: unknown } };
+    }[];
     if (last === undefined) continue;
-    retired = true;
+    const at = Date.parse(String(last.commit?.committer?.date));
+    if (Number.isNaN(at)) {
+      throw new Error(`the date of the last commit of ${folder} is unreadable`);
+    }
+    if (latest !== undefined && at <= latest.at) continue;
     const parent = check("commit", last.parents?.[0]?.sha, "parent commit");
-    const text = await readAt(
-      api,
-      input.repo,
-      `${folder}/${REGISTRATION_FILE}`,
-      parent,
-    );
-    if (!text || !lists(asSourceRegistration(text), author)) listed = false;
+    latest = { folder, parent, at };
   }
-  if (!retired || listed) return undefined;
+  if (latest === undefined) return undefined;
+  const text = await readAt(
+    api,
+    input.repo,
+    `${latest.folder}/${REGISTRATION_FILE}`,
+    latest.parent,
+  );
+  if (text && lists(asSourceRegistration(text), author)) return undefined;
   if (await canWrite(api, input.repo, author.login)) return undefined;
   return `${oneLine(author.login, 40)} is not in maintainers of the last ${REGISTRATION_FILE} of ${node}, which was deleted from ${input.defaultBranch}, so only one of them or a repository writer can register it again`;
 }

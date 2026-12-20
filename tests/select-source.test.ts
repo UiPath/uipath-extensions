@@ -1128,7 +1128,11 @@ describe("selectPullRequest for a source folder", () => {
         get: {
           [BASE_ROOT]: [entryNamed("uipath")],
           [historyOf(FOLDER)]: [
-            { sha: "f".repeat(40), parents: [{ sha: PARENT }] },
+            {
+              sha: "f".repeat(40),
+              parents: [{ sha: PARENT }],
+              commit: { committer: { date: "2026-01-01T00:00:00Z" } },
+            },
           ],
         },
         raw: {
@@ -1151,6 +1155,57 @@ describe("selectPullRequest for a source folder", () => {
         expect(await selectPullRequest(setup(options), input)).toMatchObject({
           kind: "source",
           version: "0.2.0",
+        });
+      });
+
+      describe("deleted from two kind folders", () => {
+        const OLDER_MAINTAINER = { login: "first-owner", id: 601 };
+        const NEWER_MAINTAINER = { login: "latest-owner", id: 602 };
+        const OLD_PARENT = "1".repeat(40);
+        const NEW_PARENT = "2".repeat(40);
+        const twice = (user: typeof AUTHOR, role: Setup["role"]): Setup => {
+          const options = deleted(role, user);
+          return {
+            ...options,
+            get: {
+              ...options.get,
+              [historyOf(AGENT_FOLDER)]: [
+                {
+                  sha: "9".repeat(40),
+                  parents: [{ sha: OLD_PARENT }],
+                  commit: { committer: { date: "2025-01-01T00:00:00Z" } },
+                },
+              ],
+              [historyOf(FOLDER)]: [
+                {
+                  sha: "8".repeat(40),
+                  parents: [{ sha: NEW_PARENT }],
+                  commit: { committer: { date: "2026-01-01T00:00:00Z" } },
+                },
+              ],
+            },
+            raw: {
+              [`repos/${REPO}/contents/${AGENT_FOLDER}/registration.yaml?ref=${OLD_PARENT}`]:
+                withMaintainers(folderRegistration("0.1.0"), OLDER_MAINTAINER),
+              [`repos/${REPO}/contents/${FOLDER}/registration.yaml?ref=${NEW_PARENT}`]:
+                withMaintainers(folderRegistration("0.1.0"), NEWER_MAINTAINER),
+            },
+          };
+        };
+
+        it("selects a maintainer of the most recently deleted registration", async () => {
+          expect(
+            await selectPullRequest(
+              setup(twice(NEWER_MAINTAINER, "read")),
+              input,
+            ),
+          ).toMatchObject({ kind: "source", version: "0.2.0" });
+        });
+
+        it("rejects a maintainer of only the older deleted registration", async () => {
+          expect(await reasonOf(twice(OLDER_MAINTAINER, "read"))).toContain(
+            "first-owner is not in maintainers of the last registration.yaml",
+          );
         });
       });
     });
