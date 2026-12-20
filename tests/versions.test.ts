@@ -12,7 +12,6 @@ const ascending = [
   "1.0.0-1",
   "1.0.0-2",
   "1.0.0-10",
-  "1.0.0-Z",
   "1.0.0-a",
   "1.0.0-alpha",
   "1.0.0-alpha.1",
@@ -21,6 +20,7 @@ const ascending = [
   "1.0.0-beta.2",
   "1.0.0-beta.11",
   "1.0.0-rc.1",
+  "1.0.0-Z",
   "1.0.0",
   "1.0.1",
   "1.9.0",
@@ -49,6 +49,12 @@ describe("compareVersions", () => {
     const high = "1.0.0-100000000000000000000";
     expect(Math.sign(compareVersions(low, high))).toBe(-1);
     expect(Math.sign(compareVersions(high, low))).toBe(1);
+  });
+
+  it("orders prerelease identifiers without case", () => {
+    expect(Math.sign(compareVersions("1.0.0-RC.1", "1.0.0-beta"))).toBe(1);
+    expect(Math.sign(compareVersions("1.0.0-beta", "1.0.0-RC.1"))).toBe(-1);
+    expect(compareVersions("1.0.0-RC.1", "1.0.0-rc.1")).toBe(0);
   });
 
   it("ignores build metadata", () => {

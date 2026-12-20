@@ -52,7 +52,7 @@ function compareIdentifier(a: string, b: string): number {
   }
   if (numeric[0]) return -1;
   if (numeric[1]) return 1;
-  return ordinal(a, b);
+  return ordinal(a.toLowerCase(), b.toLowerCase());
 }
 
 export function compareVersions(a: string, b: string): number {

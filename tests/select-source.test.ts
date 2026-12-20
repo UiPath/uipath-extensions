@@ -1759,6 +1759,13 @@ describe("selectPullRequest for a source folder", () => {
       );
     });
 
+    it("accepts an upgrade from an approved beta to a release candidate in another case", () => {
+      const current = asSourceRegistration(
+        asNode(folderRegistration("1.0.0-beta"), "uipath/datacleanup"),
+      );
+      expect(connectorVersionProblem("1.0.0-RC.1", current)).toBeUndefined();
+    });
+
     it("rejects a connector version below an approved one", async () => {
       expect(
         await reasonOf({
