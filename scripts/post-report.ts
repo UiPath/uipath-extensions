@@ -150,9 +150,13 @@ export async function sharedHeadProblem(
   const open = (await api.getAll(
     `repos/${repo}/pulls?state=open&per_page=100`,
   )) as { number: number; head: { sha: string } }[];
-  const other = open.find(
-    (pull) => pull.head.sha === sha && pull.number !== pr,
-  );
+  const onHead = open.filter((pull) => pull.head.sha === sha);
+  const other =
+    pr > 0
+      ? onHead.find((pull) => pull.number !== pr)
+      : onHead.length > 1
+        ? onHead[0]
+        : undefined;
   return other && `pull request #${other.number} has the same head commit`;
 }
 

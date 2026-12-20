@@ -585,6 +585,31 @@ describe("cla on a commit that another pull request shares", () => {
     },
   );
 
+  it("posts the select failure when its own pull request is the only one on the head", async () => {
+    const { api: gh, calls } = api([], {
+      getAll: { [ALL_OPEN_PULLS]: [open(7)] },
+    });
+
+    expect(
+      await reportCla(gh, inputs({ selectResult: "failure", kind: "", pr: 0 })),
+    ).toBe("failure");
+    expect(statuses(calls).map((s) => [s?.state, s?.context])).toEqual([
+      ["error", CLA_CONTEXT],
+    ]);
+  });
+
+  it("posts nothing on a select failure when two open pull requests share the head", async () => {
+    quiet();
+    const { api: gh, calls } = api([], {
+      getAll: { [ALL_OPEN_PULLS]: [open(5), open(7)] },
+    });
+
+    expect(
+      await reportCla(gh, inputs({ selectResult: "failure", kind: "", pr: 0 })),
+    ).toBe("skipped");
+    expect(calls).toEqual([]);
+  });
+
   it("posts the check of a merge queue run on its queue commit", async () => {
     const { api: gh, calls } = api([], {
       getAll: { [QUEUE_REFS]: [QUEUE_REF], [ALL_OPEN_PULLS]: [open(5)] },

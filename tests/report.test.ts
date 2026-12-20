@@ -490,6 +490,31 @@ describe("report on a commit that another pull request shares", () => {
     ]);
   });
 
+  it("posts the select failure when its own pull request is the only one on the head", async () => {
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(7)] });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "failure" });
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "error", context: "validate" }),
+    ]);
+  });
+
+  it("posts nothing on a select failure when two open pull requests share the head", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(5), open(7)] });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "skipped" });
+    expect(calls).toEqual([]);
+  });
+
   it("posts nothing on a merge queue commit for a pull request run", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const { api, calls } = shared({
