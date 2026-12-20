@@ -458,13 +458,10 @@ describe("selectEvent", () => {
       head: { sha: HEAD, ref, repo: { full_name: repo } },
       base: { ref: "main", repo: { full_name: REPO } },
     });
-    const twinApi = () =>
+    const twinApi = (twin = pull(9, "mallory/fork", "copy")) =>
       fakeApi({
         getAll: {
-          [OPEN_PULLS]: [
-            pull(7, "acme/fork", "register/acme__node"),
-            pull(9, "mallory/fork", "copy"),
-          ],
+          [OPEN_PULLS]: [pull(7, "acme/fork", "register/acme__node"), twin],
           [`repos/${REPO}/pulls/7/files?per_page=100`]: [file("README.md")],
         },
         get: {
@@ -488,6 +485,20 @@ describe("selectEvent", () => {
           headRepo: "acme/fork",
           headBranch: "register/acme__node",
         }),
+      ).toMatchObject({ pr: 7, headSha: HEAD });
+    });
+
+    it("tells apart a pull request on the same branch name from another repository", async () => {
+      expect(
+        await selectEvent(
+          twinApi(pull(9, "mallory/fork", "register/acme__node")),
+          "pull_request",
+          {
+            ...input,
+            headRepo: "acme/fork",
+            headBranch: "register/acme__node",
+          },
+        ),
       ).toMatchObject({ pr: 7, headSha: HEAD });
     });
 
