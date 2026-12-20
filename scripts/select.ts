@@ -181,7 +181,7 @@ interface PullRequest {
   state: string;
   draft?: boolean;
   user: { login: string; id: number };
-  head: { sha: string };
+  head: { sha: string; ref?: string; repo?: { full_name: string } | null };
   base: { ref: string; repo: { full_name: string } };
 }
 
@@ -191,6 +191,9 @@ export interface SelectInput {
   baseSha: string;
   headSha: string;
   queueSha?: string;
+  headRepo?: string;
+  headBranch?: string;
+  prNumber?: number;
 }
 
 export async function openPullRequests(
@@ -216,7 +219,14 @@ async function findPullRequest(
   api: GhApi,
   input: SelectInput,
 ): Promise<PullRequest> {
-  const matches = await openPullRequests(api, input);
+  // Anyone can open a second pull request on the same head commit, so pick the one this run belongs to.
+  const matches = (await openPullRequests(api, input)).filter((pr) =>
+    input.prNumber !== undefined
+      ? pr.number === input.prNumber
+      : input.headRepo === undefined ||
+        (pr.head.repo?.full_name === input.headRepo &&
+          pr.head.ref === input.headBranch),
+  );
   const [match] = matches;
   if (matches.length !== 1 || !match) {
     throw new Error(
@@ -230,7 +240,7 @@ interface QueueEntries {
   pageInfo?: { hasNextPage?: unknown };
   nodes?: {
     headCommit?: { oid?: unknown } | null;
-    pullRequest?: { headRefOid?: unknown } | null;
+    pullRequest?: { number?: unknown; headRefOid?: unknown } | null;
   }[];
 }
 
@@ -238,11 +248,11 @@ export async function queuedHead(
   api: GhApi,
   input: Pick<SelectInput, "repo" | "defaultBranch">,
   queueSha: string,
-): Promise<string> {
+): Promise<{ headSha: string; pr: number }> {
   const [owner, name] = check("repo", input.repo).split("/");
   check("commit", queueSha, "merge queue commit");
   const response = (await api.send("POST", "graphql", {
-    query: `query { repository(owner: "${owner}", name: "${name}") { mergeQueue(branch: ${JSON.stringify(input.defaultBranch)}) { entries(first: 100) { pageInfo { hasNextPage } nodes { headCommit { oid } pullRequest { headRefOid } } } } } }`,
+    query: `query { repository(owner: "${owner}", name: "${name}") { mergeQueue(branch: ${JSON.stringify(input.defaultBranch)}) { entries(first: 100) { pageInfo { hasNextPage } nodes { headCommit { oid } pullRequest { number headRefOid } } } } } }`,
   })) as {
     data?: { repository?: { mergeQueue?: { entries?: QueueEntries } | null } };
   };
@@ -255,13 +265,20 @@ export async function queuedHead(
   }
   const heads = entries.nodes
     .filter((entry) => entry?.headCommit?.oid === queueSha)
-    .map((entry) => entry?.pullRequest?.headRefOid);
+    .map((entry) => entry?.pullRequest);
   if (heads.length !== 1) {
     throw new Error(
       `expected one merge queue entry with head ${queueSha}, found ${heads.length}`,
     );
   }
-  return check("commit", heads[0], "pull request head sha");
+  const pr = heads[0]?.number;
+  if (typeof pr !== "number" || !Number.isInteger(pr) || pr < 1) {
+    throw new Error("invalid pull request number in the merge queue entry");
+  }
+  return {
+    headSha: check("commit", heads[0]?.headRefOid, "pull request head sha"),
+    pr,
+  };
 }
 
 export function errorLine(error: unknown): string {
@@ -982,14 +999,19 @@ export async function selectPullRequest(
 export async function selectEvent(
   api: GhApi,
   event: string,
-  input: Omit<SelectInput, "queueSha">,
+  input: Omit<SelectInput, "queueSha" | "prNumber">,
 ): Promise<Selection> {
   if (event === "pull_request") return selectPullRequest(api, input);
   if (event !== "merge_group") {
     throw new Error(`select does not handle the event ${oneLine(event, 40)}`);
   }
-  const headSha = await queuedHead(api, input, input.headSha);
-  return selectPullRequest(api, { ...input, headSha, queueSha: input.headSha });
+  const { headSha, pr } = await queuedHead(api, input, input.headSha);
+  return selectPullRequest(api, {
+    ...input,
+    headSha,
+    queueSha: input.headSha,
+    prNumber: pr,
+  });
 }
 
 export function outputsOf(selection: Selection): Record<string, string> {
@@ -1017,6 +1039,8 @@ if (isEntryPoint(import.meta.url)) {
       defaultBranch: requireEnv("DEFAULT_BRANCH"),
       baseSha: requireEnv("BASE_SHA"),
       headSha: requireEnv("HEAD_SHA"),
+      headRepo: requireEnv("HEAD_REPO"),
+      headBranch: requireEnv("HEAD_BRANCH"),
     }).catch((error: unknown) => {
       throw new Error(`select failed: ${errorLine(error)}`);
     });

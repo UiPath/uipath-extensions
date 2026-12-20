@@ -608,7 +608,7 @@ describe("the gate policy rejects", () => {
   });
 
   const SELECT_ENV_MESSAGE =
-    "the select step must receive github.event.workflow_run.event as EVENT and github.event.workflow_run.head_sha as HEAD_SHA";
+    "the select step must receive github.event.workflow_run.event as EVENT, github.event.workflow_run.head_sha as HEAD_SHA, github.event.workflow_run.head_repository.full_name as HEAD_REPO and github.event.workflow_run.head_branch as HEAD_BRANCH";
   const REPORT_ENV_MESSAGE =
     "the report step must post on github.event.workflow_run.head_sha as HEAD_SHA and compare the gate report with needs.select.outputs.head_sha as PR_HEAD_SHA";
 
@@ -617,6 +617,21 @@ describe("the gate policy rejects", () => {
       "reads no event",
       (d: Mutable) => {
         delete idStep(d, "select").env?.EVENT;
+      },
+    ],
+    [
+      "reads no head repository",
+      (d: Mutable) => {
+        delete idStep(d, "select").env?.HEAD_REPO;
+      },
+    ],
+    [
+      "reads the head branch from the pull request title",
+      (d: Mutable) => {
+        idStep(d, "select").env = {
+          ...idStep(d, "select").env,
+          HEAD_BRANCH: expression("github.event.workflow_run.display_title"),
+        };
       },
     ],
     [

@@ -404,9 +404,13 @@ describe("selectPullRequest", () => {
 describe("selectEvent", () => {
   const QUEUE = "9".repeat(40);
   const queued = { ...input, headSha: QUEUE };
-  const entry = (oid: unknown, headRefOid: unknown = HEAD) => ({
+  const entry = (
+    oid: unknown,
+    headRefOid: unknown = HEAD,
+    number: unknown = 7,
+  ) => ({
     headCommit: { oid },
-    pullRequest: { headRefOid },
+    pullRequest: { number, headRefOid },
   });
   const queueApi = (queue: unknown) =>
     fakeApi({
@@ -445,6 +449,69 @@ describe("selectEvent", () => {
     expect(String(calls[0]?.body?.query)).toContain(
       'repository(owner: "UiPath", name: "uipath-extensions") { mergeQueue(branch: "main")',
     );
+  });
+
+  describe("with a second open pull request on the same head commit", () => {
+    const pull = (number: number, repo: string, ref: string) => ({
+      number,
+      state: "open",
+      head: { sha: HEAD, ref, repo: { full_name: repo } },
+      base: { ref: "main", repo: { full_name: REPO } },
+    });
+    const twinApi = () =>
+      fakeApi({
+        getAll: {
+          [OPEN_PULLS]: [
+            pull(7, "acme/fork", "register/acme__node"),
+            pull(9, "mallory/fork", "copy"),
+          ],
+          [`repos/${REPO}/pulls/7/files?per_page=100`]: [file("README.md")],
+        },
+        get: {
+          [`repos/${REPO}/pulls/7`]: { changed_files: 1, head: { sha: HEAD } },
+        },
+        send: {
+          "POST graphql": {
+            data: {
+              repository: {
+                mergeQueue: entries([entry(QUEUE, HEAD, 7)]),
+              },
+            },
+          },
+        },
+      }).api;
+
+    it("selects the pull request of the run's head repository and branch", async () => {
+      expect(
+        await selectEvent(twinApi(), "pull_request", {
+          ...input,
+          headRepo: "acme/fork",
+          headBranch: "register/acme__node",
+        }),
+      ).toMatchObject({ pr: 7, headSha: HEAD });
+    });
+
+    it("selects the queued pull request by its number", async () => {
+      expect(
+        await selectEvent(twinApi(), "merge_group", {
+          ...queued,
+          headRepo: "UiPath/uipath-extensions",
+          headBranch: "gh-readonly-queue/main/pr-7",
+        }),
+      ).toMatchObject({ pr: 7, headSha: HEAD });
+    });
+
+    it("fails a run whose head branch matches no pull request", async () => {
+      await expect(
+        selectEvent(twinApi(), "pull_request", {
+          ...input,
+          headRepo: "acme/fork",
+          headBranch: "other",
+        }),
+      ).rejects.toThrow(
+        `expected one open pull request with head ${HEAD}, found 0`,
+      );
+    });
   });
 
   it("reads no merge queue for a pull request run", async () => {
@@ -486,6 +553,11 @@ describe("selectEvent", () => {
       "the entry names no pull request head",
       entries([entry(QUEUE, null)]),
       "invalid pull request head sha",
+    ],
+    [
+      "the entry names no pull request number",
+      entries([entry(QUEUE, HEAD, null)]),
+      "invalid pull request number in the merge queue entry",
     ],
     [
       "the entry names a head that the pull request has left",
