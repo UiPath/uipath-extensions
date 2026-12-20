@@ -14,6 +14,7 @@ import {
   MAX_TAGS,
   readNupkgManifest,
 } from "../scripts/display.ts";
+import type { Run } from "../scripts/exec.ts";
 import { loadLibrary } from "../scripts/library.ts";
 import { LIBRARY_PIN_FILE, parseLibraryPin } from "../scripts/library-pin.ts";
 import { describeLibrary, LIBRARY_DIR } from "./helpers/library-only.ts";
@@ -23,6 +24,8 @@ import {
   nupkgEntries,
   zipOf,
 } from "./helpers/nupkg.ts";
+
+const unusedRun: Run = async () => ({ code: 0, stdout: "", stderr: "" });
 
 const dirs: string[] = [];
 afterAll(() =>
@@ -42,14 +45,14 @@ const MANIFEST_TEXT = JSON.stringify(NODE_MANIFEST);
 describe("readNupkgManifest", () => {
   it("reads the manifest that a real nupkg stores under content/", async () => {
     const path = await writeNupkg(nupkgEntries(NODE_MANIFEST));
-    expect(await readNupkgManifest(path)).toEqual(NODE_MANIFEST);
+    expect(await readNupkgManifest(unusedRun, path)).toEqual(NODE_MANIFEST);
   });
 
   it("reads a manifest stored at the root of the package", async () => {
     const path = await writeNupkg(
       nupkgEntries(NODE_MANIFEST, "uipath-extensions.json"),
     );
-    expect(await readNupkgManifest(path)).toEqual(NODE_MANIFEST);
+    expect(await readNupkgManifest(unusedRun, path)).toEqual(NODE_MANIFEST);
   });
 
   it("refuses a root copy next to a content/ copy", async () => {
@@ -57,14 +60,14 @@ describe("readNupkgManifest", () => {
       ...nupkgEntries(NODE_MANIFEST),
       "uipath-extensions.json": JSON.stringify({ display: { label: "x" } }),
     });
-    await expect(readNupkgManifest(path)).rejects.toThrow(
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(
       "collides with another entry once the content/ prefix is removed",
     );
   });
 
   it("refuses a package with no manifest", async () => {
     const path = await writeNupkg({ "package.json": "{}" });
-    await expect(readNupkgManifest(path)).rejects.toThrow(
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(
       "exactly one uipath-extensions.json, found 0",
     );
   });
@@ -73,7 +76,7 @@ describe("readNupkgManifest", () => {
     const path = await writeNupkg({
       "content/functions/uipath-extensions.json": MANIFEST_TEXT,
     });
-    await expect(readNupkgManifest(path)).rejects.toThrow("found 0");
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow("found 0");
   });
 
   it("fails when the file is not a zip", async () => {
@@ -81,7 +84,7 @@ describe("readNupkgManifest", () => {
     dirs.push(dir);
     const path = join(dir, "node.nupkg");
     await writeFile(path, "nupkg bytes");
-    await expect(readNupkgManifest(path)).rejects.toThrow(
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(
       "cannot read the nupkg, package is not a readable zip archive",
     );
   });
@@ -93,7 +96,7 @@ describe("readNupkgManifest with entry names and sizes", () => {
       "content/other.json": "{}",
       "content/uipath-extensions.json.bak": MANIFEST_TEXT,
     });
-    await expect(readNupkgManifest(path)).rejects.toThrow("found 0");
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow("found 0");
   });
 
   it("refuses output over 65536 bytes, counted in bytes and not characters", async () => {
@@ -101,7 +104,7 @@ describe("readNupkgManifest with entry names and sizes", () => {
     expect(wide.length).toBeLessThan(MAX_MANIFEST_BYTES);
     expect(Buffer.byteLength(wide)).toBeGreaterThan(MAX_MANIFEST_BYTES);
     const path = await writeNupkg(nupkgEntries(wide));
-    await expect(readNupkgManifest(path)).rejects.toThrow(
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(
       "is larger than 65536 bytes",
     );
   });
@@ -111,7 +114,7 @@ describe("readNupkgManifest with entry names and sizes", () => {
     const text = `{"p":"${padding}"}`;
     expect(Buffer.byteLength(text)).toBe(MAX_MANIFEST_BYTES);
     const path = await writeNupkg(nupkgEntries(text));
-    expect(await readNupkgManifest(path)).toEqual({ p: padding });
+    expect(await readNupkgManifest(unusedRun, path)).toEqual({ p: padding });
   });
 
   it.each([
@@ -120,7 +123,18 @@ describe("readNupkgManifest with entry names and sizes", () => {
     ["null", "null", "must be a JSON object"],
   ])("refuses %s", async (_label, content, message) => {
     const path = await writeNupkg(nupkgEntries(content));
-    await expect(readNupkgManifest(path)).rejects.toThrow(message);
+    await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(message);
+  });
+});
+
+describe("readNupkgManifest with an entry named like an object property", () => {
+  it("reads a root entry named constructor that has no unicode path override", async () => {
+    const path = await writeNupkg({
+      ...nupkgEntries(MANIFEST_TEXT),
+      constructor: "plain",
+    });
+    expect(Object.keys(await readPackedEntries(path))).toContain("constructor");
+    expect(await readNupkgManifest(unusedRun, path)).toEqual(NODE_MANIFEST);
   });
 });
 
@@ -155,7 +169,7 @@ describe("readNupkgManifest with two names for one entry", () => {
     expect(
       Buffer.from(entries["content/uipath-extensions.json"] ?? ""),
     ).toEqual(Buffer.from(GOOD));
-    expect(await readNupkgManifest(path)).toEqual(JSON.parse(GOOD));
+    expect(await readNupkgManifest(unusedRun, path)).toEqual(JSON.parse(GOOD));
   });
 });
 

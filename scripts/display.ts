@@ -2,6 +2,7 @@ import {
   PackedArchiveError,
   readPackedEntries,
 } from "@uipath/uipath-extensions-gates";
+import type { Run } from "./exec.ts";
 import { oneLine, PATTERNS } from "./patterns.ts";
 
 export const MANIFEST_FILE = "uipath-extensions.json";
@@ -192,7 +193,9 @@ export async function readNupkgJson(
   return value;
 }
 
+// The build repo still passes run; it can go once that caller changes.
 export async function readNupkgManifest(
+  _run: Run,
   nupkgPath: string,
 ): Promise<Record<string, unknown>> {
   return (await readNupkgJson(nupkgPath, MANIFEST_FILE)) as Record<

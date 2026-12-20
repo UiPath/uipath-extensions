@@ -41,10 +41,13 @@ export function zipOf(
   for (const [name, text] of Object.entries(entries)) {
     const nameBytes = Buffer.from(name);
     const data = Buffer.from(text);
+    const unicodeName = Object.hasOwn(unicodePaths, name)
+      ? unicodePaths[name]
+      : undefined;
     const extra =
-      unicodePaths[name] === undefined
+      unicodeName === undefined
         ? Buffer.alloc(0)
-        : unicodePathField(name, unicodePaths[name]);
+        : unicodePathField(name, unicodeName);
     const crc = crc32(data);
     const local = Buffer.concat([
       u32(0x04034b50),

@@ -1,4 +1,5 @@
 import { readNupkgJson } from "./display.ts";
+import type { Run } from "./exec.ts";
 
 export const OPERATE_FILE = "operate.json";
 export const KINDS = ["function", "agent"] as const;
@@ -25,7 +26,9 @@ export function kindFromOperate(operate: Record<string, unknown>): PackedKind {
   return contentType;
 }
 
+// The build repo still passes run; it can go once that caller changes.
 export async function readNupkgKind(
+  _run: Run,
   nupkgPath: string,
 ): Promise<PackedKind | undefined> {
   const operate = await readNupkgJson(nupkgPath, OPERATE_FILE, true);
