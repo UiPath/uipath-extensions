@@ -11,6 +11,7 @@ import {
 import {
   headerOnlyPng,
   pngOf,
+  withInterlace,
   withSecondHeader,
   withTextChunk,
 } from "./helpers/png.ts";
@@ -37,6 +38,12 @@ describe("reencodeIcon", () => {
     const input = Buffer.concat([pngOf(), Buffer.from("trailing payload")]);
     expect(() => reencodeIcon(input)).toThrow(
       "unrecognised content at end of stream",
+    );
+  });
+
+  it("rejects an interlaced PNG before it is decoded", () => {
+    expect(() => reencodeIcon(withInterlace(pngOf(8, 8)))).toThrow(
+      "the icon is an interlaced PNG, which is not accepted",
     );
   });
 
@@ -421,6 +428,16 @@ describe("svgIconProblem", () => {
     },
   );
 
+  it.each(["title", "desc", "metadata"])(
+    "rejects a %s element, so a comment inside it cannot hide markup",
+    async (name) => {
+      const body = `${RECT}<${name}><!-- <text>AB</text> --></${name}>`;
+      expect(await svgIconProblem(svg(body))).toBe(
+        `the SVG image uses <${name}>, which the catalog icon does not support`,
+      );
+    },
+  );
+
   it("accepts a comment with single dashes", async () => {
     expect(
       await svgIconProblem(svg(`<!-- a - b -->${RECT}<!-- -x- -->`)),
@@ -510,7 +527,7 @@ describe("svgIconProblem", () => {
     [
       "an SVG element inside metadata",
       `${RECT}<metadata><animate attributeName="opacity" to="0"/></metadata>`,
-      "the SVG image uses <animate>, which the catalog icon does not support",
+      "the SVG image uses <metadata>, which the catalog icon does not support",
     ],
   ])("still rejects %s", async (_name, body, message) => {
     expect(await svgIconProblem(svg(body))).toBe(message);

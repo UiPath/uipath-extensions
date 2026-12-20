@@ -12,8 +12,10 @@ export const MAX_ICON_PIXELS = 512;
 const MAX_ICON_ENTRY_READ_BYTES = 1024 * 1024;
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const IHDR_END = 24;
+const INTERLACE_OFFSET = 28;
 const CHUNK_OVERHEAD = 12;
 export const MAX_SVG_BYTES = 256 * 1024;
+export const MAX_PNG_ICON_BYTES = 32_768;
 
 let renderer: Promise<void> | undefined;
 
@@ -137,6 +139,9 @@ export function reencodeIcon(bytes: Uint8Array): Uint8Array {
       `the icon is larger than ${MAX_ICON_PIXELS} by ${MAX_ICON_PIXELS} pixels`,
     );
   }
+  if (bytes.length > INTERLACE_OFFSET && bytes[INTERLACE_OFFSET] !== 0) {
+    throw new Error("the icon is an interlaced PNG, which is not accepted");
+  }
   const png = Buffer.from(bytes);
   if (hasSecondHeader(png)) {
     throw new Error("the icon has more than one header");
@@ -150,7 +155,8 @@ export function reencodeIcon(bytes: Uint8Array): Uint8Array {
 
 // The catalog icon is a still picture that resvg draws with no font, and Integration Service serves
 // the SVG itself to a browser. Only elements that both draw the same way are allowed: no text, no
-// foreignObject, no image (it can hold a second SVG that this check never reads) and no animation.
+// foreignObject, no image (it can hold a second SVG that this check never reads), no animation and no
+// title, desc or metadata.
 // A style element stays allowed, though a rule such as a dark colour scheme applies only in a browser.
 // A name outside this list fails, and so does every prefixed name, as in the gate library.
 const DRAWN_ELEMENTS: ReadonlySet<string> = new Set([
@@ -159,9 +165,6 @@ const DRAWN_ELEMENTS: ReadonlySet<string> = new Set([
   "defs",
   "symbol",
   "use",
-  "title",
-  "desc",
-  "metadata",
   "style",
   "path",
   "rect",
