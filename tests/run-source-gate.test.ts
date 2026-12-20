@@ -869,7 +869,7 @@ describe("runSourceGate", () => {
           ...nupkgEntries(TEMPLATE),
           "uipath-extensions.json": JSON.stringify(TEMPLATE),
         },
-        "found 2",
+        "collides with another entry once the content/ prefix is removed",
       ],
       [
         "a template that is not JSON",
@@ -1054,14 +1054,11 @@ describe("runSourceGate", () => {
       "icon.png",
       "",
     ])(
-      "refuses the display.icon value %j before it reaches unzip",
+      "refuses the display.icon value %j before it reads the nupkg",
       async (value) => {
-        await packWith({ ...nupkgEntries(TEMPLATE), "assets/icon.png": png });
-        const run = vi.fn<Run>();
-        await expect(writePackIcon(input(), value, run)).rejects.toThrow(
+        await expect(writePackIcon(input(), value)).rejects.toThrow(
           "is not an assets/<name>.png path",
         );
-        expect(run).not.toHaveBeenCalled();
         await expect(readFile(iconPath())).rejects.toThrow("ENOENT");
       },
     );
@@ -1086,7 +1083,7 @@ describe("runSourceGate", () => {
         "content/assets/icon.png": png,
       });
       await expect(writePackIcon(input(), undefined)).rejects.toThrow(
-        "the nupkg must hold exactly one assets/icon.png, found 2",
+        "collides with another entry once the content/ prefix is removed",
       );
       await expect(readFile(iconPath())).rejects.toThrow("ENOENT");
     });

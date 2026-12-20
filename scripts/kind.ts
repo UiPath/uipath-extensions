@@ -1,5 +1,4 @@
 import { readNupkgJson } from "./display.ts";
-import type { Run } from "./exec.ts";
 
 export const OPERATE_FILE = "operate.json";
 export const KINDS = ["function", "agent"] as const;
@@ -27,10 +26,9 @@ export function kindFromOperate(operate: Record<string, unknown>): PackedKind {
 }
 
 export async function readNupkgKind(
-  run: Run,
   nupkgPath: string,
 ): Promise<PackedKind | undefined> {
-  const operate = await readNupkgJson(run, nupkgPath, OPERATE_FILE, true);
+  const operate = await readNupkgJson(nupkgPath, OPERATE_FILE, true);
   return operate === undefined ? undefined : kindFromOperate(operate);
 }
 
@@ -98,10 +96,9 @@ export function resolveNodeKind(
 }
 
 export async function readNupkgRuntime(
-  run: Run,
   nupkgPath: string,
 ): Promise<PackedRuntime | undefined> {
-  const operate = await readNupkgJson(run, nupkgPath, OPERATE_FILE, true);
+  const operate = await readNupkgJson(nupkgPath, OPERATE_FILE, true);
   if (operate === undefined) return undefined;
   const { targetRuntime } = operate;
   return {

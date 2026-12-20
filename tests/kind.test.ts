@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import type { Run } from "../scripts/exec.ts";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 import {
   isKind,
   KINDS,
@@ -8,6 +10,7 @@ import {
   resolveNodeKind,
   runtimeProblem,
 } from "../scripts/kind.ts";
+import { zipOf } from "./helpers/nupkg.ts";
 
 describe("kindFromOperate", () => {
   it.each(KINDS)("reads the %s content type", (kind) => {
@@ -110,22 +113,28 @@ describe("runtimeProblem", () => {
 });
 
 describe("readNupkgRuntime", () => {
-  const runWith =
-    (operate: string | undefined): Run =>
-    async (_command, args) =>
-      args[0] === "-Z1"
-        ? {
-            code: 0,
-            stdout:
-              operate === undefined ? "a.nuspec\n" : "content/operate.json\n",
-            stderr: "",
-          }
-        : { code: 0, stdout: operate ?? "", stderr: "" };
+  const dirs: string[] = [];
+  afterAll(() =>
+    Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))),
+  );
+
+  async function nupkgWith(operate: string | undefined): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), "kind-"));
+    dirs.push(dir);
+    const path = join(dir, "x.nupkg");
+    await writeFile(
+      path,
+      zipOf(
+        operate === undefined
+          ? { "a.nuspec": "<package/>" }
+          : { "a.nuspec": "<package/>", "content/operate.json": operate },
+      ),
+    );
+    return path;
+  }
 
   it("returns undefined when the nupkg has no operate.json", async () => {
-    expect(
-      await readNupkgRuntime(runWith(undefined), "x.nupkg"),
-    ).toBeUndefined();
+    expect(await readNupkgRuntime(await nupkgWith(undefined))).toBeUndefined();
   });
 
   it("reads the kind and a string targetRuntime", async () => {
@@ -133,7 +142,7 @@ describe("readNupkgRuntime", () => {
       contentType: "function",
       targetRuntime: "python",
     });
-    expect(await readNupkgRuntime(runWith(operate), "x.nupkg")).toEqual({
+    expect(await readNupkgRuntime(await nupkgWith(operate))).toEqual({
       kind: "function",
       targetRuntime: "python",
     });
@@ -144,7 +153,7 @@ describe("readNupkgRuntime", () => {
       contentType: "function",
       targetRuntime: 3,
     });
-    expect(await readNupkgRuntime(runWith(operate), "x.nupkg")).toEqual({
+    expect(await readNupkgRuntime(await nupkgWith(operate))).toEqual({
       kind: "function",
     });
   });
