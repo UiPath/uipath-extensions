@@ -40,6 +40,20 @@ describe("visible", () => {
 });
 
 describe("formatResults", () => {
+  it("shows the computed hash for a new registration entry", () => {
+    const surfaceHash = "a".repeat(64);
+    expect(
+      formatResults([
+        {
+          id: "schema-diff",
+          status: "pass",
+          findings: [],
+          data: { surfaceHash },
+        },
+      ]),
+    ).toContain(`surface_hash: "${surfaceHash}"`);
+  });
+
   it("lists each gate with its findings on one line each", () => {
     const results: GateResult[] = [
       {

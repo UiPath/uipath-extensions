@@ -296,6 +296,15 @@ describe("selecting an agent folder", () => {
     py: `[project]\nname = "x"\n${version}\n${extra}`,
   });
 
+  it("rejects a surface hash that the function gate cannot verify", async () => {
+    expect(
+      await reasonOf({
+        ...agent('version = "0.1.0"'),
+        head: `${bareRegistration("0.1.0")}\n    surface_hash: ${"a".repeat(64)}`,
+      }),
+    ).toContain("Only a function can record surface_hash");
+  });
+
   it("reads the version from pyproject.toml", async () => {
     const selection = await selectPullRequest(
       setup(agent('version = "0.1.0"')),
@@ -628,6 +637,17 @@ describe("selectPullRequest for a source folder", () => {
 
   describe("against the registration at the base commit", () => {
     const EDIT = [file(`${FOLDER}/registration.yaml`, "modified")];
+    it("locks the surface hash of an approved version", async () => {
+      const base = `${bareRegistration("0.1.0")}\n    surface_hash: ${"a".repeat(64)}`;
+      expect(
+        await reasonOf({
+          files: EDIT,
+          base,
+          head: bareRegistration("0.1.0"),
+          pkg: packageJson(),
+        }),
+      ).toContain("0.1.0: surface_hash cannot change");
+    });
     const yankFirst = (status: string): string =>
       [...HEADER, "approved:", entry("0.1.0", status)].join("\n");
     const reasonForEdit = (base: string, head: string, pkg = "0.1.0") =>

@@ -29,6 +29,7 @@ export interface SourceRegistration {
     status_reason: string | null;
     status_date: string;
     sha256?: string;
+    surface_hash?: string;
     source_digest?: string;
     review?: string;
   }[];
@@ -150,6 +151,7 @@ const STATUS_ORDER = ["listed", "yanked", "blocked"];
 const LOCKED_ENTRY_FIELDS = [
   "version",
   "sha256",
+  "surface_hash",
   "source_digest",
   "review",
 ] as const;

@@ -494,6 +494,89 @@ describe("runSourceGate", () => {
     expect(handOff.results.every((r) => r.status === "pass")).toBe(true);
   });
 
+  it("compares an update with the last approved hash and lockfile from the default branch", async () => {
+    const { deps, ctxs } = await setup();
+    const hash = "a".repeat(64);
+    const lockfile = { packages: { "": { version: "1.1.0" } } };
+    await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
+      "registration.yaml": registrationYaml().replace(
+        "approved: []",
+        `approved:\n  - version: 1.0.0\n  - version: 1.1.0\n    surface_hash: ${hash}`,
+      ),
+      "package.json": '{"version":"1.1.0"}',
+      "package-lock.json": JSON.stringify(lockfile),
+    });
+    await runSourceGate(deps, input());
+    expect(ctxs[0]?.lastApproved).toEqual({
+      version: "1.1.0",
+      surfaceHash: hash,
+      lockfile,
+    });
+  });
+
+  it("requests review when the approved lockfile is missing", async () => {
+    const { deps, ctxs } = await setup();
+    await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
+      "registration.yaml": registrationYaml().replace(
+        "approved: []",
+        "approved: [{ version: 1.1.0 }]",
+      ),
+      "package.json": '{"version":"1.1.0"}',
+    });
+    const report = await runSourceGate(deps, input());
+    expect(ctxs[0]?.lastApproved).toEqual({ version: "1.1.0" });
+    expect(report.results).toContainEqual(
+      expect.objectContaining({ id: "lockfile-diff", status: "review" }),
+    );
+  });
+
+  it("never compares an index rebuild with its own files", async () => {
+    const { deps, ctxs } = await setup();
+    await writeTree(
+      join(root, "nodes/acme/functions/datacleanup"),
+      sourceFiles(
+        registrationYaml().replace(
+          "approved: []",
+          "approved: [{ version: 1.2.0 }]",
+        ),
+      ),
+    );
+    await runSourceGate(deps, input());
+    expect(ctxs[0]).not.toHaveProperty("lastApproved");
+  });
+
+  it("accepts a matching hash without using it as the baseline", async () => {
+    const surfaceHash = "a".repeat(64);
+    const { deps, ctxs } = await setup({
+      files: sourceFiles(
+        registrationYaml().replace(
+          "approved: []",
+          `approved: [{ version: 1.2.0, surface_hash: ${surfaceHash} }]`,
+        ),
+      ),
+      runGates: async () => ({
+        gateLibraryVersion: "0.1.0",
+        surfaceHash,
+        results: [{ id: "schema-diff", status: "pass", findings: [] }],
+      }),
+    });
+    expect(failedGateIds(await runSourceGate(deps, input()))).toEqual([]);
+    expect(ctxs[0]).not.toHaveProperty("lastApproved");
+  });
+
+  it("rejects a new registration hash that differs from the packed function", async () => {
+    const files = sourceFiles(
+      registrationYaml().replace(
+        "approved: []",
+        `approved: [{ version: 1.2.0, surface_hash: ${"f".repeat(64)} }]`,
+      ),
+    );
+    const { deps } = await setup({ files });
+    expect(failedGateIds(await runSourceGate(deps, input()))).toContain(
+      "surface-hash",
+    );
+  });
+
   it("runs the gates from a prepared result that went through JSON, with no api and no install", async () => {
     const { deps, steps } = await setup();
     const prepared = await prepareSource(deps, input());

@@ -45,6 +45,7 @@ import {
   type PypiClient,
 } from "./library.ts";
 import { createLicenseScanner } from "./license-scan.ts";
+import { isRecord } from "./lockfile.ts";
 import { findNodeFolder, flatPathOf } from "./node-path.ts";
 import { readPackArtifact } from "./pack-artifact.ts";
 import {
@@ -70,6 +71,7 @@ import {
 } from "./policy-files.ts";
 import { createPypiClient } from "./pypi-client.ts";
 import { createPypiLicenseScanner } from "./pypi-license-scan.ts";
+import { pyprojectVersion } from "./pyproject.ts";
 import {
   asSourceRegistration,
   type Files,
@@ -199,7 +201,11 @@ async function agentEntryPoint(
       `${ENTRY_POINTS_FILE} in the nupkg differs from the committed file`,
     );
   }
-  const points = packed?.entryPoints;
+  return singleEntryPoint(packed);
+}
+
+function singleEntryPoint(packed: unknown): Record<string, unknown> {
+  const points = isRecord(packed) ? packed.entryPoints : undefined;
   const [first] = Array.isArray(points) ? points : [];
   if (
     !Array.isArray(points) ||
@@ -454,6 +460,76 @@ export async function prepareSource(
   };
 }
 
+// Only the default-branch checkout can supply the previous version. The PR
+// controls both its registration and its packed artifact.
+export async function previousFunction(
+  library: Library,
+  input: Pick<SourceGateInputs, "root" | "node" | "version">,
+  files: Files,
+  python: boolean,
+) {
+  const folder = await findNodeFolder(input.node, (path) =>
+    files.has(`${path}/${REGISTRATION_FILE}`),
+  );
+  const [publisher = "", name = ""] = input.node.split("/");
+  const base = files.get(
+    folder ? `${folder}/${REGISTRATION_FILE}` : flatPathOf({ publisher, name }),
+  );
+  if (!base) return;
+  const approved = asSourceRegistration(base).approved;
+  const previous = approved.at(-1);
+  // The index build checks out the merged node, so it has no earlier folder.
+  if (!previous || approved.some((entry) => entry.version === input.version))
+    return;
+
+  const { version, surface_hash: surfaceHash } = previous;
+  if (!folder) return { version, surfaceHash };
+  const dir = join(input.root, folder);
+  if (!python) {
+    const pkg = await readJson(join(dir, "package.json"));
+    const lockfile = await readJson(join(dir, "package-lock.json"));
+    if (
+      isRecord(pkg) &&
+      pkg.version === version &&
+      isRecord(lockfile) &&
+      isRecord(lockfile.packages) &&
+      isRecord(lockfile.packages[""]) &&
+      lockfile.packages[""].version === version
+    ) {
+      return { version, surfaceHash, lockfile };
+    }
+    return { version, surfaceHash };
+  }
+
+  if (surfaceHash) return { version, surfaceHash };
+  // Python commits its entry point. Let the pinned gate normalize the old
+  // dependencies and schemas exactly as it does for the candidate.
+  try {
+    if (
+      pyprojectVersion(await readFile(join(dir, "pyproject.toml"), "utf8")) !==
+      version
+    )
+      return { version };
+    const entry = singleEntryPoint(
+      await readJson(join(dir, ENTRY_POINTS_FILE)),
+    );
+    const manifest = library.buildManifest(
+      await library.loadTemplate(dir),
+      entry,
+      version,
+    );
+    const report = await library.runGates(
+      { rootDir: dir, manifest, mode: "source", index: indexReader(files) },
+      library.PYTHON_FUNCTION_GATES?.filter(({ id }) => id === "schema-diff") ??
+        [],
+    );
+    return { version, surfaceHash: report.surfaceHash };
+  } catch {
+    // schema-diff emits a review finding when the previous hash is missing.
+    return { version };
+  }
+}
+
 export async function finishSourceGate(
   deps: FinishDeps,
   input: SourceGateInputs,
@@ -497,7 +573,19 @@ export async function finishSourceGate(
   const unrunnable = pythonFunction ? pythonFunctionResults(library) : [];
   extras.push(...unrunnable);
 
+  const lastApproved =
+    prepared.kind === "function"
+      ? await previousFunction(library, input, baseFiles, pythonFunction)
+      : undefined;
+  if (lastApproved && !pythonFunction && !("lockfile" in lastApproved)) {
+    extras.push(
+      reviewResult("lockfile-diff", [
+        `No matching package-lock.json for approved version ${lastApproved.version}. Review the dependency changes manually.`,
+      ]),
+    );
+  }
   const ctx = {
+    ...(lastApproved && { lastApproved }),
     rootDir: sourceDir,
     manifest: loaded.manifest ?? {},
     packageJson: loaded.packageJson,
@@ -522,6 +610,19 @@ export async function finishSourceGate(
   const report = agent
     ? await library.runGates(ctx, agentGates ?? [])
     : await library.runGates(ctx, library.GATES);
+  if (prepared.kind === "function") {
+    const claimed = (await readHead(sourceDir))?.approved?.find(
+      (entry) => entry.version === input.version,
+    )?.surface_hash;
+    if (claimed !== undefined && claimed !== report.surfaceHash) {
+      extras.push(
+        failure(
+          "surface-hash",
+          "surface_hash must match the hash computed by schema-diff for this version",
+        ),
+      );
+    }
+  }
   return buildHandOff(
     input,
     [...prepared.results, ...extras, ...report.results],

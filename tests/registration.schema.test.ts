@@ -52,6 +52,7 @@ const rejected: Record<string, string> = {
   "status-reason-too-long.yaml":
     "/approved/0/status_reason must NOT have more than 500 characters",
   "short-sha256.yaml": "/approved/0/sha256 must match pattern",
+  "short-surface-hash.yaml": "/approved/0/surface_hash must match pattern",
   "status-date-not-a-date.yaml":
     '/approved/0/status_date must match format "date"',
   "status-outside-enum.yaml":
