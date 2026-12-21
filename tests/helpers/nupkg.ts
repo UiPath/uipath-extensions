@@ -20,18 +20,41 @@ function u32(value: number): Buffer {
   return out;
 }
 
-export function zipOf(entries: Record<string, string | Uint8Array>): Buffer {
+function unicodePathField(name: string, unicodeName: string): Buffer {
+  const text = Buffer.from(unicodeName);
+  return Buffer.concat([
+    u16(0x7075),
+    u16(5 + text.length),
+    Buffer.from([1]),
+    u32(crc32(Buffer.from(name))),
+    text,
+  ]);
+}
+
+export function zipOf(
+  entries: Record<string, string | Uint8Array>,
+  unicodePaths: Record<string, string> = {},
+): Buffer {
   const parts: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
   for (const [name, text] of Object.entries(entries)) {
     const nameBytes = Buffer.from(name);
     const data = Buffer.from(text);
+    const unicodeName = Object.hasOwn(unicodePaths, name)
+      ? unicodePaths[name]
+      : undefined;
+    const extra =
+      unicodeName === undefined
+        ? Buffer.alloc(0)
+        : unicodePathField(name, unicodeName);
+    // Info-ZIP unzip ignores the unicode path field when the UTF-8 name flag is set.
+    const flags = unicodeName === undefined ? 0x0800 : 0;
     const crc = crc32(data);
     const local = Buffer.concat([
       u32(0x04034b50),
       u16(20),
-      u16(0x0800),
+      u16(flags),
       u16(0),
       u16(DOS_TIME),
       u16(DOS_DATE),
@@ -39,8 +62,9 @@ export function zipOf(entries: Record<string, string | Uint8Array>): Buffer {
       u32(data.length),
       u32(data.length),
       u16(nameBytes.length),
-      u16(0),
+      u16(extra.length),
       nameBytes,
+      extra,
       data,
     ]);
     central.push(
@@ -48,7 +72,7 @@ export function zipOf(entries: Record<string, string | Uint8Array>): Buffer {
         u32(0x02014b50),
         u16(20),
         u16(20),
-        u16(0x0800),
+        u16(flags),
         u16(0),
         u16(DOS_TIME),
         u16(DOS_DATE),
@@ -56,13 +80,14 @@ export function zipOf(entries: Record<string, string | Uint8Array>): Buffer {
         u32(data.length),
         u32(data.length),
         u16(nameBytes.length),
-        u16(0),
+        u16(extra.length),
         u16(0),
         u16(0),
         u16(0),
         u32(0),
         u32(offset),
         nameBytes,
+        extra,
       ]),
     );
     parts.push(local);

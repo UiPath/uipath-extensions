@@ -1,13 +1,18 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { PNG } from "pngjs";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import {
   MAX_ICON_PIXELS,
   MAX_SVG_BYTES,
+  readNupkgIcon,
   reencodeIcon,
   renderSvgIcon,
   svgIconProblem,
 } from "../scripts/icon.ts";
+import { zipOf } from "./helpers/nupkg.ts";
 import {
   headerOnlyPng,
   pngOf,
@@ -578,5 +583,57 @@ describe("svgIconProblem", () => {
     expect(await svgIconProblem(Buffer.from("not an svg"))).toBe(
       "the SVG image cannot be read",
     );
+  });
+});
+
+describe("readNupkgIcon with a large entry", () => {
+  it("refuses an icon entry over the read cap", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "icon-"));
+    try {
+      const path = join(dir, "node.nupkg");
+      await writeFile(
+        path,
+        zipOf({
+          "package.json": "{}",
+          "assets/icon.png": new Uint8Array(1024 * 1024 + 1),
+        }),
+      );
+      await expect(readNupkgIcon(path, "assets/icon.png")).rejects.toThrow(
+        "assets/icon.png is over 1048576 bytes",
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("readNupkgIcon with two names for one entry", () => {
+  const dirs: string[] = [];
+  afterAll(() =>
+    Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))),
+  );
+
+  it("reads the entry under its header name", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "icon-"));
+    dirs.push(dir);
+    const path = join(dir, "node.nupkg");
+    const shown = pngOf(4, 4);
+    const hidden = pngOf(8, 8);
+    await writeFile(
+      path,
+      zipOf(
+        {
+          "package.json": "{}",
+          "assets/icon.png": shown,
+          "assets/decoy.png": hidden,
+        },
+        {
+          "assets/icon.png": "assets/renamed.png",
+          "assets/decoy.png": "assets/icon.png",
+        },
+      ),
+    );
+    const icon = await readNupkgIcon(path, "assets/icon.png");
+    expect(Buffer.from(icon ?? "")).toEqual(Buffer.from(shown));
   });
 });
