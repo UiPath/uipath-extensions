@@ -4,8 +4,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { PNG } from "pngjs";
-import { findNupkgEntry } from "./display.ts";
-import type { Run } from "./exec.ts";
+import { readNupkgEntry } from "./display.ts";
 import { oneLine } from "./patterns.ts";
 
 export const MAX_ICON_PIXELS = 512;
@@ -422,31 +421,14 @@ export async function svgIconProblem(
 }
 
 export async function readNupkgIcon(
-  run: Run,
   nupkgPath: string,
   iconEntry: string,
 ): Promise<Uint8Array | undefined> {
-  const entry = await findNupkgEntry(run, nupkgPath, iconEntry, true);
-  if (entry === undefined) return undefined;
-  return new Promise((resolve, reject) => {
-    execFile(
-      "unzip",
-      ["-p", nupkgPath, entry],
-      {
-        encoding: "buffer",
-        maxBuffer: MAX_ICON_ENTRY_READ_BYTES,
-        timeout: 120_000,
-      },
-      (error, stdout) =>
-        error
-          ? reject(
-              new Error(
-                `cannot read ${iconEntry}, it is missing, damaged or over ${MAX_ICON_ENTRY_READ_BYTES} bytes`,
-              ),
-            )
-          : resolve(stdout),
-    );
-  });
+  const icon = await readNupkgEntry(nupkgPath, iconEntry, true);
+  if (icon !== undefined && icon.length > MAX_ICON_ENTRY_READ_BYTES) {
+    throw new Error(`${iconEntry} is over ${MAX_ICON_ENTRY_READ_BYTES} bytes`);
+  }
+  return icon;
 }
 
 if (
