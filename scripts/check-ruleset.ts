@@ -8,6 +8,15 @@ const PULL_REQUEST = "pull_request.";
 const MERGE_QUEUE = "merge_queue.";
 const GITHUB_ACTIONS = 15368;
 const SECURITY_ENG = 20942367;
+const SECURITY_PATHS = [
+  ".github/**",
+  "nodes/**",
+  "package-lock.json",
+  "package.json",
+  "policy/**",
+  "schemas/**",
+  "scripts/**",
+];
 
 const EXPECTED: Facts = {
   target: "branch",
@@ -29,7 +38,7 @@ const EXPECTED: Facts = {
   [`${CHECK}cla`]: GITHUB_ACTIONS,
   strict_required_status_checks_policy: true,
   do_not_enforce_on_create: true,
-  [`${PULL_REQUEST}required_approving_review_count`]: 1,
+  [`${PULL_REQUEST}required_approving_review_count`]: 2,
   [`${PULL_REQUEST}required_review_thread_resolution`]: true,
   [`${PULL_REQUEST}allowed_merge_methods`]: ["squash", "rebase"],
   [`${PULL_REQUEST}require_code_owner_review`]: true,
@@ -39,7 +48,7 @@ const EXPECTED: Facts = {
     {
       reviewer: `Team ${SECURITY_ENG}`,
       minimum_approvals: 1,
-      file_patterns: ["nodes/**"],
+      file_patterns: SECURITY_PATHS,
     },
   ],
   [`${MERGE_QUEUE}merge_method`]: "SQUASH",
