@@ -662,7 +662,7 @@ function onlyMovesStatus(
 const alreadyApproved = (version: string, twin: string): string =>
   twin === version
     ? `Version ${version} is already approved`
-    : `Version ${version} is already approved as ${twin}, which differs only in build metadata`;
+    : `Version ${version} is already approved as ${twin}, which differs only in case or build metadata`;
 
 async function selectSource(
   api: GhApi,
