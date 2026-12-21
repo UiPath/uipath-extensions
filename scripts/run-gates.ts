@@ -9,6 +9,7 @@ import {
   MANIFEST_FILE,
   MAX_MANIFEST_BYTES,
   readNupkgJson,
+  UnreadableNupkgError,
 } from "./display.ts";
 import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
@@ -182,11 +183,10 @@ const ENTRY_POINTS_FILE = "entry-points.json";
 
 // With sourceDir, the packed file must equal the committed one: the pack job runs author code, so its nupkg can hold a schema nobody reviewed.
 async function agentEntryPoint(
-  run: Run,
   nupkgPath: string,
   sourceDir?: string,
 ): Promise<Record<string, unknown>> {
-  const packed = await readNupkgJson(run, nupkgPath, ENTRY_POINTS_FILE);
+  const packed = await readNupkgJson(nupkgPath, ENTRY_POINTS_FILE);
   if (
     sourceDir &&
     !isDeepStrictEqual(
@@ -216,7 +216,6 @@ async function agentEntryPoint(
 
 const buildManifest = async (
   library: Library,
-  run: Run,
   template: NodeTemplate,
   nupkgPath: string,
   version: string,
@@ -226,7 +225,7 @@ const buildManifest = async (
   agent
     ? library.buildManifest(
         template,
-        await agentEntryPoint(run, nupkgPath, sourceDir),
+        await agentEntryPoint(nupkgPath, sourceDir),
         version,
       )
     : library.manifestFromPackage(template, nupkgPath, version);
@@ -242,7 +241,6 @@ const builtManifestProblem = (
 
 async function readManifest(
   library: Library,
-  run: Run,
   dir: string,
   nupkgPath: string,
   version: string,
@@ -252,7 +250,6 @@ async function readManifest(
   try {
     manifest = await buildManifest(
       library,
-      run,
       await library.loadTemplate(dir),
       nupkgPath,
       version,
@@ -270,20 +267,12 @@ async function readManifest(
 
 async function loadSource(
   library: Library,
-  run: Run,
   dir: string,
   nupkgPath: string,
   version: string,
   agent: boolean,
 ) {
-  const manifest = await readManifest(
-    library,
-    run,
-    dir,
-    nupkgPath,
-    version,
-    agent,
-  );
+  const manifest = await readManifest(library, dir, nupkgPath, version, agent);
   const packageJson = agent ? undefined : await library.readPackageJson(dir);
   return {
     manifest: "value" in manifest ? manifest.value : undefined,
@@ -391,7 +380,12 @@ export async function prepareSource(
       ? undefined
       : await deps.runtimeOf(artifact.nupkg.path);
   } catch (error) {
-    return stopped("kind", [errorText(error)], facts, artifact.nupkg.path);
+    return stopped(
+      error instanceof UnreadableNupkgError ? "pack-artifact" : "kind",
+      [errorText(error)],
+      facts,
+      artifact.nupkg.path,
+    );
   }
   const sourceDir = join(input.workDir, "source");
   const source = await materializeSource(
@@ -477,7 +471,6 @@ export async function finishSourceGate(
   const agent = prepared.kind === "agent" || pythonFunction;
   const loaded = await loadSource(
     library,
-    defaultRun,
     sourceDir,
     prepared.nupkgPath,
     input.version,
@@ -860,7 +853,7 @@ async function prepareMain(merge: boolean): Promise<void> {
   const prepared = await prepareSource(
     {
       api,
-      runtimeOf: (path) => readNupkgRuntime(defaultRun, path),
+      runtimeOf: (path) => readNupkgRuntime(path),
       installDependencies: (dir) =>
         installNodeDependencies(
           { run: defaultRun, output: () => undefined, env: process.env },
@@ -939,10 +932,9 @@ export const failedGateIds = (handOff: HandOff): string[] =>
 
 async function packedTemplate(
   library: Library,
-  run: Run,
   nupkgPath: string,
 ): Promise<NodeTemplate> {
-  const template = await readNupkgJson(run, nupkgPath, MANIFEST_FILE);
+  const template = await readNupkgJson(nupkgPath, MANIFEST_FILE);
   const problems = library.templateProblems(template);
   if (problems.length > 0) {
     throw new Error(
@@ -955,14 +947,12 @@ async function packedTemplate(
 export async function writePackManifest(
   library: Library,
   input: SourceGateInputs,
-  run: Run = defaultRun,
 ): Promise<Record<string, unknown>> {
   const nupkgPath = join(input.artifactDir, ARTIFACT_NUPKG);
-  const packed = await readNupkgRuntime(run, nupkgPath);
+  const packed = await readNupkgRuntime(nupkgPath);
   const manifest = await buildManifest(
     library,
-    run,
-    await packedTemplate(library, run, nupkgPath),
+    await packedTemplate(library, nupkgPath),
     nupkgPath,
     input.version,
     packed?.kind === "agent" || packed?.targetRuntime === "python",
@@ -993,7 +983,6 @@ export function namedIcon(
 export async function writePackIcon(
   input: SourceGateInputs,
   named: string | undefined,
-  run: Run = defaultRun,
 ): Promise<void> {
   const target = join(input.artifactDir, ARTIFACT_ICON);
   await rm(target, { force: true });
@@ -1004,7 +993,6 @@ export async function writePackIcon(
     );
   }
   const icon = await readNupkgIcon(
-    run,
     join(input.artifactDir, ARTIFACT_NUPKG),
     entry,
   );

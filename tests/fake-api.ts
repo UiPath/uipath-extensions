@@ -1,4 +1,5 @@
 import type { GhApi } from "../scripts/gh-api.ts";
+import { nodeFoldersOf } from "../scripts/node-path.ts";
 
 export interface Call {
   method: string;
@@ -52,6 +53,12 @@ export const SHA256 = "d".repeat(64);
 export const OPEN_PULLS = `repos/${REPO}/pulls?state=open&base=main&per_page=100`;
 export const ALL_OPEN_PULLS = `repos/${REPO}/pulls?state=open&per_page=100`;
 export const QUEUE_REFS = `repos/${REPO}/git/matching-refs/heads/gh-readonly-queue/`;
+export const historyOf = (folder: string): string =>
+  `repos/${REPO}/commits?sha=${BASE}&path=${folder}&per_page=1`;
+export const noHistory = (...nodes: string[]): Record<string, unknown[]> =>
+  Object.fromEntries(
+    nodes.flatMap(nodeFoldersOf).map((folder) => [historyOf(folder), []]),
+  );
 
 export const registration = (patch: Record<string, string> = {}): string =>
   Object.entries({

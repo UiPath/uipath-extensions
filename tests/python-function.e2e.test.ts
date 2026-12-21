@@ -269,7 +269,7 @@ describe.skipIf(!process.env.GATE_LIBRARY_DIR)(
       const prepared = await prepareSource(
         {
           api,
-          runtimeOf: (path) => readNupkgRuntime(realRun, path),
+          runtimeOf: (path) => readNupkgRuntime(path),
           installDependencies: async () => {
             throw new Error("a Python function installs nothing");
           },
