@@ -516,10 +516,14 @@ function jobProblems(jobs: Record<string, Doc>): string[] {
   const selectEnv = envOf(jobs.select, "select");
   if (
     selectEnv.EVENT !== TRIGGER_EVENT ||
-    selectEnv.HEAD_SHA !== TRIGGER_HEAD
+    selectEnv.HEAD_SHA !== TRIGGER_HEAD ||
+    selectEnv.HEAD_REPO !==
+      expression("github.event.workflow_run.head_repository.full_name") ||
+    selectEnv.HEAD_BRANCH !==
+      expression("github.event.workflow_run.head_branch")
   ) {
     problems.push(
-      "the select step must receive github.event.workflow_run.event as EVENT and github.event.workflow_run.head_sha as HEAD_SHA",
+      "the select step must receive github.event.workflow_run.event as EVENT, github.event.workflow_run.head_sha as HEAD_SHA, github.event.workflow_run.head_repository.full_name as HEAD_REPO and github.event.workflow_run.head_branch as HEAD_BRANCH",
     );
   }
   const reportEnv = envOf(jobs.report, "report");
