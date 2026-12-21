@@ -19,6 +19,8 @@ import {
 
 const ctx = {} as FunctionContext;
 const HEX = "ab".repeat(32);
+const FAKE_LOGIN = "pw-123";
+const FAKE_PEM = "-----KEY-----";
 
 interface Recorder {
   connects: ConnectOptions[];
@@ -74,8 +76,8 @@ function makeDeps(
     async readCredential(_ctx, ref) {
       rec.reads.push(ref.name);
       return ref.name === "key"
-        ? { secret: "-----KEY-----" }
-        : { username: "alice", secret: "pw-123" };
+        ? { secret: FAKE_PEM }
+        : { username: "alice", secret: FAKE_LOGIN };
     },
     async connect(options) {
       rec.connects.push(options);
@@ -154,7 +156,7 @@ describe("connecting", () => {
       await run({ ...base, protocol }, ctx, deps);
       assert.equal(rec.connects[0]?.port, ports[protocol]);
       assert.equal(rec.connects[0]?.username, "alice");
-      assert.equal(rec.connects[0]?.password, "pw-123");
+      assert.equal(rec.connects[0]?.password, FAKE_LOGIN);
     }
   });
 
@@ -188,8 +190,8 @@ describe("connecting", () => {
   it("passes the key and uses the password as its passphrase for sftp", async () => {
     const { deps, rec } = makeDeps();
     await run({ ...base, privateKey: { name: "key" } }, ctx, deps);
-    assert.equal(rec.connects[0]?.privateKey, "-----KEY-----");
-    assert.equal(rec.connects[0]?.password, "pw-123");
+    assert.equal(rec.connects[0]?.privateKey, FAKE_PEM);
+    assert.equal(rec.connects[0]?.password, FAKE_LOGIN);
   });
 
   it("refuses a private key for ftp", async () => {
@@ -202,7 +204,7 @@ describe("connecting", () => {
 
   it("needs a Credential asset with a user name", async () => {
     const { deps } = makeDeps({
-      readCredential: async () => ({ secret: "only-a-secret" }),
+      readCredential: async () => ({ secret: FAKE_LOGIN }),
     });
     assert.equal(await code(run(base, ctx, deps)), "SFTP_CREDENTIAL_INVALID");
   });
@@ -356,7 +358,7 @@ describe("failures", () => {
   it("never lets the password or the key into an error message", async () => {
     const { deps } = makeDeps({}, {
       async list() {
-        throw new Error("denied for alice with pw-123 and -----KEY-----");
+        throw new Error(`denied for alice with ${FAKE_LOGIN} and ${FAKE_PEM}`);
       },
     });
     let message = "";
@@ -366,8 +368,8 @@ describe("failures", () => {
       message = (error as Error).message;
     }
     assert.ok(message.length > 0);
-    assert.ok(!message.includes("pw-123"), message);
-    assert.ok(!message.includes("-----KEY-----"), message);
+    assert.ok(!message.includes(FAKE_LOGIN), message);
+    assert.ok(!message.includes(FAKE_PEM), message);
   });
 
   it("gives up on an action that never finishes and closes the connection", async () => {
