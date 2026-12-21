@@ -160,6 +160,16 @@ export async function sharedHeadProblem(
   return other && `pull request #${other.number} has the same head commit`;
 }
 
+// The comment names why the check waits, because no status says it.
+export const sharedHeadComment = (problem: string): string =>
+  [
+    MARKER,
+    "## Gate report",
+    `No \`validate\` status for this commit: ${problem}. A status belongs to the commit, so the gate posts none while another pull request could show it.`,
+    "",
+    "Next: push a new commit to this pull request, or ask a maintainer to close the other pull request and then re-run CI.",
+  ].join("\n");
+
 export async function postStatus(
   api: GhApi,
   repo: string,

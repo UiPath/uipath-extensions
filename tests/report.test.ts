@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MARKER } from "../scripts/post-report.ts";
+import { MARKER, sharedHeadComment } from "../scripts/post-report.ts";
 import { STATUS_MARKER } from "../scripts/publish-status.ts";
 import { type ReportInputs, report } from "../scripts/report.ts";
 import {
@@ -454,25 +454,32 @@ describe("report on a commit that another pull request shares", () => {
     object: { sha },
   });
 
-  it("posts nothing when an older open pull request has the same head", async () => {
+  it("posts no status and a comment that names the older open pull request on the head", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(5), open(7)] });
     expect(await report({ api }, await inputs({}, handOff()))).toEqual({
       verdict: "skipped",
     });
-    expect(calls).toEqual([]);
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment("pull request #5 has the same head commit"),
+    ]);
+    expect(comments(calls)[0]).toContain("ask a maintainer to close");
     expect(log).toHaveBeenCalledWith(
       "::warning::no validate status posted: pull request #5 has the same head commit",
     );
   });
 
-  it("posts nothing either when a newer open pull request has the same head", async () => {
+  it("posts no status and a comment when a newer open pull request has the same head", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(7), open(9)] });
     expect(await report({ api }, await inputs({}, handOff()))).toEqual({
       verdict: "skipped",
     });
-    expect(calls).toEqual([]);
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment("pull request #9 has the same head commit"),
+    ]);
     expect(log).toHaveBeenCalledWith(
       "::warning::no validate status posted: pull request #9 has the same head commit",
     );
@@ -515,7 +522,7 @@ describe("report on a commit that another pull request shares", () => {
     expect(calls).toEqual([]);
   });
 
-  it("posts nothing on a merge queue commit for a pull request run", async () => {
+  it("posts no status on a merge queue commit for a pull request run, and a comment only for a known pull request", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const { api, calls } = shared({
       [QUEUE_REFS]: [queueRef(QUEUE)],
@@ -537,7 +544,10 @@ describe("report on a commit that another pull request shares", () => {
       pr: 0,
     });
     expect(await report({ api }, failed)).toEqual({ verdict: "skipped" });
-    expect(calls).toEqual([]);
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment(`${QUEUE} is a merge queue commit`),
+    ]);
   });
 
   it("posts the verdict of a merge queue run on its own queue commit", async () => {

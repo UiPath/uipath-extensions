@@ -10,6 +10,7 @@ import {
   postStatus,
   type ReportView,
   renderReport,
+  sharedHeadComment,
   sharedHeadProblem,
   upsertComment,
 } from "./post-report.ts";
@@ -60,6 +61,14 @@ export async function report(
     );
     if (shared) {
       console.log(`::warning::no validate status posted: ${shared}`);
+      if (input.pr > 0) {
+        await upsertComment(
+          api,
+          input.repo,
+          input.pr,
+          sharedHeadComment(shared),
+        );
+      }
       return { verdict: "skipped" };
     }
   }
