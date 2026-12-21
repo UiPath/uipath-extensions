@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { nodeIdOf, parseNodePath } from "../scripts/node-path.ts";
 import {
   type ChangedFile,
   classifyFiles,
   type SelectInput,
   selectPullRequest,
 } from "../scripts/select.ts";
-import { BASE, fakeApi, HEAD, OPEN_PULLS, REPO } from "./fake-api.ts";
+import {
+  BASE,
+  fakeApi,
+  HEAD,
+  noHistory,
+  OPEN_PULLS,
+  REPO,
+} from "./fake-api.ts";
 
 const OLD = "nodes/acme/data-cleanup";
 const NEW = "nodes/acme/functions/data-cleanup";
@@ -185,6 +193,12 @@ function world(options: World) {
     [`repos/${REPO}/collaborators/${AUTHOR.login}/permission`]: {
       permission: options.role ?? "read",
     },
+    ...noHistory(
+      ...options.files.flatMap((changed) => {
+        const node = parseNodePath(changed.filename);
+        return node ? [nodeIdOf(node)] : [];
+      }),
+    ),
     ...options.get,
   };
   for (const [ref, listings] of [

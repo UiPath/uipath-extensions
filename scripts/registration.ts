@@ -181,6 +181,12 @@ export function sourceLockProblems(
         problems.push(`${key} cannot change in this pull request`);
       }
     }
+    if (
+      (base.maintainers ?? []).length > 0 &&
+      (head.maintainers ?? []).length === 0
+    ) {
+      problems.push("maintainers cannot be removed in this pull request");
+    }
   }
   if (base && base.approved.length > 0 && head.kind !== base.kind) {
     problems.push("kind cannot change in this pull request");
@@ -197,6 +203,15 @@ export function sourceLockProblems(
     for (const key of LOCKED_ENTRY_FIELDS) {
       if (now[key] !== was[key]) {
         problems.push(`${was.version}: ${key} cannot change`);
+      }
+    }
+    if (now.status === was.status) {
+      for (const key of ["status_reason", "status_date"] as const) {
+        if (now[key] !== was[key]) {
+          problems.push(
+            `${was.version}: ${key} cannot change while the status stays ${was.status}`,
+          );
+        }
       }
     }
     if (STATUS_ORDER.indexOf(now.status) < STATUS_ORDER.indexOf(was.status)) {
