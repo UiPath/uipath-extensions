@@ -139,49 +139,56 @@ export function displayFromManifest(
   return candidate as Display;
 }
 
-export async function findNupkgEntry(
-  run: Run,
+export class UnreadableNupkgError extends Error {
+  constructor(message: string) {
+    super(`cannot read the nupkg, ${message}`);
+    this.name = "UnreadableNupkgError";
+  }
+}
+
+export async function readNupkgEntry(
   nupkgPath: string,
   file: string,
   optional = false,
-): Promise<string | undefined> {
-  const listing = await run("unzip", ["-Z1", nupkgPath]);
-  if (listing.code !== 0) {
+): Promise<Uint8Array | undefined> {
+  // Loaded here so that the scripts that never read a nupkg do not load the gate library.
+  const { PackedArchiveError, readPackedEntries } = await import(
+    "@uipath/uipath-extensions-gates"
+  );
+  let packed: Record<string, Uint8Array>;
+  try {
+    packed = await readPackedEntries(nupkgPath);
+  } catch (error) {
+    if (!(error instanceof PackedArchiveError)) throw error;
+    throw new UnreadableNupkgError(error.message);
+  }
+  const names = Object.keys(packed).filter(
+    (name) => name === file || name === CONTENT_PREFIX + file,
+  );
+  const [name] = names;
+  if (optional && names.length === 0) return undefined;
+  const bytes = name === undefined ? undefined : packed[name];
+  if (names.length !== 1 || bytes === undefined) {
     throw new Error(
-      `cannot list the nupkg, unzip exited with code ${listing.code}`,
+      `the nupkg must hold exactly one ${file}, found ${names.length}`,
     );
   }
-  const entries = listing.stdout
-    .split("\n")
-    .filter((name) => name === file || name === CONTENT_PREFIX + file);
-  const [entry] = entries;
-  if (optional && entries.length === 0) return undefined;
-  if (entries.length !== 1 || entry === undefined) {
-    throw new Error(
-      `the nupkg must hold exactly one ${file}, found ${entries.length}`,
-    );
-  }
-  return entry;
+  return bytes;
 }
 
 export async function readNupkgJson(
-  run: Run,
   nupkgPath: string,
   file: string,
   optional = false,
 ): Promise<Record<string, unknown> | undefined> {
-  const entry = await findNupkgEntry(run, nupkgPath, file, optional);
-  if (entry === undefined) return undefined;
-  const read = await run("unzip", ["-p", nupkgPath, entry]);
-  if (read.code !== 0) {
-    throw new Error(`cannot read ${file}, unzip exited with code ${read.code}`);
-  }
-  if (Buffer.byteLength(read.stdout) > MAX_MANIFEST_BYTES) {
+  const bytes = await readNupkgEntry(nupkgPath, file, optional);
+  if (bytes === undefined) return undefined;
+  if (bytes.length > MAX_MANIFEST_BYTES) {
     throw new Error(`${file} is larger than ${MAX_MANIFEST_BYTES} bytes`);
   }
   let value: unknown;
   try {
-    value = JSON.parse(read.stdout);
+    value = JSON.parse(Buffer.from(bytes).toString("utf8"));
   } catch (error) {
     throw new Error(
       `${file} is not valid JSON: ${oneLine((error as Error).message, 120)}`,
@@ -193,11 +200,12 @@ export async function readNupkgJson(
   return value;
 }
 
+// The build repo still passes run; it can go once that caller changes.
 export async function readNupkgManifest(
-  run: Run,
+  _run: Run,
   nupkgPath: string,
 ): Promise<Record<string, unknown>> {
-  return (await readNupkgJson(run, nupkgPath, MANIFEST_FILE)) as Record<
+  return (await readNupkgJson(nupkgPath, MANIFEST_FILE)) as Record<
     string,
     unknown
   >;

@@ -10,6 +10,13 @@ const DIGEST =
   "(?:sha1-[A-Za-z0-9+/]{27}=|sha256-[A-Za-z0-9+/]{43}=|sha384-[A-Za-z0-9+/]{64}|sha512-[A-Za-z0-9+/]{86}==)";
 const INTEGRITY = new RegExp(`^${DIGEST}(?: ${DIGEST})*$`);
 
+const LOADS_UNLISTED_PACKAGES = [
+  "hasShrinkwrap",
+  "_hasShrinkwrap",
+  "bundleDependencies",
+  "bundledDependencies",
+];
+
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -25,6 +32,13 @@ export function checkLockfileUrls(lockfile: unknown): string[] {
     const label = `${packageName(path) ?? path}@${typeof entry.version === "string" ? entry.version : "?"}`;
     if (entry.link === true) {
       problems.push(`${label}: is a link, not a registry package`);
+    }
+    for (const key of LOADS_UNLISTED_PACKAGES) {
+      if (key in entry) {
+        problems.push(
+          `${label}: ${key} makes npm install packages that the lockfile does not list`,
+        );
+      }
     }
     if (
       typeof entry.resolved !== "string" ||
