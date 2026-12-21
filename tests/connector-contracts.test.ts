@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
@@ -48,9 +48,23 @@ function contract(name: keyof typeof reviewed, body: () => void) {
     describe(`${name} contract`, body);
     return;
   }
-  it(`pauses the ${name} contract until ${pending.join(", ")} is reviewed`, () => {
-    expect(pending.length).toBeGreaterThan(0);
-  });
+  const message = pauseMessage(name, pending);
+  console.warn(message);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) appendFileSync(summary, message);
+}
+
+function pauseMessage(name: keyof typeof reviewed, pending: string[]): string {
+  const files = pending.map((path) => `- \`${extensions}/${path}\``);
+  return [
+    `### Connector contract paused for ${name}`,
+    "",
+    "Behavioral tests did not run. Review the changed files, then update the contract and digests in a separate PR.",
+    "",
+    ...files,
+    "",
+    "",
+  ].join("\n");
 }
 
 function invoke(
@@ -99,6 +113,17 @@ function preservesProviderStatus(path: typeof tables | typeof project) {
 }
 
 describe("reviewed digests", () => {
+  it("names the paused contract and only the files that need review", () => {
+    const pending = changed(
+      { [tables]: digest("original"), [records]: digest("same") },
+      (path) => (path === tables ? "changed" : "same"),
+    );
+    const message = pauseMessage("airtable", pending);
+    expect(message).toContain("Connector contract paused for airtable");
+    expect(message).toContain(`${extensions}/${tables}`);
+    expect(message).not.toContain(records);
+  });
+
   it("lists only the files whose bytes differ from their reviewed digest", () => {
     const files = { "a.js": digest("reviewed"), "b.js": digest("reviewed") };
     const edited = (path: string) => (path === "b.js" ? "edited" : "reviewed");
