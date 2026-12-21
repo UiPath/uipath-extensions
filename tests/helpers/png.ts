@@ -53,3 +53,13 @@ export function withSecondHeader(
     png.subarray(FIRST_CHUNK_END),
   ]);
 }
+
+export function withInterlace(png: Buffer): Buffer {
+  const data = Buffer.from(png.subarray(16, 29));
+  data[12] = 1;
+  return Buffer.concat([
+    png.subarray(0, 8),
+    chunkOf("IHDR", data),
+    png.subarray(FIRST_CHUNK_END),
+  ]);
+}

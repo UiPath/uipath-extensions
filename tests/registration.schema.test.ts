@@ -36,6 +36,21 @@ const rejected: Record<string, string> = {
   "repo-id-fraction.yaml": "/repo_id must be integer",
   "repo-id-zero.yaml": "/repo_id must be >= 1",
   "review-not-a-pull-request.yaml": "/approved/0/review must match pattern",
+  "repo-too-long.yaml": "/repo must NOT have more than 140 characters",
+  "security-contact-too-long.yaml":
+    "/security_contact must NOT have more than 254 characters",
+  "status-reason-control-character.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-c1-control.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-two-lines.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-line-separator.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-bidi-override.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-too-long.yaml":
+    "/approved/0/status_reason must NOT have more than 500 characters",
   "short-sha256.yaml": "/approved/0/sha256 must match pattern",
   "status-date-not-a-date.yaml":
     '/approved/0/status_date must match format "date"',

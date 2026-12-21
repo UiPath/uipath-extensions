@@ -121,6 +121,14 @@ describe("the committed accepted advisories", () => {
 });
 
 describe("the committed CODEOWNERS", () => {
+  // GitHub reads .github/, then the root, then docs/, so .github/CODEOWNERS would replace these rules.
+  // docs/CODEOWNERS would be ignored, and the test keeps one file by policy.
+  it("is the only CODEOWNERS file", () => {
+    for (const path of [".github/CODEOWNERS", "docs/CODEOWNERS"]) {
+      expect(existsSync(new URL(`../${path}`, import.meta.url))).toBe(false);
+    }
+  });
+
   const rules = readFileSync(new URL("../CODEOWNERS", import.meta.url), "utf8")
     .split("\n")
     .map((line) => line.trim())
