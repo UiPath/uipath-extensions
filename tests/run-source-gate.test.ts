@@ -17,7 +17,7 @@ import {
   UnreadableNupkgError,
 } from "../scripts/display.ts";
 import type { Run } from "../scripts/exec.ts";
-import { reencodeIcon } from "../scripts/icon.ts";
+import { MAX_PNG_ICON_BYTES, reencodeIcon } from "../scripts/icon.ts";
 import type { Kind, PackedRuntime } from "../scripts/kind.ts";
 import type {
   GateResult,
@@ -58,7 +58,7 @@ import {
 } from "../scripts/run-gates.ts";
 import { fakeApi, HEAD, REPO } from "./fake-api.ts";
 import { nupkgEntries, zipOf } from "./helpers/nupkg.ts";
-import { pngOf } from "./helpers/png.ts";
+import { pngOf, withInterlace, withTextChunk } from "./helpers/png.ts";
 
 const NODE = "acme/datacleanup";
 const NUPKG = "nupkg bytes";
@@ -1103,6 +1103,28 @@ describe("runSourceGate", () => {
       await packWith({ ...nupkgEntries(TEMPLATE), "assets/icon.png": bytes });
       await expect(writePackIcon(input(), undefined)).rejects.toThrow(/icon/);
       await expect(readFile(iconPath())).rejects.toThrow("ENOENT");
+    });
+
+    it.each([
+      ["an interlaced PNG", withInterlace(png), "interlaced"],
+      [
+        "a PNG over 32768 bytes",
+        withTextChunk(png, `Comment\0${"x".repeat(MAX_PNG_ICON_BYTES)}`),
+        "larger than 32768 bytes",
+      ],
+    ])("refuses %s and writes nothing", async (_name, bytes, message) => {
+      await packWith({ ...nupkgEntries(TEMPLATE), "assets/icon.png": bytes });
+      await expect(writePackIcon(input(), undefined)).rejects.toThrow(message);
+      await expect(readFile(iconPath())).rejects.toThrow("ENOENT");
+    });
+
+    it("accepts a PNG of exactly 32768 bytes", async () => {
+      const filler = MAX_PNG_ICON_BYTES - withTextChunk(png, "A\0").length;
+      const exact = withTextChunk(png, `A\0${"x".repeat(filler)}`);
+      expect(exact.length).toBe(MAX_PNG_ICON_BYTES);
+      await packWith({ ...nupkgEntries(TEMPLATE), "assets/icon.png": exact });
+      await writePackIcon(input(), undefined);
+      expect((await lstat(iconPath())).isFile()).toBe(true);
     });
 
     it("does not write through a link that sits at the icon path", async () => {

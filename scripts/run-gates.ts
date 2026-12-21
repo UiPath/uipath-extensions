@@ -15,6 +15,7 @@ import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
 import { gatePassed, type HandOff, parseHandOff } from "./hand-off.ts";
 import {
+  MAX_PNG_ICON_BYTES,
   readNupkgIcon,
   reencodeIcon,
   renderSvgIcon,
@@ -1001,6 +1002,9 @@ export async function writePackIcon(
       throw new Error(`the nupkg has no ${entry}, which display.icon names`);
     }
     return;
+  }
+  if (icon.byteLength > MAX_PNG_ICON_BYTES) {
+    throw new Error(`the icon is larger than ${MAX_PNG_ICON_BYTES} bytes`);
   }
   await writeFile(target, reencodeIcon(icon), { flag: "wx" });
 }
