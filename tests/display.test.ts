@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import * as nodeModule from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -154,7 +155,10 @@ await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, "..", "scr
 console.log(JSON.stringify(urls));
 `;
 
-  it.each(["select.ts", "pack-node.ts"])(
+  // registerHooks exists from Node 22.15; engines allows 22.12, and CI runs the latest 22.
+  it
+    .skipIf(!("registerHooks" in nodeModule))
+    .each(["select.ts", "pack-node.ts"])(
     "is not loaded by scripts/%s",
     async (script) => {
       const { stdout } = await promisify(execFile)(process.execPath, [
