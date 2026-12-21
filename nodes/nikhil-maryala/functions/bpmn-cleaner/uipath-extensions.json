@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "BPMN Cleaner",
+    "description": "Removes extra escapes and wrappers from a BPMN XML string and returns clean BPMN 2.0 XML.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "bpmn",
+    "xml",
+    "cleanup",
+    "text"
+  ],
+  "operations": [
+    {
+      "name": "main",
+      "description": "Cleans a BPMN string that is JSON-encoded, wrapped in JSON, backslash-escaped, entity-encoded or inside a code fence."
+    }
+  ]
+}
