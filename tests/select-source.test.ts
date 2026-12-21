@@ -1158,6 +1158,27 @@ describe("selectPullRequest for a source folder", () => {
         });
       });
 
+      it("still applies the publisher rule to its last maintainer while the publisher has other nodes", async () => {
+        const options = deleted("read");
+        const other = FOLDER.replace(/[^/]+$/, "other");
+        expect(
+          await reasonOf({
+            ...options,
+            absent: [],
+            raw: {
+              ...options.raw,
+              [`repos/${REPO}/contents/${other}/registration.yaml?ref=${BASE}`]:
+                withMaintainers(
+                  asNode(bareRegistration("0.1.0"), "acme/other"),
+                  STRANGER,
+                ),
+            },
+          }),
+        ).toContain(
+          "is not in maintainers of an existing node under nodes/acme/",
+        );
+      });
+
       describe("deleted from two kind folders", () => {
         const OLDER_MAINTAINER = { login: "first-owner", id: 601 };
         const NEWER_MAINTAINER = { login: "latest-owner", id: 602 };

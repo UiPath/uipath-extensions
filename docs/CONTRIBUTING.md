@@ -453,7 +453,7 @@ You can delete a node with a pull request that removes its whole folder, `nodes/
 - The author needs the same right as for a new version of that node: write access for a node under `nodes/uipath/`, and otherwise a place in `maintainers` or write access.
 - Nothing is packed and the gate is skipped, because no node code is left. The `validate` status reads "No node source changed, nothing to gate." The pull request still needs the approvals.
 - A pull request that removes files and leaves the folder in place is a change to that node, and it is gated like any other.
-- The id stays taken. A later first registration of it needs an author who is in the `maintainers` of its last `registration.yaml` on `main`, or who has write access to this repository (`scripts/select.ts::retiredProblem`).
+- The id stays taken. A later first registration of it needs an author who is in the `maintainers` of its last `registration.yaml` on `main`, or who has write access to this repository (`scripts/select.ts::retiredProblem`). While the publisher still has other nodes, the publisher rule above applies too: the author must also be in the `maintainers` of one of them.
 
 Deleting the folder does not delete what the node released. Its package releases stay, and a code owner can still block any released version later. Only an `unblock` entry lifts a block.
 
