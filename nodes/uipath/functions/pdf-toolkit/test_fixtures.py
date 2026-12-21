@@ -29,6 +29,19 @@ def check_fixture(name: str) -> None:
         assert actual_file == "", name
 
 
+def check_invalid_pages() -> None:
+    path = Path(__file__).with_name("fixtures") / "select-pages.json"
+    source = json.loads(path.read_text(encoding="utf-8"))["input"]["file"]
+    for pages, reason in (("x", "not a list"), ("3-1", "outside"), ("4", "outside")):
+        try:
+            pdf(PdfIn(operation="selectPages", file=source, pages=pages))
+        except ValueError as error:
+            assert reason in str(error), error
+        else:
+            raise AssertionError(f"accepted invalid page selection {pages}")
+
+
 if __name__ == "__main__":
     for fixture_name in FIXTURES:
         check_fixture(fixture_name)
+    check_invalid_pages()
