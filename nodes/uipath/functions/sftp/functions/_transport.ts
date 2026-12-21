@@ -100,7 +100,7 @@ function isFtpMissing(error: unknown): boolean {
 
 async function fileTarget(transport: Transport, path: string): Promise<Entry | undefined> {
   const existing = await transport.stat(path);
-  if (existing?.type === "directory") throw new TransportError("NOT_A_FILE", `${path} is a folder, not a file`);
+  if (existing && existing.type !== "file") throw new TransportError("NOT_A_FILE", `${path} is not a regular file`);
   return existing;
 }
 
@@ -134,9 +134,9 @@ async function uploadViaTemp(
 ): Promise<void> {
   if (!overwrite && (await transport.stat(path))) throw targetExists(path);
   const temp = siblingPathOf(path, "part");
-  transport.inFlightTemp = temp;
   try {
     await write(temp);
+    transport.inFlightTemp = temp;
     const replaced =
       overwrite && renameInPlace
         ? await renameInPlace(temp).catch(async (error) => {
@@ -147,6 +147,7 @@ async function uploadViaTemp(
     if (!replaced) await renameOver(transport, temp, path, overwrite);
     transport.inFlightTemp = undefined;
   } catch (error) {
+    if (transport.inFlightTemp !== temp) throw error;
     await transport.remove(temp).then(
       () => {
         transport.inFlightTemp = undefined;
@@ -169,7 +170,7 @@ function entryOf(path: string, name: string, attrs: Stats): Entry {
           ? "symlink"
           : "other",
     size: attrs.size ?? 0,
-    modifiedAt: attrs.mtime ? new Date(attrs.mtime * 1000).toISOString() : "",
+    modifiedAt: attrs.mtime !== undefined ? new Date(attrs.mtime * 1000).toISOString() : "",
   };
 }
 
@@ -215,6 +216,9 @@ export class SftpTransport implements Transport {
   private write(path: string, bytes: Uint8Array): Promise<void> {
     return new Promise((resolve, reject) => {
       const stream = this.sftp.createWriteStream(path, { flags: "wx" });
+      stream.once("open", () => {
+        this.inFlightTemp = path;
+      });
       stream.on("error", reject);
       stream.once("close", () => resolve());
       stream.end(Buffer.from(bytes));
@@ -313,7 +317,14 @@ export class FtpTransport implements Transport {
 
   async upload(path: string, bytes: Uint8Array, overwrite: boolean): Promise<void> {
     return uploadViaTemp(this, path, overwrite, async (temp) => {
-      await this.client.uploadFrom(Readable.from([Buffer.from(bytes)]), temp);
+      this.client.trackProgress(() => {
+        this.inFlightTemp = temp;
+      });
+      try {
+        await this.client.uploadFrom(Readable.from([Buffer.from(bytes)]), temp);
+      } finally {
+        this.client.trackProgress();
+      }
     });
   }
 
@@ -343,7 +354,7 @@ function hostKeyConflict(): TransportError {
   );
 }
 
-async function connectSftp(options: ConnectOptions): Promise<Transport> {
+async function connectSftp(options: ConnectOptions, signal?: AbortSignal): Promise<Transport> {
   if (options.hostKeySha256 && options.insecureSkipHostKeyCheck) throw hostKeyConflict();
   const expected = options.hostKeySha256
     ? normalizeFingerprint(options.hostKeySha256)
@@ -356,6 +367,7 @@ async function connectSftp(options: ConnectOptions): Promise<Transport> {
   }
   let seen = "";
   const client = new SshClient();
+  signal?.addEventListener("abort", () => client.destroy(), { once: true });
   try {
     await new Promise<void>((resolve, reject) => {
       client.once("ready", () => resolve());
@@ -459,13 +471,14 @@ class PinnedFtpClient extends FtpClient {
   }
 }
 
-async function connectFtp(options: ConnectOptions): Promise<Transport> {
+async function connectFtp(options: ConnectOptions, signal?: AbortSignal): Promise<Transport> {
   if (options.tlsCertSha256 && options.insecureSkipHostKeyCheck) throw hostKeyConflict();
   const pinned = options.tlsCertSha256 ? normalizeFingerprint(options.tlsCertSha256) : undefined;
   if (options.tlsCertSha256 && !pinned) {
     throw new TransportError("TLS_CERT_INVALID", "tlsCertSha256 is not a SHA-256 fingerprint in hex or base64");
   }
   const client = pinned ? new PinnedFtpClient(CONNECT_TIMEOUT_MS, pinned) : new FtpClient(CONNECT_TIMEOUT_MS);
+  signal?.addEventListener("abort", () => client.close(), { once: true });
   const secureOptions = {
     host: options.host,
     ...(isIpLiteral(options.host) ? {} : { servername: options.host }),
@@ -491,6 +504,6 @@ async function connectFtp(options: ConnectOptions): Promise<Transport> {
   return new FtpTransport(client);
 }
 
-export function connect(options: ConnectOptions): Promise<Transport> {
-  return options.protocol === "sftp" ? connectSftp(options) : connectFtp(options);
+export function connect(options: ConnectOptions, signal?: AbortSignal): Promise<Transport> {
+  return options.protocol === "sftp" ? connectSftp(options, signal) : connectFtp(options, signal);
 }

@@ -28,7 +28,7 @@ function attrsOf(tree: Tree, path: string) {
   const file = tree.files.get(path);
   const now = Math.floor(Date.now() / 1000);
   if (file) return { mode: 0o100644, size: file.length, uid: 0, gid: 0, atime: now, mtime: now };
-  return { mode: 0o040755, size: 0, uid: 0, gid: 0, atime: now, mtime: now };
+  return { mode: path === "/in/unknown" ? 0o755 : 0o040755, size: 0, uid: 0, gid: 0, atime: now, mtime: now };
 }
 
 function serve(sftp: SFTPWrapper, tree: Tree): void {
@@ -114,6 +114,12 @@ function serve(sftp: SFTPWrapper, tree: Tree): void {
     sftp.status(id, STATUS_CODE.OK);
   });
   sftp.on("RENAME", (id, from, to) => {
+    if (tree.dirs.has(from)) {
+      tree.renames.push(`${from} ${to}`);
+      tree.dirs.delete(from);
+      tree.dirs.add(to);
+      return sftp.status(id, STATUS_CODE.OK);
+    }
     const file = tree.files.get(from);
     if (!file) return sftp.status(id, STATUS_CODE.NO_SUCH_FILE);
     if (exists(to)) return sftp.status(id, STATUS_CODE.FAILURE);
@@ -234,6 +240,18 @@ describe("against a local ssh2 server", () => {
     reset();
     await using((t) => t.upload("/in/old.txt", bytes("replaced"), true));
     assert.equal(tree.files.get("/in/old.txt")?.toString(), "replaced");
+    assert.deepEqual([...tree.files.keys()], ["/in/old.txt"]);
+  });
+
+  it("never moves a directory aside when STAT omits its file type", async () => {
+    reset();
+    tree.dirs.add("/in/unknown");
+    await assert.rejects(
+      using((t) => t.upload("/in/unknown", bytes("new"), true)),
+      (error: unknown) => error instanceof TransportError && error.code === "NOT_A_FILE",
+    );
+    assert.ok(tree.dirs.has("/in/unknown"));
+    assert.deepEqual(tree.renames, []);
     assert.deepEqual([...tree.files.keys()], ["/in/old.txt"]);
   });
 

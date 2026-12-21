@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { Client } from "basic-ftp";
 import { FunctionError, type FunctionContext } from "@uipath/coded-functions-js-sdk";
 import {
   type Deps,
   type SftpInput,
   defaultDeps,
+  globMatch,
   run,
 } from "../functions/_run.ts";
 import {
+  FtpTransport,
   type ConnectOptions,
   type Entry,
   type Transport,
@@ -108,6 +111,8 @@ async function code(promise: Promise<unknown>): Promise<string> {
 
 describe("input checks", () => {
   const bad: Array<[string, Partial<SftpInput>, string]> = [
+    ["an unknown action", { action: "download" as never }, "SFTP_INPUT_INVALID"],
+    ["a directory upload", { action: "upload", path: "/out/", text: "x" }, "SFTP_INPUT_INVALID"],
     ["a host with a slash", { host: "a/b" }, "SFTP_INPUT_INVALID"],
     ["an empty host", { host: "" }, "SFTP_INPUT_INVALID"],
     ["a port above 65535", { port: 70000 }, "SFTP_INPUT_INVALID"],
@@ -127,6 +132,17 @@ describe("input checks", () => {
       assert.equal(await code(run({ ...base, ...patch }, ctx, deps)), expected);
       assert.deepEqual(rec.reads, []);
       assert.equal(rec.connects.length, 0);
+    });
+  }
+
+  for (const protocol of ["ftp", "ftps"] as const) {
+    it(`rejects an SSH pin on ${protocol} before reading credentials`, async () => {
+      const { deps, rec } = makeDeps();
+      for (const insecureSkipHostKeyCheck of [true, false]) {
+        assert.equal(await code(run({ ...base, protocol, insecureSkipHostKeyCheck }, ctx, deps)), "SFTP_INPUT_INVALID");
+      }
+      assert.deepEqual(rec.reads, []);
+      assert.deepEqual(rec.connects, []);
     });
   }
 
@@ -153,7 +169,7 @@ describe("connecting", () => {
     const ports: Record<string, number> = { sftp: 22, ftp: 21, ftps: 21 };
     for (const protocol of ["sftp", "ftp", "ftps"] as const) {
       const { deps, rec } = makeDeps();
-      await run({ ...base, protocol }, ctx, deps);
+      await run({ ...base, protocol, hostKeySha256: protocol === "sftp" ? HEX : undefined }, ctx, deps);
       assert.equal(rec.connects[0]?.port, ports[protocol]);
       assert.equal(rec.connects[0]?.username, "alice");
       assert.equal(rec.connects[0]?.password, FAKE_LOGIN);
@@ -197,7 +213,7 @@ describe("connecting", () => {
   it("refuses a private key for ftp", async () => {
     const { deps } = makeDeps();
     assert.equal(
-      await code(run({ ...base, protocol: "ftp", privateKey: { name: "key" } }, ctx, deps)),
+      await code(run({ ...base, protocol: "ftp", hostKeySha256: undefined, privateKey: { name: "key" } }, ctx, deps)),
       "SFTP_INPUT_INVALID",
     );
   });
@@ -289,13 +305,23 @@ describe("failures", () => {
     assert.equal(await code(run(base, ctx, deps)), "SFTP_AUTH_FAILED");
   });
 
+  it("uses the FTP status before guessing from the path in the error message", async () => {
+    const { deps } = makeDeps({}, {
+      async remove(path) { throw Object.assign(new Error(`550 ${path}: No such file`), { code: 550 }); },
+    });
+    for (const path of ["/timeout.csv", "/session reuse.csv"]) {
+      const input = { ...base, protocol: "ftp", hostKeySha256: undefined, action: "delete", path } as const;
+      assert.equal(await code(run(input, ctx, deps)), "SFTP_NOT_FOUND_OR_DENIED");
+    }
+  });
+
   it("maps an FTP 530 to SFTP_AUTH_FAILED", async () => {
     const { deps } = makeDeps({
       connect: async () => {
         throw Object.assign(new Error("530 Login incorrect"), { code: 530 });
       },
     });
-    assert.equal(await code(run({ ...base, protocol: "ftp" }, ctx, deps)), "SFTP_AUTH_FAILED");
+    assert.equal(await code(run({ ...base, protocol: "ftp", hostKeySha256: undefined }, ctx, deps)), "SFTP_AUTH_FAILED");
   });
 
   it("explains an FTPS server that requires TLS session reuse", async () => {
@@ -308,7 +334,7 @@ describe("failures", () => {
       },
     });
     assert.equal(
-      await code(run({ ...base, protocol: "ftps" }, ctx, deps)),
+      await code(run({ ...base, protocol: "ftps", hostKeySha256: undefined }, ctx, deps)),
       "SFTP_TLS_SESSION_REUSE",
     );
   });
@@ -417,6 +443,31 @@ describe("failures", () => {
     assert.deepEqual(order, ["close first", "remove /in/.a.txt.0123456789ab.part", "close cleaner"]);
   });
 
+  it("retries a failed partial upload cleanup after a disconnect before the deadline", async () => {
+    let progress: (() => void) | undefined;
+    let partial = "";
+    const client = {
+      trackProgress(handler?: () => void) { progress = handler; },
+      async uploadFrom(_source: unknown, path: string) {
+        partial = path;
+        progress?.();
+        throw new Error("socket closed");
+      },
+      async remove() { throw new Error("client closed"); },
+      close() {},
+    };
+    const first = new FtpTransport(client as unknown as Client);
+    const cleaner = makeDeps();
+    const { deps } = makeDeps({
+      connect: async (options) => partial ? cleaner.deps.connect(options) : first,
+    });
+    const input = { ...base, protocol: "ftp", hostKeySha256: undefined, action: "upload", text: "test" } as const;
+    assert.equal(await code(run(input, ctx, deps)), "SFTP_FAILED");
+    assert.match(partial, /[.]part$/);
+    assert.deepEqual(cleaner.rec.calls, [`remove ${partial}`]);
+    assert.equal(cleaner.rec.closed, 1);
+  });
+
   it("gives up on the cleanup after its own deadline and closes a late connection", async () => {
     const stalled = makeDeps({}, { list: () => new Promise<never>(() => {}) });
     const transport = await stalled.deps.connect({} as ConnectOptions);
@@ -458,13 +509,18 @@ describe("failures", () => {
 
   it("closes a connection that opens after the deadline", async () => {
     const late = makeDeps();
+    let pending: AbortSignal | undefined;
     const opened = await late.deps.connect({} as ConnectOptions);
     const deps: Deps = {
       ...late.deps,
       deadlineMs: 10,
-      connect: () => new Promise((resolve) => setTimeout(() => resolve(opened), 40)),
+      connect: (_options, signal) => {
+        pending = signal;
+        return new Promise((resolve) => setTimeout(() => resolve(opened), 40));
+      },
     };
     assert.equal(await code(run(base, ctx, deps)), "SFTP_TIMEOUT");
+    assert.ok(pending?.aborted);
     await new Promise((resolve) => setTimeout(resolve, 60));
     assert.equal(late.rec.closed, 1);
   });
@@ -576,7 +632,7 @@ describe("overwrite", () => {
   for (const protocol of ["ftp", "ftps"] as const) {
     it(`refuses overwrite false over ${protocol}, where a rename can replace a file`, async () => {
       const { deps, rec } = makeDeps();
-      const input: SftpInput = { ...base, protocol, action: "upload", path: "/in/a.txt", text: "x", overwrite: false };
+      const input: SftpInput = { ...base, protocol, hostKeySha256: undefined, action: "upload", path: "/in/a.txt", text: "x", overwrite: false };
       assert.equal(await code(run(input, ctx, deps)), "SFTP_INPUT_INVALID");
       assert.deepEqual(rec.connects, []);
     });
@@ -636,6 +692,13 @@ describe("mkdir, exists, filter and timeout", () => {
     assert.deepEqual(await names("*"), ["a", "b.txt"]);
     assert.deepEqual(await names("[a].*"), []);
     assert.deepEqual(await names(""), ["a", "b.txt"]);
+  });
+
+  it("matches wildcard characters in file names and counts Unicode code points", () => {
+    assert.ok(globMatch("*", "*draft.csv"));
+    assert.ok(globMatch("*.csv", "*draft.csv"));
+    assert.ok(globMatch("?.csv", "😀.csv"));
+    assert.ok(!globMatch("?.csv", "😀a.csv"));
   });
 
   it("refuses a timeout outside 1 to 3600 seconds", async () => {
@@ -757,7 +820,7 @@ describe("explaining failures", () => {
     });
     let message = "";
     try {
-      await run({ ...base, protocol: "ftp" }, ctx, deps);
+      await run({ ...base, protocol: "ftp", hostKeySha256: undefined }, ctx, deps);
     } catch (error) {
       message = (error as Error).message;
     }

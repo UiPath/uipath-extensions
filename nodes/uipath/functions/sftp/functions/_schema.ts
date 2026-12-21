@@ -32,7 +32,7 @@ export const sftpInput = schema({
       type: "string",
       enum: [...PROTOCOLS],
       description:
-        "sftp uses SSH. ftps is FTP over TLS (explicit TLS, or implicit TLS when the port is 990). A server that requires TLS session reuse on the data connection fails with SFTP_TLS_SESSION_REUSE, because the job runtime cannot reuse the session. ftp is plain FTP and sends the login and the files unencrypted.",
+        "sftp uses SSH. ftps is FTP over TLS (explicit TLS, or implicit TLS when the port is 990). If the server rejects the data connection because TLS session reuse failed, the action reports SFTP_TLS_SESSION_REUSE. ftp is plain FTP and sends the login and the files unencrypted.",
     },
     host: {
       type: "string",
@@ -95,7 +95,7 @@ export const sftpInput = schema({
       type: "boolean",
       default: true,
       description:
-        "For upload. true replaces a file that is already there. false fails with SFTP_TARGET_EXISTS instead, and works with sftp only. The bytes go to a temporary name next to the target and are then renamed, so a failed upload leaves no partial file, and a timeout removes it over a second connection. When the server cannot replace a file by rename, the old file is moved aside first and put back if the swap fails.",
+        "For upload. true replaces a file that is already there. false fails with SFTP_TARGET_EXISTS instead, and works with sftp only. The bytes go to a temporary name next to the target and are then renamed, so the target never contains a partial upload. If cleanup fails or the transfer times out, the action tries to remove the temporary file over a second connection. When the server cannot replace a file by rename, the old file is moved aside first and put back if the swap fails.",
     },
     filter: {
       type: "string",

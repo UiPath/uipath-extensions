@@ -21,6 +21,32 @@ function opensslAvailable(): boolean {
 const available = opensslAvailable();
 const login = { username: "alice", ["password"]: ["pw", "local"].join("-") };
 
+it("closes a pending FTP connection before a late greeting can trigger login", { timeout: 5000 }, async () => {
+  const controller = new AbortController();
+  const commands: string[] = [];
+  const server = net.createServer((socket) => {
+    socket.on("error", () => undefined);
+    socket.on("data", (data) => {
+      const command = data.toString().split(" ")[0].trim();
+      commands.push(command);
+      socket.write("200 ok\r\n");
+    });
+    controller.abort();
+    socket.write("220 ready\r\n");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    await assert.rejects(connect({
+      protocol: "ftp", host: "127.0.0.1", port: address.port, ...login, insecureSkipHostKeyCheck: false,
+    }, controller.signal));
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+  assert.ok(!commands.includes("USER") && !commands.includes("PASS"));
+});
+
 describe("fingerprint forms", () => {
   it("accepts the colon-separated hex form that openssl and X509Certificate print", () => {
     const hex = "ab".repeat(32);

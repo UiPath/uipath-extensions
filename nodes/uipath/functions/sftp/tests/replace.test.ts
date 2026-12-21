@@ -79,6 +79,7 @@ describe("reading entries", () => {
     const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
     const [entry] = await transport.list("/in");
     assert.equal(entry?.size, 0);
+    assert.equal(entry?.modifiedAt, "1970-01-01T00:00:00.000Z");
   });
 });
 
@@ -86,6 +87,18 @@ const bytes = new TextEncoder().encode("x");
 const shape = (log: string[]) => log.map((line) => line.replace(/\.[0-9a-f]{12}\.(part|bak)/, ".TMP.$1"));
 
 describe("replacing a file on upload", () => {
+  it("never deletes a temporary name when exclusive creation fails", async () => {
+    const removed: string[] = [];
+    const sftp = {
+      createWriteStream: () => new Writable({ write(_data, _enc, done) { done(new Error("open failed")); } }),
+      unlink(path: string, done: Callback) { removed.push(path); done(); },
+    };
+    const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+    await assert.rejects(transport.upload("/in/a.txt", bytes, true), /open failed/);
+    assert.deepEqual(removed, []);
+    assert.equal(transport.inFlightTemp, undefined);
+  });
+
   it("uses posix-rename@openssh.com when the server offers it, so the swap is atomic", async () => {
     const { transport, files, log } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
     await transport.upload("/in/a.txt", bytes, true);

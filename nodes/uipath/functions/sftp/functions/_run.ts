@@ -5,7 +5,7 @@ import {
   localEnv,
   readCredential,
 } from "../maestro/connection.ts";
-import type { ACTIONS } from "./_schema.ts";
+import { ACTIONS } from "./_schema.ts";
 import {
   type ConnectOptions,
   type Entry,
@@ -55,7 +55,7 @@ export interface Deps {
     ref: IAssetType,
     kind: CredentialKind,
   ): Promise<AssetCredential>;
-  connect(options: ConnectOptions): Promise<Transport>;
+  connect(options: ConnectOptions, signal?: AbortSignal): Promise<Transport>;
   deadlineMs?: number;
   cleanupMs?: number;
 }
@@ -159,11 +159,18 @@ function classify(error: unknown): Failure {
   }
   const platform = platformFailure(message);
   if (platform) return platform;
+  if (e?.code === 2 || e?.code === 550) {
+    return { code: "NOT_FOUND_OR_DENIED", message };
+  }
+  if (e?.code === 3) return { code: "PERMISSION_DENIED", message };
+  if (e?.code === 4) {
+    return { code: "REFUSED", message: `the server refused the operation (SFTP status 4): ${message}` };
+  }
   if (/session (?:resumption|reuse)/i.test(message)) {
     return {
       code: "TLS_SESSION_REUSE",
       message:
-        "the server requires TLS session reuse on the data connection, which this runtime cannot do. Use sftp, or a server that does not require session reuse.",
+        "the server refused TLS session reuse on the data connection. Check the FTPS session settings or use sftp.",
     };
   }
   if (e?.level === "client-authentication" || e?.code === 530) {
@@ -174,13 +181,6 @@ function classify(error: unknown): Failure {
   }
   if (e?.code === "ENOTFOUND" || e?.code === "ECONNREFUSED" || e?.code === "EHOSTUNREACH") {
     return { code: "CONNECT_FAILED", message: `could not reach the server (${String(e.code)})` };
-  }
-  if (e?.code === 2 || e?.code === 550) {
-    return { code: "NOT_FOUND_OR_DENIED", message };
-  }
-  if (e?.code === 3) return { code: "PERMISSION_DENIED", message };
-  if (e?.code === 4) {
-    return { code: "REFUSED", message: `the server refused the operation (SFTP status 4): ${message}` };
   }
   return { code: "FAILED", message };
 }
@@ -200,7 +200,10 @@ function pinConflict(pin: "hostKeySha256" | "tlsCertSha256"): FunctionError {
 }
 
 function checkPins(input: SftpInput, protocol: Protocol): void {
-  if (protocol === "sftp" && input.hostKeySha256 && input.insecureSkipHostKeyCheck) {
+  if (input.hostKeySha256 && protocol !== "sftp") {
+    throw fail("INPUT_INVALID", "hostKeySha256 works with sftp only.");
+  }
+  if (input.hostKeySha256 && input.insecureSkipHostKeyCheck) {
     throw pinConflict("hostKeySha256");
   }
   if (!input.tlsCertSha256) return;
@@ -230,9 +233,14 @@ function validate(input: SftpInput): { protocol: Protocol; port: number; timeout
   if (!input.credential) {
     throw fail("CREDENTIAL_MISSING", "Set credential to an Orchestrator Credential asset.");
   }
+  if (!ACTIONS.includes(input.action)) {
+    throw fail("INPUT_INVALID", `action must be one of ${ACTIONS.join(", ")}, not ${String(input.action)}`);
+  }
+  if (input.privateKey && protocol !== "sftp") throw fail("INPUT_INVALID", "privateKey works with sftp only.");
   requirePath("path", input.path);
   if (input.action === "rename") requirePath("newPath", input.newPath);
   if (input.action === "upload") {
+    if (input.path.endsWith("/")) throw fail("INPUT_INVALID", "path must name a file when you upload text.");
     if (input.text === undefined) throw fail("INPUT_INVALID", "Set text for upload.");
     if (input.overwrite === false && protocol !== "sftp") {
       throw fail(
@@ -251,16 +259,17 @@ function validate(input: SftpInput): { protocol: Protocol; port: number; timeout
   return { protocol, port, timeoutMs: seconds * 1000 };
 }
 
-async function withDeadline<T>(work: Promise<T>, ms: number, onExpire: () => void): Promise<T> {
+async function withDeadline<T>(work: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      onExpire();
       reject(new TransportError("TIMEOUT", `the action did not finish within ${ms / 1000} seconds`));
+      controller.abort();
     }, ms);
   });
   try {
-    return await Promise.race([work, deadline]);
+    return await Promise.race([work(controller.signal), deadline]);
   } finally {
     clearTimeout(timer);
   }
@@ -269,17 +278,13 @@ async function withDeadline<T>(work: Promise<T>, ms: number, onExpire: () => voi
 const CLEANUP_TIMEOUT_MS = 10_000;
 
 async function removeAbandoned(deps: Deps, options: ConnectOptions, temp: string): Promise<void> {
-  let late = false;
   let cleaner: Transport | undefined;
-  const work = (async () => {
-    const opened = await deps.connect(options);
-    if (late) return void (await opened.close().catch(() => undefined));
+  await withDeadline(async (signal) => {
+    const opened = await deps.connect(options, signal);
+    if (signal.aborted) return void (await opened.close().catch(() => undefined));
     cleaner = opened;
     await opened.remove(temp);
-  })();
-  await withDeadline(work, deps.cleanupMs ?? CLEANUP_TIMEOUT_MS, () => {
-    late = true;
-  }).catch(() => undefined);
+  }, deps.cleanupMs ?? CLEANUP_TIMEOUT_MS).catch(() => undefined);
   await cleaner?.close().catch(() => undefined);
 }
 
@@ -292,7 +297,6 @@ export async function run(
   const secrets: string[] = [];
   let transport: Transport | undefined;
   let options: ConnectOptions | undefined;
-  let expired = false;
   try {
     const login = await deps.readCredential(ctx, input.credential as IAssetType, "login");
     secrets.push(login.secret);
@@ -304,9 +308,6 @@ export async function run(
     }
     let privateKey: string | undefined;
     if (input.privateKey) {
-      if (protocol !== "sftp") {
-        throw fail("INPUT_INVALID", "privateKey works with sftp only.");
-      }
       privateKey = (await deps.readCredential(ctx, input.privateKey, "key")).secret;
       secrets.push(privateKey);
     }
@@ -324,45 +325,42 @@ export async function run(
       insecureSkipHostKeyCheck: input.insecureSkipHostKeyCheck === true,
     };
     const connectOptions = options;
-    const session = async () => {
-      const opened = await deps.connect(connectOptions);
-      if (expired) {
+    return await withDeadline(async (signal) => {
+      const opened = await deps.connect(connectOptions, signal);
+      if (signal.aborted) {
         await opened.close();
         throw new TransportError("TIMEOUT", "the server answered after the deadline");
       }
       transport = opened;
       return perform(input, opened);
-    };
-    return await withDeadline(session(), deps.deadlineMs ?? timeoutMs, () => {
-      expired = true;
-    });
+    }, deps.deadlineMs ?? timeoutMs);
   } catch (error) {
     if (error instanceof FunctionError) throw error;
     const failure = classify(error);
     throw fail(failure.code, redact(failure.message, secrets, failure.limit));
   } finally {
     await transport?.close().catch(() => undefined);
-    if (expired && options && transport?.inFlightTemp) {
+    if (options && transport?.inFlightTemp) {
       await removeAbandoned(deps, options, transport.inFlightTemp);
     }
   }
 }
 
 export function globMatch(pattern: string, name: string): boolean {
-  const p = pattern.toLowerCase();
-  const n = name.toLowerCase();
+  const p = [...pattern.toLowerCase()];
+  const n = [...name.toLowerCase()];
   let pi = 0;
   let ni = 0;
   let star = -1;
   let mark = 0;
   while (ni < n.length) {
-    if (pi < p.length && (p[pi] === "?" || p[pi] === n[ni])) {
-      pi += 1;
-      ni += 1;
-    } else if (pi < p.length && p[pi] === "*") {
+    if (p[pi] === "*") {
       star = pi;
       mark = ni;
       pi += 1;
+    } else if (p[pi] === "?" || p[pi] === n[ni]) {
+      pi += 1;
+      ni += 1;
     } else if (star >= 0) {
       pi = star + 1;
       mark += 1;
@@ -400,9 +398,6 @@ async function perform(
       return { action, path, entries };
     }
     case "upload": {
-      if (path.endsWith("/")) {
-        throw fail("INPUT_INVALID", "path must name a file when you upload text.");
-      }
       const bytes = new TextEncoder().encode(input.text ?? "");
       await transport.upload(path, bytes, input.overwrite !== false);
       return { action, path, size: bytes.byteLength };
@@ -433,10 +428,5 @@ async function perform(
       const found = await transport.stat(path);
       return found ? { action, path, exists: true, type: found.type } : { action, path, exists: false };
     }
-    default:
-      throw fail(
-        "INPUT_INVALID",
-        `action must be one of list, upload, delete, rename, mkdir or exists, not ${String(action)}`,
-      );
   }
 }
