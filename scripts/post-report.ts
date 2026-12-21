@@ -142,7 +142,7 @@ export async function sharedHeadProblem(
   sha: string,
 ): Promise<string | undefined> {
   const queue = (await api.getAll(
-    `repos/${repo}/git/matching-refs/heads/gh-readonly-queue`,
+    `repos/${repo}/git/matching-refs/heads/gh-readonly-queue/`,
   )) as { object: { sha: string } }[];
   if (queue.some((ref) => ref.object.sha === sha)) {
     return `${sha} is a merge queue commit`;
