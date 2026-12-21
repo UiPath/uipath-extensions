@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { Writable } from "node:stream";
+import { describe, it } from "node:test";
+import type { Client, SFTPWrapper, Stats } from "ssh2";
+import { SftpTransport } from "../functions/_transport.ts";
+
+type Callback = (error?: Error | null) => void;
+
+function fileStats(): Stats {
+  return { isDirectory: () => false, isFile: () => true, isSymbolicLink: () => false, size: 1, mtime: 0 } as unknown as Stats;
+}
+
+function fakeServer(options: { posixRename: boolean; plainRenameReplaces?: boolean; existing?: string[] }) {
+  const files = new Set(options.existing ?? []);
+  const log: string[] = [];
+  const failure = (code: number) => Object.assign(new Error("Failure"), { code });
+  const sftp = {
+    createWriteStream(path: string) {
+      return new Writable({
+        write(_chunk, _encoding, done) {
+          done();
+        },
+        final(done) {
+          files.add(path);
+          log.push(`write ${path}`);
+          done();
+        },
+      });
+    },
+    stat(path: string, done: (error: Error | undefined, stats: Stats) => void) {
+      if (files.has(path)) return done(undefined, fileStats());
+      done(Object.assign(new Error("No such file"), { code: 2 }), undefined as never);
+    },
+    unlink(path: string, done: Callback) {
+      log.push(`unlink ${path}`);
+      files.delete(path);
+      done();
+    },
+    rename(from: string, to: string, done: Callback) {
+      log.push(`rename ${from} ${to}`);
+      if (files.has(to) && !options.plainRenameReplaces) return done(failure(4));
+      files.delete(from);
+      files.add(to);
+      done();
+    },
+    ext_openssh_rename(from: string, to: string, done: Callback) {
+      if (!options.posixRename) throw new Error("Server does not support this extended request");
+      log.push(`posix-rename ${from} ${to}`);
+      files.delete(from);
+      files.add(to);
+      done();
+    },
+  };
+  const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+  return { transport, files, log };
+}
+
+const bytes = new TextEncoder().encode("x");
+const shape = (log: string[]) => log.map((line) => line.replace(/\.[0-9a-f]{12}\.(part|bak)/, ".TMP.$1"));
+
+describe("replacing a file on upload", () => {
+  it("uses posix-rename@openssh.com when the server offers it, so the swap is atomic", async () => {
+    const { transport, files, log } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
+    await transport.upload("/in/a.txt", bytes, true);
+    assert.deepEqual(shape(log), ["write /in/.a.txt.TMP.part", "posix-rename /in/.a.txt.TMP.part /in/a.txt"]);
+    assert.deepEqual([...files], ["/in/a.txt"]);
+  });
+
+  it("moves the target aside, renames, and drops the backup when the server has no atomic replace", async () => {
+    const { transport, files, log } = fakeServer({ posixRename: false, existing: ["/in/a.txt"] });
+    await transport.upload("/in/a.txt", bytes, true);
+    assert.deepEqual(shape(log), [
+      "write /in/.a.txt.TMP.part",
+      "rename /in/.a.txt.TMP.part /in/a.txt",
+      "rename /in/a.txt /in/.a.txt.TMP.bak",
+      "rename /in/.a.txt.TMP.part /in/a.txt",
+      "unlink /in/.a.txt.TMP.bak",
+    ]);
+    assert.deepEqual([...files], ["/in/a.txt"]);
+  });
+
+  it("puts the old file back when the final rename fails", async () => {
+    const { transport, files, log } = fakeServer({ posixRename: false, existing: ["/in/a.txt"] });
+    const sftp = (transport as unknown as { sftp: { rename: (from: string, to: string, done: Callback) => void } }).sftp;
+    const rename = sftp.rename;
+    let temporaryRenames = 0;
+    sftp.rename = (from, to, done) => {
+      if (from.endsWith(".part") && to === "/in/a.txt" && (temporaryRenames += 1) === 2) {
+        return done(Object.assign(new Error("Permission denied"), { code: 3 }));
+      }
+      rename(from, to, done);
+    };
+    await assert.rejects(transport.upload("/in/a.txt", bytes, true), /Permission denied/);
+    assert.deepEqual([...files], ["/in/a.txt"]);
+    assert.ok(log.some((line) => /^rename \/in\/\.a\.txt\.[0-9a-f]{12}\.bak \/in\/a\.txt$/.test(line)), log.join(" | "));
+    assert.ok(!log.some((line) => line.startsWith("unlink /in/a.txt")));
+  });
+
+  it("names the backup when the old file cannot be put back", async () => {
+    const { transport, log } = fakeServer({ posixRename: false, existing: ["/in/a.txt"] });
+    const sftp = (transport as unknown as { sftp: { rename: (from: string, to: string, done: Callback) => void } }).sftp;
+    const rename = sftp.rename;
+    let temporaryRenames = 0;
+    sftp.rename = (from, to, done) => {
+      const failing = (from.endsWith(".part") && to === "/in/a.txt" && (temporaryRenames += 1) === 2) || from.endsWith(".bak");
+      if (failing) return done(Object.assign(new Error("Permission denied"), { code: 3 }));
+      rename(from, to, done);
+    };
+    await assert.rejects(
+      transport.upload("/in/a.txt", bytes, true),
+      (error: unknown) => (error as { code?: string }).code === "RESTORE_FAILED" && /\/in\/\.a\.txt\.[0-9a-f]{12}\.bak/.test((error as Error).message),
+    );
+    assert.ok(!log.some((line) => line.startsWith("unlink") && !line.endsWith(".part")), log.join(" | "));
+  });
+
+  it("does not remove anything when the rename fails and the target is not there", async () => {
+    const { transport, files, log } = fakeServer({ posixRename: false });
+    const original = (transport as unknown as { sftp: { rename: unknown } }).sftp;
+    original.rename = (_from: string, _to: string, done: Callback) =>
+      done(Object.assign(new Error("Permission denied"), { code: 3 }));
+    await assert.rejects(transport.upload("/in/a.txt", bytes, true), /Permission denied/);
+    assert.ok(!log.some((line) => line.startsWith("unlink /in/a.txt")));
+    assert.deepEqual([...files], []);
+  });
+
+  it("checks the target first and writes nothing when overwrite is false", async () => {
+    const { transport, log } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
+    await assert.rejects(transport.upload("/in/a.txt", bytes, false), /already exists/);
+    assert.deepEqual(log, []);
+  });
+});
