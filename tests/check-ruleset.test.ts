@@ -9,9 +9,19 @@ const PATH = `repos/${REPO}/rulesets/${ID}`;
 type Rule = { type: string; parameters?: Record<string, unknown> };
 type Ruleset = Record<string, unknown> & { rules: Rule[] };
 
+const SECURITY_PATHS = [
+  "nodes/**",
+  "scripts/**",
+  ".github/**",
+  "policy/**",
+  "schemas/**",
+  "package.json",
+  "package-lock.json",
+];
+
 const securityReviewer = () => ({
   minimum_approvals: 1,
-  file_patterns: ["nodes/**"],
+  file_patterns: SECURITY_PATHS,
   reviewer: { id: 20942367, type: "Team" },
 });
 
@@ -26,7 +36,7 @@ const mergeQueue = () => ({
 });
 
 const EXPECTED_REVIEWERS =
-  '[{"reviewer":"Team 20942367","minimum_approvals":1,"file_patterns":["nodes/**"]}]';
+  '[{"reviewer":"Team 20942367","minimum_approvals":1,"file_patterns":[".github/**","nodes/**","package-lock.json","package.json","policy/**","schemas/**","scripts/**"]}]';
 
 const preA1 = (): Ruleset =>
   JSON.parse(
@@ -51,6 +61,7 @@ function postA1(): Ruleset {
     { context: "cla", integration_id: 15368 },
   );
   Object.assign(rule(ruleset, "pull_request"), {
+    required_approving_review_count: 2,
     require_code_owner_review: true,
     dismiss_stale_reviews_on_push: true,
     require_last_push_approval: true,
@@ -84,6 +95,7 @@ describe("checkRuleset", () => {
       "required check validate: expected 15368, found missing",
       "required check node-tests: expected 15368, found missing",
       "required check cla: expected 15368, found missing",
+      "pull_request.required_approving_review_count: expected 2, found 1",
       "pull_request.require_code_owner_review: expected true, found false",
       "pull_request.dismiss_stale_reviews_on_push: expected true, found false",
       "pull_request.require_last_push_approval: expected true, found false",
@@ -197,6 +209,16 @@ describe("checkRuleset", () => {
     expect(actual).toContain(found);
   });
 
+  it("reports one required approval", async () => {
+    const ruleset = postA1();
+    rule(ruleset, "pull_request").required_approving_review_count = 1;
+    const problems = await check(ruleset);
+    expect(problems).toHaveLength(1);
+    expect(String(problems[0])).toMatch(
+      /^pull_request\.required_approving_review_count: expected 2, found 1/,
+    );
+  });
+
   it("reports a second required reviewer next to uipath-extensions-security", async () => {
     const ruleset = postA1();
     rule(ruleset, "pull_request").required_reviewers = [
@@ -215,7 +237,7 @@ describe("checkRuleset", () => {
           id: 20942367,
           name: "uipath-extensions-security",
         },
-        file_patterns: ["nodes/**"],
+        file_patterns: [...SECURITY_PATHS].reverse(),
         minimum_approvals: 1,
       },
     ];

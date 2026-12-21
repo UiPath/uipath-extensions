@@ -26,11 +26,12 @@ export function kindFromOperate(operate: Record<string, unknown>): PackedKind {
   return contentType;
 }
 
+// The build repo still passes run; it can go once that caller changes.
 export async function readNupkgKind(
-  run: Run,
+  _run: Run,
   nupkgPath: string,
 ): Promise<PackedKind | undefined> {
-  const operate = await readNupkgJson(run, nupkgPath, OPERATE_FILE, true);
+  const operate = await readNupkgJson(nupkgPath, OPERATE_FILE, true);
   return operate === undefined ? undefined : kindFromOperate(operate);
 }
 
@@ -98,10 +99,9 @@ export function resolveNodeKind(
 }
 
 export async function readNupkgRuntime(
-  run: Run,
   nupkgPath: string,
 ): Promise<PackedRuntime | undefined> {
-  const operate = await readNupkgJson(run, nupkgPath, OPERATE_FILE, true);
+  const operate = await readNupkgJson(nupkgPath, OPERATE_FILE, true);
   if (operate === undefined) return undefined;
   const { targetRuntime } = operate;
   return {

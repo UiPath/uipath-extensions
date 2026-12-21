@@ -257,6 +257,23 @@ describe("the committed root lockfile", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("would fail on a root lockfile entry that holds hasShrinkwrap", () => {
+    const dir = mkdtempSync(join(tmpdir(), "root-lock-"));
+    try {
+      const lock = read();
+      firstPackage(lock).hasShrinkwrap = true;
+      writeFileSync(join(dir, "package-lock.json"), JSON.stringify(lock));
+
+      expect(rootLockfileProblems(dir)).toEqual([
+        expect.stringMatching(
+          /: hasShrinkwrap makes npm install packages that the lockfile does not list$/,
+        ),
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("the lockfile check of the commit tooling folder", () => {
