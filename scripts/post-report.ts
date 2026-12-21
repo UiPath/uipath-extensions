@@ -140,12 +140,12 @@ export async function sharedHeadProblem(
   repo: string,
   pr: number,
   sha: string,
-): Promise<string | undefined> {
+): Promise<{ problem: string; queue: boolean } | undefined> {
   const queue = (await api.getAll(
     `repos/${repo}/git/matching-refs/heads/gh-readonly-queue/`,
   )) as { object: { sha: string } }[];
   if (queue.some((ref) => ref.object.sha === sha)) {
-    return `${sha} is a merge queue commit`;
+    return { problem: `${sha} is a merge queue commit`, queue: true };
   }
   const open = (await api.getAll(
     `repos/${repo}/pulls?state=open&per_page=100`,
@@ -157,17 +157,30 @@ export async function sharedHeadProblem(
       : onHead.length > 1
         ? onHead[0]
         : undefined;
-  return other && `pull request #${other.number} has the same head commit`;
+  return (
+    other && {
+      problem: `pull request #${other.number} has the same head commit`,
+      queue: false,
+    }
+  );
 }
 
 // The comment names why the check waits, because no status says it.
-export const sharedHeadComment = (problem: string): string =>
+export const sharedHeadComment = ({
+  problem,
+  queue,
+}: {
+  problem: string;
+  queue: boolean;
+}): string =>
   [
     MARKER,
     "## Gate report",
     `No \`validate\` status for this commit: ${problem}. A status belongs to the commit, so the gate posts none while another pull request could show it.`,
     "",
-    "Next: push a new commit to this pull request, or ask a maintainer to close the other pull request and then re-run CI.",
+    queue
+      ? "Next: push a new commit to this pull request. The merge queue run of this commit gets its own status."
+      : "Next: push a new commit to this pull request, or ask a maintainer to close the other pull request and then re-run CI.",
   ].join("\n");
 
 export async function postStatus(

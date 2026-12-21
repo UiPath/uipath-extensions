@@ -280,7 +280,9 @@ export async function reportCla(
       input.headSha,
     );
     if (shared) {
-      console.log(`::warning::no ${CLA_CONTEXT} status posted: ${shared}`);
+      console.log(
+        `::warning::no ${CLA_CONTEXT} status posted: ${shared.problem}`,
+      );
       return "skipped";
     }
   }
@@ -344,7 +346,9 @@ export async function recheckCla(
   if (latest?.state !== "failure") return "skipped";
   const shared = await sharedHeadProblem(api, repo, pr, headSha);
   if (shared) {
-    console.log(`::warning::no ${CLA_CONTEXT} status posted: ${shared}`);
+    console.log(
+      `::warning::no ${CLA_CONTEXT} status posted: ${shared.problem}`,
+    );
     return "skipped";
   }
   return checkCla(api, repo, pr, headSha, pull);

@@ -60,7 +60,7 @@ export async function report(
       input.headSha,
     );
     if (shared) {
-      console.log(`::warning::no validate status posted: ${shared}`);
+      console.log(`::warning::no validate status posted: ${shared.problem}`);
       if (input.pr > 0) {
         await upsertComment(
           api,

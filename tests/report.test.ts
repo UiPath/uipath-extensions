@@ -462,7 +462,10 @@ describe("report on a commit that another pull request shares", () => {
     });
     expect(statuses(calls)).toEqual([]);
     expect(comments(calls)).toEqual([
-      sharedHeadComment("pull request #5 has the same head commit"),
+      sharedHeadComment({
+        problem: "pull request #5 has the same head commit",
+        queue: false,
+      }),
     ]);
     expect(comments(calls)[0]).toContain("ask a maintainer to close");
     expect(log).toHaveBeenCalledWith(
@@ -478,7 +481,10 @@ describe("report on a commit that another pull request shares", () => {
     });
     expect(statuses(calls)).toEqual([]);
     expect(comments(calls)).toEqual([
-      sharedHeadComment("pull request #9 has the same head commit"),
+      sharedHeadComment({
+        problem: "pull request #9 has the same head commit",
+        queue: false,
+      }),
     ]);
     expect(log).toHaveBeenCalledWith(
       "::warning::no validate status posted: pull request #9 has the same head commit",
@@ -546,8 +552,12 @@ describe("report on a commit that another pull request shares", () => {
     expect(await report({ api }, failed)).toEqual({ verdict: "skipped" });
     expect(statuses(calls)).toEqual([]);
     expect(comments(calls)).toEqual([
-      sharedHeadComment(`${QUEUE} is a merge queue commit`),
+      sharedHeadComment({
+        problem: `${QUEUE} is a merge queue commit`,
+        queue: true,
+      }),
     ]);
+    expect(comments(calls)[0]).not.toContain("close the other pull request");
   });
 
   it("posts the verdict of a merge queue run on its own queue commit", async () => {
