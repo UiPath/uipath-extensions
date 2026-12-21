@@ -213,7 +213,9 @@ export function sourceLockProblems(
   const keys = head.approved.map((entry) => precedenceKey(entry.version));
   const twin = keys.find((key, index) => keys.indexOf(key) !== index);
   if (twin !== undefined) {
-    problems.push(`versions differing only in build metadata (${twin})`);
+    problems.push(
+      `versions differing only in case or build metadata (${twin})`,
+    );
   }
   return problems;
 }

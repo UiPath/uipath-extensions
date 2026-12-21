@@ -877,7 +877,7 @@ describe("selectPullRequest for a source folder", () => {
           pkg: packageJson("0.1.0+r1"),
         }),
       ).toContain(
-        "Version 0.1.0+r1 is already approved as 0.1.0, which differs only in build metadata",
+        "Version 0.1.0+r1 is already approved as 0.1.0, which differs only in case or build metadata",
       );
     });
 
@@ -887,7 +887,30 @@ describe("selectPullRequest for a source folder", () => {
           folderRegistration("0.1.0"),
           folderRegistration("0.1.0", "0.1.0+r1"),
         ),
-      ).toContain("versions differing only in build metadata (0.1.0)");
+      ).toContain("versions differing only in case or build metadata (0.1.0)");
+    });
+
+    it("rejects a case twin of an approved version with a source change", async () => {
+      expect(
+        await reasonOf({
+          base: folderRegistration("1.0.0-rc.1"),
+          head: folderRegistration("1.0.0-rc.1", "1.0.0-RC.1"),
+          pkg: packageJson("1.0.0-RC.1"),
+        }),
+      ).toContain(
+        "Version 1.0.0-RC.1 is already approved as 1.0.0-rc.1, which differs only in case or build metadata",
+      );
+    });
+
+    it("rejects a case twin added by a registration-only edit", async () => {
+      expect(
+        await reasonForEdit(
+          folderRegistration("0.1.0", "0.1.1-rc.1"),
+          folderRegistration("0.1.0", "0.1.1-rc.1", "0.1.1-RC.1"),
+        ),
+      ).toContain(
+        "versions differing only in case or build metadata (0.1.1-rc.1)",
+      );
     });
 
     it("selects a different prerelease of an approved version", async () => {
