@@ -194,6 +194,18 @@ describe("against a local ssh2 server", () => {
     assert.deepEqual(entries.map((e) => [e.name, e.type, e.size]), [["old.txt", "file", 3]]);
   });
 
+  it("survives a second SSH error after the connection is ready", async () => {
+    reset();
+    const transport = await open();
+    const client = (transport as unknown as { client: { emit(event: string, error: Error): boolean } }).client;
+    try {
+      client.emit("error", new Error("protocol error"));
+      assert.doesNotThrow(() => client.emit("error", new Error("socket reset")));
+    } finally {
+      await transport.close();
+    }
+  });
+
   it("refuses a host key that is not the pinned one", async () => {
     reset();
     await assert.rejects(

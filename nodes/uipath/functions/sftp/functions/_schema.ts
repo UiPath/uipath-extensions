@@ -63,7 +63,7 @@ export const sftpInput = schema({
     tlsCertSha256: {
       type: "string",
       description:
-        "SHA-256 fingerprint of the FTPS server certificate, as hex or as the base64 form that openssl prints (with or without the SHA256: prefix). FTPS only. Set it to trust a self-signed or private-CA certificate. The server must present exactly this certificate before the login is sent. Cannot be combined with insecureSkipHostKeyCheck. The check runs on the control connection only, before the login is sent. Data connections are not pin-checked. Without the pin, the certificate must be valid for the host name.",
+        "SHA-256 fingerprint of the FTPS server certificate, as hex or as the base64 form that openssl prints (with or without the SHA256: prefix). FTPS only. Set it to trust a self-signed or private-CA certificate. The server must present exactly this certificate before the login is sent. Cannot be combined with insecureSkipHostKeyCheck. The check runs on the control connection before the login is sent. Data connections are checked against the pin too, except one that reuses the TLS session of a connection already checked. Without the pin, the certificate must be valid for the host name.",
     },
     insecureSkipHostKeyCheck: {
       type: "boolean",

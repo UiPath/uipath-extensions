@@ -59,6 +59,7 @@ export function isIpLiteral(host: string): boolean {
 
 export function normalizeFingerprint(value: string): string | undefined {
   const text = value.trim().replace(/^SHA256:/i, "");
+  if (/^[0-9a-f]{2}(?::[0-9a-f]{2}){31}$/i.test(text)) return text.replace(/:/g, "").toLowerCase();
   if (/^[0-9a-f]{64}$/i.test(text)) return text.toLowerCase();
   if (/^[A-Za-z0-9+/]{43}=?$/.test(text)) {
     return Buffer.from(text, "base64").toString("hex");
@@ -97,12 +98,18 @@ function isFtpMissing(error: unknown): boolean {
   return !FTP_DENIED.test((error as { message?: string }).message ?? "");
 }
 
+async function fileTarget(transport: Transport, path: string): Promise<Entry | undefined> {
+  const existing = await transport.stat(path);
+  if (existing?.type === "directory") throw new TransportError("NOT_A_FILE", `${path} is a folder, not a file`);
+  return existing;
+}
+
 async function renameOver(transport: Transport, temp: string, path: string, overwrite: boolean): Promise<void> {
   try {
     await transport.rename(temp, path);
     return;
   } catch (error) {
-    if (!(await transport.stat(path))) throw error;
+    if (!(await fileTarget(transport, path))) throw error;
     if (!overwrite) throw targetExists(path);
   }
   const backup = siblingPathOf(path, "bak");
@@ -130,9 +137,14 @@ async function uploadViaTemp(
   transport.inFlightTemp = temp;
   try {
     await write(temp);
-    if (!(overwrite && renameInPlace && (await renameInPlace(temp)))) {
-      await renameOver(transport, temp, path, overwrite);
-    }
+    const replaced =
+      overwrite && renameInPlace
+        ? await renameInPlace(temp).catch(async (error) => {
+            await fileTarget(transport, path);
+            throw error;
+          })
+        : false;
+    if (!replaced) await renameOver(transport, temp, path, overwrite);
     transport.inFlightTemp = undefined;
   } catch (error) {
     await transport.remove(temp).then(
@@ -156,7 +168,7 @@ function entryOf(path: string, name: string, attrs: Stats): Entry {
         : attrs.isSymbolicLink()
           ? "symlink"
           : "other",
-    size: attrs.size,
+    size: attrs.size ?? 0,
     modifiedAt: attrs.mtime ? new Date(attrs.mtime * 1000).toISOString() : "",
   };
 }
@@ -212,7 +224,11 @@ export class SftpTransport implements Transport {
   private posixRename(from: string, to: string): Promise<boolean> {
     return new Promise((resolve, reject) => {
       try {
-        this.sftp.ext_openssh_rename(from, to, (error) => (error ? reject(error) : resolve(true)));
+        this.sftp.ext_openssh_rename(from, to, (error) => {
+          if (!error) resolve(true);
+          else if (statusOf(error) === 8) resolve(false);
+          else reject(error);
+        });
       } catch {
         resolve(false);
       }
@@ -343,7 +359,7 @@ async function connectSftp(options: ConnectOptions): Promise<Transport> {
   try {
     await new Promise<void>((resolve, reject) => {
       client.once("ready", () => resolve());
-      client.once("error", reject);
+      client.on("error", reject);
       client.connect({
         host: options.host,
         port: options.port,

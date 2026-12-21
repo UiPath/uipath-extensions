@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import tls from "node:tls";
-import { type ConnectOptions, TransportError, connect } from "../functions/_transport.ts";
+import { type ConnectOptions, TransportError, connect, normalizeFingerprint } from "../functions/_transport.ts";
 
 function opensslAvailable(): boolean {
   try {
@@ -20,6 +20,15 @@ function opensslAvailable(): boolean {
 
 const available = opensslAvailable();
 const login = { username: "alice", ["password"]: ["pw", "local"].join("-") };
+
+describe("fingerprint forms", () => {
+  it("accepts the colon-separated hex form that openssl and X509Certificate print", () => {
+    const hex = "ab".repeat(32);
+    const colons = hex.toUpperCase().match(/../g)?.join(":") ?? "";
+    assert.equal(normalizeFingerprint(colons), hex);
+    assert.equal(normalizeFingerprint(`SHA256:${colons}`), hex);
+  });
+});
 
 describe("ftps certificate pin against a local explicit-TLS server", { skip: !available && "openssl is not installed" }, () => {
   let dir = "";

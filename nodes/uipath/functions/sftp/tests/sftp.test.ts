@@ -439,6 +439,23 @@ describe("failures", () => {
     assert.ok(!late.rec.calls.some((call) => call.startsWith("remove")));
   });
 
+  it("closes the cleanup connection when its remove never finishes", async () => {
+    const stalled = makeDeps({}, { list: () => new Promise<never>(() => {}) });
+    const transport = await stalled.deps.connect({} as ConnectOptions);
+    transport.inFlightTemp = "/in/.a.txt.0123456789ab.part";
+    const cleaner = makeDeps({}, { remove: () => new Promise<never>(() => {}) });
+    const cleanerTransport = await cleaner.deps.connect({} as ConnectOptions);
+    const transports = [transport, cleanerTransport];
+    const deps: Deps = {
+      ...stalled.deps,
+      deadlineMs: 10,
+      cleanupMs: 10,
+      connect: async () => transports.shift() as Transport,
+    };
+    assert.equal(await code(run(base, ctx, deps)), "SFTP_TIMEOUT");
+    assert.equal(cleaner.rec.closed, 1);
+  });
+
   it("closes a connection that opens after the deadline", async () => {
     const late = makeDeps();
     const opened = await late.deps.connect({} as ConnectOptions);
@@ -769,10 +786,33 @@ describe("explaining failures", () => {
       async rename() {
         throw Object.assign(new Error("Failure"), { code: 4 });
       },
-      stat: async (path) => (path === "/b" ? entry : undefined),
+      stat: async (path) => (path === "/a" || path === "/b" ? entry : undefined),
     });
     const input: SftpInput = { ...base, action: "rename", path: "/a", newPath: "/b" };
     assert.equal(await code(run(input, ctx, deps)), "SFTP_TARGET_EXISTS");
+  });
+
+  it("does not say the target exists when the source is missing", async () => {
+    const entry: Entry = { name: "b", path: "/b", type: "file", size: 1, modifiedAt: "" };
+    const { deps } = makeDeps({}, {
+      async rename() {
+        throw Object.assign(new Error("No such file"), { code: 550 });
+      },
+      stat: async (path) => (path === "/b" ? entry : undefined),
+    });
+    const input: SftpInput = { ...base, action: "rename", path: "/a", newPath: "/b" };
+    assert.equal(await code(run(input, ctx, deps)), "SFTP_NOT_FOUND_OR_DENIED");
+  });
+
+  it("keeps the whole backup path when the old file could not be put back", async () => {
+    const backup = `/in/${"d".repeat(250)}/.a.txt.0123456789ab.bak`;
+    const { deps } = makeDeps({}, {
+      async upload() {
+        throw new TransportError("RESTORE_FAILED", `the upload failed and the old file could not be put back, it is at ${backup}`);
+      },
+    });
+    const message = await messageOf(run({ ...base, action: "upload", path: "/in/a.txt", text: "x" }, ctx, deps));
+    assert.ok(message.endsWith(backup), message);
   });
 
   for (const status of [2, 4]) {

@@ -164,7 +164,7 @@ describe("the descriptions", () => {
     }
   });
 
-  it("say that the certificate pin is not checked on data connections", () => {
-    assert.match(input.properties?.tlsCertSha256?.description ?? "", /data connections are not pin-checked/i);
+  it("say that the certificate pin is also checked on data connections", () => {
+    assert.match(input.properties?.tlsCertSha256?.description ?? "", /data connections are checked against the pin too/i);
   });
 });

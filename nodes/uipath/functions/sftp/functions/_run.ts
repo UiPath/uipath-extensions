@@ -154,7 +154,9 @@ function platformFailure(message: string): Failure | undefined {
 function classify(error: unknown): Failure {
   const e = error as { code?: unknown; level?: unknown; message?: unknown };
   const message = typeof e?.message === "string" ? e.message : "the transfer failed";
-  if (error instanceof TransportError) return { code: error.code, message };
+  if (error instanceof TransportError) {
+    return error.code === "RESTORE_FAILED" ? { code: error.code, message, limit: Infinity } : { code: error.code, message };
+  }
   const platform = platformFailure(message);
   if (platform) return platform;
   if (/session (?:resumption|reuse)/i.test(message)) {
@@ -268,18 +270,17 @@ const CLEANUP_TIMEOUT_MS = 10_000;
 
 async function removeAbandoned(deps: Deps, options: ConnectOptions, temp: string): Promise<void> {
   let late = false;
+  let cleaner: Transport | undefined;
   const work = (async () => {
-    const cleaner = await deps.connect(options);
-    if (late) return void (await cleaner.close().catch(() => undefined));
-    try {
-      await cleaner.remove(temp);
-    } finally {
-      await cleaner.close().catch(() => undefined);
-    }
+    const opened = await deps.connect(options);
+    if (late) return void (await opened.close().catch(() => undefined));
+    cleaner = opened;
+    await opened.remove(temp);
   })();
   await withDeadline(work, deps.cleanupMs ?? CLEANUP_TIMEOUT_MS, () => {
     late = true;
   }).catch(() => undefined);
+  await cleaner?.close().catch(() => undefined);
 }
 
 export async function run(
@@ -416,7 +417,8 @@ async function perform(
         await transport.rename(path, newPath);
       } catch (error) {
         const status = statusOf(error);
-        if ((status === 4 || status === 550) && (await transport.stat(newPath).catch(() => undefined))) {
+        const exists = (target: string) => transport.stat(target).catch(() => undefined);
+        if ((status === 4 || status === 550) && (await exists(path)) && (await exists(newPath))) {
           throw fail("TARGET_EXISTS", `${newPath} already exists.`);
         }
         throw error;
