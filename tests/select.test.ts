@@ -520,7 +520,7 @@ describe("selectEvent", () => {
           headBranch: "other",
         }),
       ).rejects.toThrow(
-        `expected one open pull request with head ${HEAD}, found 0`,
+        `expected one open pull request with head ${HEAD} from acme/fork:other, found 0`,
       );
     });
   });
@@ -571,9 +571,19 @@ describe("selectEvent", () => {
       "invalid pull request number in the merge queue entry",
     ],
     [
+      "the entry names pull request number 0",
+      entries([entry(QUEUE, HEAD, 0)]),
+      "invalid pull request number in the merge queue entry",
+    ],
+    [
+      "the entry names a pull request number that is not an integer",
+      entries([entry(QUEUE, HEAD, 1.5)]),
+      "invalid pull request number in the merge queue entry",
+    ],
+    [
       "the entry names a head that the pull request has left",
       entries([entry(QUEUE, BASE)]),
-      `expected one open pull request with head ${BASE}, found 0`,
+      `expected one open pull request with head ${BASE} and number #7, found 0`,
     ],
   ])("fails a merge queue run when %s", async (_name, queue, message) => {
     await expect(

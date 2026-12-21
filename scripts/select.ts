@@ -230,8 +230,14 @@ async function findPullRequest(
   );
   const [match] = matches;
   if (matches.length !== 1 || !match) {
+    const filter =
+      input.prNumber !== undefined
+        ? ` and number #${input.prNumber}`
+        : input.headRepo !== undefined
+          ? ` from ${input.headRepo}:${input.headBranch}`
+          : "";
     throw new Error(
-      `expected one open pull request with head ${input.headSha}, found ${matches.length}`,
+      `expected one open pull request with head ${input.headSha}${filter}, found ${matches.length}`,
     );
   }
   return match;
