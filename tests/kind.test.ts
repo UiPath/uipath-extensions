@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { UnreadableNupkgError } from "../scripts/display.ts";
 import {
   isKind,
   KINDS,
@@ -146,6 +147,26 @@ describe("readNupkgRuntime", () => {
       kind: "function",
       targetRuntime: "python",
     });
+  });
+
+  it("throws UnreadableNupkgError for an archive the gate library refuses", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "kind-"));
+    dirs.push(dir);
+    const path = join(dir, "x.nupkg");
+    await writeFile(
+      path,
+      zipOf({
+        "a.nuspec": "<package/>",
+        "readme.txt": "a",
+        "content/readme.txt": "b",
+        "content/operate.json": JSON.stringify({ contentType: "function" }),
+      }),
+    );
+    const read = readNupkgRuntime(path);
+    await expect(read).rejects.toBeInstanceOf(UnreadableNupkgError);
+    await expect(read).rejects.toThrow(
+      'cannot read the nupkg, entry "content/readme.txt" collides with another entry once the content/ prefix is removed',
+    );
   });
 
   it("drops a targetRuntime that is not a string", async () => {

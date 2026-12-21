@@ -9,6 +9,7 @@ import {
   MANIFEST_FILE,
   MAX_MANIFEST_BYTES,
   readNupkgJson,
+  UnreadableNupkgError,
 } from "./display.ts";
 import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
@@ -379,7 +380,12 @@ export async function prepareSource(
       ? undefined
       : await deps.runtimeOf(artifact.nupkg.path);
   } catch (error) {
-    return stopped("kind", [errorText(error)], facts, artifact.nupkg.path);
+    return stopped(
+      error instanceof UnreadableNupkgError ? "pack-artifact" : "kind",
+      [errorText(error)],
+      facts,
+      artifact.nupkg.path,
+    );
   }
   const sourceDir = join(input.workDir, "source");
   const source = await materializeSource(

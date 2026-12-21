@@ -11,7 +11,11 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { compactJson, MAX_MANIFEST_BYTES } from "../scripts/display.ts";
+import {
+  compactJson,
+  MAX_MANIFEST_BYTES,
+  UnreadableNupkgError,
+} from "../scripts/display.ts";
 import type { Run } from "../scripts/exec.ts";
 import { reencodeIcon } from "../scripts/icon.ts";
 import type { Kind, PackedRuntime } from "../scripts/kind.ts";
@@ -225,6 +229,7 @@ interface Setup {
   parseTomlText?: boolean;
   pythonFunctionGates?: { id: string }[] | null;
   kindError?: string;
+  unreadableNupkg?: string;
   pythonGates?: { id: string }[] | null;
   buildError?: string;
   manifestProblem?: string;
@@ -405,6 +410,9 @@ async function setup(options: Setup = {}) {
     api,
     runtimeOf: async () => {
       if (options.kindError) throw new Error(options.kindError);
+      if (options.unreadableNupkg) {
+        throw new UnreadableNupkgError(options.unreadableNupkg);
+      }
       return (
         options.runtime ??
         (options.kind && {
@@ -1683,6 +1691,21 @@ describe("runSourceGate", () => {
       expect(handOff.results[0]?.findings[0]?.message).toContain(
         "the folder has no package.json, pyproject.toml or app/element/element.json",
       );
+    });
+
+    it("stops under pack-artifact when the gate library cannot read the nupkg", async () => {
+      const { deps, steps, calls } = await setup({
+        unreadableNupkg:
+          'entry "readme.txt" collides with another entry once the content/ prefix is removed',
+      });
+      const handOff = await runSourceGate(deps, input());
+      expect(steps).toEqual([]);
+      expect(calls).toEqual([]);
+      expect(ids(handOff.results)).toEqual(["pack-artifact"]);
+      expect(handOff.results[0]?.findings[0]?.message).toBe(
+        'cannot read the nupkg, entry "readme.txt" collides with another entry once the content/ prefix is removed',
+      );
+      expect(failedGateIds(handOff)).toEqual(["pack-artifact"]);
     });
 
     it("stops before the source when operate.json names an unknown kind", async () => {

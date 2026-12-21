@@ -1,6 +1,9 @@
+import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { readPackedEntries } from "@uipath/uipath-extensions-gates";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -117,6 +120,15 @@ describe("readNupkgManifest with entry names and sizes", () => {
     expect(await readNupkgManifest(unusedRun, path)).toEqual({ p: padding });
   });
 
+  it("decodes a non-ASCII label as UTF-8", async () => {
+    const manifest = {
+      ...NODE_MANIFEST,
+      display: { ...NODE_MANIFEST.display, label: "Café" },
+    };
+    const path = await writeNupkg(nupkgEntries(manifest));
+    expect(await readNupkgManifest(unusedRun, path)).toEqual(manifest);
+  });
+
   it.each([
     ["text that is not JSON", "not json", "is not valid JSON"],
     ["an array", "[]", "must be a JSON object"],
@@ -125,6 +137,42 @@ describe("readNupkgManifest with entry names and sizes", () => {
     const path = await writeNupkg(nupkgEntries(content));
     await expect(readNupkgManifest(unusedRun, path)).rejects.toThrow(message);
   });
+});
+
+describe("the gate library import", () => {
+  const recordResolved = (script: string) => `
+import { registerHooks } from "node:module";
+const urls = [];
+registerHooks({
+  resolve(specifier, context, next) {
+    const result = next(specifier, context);
+    urls.push(result.url);
+    return result;
+  },
+});
+await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, "..", "scripts", script)).href)});
+console.log(JSON.stringify(urls));
+`;
+
+  it.each(["select.ts", "pack-node.ts"])(
+    "is not loaded by scripts/%s",
+    async (script) => {
+      const { stdout } = await promisify(execFile)(process.execPath, [
+        "--experimental-strip-types",
+        "--no-warnings",
+        "--input-type=module",
+        "--eval",
+        recordResolved(script),
+      ]);
+      const urls: string[] = JSON.parse(stdout);
+      expect(urls.some((url) => url.endsWith("/scripts/display.ts"))).toBe(
+        true,
+      );
+      expect(
+        urls.filter((url) => url.includes("uipath-extensions-gates")),
+      ).toEqual([]);
+    },
+  );
 });
 
 describe("readNupkgManifest with an entry named like an object property", () => {

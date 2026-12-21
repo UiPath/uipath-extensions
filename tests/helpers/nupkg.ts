@@ -48,11 +48,13 @@ export function zipOf(
       unicodeName === undefined
         ? Buffer.alloc(0)
         : unicodePathField(name, unicodeName);
+    // Info-ZIP unzip ignores the unicode path field when the UTF-8 name flag is set.
+    const flags = unicodeName === undefined ? 0x0800 : 0;
     const crc = crc32(data);
     const local = Buffer.concat([
       u32(0x04034b50),
       u16(20),
-      u16(0x0800),
+      u16(flags),
       u16(0),
       u16(DOS_TIME),
       u16(DOS_DATE),
@@ -70,7 +72,7 @@ export function zipOf(
         u32(0x02014b50),
         u16(20),
         u16(20),
-        u16(0x0800),
+        u16(flags),
         u16(0),
         u16(DOS_TIME),
         u16(DOS_DATE),

@@ -139,6 +139,13 @@ export function displayFromManifest(
   return candidate as Display;
 }
 
+export class UnreadableNupkgError extends Error {
+  constructor(message: string) {
+    super(`cannot read the nupkg, ${message}`);
+    this.name = "UnreadableNupkgError";
+  }
+}
+
 export async function readNupkgEntry(
   nupkgPath: string,
   file: string,
@@ -153,7 +160,7 @@ export async function readNupkgEntry(
     packed = await readPackedEntries(nupkgPath);
   } catch (error) {
     if (!(error instanceof PackedArchiveError)) throw error;
-    throw new Error(`cannot read the nupkg, ${error.message}`);
+    throw new UnreadableNupkgError(error.message);
   }
   const names = Object.keys(packed).filter(
     (name) => name === file || name === CONTENT_PREFIX + file,
