@@ -92,7 +92,7 @@
           "status_reason": {
             "type": ["string", "null"],
             "maxLength": 500,
-            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*\\n?$"
+            "pattern": "^[^\\p{Cc}\\p{Cf}\\u2028\\u2029]*\\n?$"
           },
           "status_date": {
             "type": "string",

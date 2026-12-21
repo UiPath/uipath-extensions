@@ -45,6 +45,10 @@ const rejected: Record<string, string> = {
     "/approved/0/status_reason must match pattern",
   "status-reason-two-lines.yaml":
     "/approved/0/status_reason must match pattern",
+  "status-reason-line-separator.yaml":
+    "/approved/0/status_reason must match pattern",
+  "status-reason-bidi-override.yaml":
+    "/approved/0/status_reason must match pattern",
   "status-reason-too-long.yaml":
     "/approved/0/status_reason must NOT have more than 500 characters",
   "short-sha256.yaml": "/approved/0/sha256 must match pattern",
