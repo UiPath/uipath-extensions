@@ -14,6 +14,7 @@ import {
   readNupkgManifest,
 } from "../scripts/display.ts";
 import { type ExecResult, type Run, run } from "../scripts/exec.ts";
+import { MAX_PNG_ICON_BYTES } from "../scripts/icon.ts";
 import { loadLibrary } from "../scripts/library.ts";
 import { LIBRARY_PIN_FILE, parseLibraryPin } from "../scripts/library-pin.ts";
 import { describeLibrary, LIBRARY_DIR } from "./helpers/library-only.ts";
@@ -459,11 +460,13 @@ describeLibrary("the display limits against the pinned gate library", () => {
       MAX_DESCRIPTION_LENGTH: library.MAX_DESCRIPTION_LENGTH,
       MAX_TAGS: library.MAX_TAGS,
       MAX_TAG_LENGTH: library.MAX_TAG_LENGTH,
+      MAX_ICON_BYTES: library.MAX_ICON_BYTES,
     }).toEqual({
       MAX_LABEL_LENGTH,
       MAX_DESCRIPTION_LENGTH,
       MAX_TAGS,
       MAX_TAG_LENGTH,
+      MAX_ICON_BYTES: MAX_PNG_ICON_BYTES,
     });
   });
 
