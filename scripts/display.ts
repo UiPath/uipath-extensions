@@ -1,7 +1,3 @@
-import {
-  PackedArchiveError,
-  readPackedEntries,
-} from "@uipath/uipath-extensions-gates";
 import type { Run } from "./exec.ts";
 import { oneLine, PATTERNS } from "./patterns.ts";
 
@@ -148,6 +144,10 @@ export async function readNupkgEntry(
   file: string,
   optional = false,
 ): Promise<Uint8Array | undefined> {
+  // Loaded here so that the scripts that never read a nupkg do not load the gate library.
+  const { PackedArchiveError, readPackedEntries } = await import(
+    "@uipath/uipath-extensions-gates"
+  );
   let packed: Record<string, Uint8Array>;
   try {
     packed = await readPackedEntries(nupkgPath);

@@ -426,9 +426,7 @@ export async function readNupkgIcon(
 ): Promise<Uint8Array | undefined> {
   const icon = await readNupkgEntry(nupkgPath, iconEntry, true);
   if (icon !== undefined && icon.length > MAX_ICON_ENTRY_READ_BYTES) {
-    throw new Error(
-      `cannot read ${iconEntry}, it is missing, damaged or over ${MAX_ICON_ENTRY_READ_BYTES} bytes`,
-    );
+    throw new Error(`${iconEntry} is over ${MAX_ICON_ENTRY_READ_BYTES} bytes`);
   }
   return icon;
 }

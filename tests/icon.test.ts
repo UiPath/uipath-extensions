@@ -569,6 +569,27 @@ describe("svgIconProblem", () => {
   });
 });
 
+describe("readNupkgIcon with a large entry", () => {
+  it("refuses an icon entry over the read cap", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "icon-"));
+    try {
+      const path = join(dir, "node.nupkg");
+      await writeFile(
+        path,
+        zipOf({
+          "package.json": "{}",
+          "assets/icon.png": new Uint8Array(1024 * 1024 + 1),
+        }),
+      );
+      await expect(readNupkgIcon(path, "assets/icon.png")).rejects.toThrow(
+        "assets/icon.png is over 1048576 bytes",
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("readNupkgIcon with two names for one entry", () => {
   const dirs: string[] = [];
   afterAll(() =>
