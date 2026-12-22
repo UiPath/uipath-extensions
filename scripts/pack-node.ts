@@ -779,11 +779,12 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
     });
     await requirePypiLock(dir);
     // --locked refuses a uv.lock that pyproject.toml has moved past; --frozen would install the old set.
+    // --no-build installs only the locked wheels, so no package or build backend runs here.
     await call(
       "uv",
       node.kind === "function"
-        ? ["sync", "--locked", "--python", FUNCTION_PYTHON]
-        : ["sync", "--locked"],
+        ? ["sync", "--locked", "--no-build", "--python", FUNCTION_PYTHON]
+        : ["sync", "--locked", "--no-build"],
       INSTALL_TIMEOUT_MS,
       dir,
     );

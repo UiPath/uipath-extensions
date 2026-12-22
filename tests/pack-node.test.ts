@@ -66,6 +66,8 @@ const npmEntry = (name: string, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const UV_NODE_LOCK =
+  'version = 1\n\n[[package]]\nname = "x"\nversion = "1.0.0"\nsource = { virtual = "." }\n';
 const GIT_LOCK =
   'version = 1\n\n[[package]]\nname = "evil"\nversion = "1.0.0"\nsource = { git = "https://example.com/evil.git" }\n';
 const GIT_LOCK_PROBLEM =
@@ -1523,7 +1525,7 @@ describe("agent node", () => {
   const AGENT_FILES = {
     "registration.yaml": "id: acme/data-cleanup\n",
     "pyproject.toml": '[project]\nname = "x"\nversion = "1.0.0"\n',
-    "uv.lock": "version = 1\n",
+    "uv.lock": UV_NODE_LOCK,
     "main.py": "print(1)\n",
     "entry-points.json": COMMITTED,
   };
@@ -1570,7 +1572,7 @@ describe("agent node", () => {
     deps.env.GITHUB_TOKEN = TOKEN;
     await pack(deps, paths);
     expect(calls.map((c) => [c.command, ...c.args])).toEqual([
-      ["uv", "sync", "--locked"],
+      ["uv", "sync", "--locked", "--no-build"],
       ["uv", "run", "--frozen", "uipath", "init"],
       ["uv", "run", "--frozen", "uipath", "pack"],
     ]);
@@ -1649,7 +1651,7 @@ describe("agent node", () => {
         : undefined,
     );
     await expect(pack(deps, paths)).rejects.toThrow(
-      "uv sync --locked exited 1: lock is stale",
+      "uv sync --locked --no-build exited 1: lock is stale",
     );
     expect(calls).toHaveLength(1);
   });
@@ -1687,7 +1689,7 @@ describe("python function node", () => {
   const PY_FILES = {
     "registration.yaml": "id: acme/data-cleanup\nkind: function\n",
     "pyproject.toml": '[project]\nname = "x"\nversion = "1.0.0"\n',
-    "uv.lock": "version = 1\n",
+    "uv.lock": UV_NODE_LOCK,
     "main.py": "print(1)\n",
     "entry-points.json": "{}",
   };
@@ -1713,7 +1715,7 @@ describe("python function node", () => {
     await pack(deps, paths);
     expect(calls.map((c) => [c.command, ...c.args])).toEqual([
       ["uip", "--version"],
-      ["uv", "sync", "--locked", "--python", ">=3.11,<3.15"],
+      ["uv", "sync", "--locked", "--no-build", "--python", ">=3.11,<3.15"],
       ["uip", "function", "setup"],
       ["uip", "function", "pack"],
     ]);

@@ -92,13 +92,23 @@ describe("uvLockSourceProblems", () => {
       `source = { registry = "https://pypi.org/simple" }\nwheels = [{ url = "${WHEEL}" }]`,
     ],
     ["the node itself", 'source = { virtual = "." }'],
-    ["the node itself as editable", 'source = { editable = "." }'],
   ])("passes %s", (_name, pkg) => {
     expect(uvLockSourceProblems(lockWith(pkg))).toEqual([]);
   });
 
-  it("passes a lock with no packages", () => {
-    expect(uvLockSourceProblems("version = 1\n")).toEqual([]);
+  it("refuses a lock with no packages", () => {
+    expect(uvLockSourceProblems("version = 1\n")).toEqual([
+      "uv.lock has no packages",
+    ]);
+  });
+
+  it("refuses the old distribution table and any other unknown key", () => {
+    const lock =
+      'version = 1\n\n[[distribution]]\nname = "x"\nversion = "1.0.0"\nsource = { git = "https://example.com/x.git" }\n';
+    expect(uvLockSourceProblems(lock)).toEqual([
+      "uv.lock has an unknown key distribution",
+      "uv.lock has no packages",
+    ]);
   });
 
   it.each([
@@ -107,6 +117,7 @@ describe("uvLockSourceProblems", () => {
     ["path", '{ path = "../x" }'],
     ["directory", '{ directory = "vendor/x" }'],
     ["editable", '{ editable = "../x" }'],
+    ["editable node", '{ editable = "." }'],
     ["registry", '{ registry = "https://example.com/simple" }'],
   ])("refuses a %s source", (_name, source) => {
     expect(uvLockSourceProblems(lockWith(`source = ${source}`))).toEqual([
