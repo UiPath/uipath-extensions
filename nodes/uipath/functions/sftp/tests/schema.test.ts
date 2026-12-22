@@ -29,11 +29,12 @@ function problems(schema: Schema, value: unknown, root: Schema, path: string): s
   }
   if (schema.anyOf) {
     const all = schema.anyOf.map((option) => problems(option, value, root, path));
-    return all.some((found) => found.length === 0) ? [] : [`${path}: matches no option`];
+    if (!all.some((found) => found.length === 0)) return [`${path}: matches no option`];
   }
   if ("const" in schema && value !== schema.const) return [`${path}: must be ${String(schema.const)}`];
   if (schema.enum && !schema.enum.includes(value)) return [`${path}: not in the enum`];
-  switch (schema.type) {
+  const object = typeof value === "object" && value !== null && !Array.isArray(value);
+  switch (schema.type ?? (schema.properties && object ? "object" : undefined)) {
     case "null":
       return value === null ? [] : [`${path}: must be null`];
     case "boolean":
@@ -57,7 +58,7 @@ function problems(schema: Schema, value: unknown, root: Schema, path: string): s
       );
     }
     case "object": {
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      if (!object) {
         return [`${path}: must be object`];
       }
       const record = value as Record<string, unknown>;
@@ -108,6 +109,23 @@ describe("the input schema", () => {
     path: "/in/a.txt",
     text: "hi",
   };
+
+  it("exposes name and folderPath directly to the Canvas asset picker", () => {
+    const asset = sftpInput.definitions["orchestrator-asset"];
+    assert.equal(asset["x-uipath-resource-kind"], "Asset");
+    assert.equal(asset.properties.name.type, "string");
+    assert.equal(asset.properties.folderPath.type, "string");
+    assert.deepEqual(problems(input, { ...upload, privateKey: null }, input, "input"), []);
+    for (const key of ["credential", "privateKey"] as const) {
+      assert.equal(sftpInput.properties[key].$ref, "#/definitions/orchestrator-asset");
+      const check = (value: unknown) => problems(input, { ...upload, [key]: value }, input, "input");
+      assert.deepEqual(check({ name: "login", folderPath: "Shared" }), []);
+      assert.notEqual(check("login").length, 0);
+      assert.notEqual(check({ name: 42 }).length, 0);
+      assert.notEqual(check({ folderPath: "Shared" }).length, 0);
+      assert.notEqual(check({ name: "login", password: "unexpected" }).length, 0);
+    }
+  });
 
   it("offers no attachment action", () => {
     assert.deepEqual([...ACTIONS], ["list", "upload", "delete", "rename", "mkdir", "exists"]);

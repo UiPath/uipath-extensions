@@ -8,18 +8,13 @@ export const ENTRY_TYPES = ["file", "directory", "symlink", "other"] as const;
 
 const orchestratorAsset = {
   "x-uipath-resource-kind": "Asset",
-  anyOf: [
-    {
-      type: "object",
-      properties: {
-        name: { type: "string", description: "Asset name." },
-        folderPath: { type: "string", description: "Folder of the asset." },
-      },
-      required: ["name"],
-      additionalProperties: false,
-    },
-    { type: "null" },
-  ],
+  // Canvas needs the asset fields at the top level to bind name and folderPath.
+  anyOf: [{ type: "object", required: ["name"] }, { type: "null" }],
+  properties: {
+    name: { type: "string", description: "Asset name." },
+    folderPath: { type: "string", description: "Folder of the asset." },
+  },
+  additionalProperties: false,
 } as const;
 
 export const sftpInput = schema({
