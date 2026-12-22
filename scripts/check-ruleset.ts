@@ -36,6 +36,7 @@ const EXPECTED: Facts = {
   [`${CHECK}validate`]: GITHUB_ACTIONS,
   [`${CHECK}node-tests`]: GITHUB_ACTIONS,
   [`${CHECK}cla`]: GITHUB_ACTIONS,
+  [`${CHECK}starter`]: GITHUB_ACTIONS,
   strict_required_status_checks_policy: true,
   do_not_enforce_on_create: true,
   [`${PULL_REQUEST}required_approving_review_count`]: 2,

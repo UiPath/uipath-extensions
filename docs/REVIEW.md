@@ -52,7 +52,7 @@ AI review apps installed on this repository may comment on possible defects and 
 
 An author outside UiPath submits only with `uip extension submit`. When the account cannot push to this repository and the repository is public, the command opens the pull request from the author's GitHub fork. See [Check, then submit](CONTRIBUTING.md#check-then-submit).
 
-An outside pull request can merge only when the required checks `verify`, `validate`, `node-tests` and `cla` pass and a code owner approves it. The other approvals in [Steps](#steps) apply too.
+An outside pull request can merge only when the required checks `verify`, `validate`, `node-tests`, `cla` and `starter` pass and a code owner approves it. The other approvals in [Steps](#steps) apply too.
 
 UiPath does not merge or list outside nodes until it announces that outside submissions are open. Making this repository public does not open them, and opening the catalog does not open them either.
 
