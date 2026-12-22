@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +16,11 @@ import {
   readNodeFiles,
   tierOf,
 } from "../scripts/registration.ts";
-import { loadPolicy, registrationNames } from "../scripts/run-gates.ts";
+import {
+  loadPolicy,
+  previousFunction,
+  registrationNames,
+} from "../scripts/run-gates.ts";
 import { describeLibrary, LIBRARY_DIR } from "./helpers/library-only.ts";
 import { zipOf } from "./helpers/nupkg.ts";
 
@@ -197,6 +201,7 @@ describeLibrary("the real gate library", () => {
   async function indexRun(
     library: Awaited<ReturnType<typeof load>>,
     extra: Record<string, unknown>,
+    gates: string[] = INDEX_GATES,
   ) {
     const rootDir = await mkdtemp(join(tmpdir(), "contract-"));
     dirs.push(rootDir);
@@ -260,12 +265,76 @@ describeLibrary("the real gate library", () => {
         policy: library.DEFAULT_POLICY,
         ...extra,
       },
-      library.GATES.filter((g) => INDEX_GATES.includes(g.id)),
+      library.GATES.filter((g) => gates.includes(g.id)),
     );
     const status = (id: string) =>
       report.results.find((r) => r.id === id)?.status;
     return { report, calls, status };
   }
+
+  it("reports both a changed surface and a new npm package in source mode", async () => {
+    const library = await load();
+    const previous = {
+      ...NODE_MANIFEST,
+      operations: [{ name: "run", input: {}, output: {} }],
+    };
+    const { report } = await indexRun(
+      library,
+      {
+        mode: "source",
+        lastApproved: {
+          version: "0.9.0",
+          surfaceHash: library.surfaceHashOf(previous, {}),
+          lockfile: { packages: {} },
+        },
+      },
+      ["schema-diff", "dependency-tree"],
+    );
+    const messages = report.results.flatMap((r) =>
+      r.findings.map((f) => f.message),
+    );
+    expect(messages).toContain("new package a since 0.9.0");
+    expect(messages).toContainEqual(
+      expect.stringContaining("surface changed since 0.9.0"),
+    );
+  });
+
+  it("recovers an approved Python surface from the committed entry point and dependencies", async () => {
+    const library = await load();
+    const root = await mkdtemp(join(tmpdir(), "python-base-"));
+    dirs.push(root);
+    const dir = join(root, "nodes/acme/functions/python-echo");
+    await cp("tests/fixtures/source/python-echo", dir, { recursive: true });
+    const path = join(dir, "registration.yaml");
+    await writeFile(
+      path,
+      (await readFile(path, "utf8")).replace(
+        "approved: []",
+        "approved: [{ version: 0.1.0, status: listed }]",
+      ),
+    );
+    const input = { root, node: "acme/python-echo", version: "0.2.0" };
+    const files = await readNodeFiles(root);
+    const entry = JSON.parse(
+      await readFile(join(dir, "entry-points.json"), "utf8"),
+    ).entryPoints[0];
+    const manifest = library.buildManifest(
+      await library.loadTemplate(dir),
+      entry,
+      "0.1.0",
+    );
+    expect(await previousFunction(library, input, files, true)).toEqual({
+      version: "0.1.0",
+      surfaceHash: library.surfaceHashOf(manifest, [["uipath", ""]]),
+    });
+    await rm(join(dir, "entry-points.json"));
+    expect(await previousFunction(library, input, files, true)).toEqual({
+      version: "0.1.0",
+      problem: expect.stringContaining(
+        "The surface hash of approved version 0.1.0 could not be recovered: entry-points.json",
+      ),
+    });
+  });
 
   it("skips the release gates in source mode and lets the hand-off pass", async () => {
     const library = await load();

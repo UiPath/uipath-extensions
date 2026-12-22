@@ -18,6 +18,7 @@ import {
 import {
   flatPathOf,
   isKindFolder,
+  KIND_FOLDERS,
   kindFolderProblem,
   type NodeLocation,
   nodeFoldersOf,
@@ -776,6 +777,12 @@ async function selectSource(
   }
   const wrongKind = wrongKindFolder(located, entries, head.kind);
   if (wrongKind) return invalid(wrongKind);
+  if (
+    located.kindFolder !== KIND_FOLDERS.function &&
+    head.approved.some((entry) => entry.surface_hash !== undefined)
+  ) {
+    return invalid("Only a function can record surface_hash");
+  }
 
   const connector = sizes.has(CONNECTOR_ELEMENT) && !sizes.has("package.json");
   if (connector) {

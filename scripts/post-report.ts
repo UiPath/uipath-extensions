@@ -52,6 +52,14 @@ export function formatResults(results: GateResult[]): string {
           : "";
         return `    ${oneLine(finding.message, 400)}${where}`;
       });
+      const hash = result.data?.surfaceHash;
+      if (
+        result.id === "schema-diff" &&
+        typeof hash === "string" &&
+        /^[a-f0-9]{64}$/.test(hash)
+      ) {
+        lines.push(`    surface_hash: "${hash}"`);
+      }
       return [
         `${result.status.padEnd(7)} ${oneLine(result.id, 60)}`,
         ...lines,

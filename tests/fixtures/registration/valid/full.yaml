@@ -6,6 +6,7 @@ security_contact: security@acme.example
 deprecated: null
 approved:
   - version: 1.2.0
+    surface_hash: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     source_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     review: https://github.com/UiPath/uipath-extensions/pull/42
