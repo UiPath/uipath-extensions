@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { pyprojectVersion } from "../scripts/pyproject.ts";
+import {
+  pyprojectVersion,
+  uvLockSourceProblems,
+} from "../scripts/pyproject.ts";
 
 describe("pyprojectVersion", () => {
   it("reads the project version", () => {
@@ -74,5 +77,74 @@ describe("pyprojectVersion", () => {
     expect(pyprojectVersion('[project]\nversion = "1.2.3" # pinned\n')).toBe(
       "1.2.3",
     );
+  });
+});
+
+describe("uvLockSourceProblems", () => {
+  const WHEEL =
+    "https://files.pythonhosted.org/packages/ab/cd/x-1.0.0-py3-none-any.whl";
+  const lockWith = (pkg: string) =>
+    `version = 1\n\n[[package]]\nname = "x"\nversion = "1.0.0"\n${pkg}\n`;
+
+  it.each([
+    [
+      "a PyPI package",
+      `source = { registry = "https://pypi.org/simple" }\nwheels = [{ url = "${WHEEL}" }]`,
+    ],
+    ["the node itself", 'source = { virtual = "." }'],
+    ["the node itself as editable", 'source = { editable = "." }'],
+  ])("passes %s", (_name, pkg) => {
+    expect(uvLockSourceProblems(lockWith(pkg))).toEqual([]);
+  });
+
+  it("passes a lock with no packages", () => {
+    expect(uvLockSourceProblems("version = 1\n")).toEqual([]);
+  });
+
+  it.each([
+    ["git", '{ git = "https://example.com/x.git" }'],
+    ["url", '{ url = "https://example.com/x-1.0.0.tar.gz" }'],
+    ["path", '{ path = "../x" }'],
+    ["directory", '{ directory = "vendor/x" }'],
+    ["editable", '{ editable = "../x" }'],
+    ["registry", '{ registry = "https://example.com/simple" }'],
+  ])("refuses a %s source", (_name, source) => {
+    expect(uvLockSourceProblems(lockWith(`source = ${source}`))).toEqual([
+      expect.stringMatching(
+        /^x@1\.0\.0: source must be https:\/\/pypi\.org\/simple, found /,
+      ),
+    ]);
+  });
+
+  it("refuses a package with no source", () => {
+    expect(uvLockSourceProblems(lockWith(""))).toEqual([
+      "x@1.0.0: source must be https://pypi.org/simple, found {}",
+    ]);
+  });
+
+  it.each([
+    ["sdist", 'sdist = { url = "https://example.com/x-1.0.0.tar.gz" }'],
+    [
+      "wheel",
+      'wheels = [{ url = "https://example.com/x-1.0.0-py3-none-any.whl" }]',
+    ],
+  ])(
+    "refuses a PyPI package whose %s is off PyPI's file host",
+    (_name, files) => {
+      const lock = lockWith(
+        `source = { registry = "https://pypi.org/simple" }\n${files}`,
+      );
+      expect(uvLockSourceProblems(lock)).toEqual([
+        expect.stringMatching(
+          /^x@1\.0\.0: file https:\/\/example\.com\/.* is not under https:\/\/files\.pythonhosted\.org\/$/,
+        ),
+      ]);
+    },
+  );
+
+  it("refuses a lock that is not TOML", () => {
+    expect(uvLockSourceProblems("[[package]\n")).toEqual([
+      "uv.lock is not valid TOML",
+    ]);
   });
 });

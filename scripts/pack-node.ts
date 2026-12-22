@@ -30,6 +30,7 @@ import {
   SOURCE_LIMITS,
   sourceFileProblem,
 } from "./patterns.ts";
+import { uvLockSourceProblems } from "./pyproject.ts";
 import { asSourceRegistration } from "./registration.ts";
 
 export const ARTIFACT_NAME = "node-pack";
@@ -92,6 +93,7 @@ const TOOLING_PATHS = [
   "scripts/lockfile.ts",
   "scripts/node-path.ts",
   "scripts/patterns.ts",
+  "scripts/pyproject.ts",
   "scripts/library.ts",
   "scripts/registration.ts",
   "scripts/validate-registration.ts",
@@ -352,6 +354,17 @@ async function readLockfile(dir: string): Promise<unknown> {
     return JSON.parse(await readFile(join(dir, "package-lock.json"), "utf8"));
   } catch {
     throw new PackRejected(["package-lock.json is missing or not valid JSON"]);
+  }
+}
+
+// uv sync --locked refuses a folder without uv.lock, so only a present one needs reading.
+async function requirePypiLock(dir: string): Promise<void> {
+  const text = await readFile(join(dir, "uv.lock"), "utf8").catch(
+    () => undefined,
+  );
+  const problems = text === undefined ? [] : uvLockSourceProblems(text);
+  if (problems.length > 0) {
+    throw new PackRejected(problems.map((problem) => `uv.lock: ${problem}`));
   }
 }
 
@@ -764,6 +777,7 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
         "entry-points.json is missing; run uipath init and commit it",
       ]);
     });
+    await requirePypiLock(dir);
     // --locked refuses a uv.lock that pyproject.toml has moved past; --frozen would install the old set.
     await call(
       "uv",
@@ -869,6 +883,7 @@ export async function testNode(deps: Deps, paths: Paths): Promise<void> {
       console.log("the Python node has no top-level tests");
       return;
     }
+    await requirePypiLock(dir);
     const options = {
       cwd: dir,
       env: baseEnv(deps.env),
