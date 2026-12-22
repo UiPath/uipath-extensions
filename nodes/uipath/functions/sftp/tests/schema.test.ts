@@ -127,6 +127,17 @@ describe("the input schema", () => {
     }
   });
 
+  it("keeps validation errors on the expression fields Canvas resolves at runtime", () => {
+    const credential = {
+      name: { type: "jsExpression", expression: "bindings.asset_login", fieldType: "string" },
+      folderPath: { type: "jsExpression", expression: "bindings.asset_login_folderPath || undefined", fieldType: "string" },
+    };
+    assert.deepEqual(problems(input, { ...upload, credential }, input, "input"), [
+      "input.credential.name: must be string",
+      "input.credential.folderPath: must be string",
+    ]);
+  });
+
   it("offers no attachment action", () => {
     assert.deepEqual([...ACTIONS], ["list", "upload", "delete", "rename", "mkdir", "exists"]);
     assert.notEqual(problems(input, { ...upload, action: "download" }, input, "input").length, 0);
