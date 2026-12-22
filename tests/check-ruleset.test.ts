@@ -59,6 +59,7 @@ function postA1(): Ruleset {
     { context: "validate", integration_id: 15368 },
     { context: "node-tests", integration_id: 15368 },
     { context: "cla", integration_id: 15368 },
+    { context: "starter", integration_id: 15368 },
   );
   Object.assign(rule(ruleset, "pull_request"), {
     required_approving_review_count: 2,
@@ -95,6 +96,7 @@ describe("checkRuleset", () => {
       "required check validate: expected 15368, found missing",
       "required check node-tests: expected 15368, found missing",
       "required check cla: expected 15368, found missing",
+      "required check starter: expected 15368, found missing",
       "pull_request.required_approving_review_count: expected 2, found 1",
       "pull_request.require_code_owner_review: expected true, found false",
       "pull_request.dismiss_stale_reviews_on_push: expected true, found false",
