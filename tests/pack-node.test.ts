@@ -67,6 +67,13 @@ const npmEntry = (name: string, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const UV_NODE_LOCK =
+  'version = 1\n\n[[package]]\nname = "x"\nversion = "1.0.0"\nsource = { virtual = "." }\n';
+const GIT_LOCK =
+  'version = 1\n\n[[package]]\nname = "evil"\nversion = "1.0.0"\nsource = { git = "https://example.com/evil.git" }\n';
+const GIT_LOCK_PROBLEM =
+  'uv.lock: evil@1.0.0: source must be https://pypi.org/simple, found {"git":"https://example.com/evil.git"}';
+
 const SDK_NAME = "@uipath/uipath-extensions-sdk";
 const TOOLING = "scripts/pack-tooling";
 const REPO = fileURLToPath(new URL("..", import.meta.url));
@@ -1430,6 +1437,18 @@ describe("testNode", () => {
     await expect(testNode(deps, paths)).rejects.toThrow(SyntaxError);
   });
 
+  it("refuses a uv.lock with a git source before uv sync", async () => {
+    await planned({
+      "registration.yaml": "id: acme/data-cleanup\n",
+      "pyproject.toml": "[project]\nname = 'x'\n",
+      "uv.lock": GIT_LOCK,
+      "test_output.py": "def test_output(): assert True\n",
+    });
+    const { deps, calls } = harness();
+    await expect(testNode(deps, paths)).rejects.toThrow(GIT_LOCK_PROBLEM);
+    expect(calls).toEqual([]);
+  });
+
   it.each(["test_output-layout.py", "output.v1_test.py"])(
     "runs pytest when the agent has %s",
     async (name) => {
@@ -1567,7 +1586,7 @@ describe("agent node", () => {
   const AGENT_FILES = {
     "registration.yaml": "id: acme/data-cleanup\n",
     "pyproject.toml": '[project]\nname = "x"\nversion = "1.0.0"\n',
-    "uv.lock": "version = 1\n",
+    "uv.lock": UV_NODE_LOCK,
     "main.py": "print(1)\n",
     "entry-points.json": COMMITTED,
   };
@@ -1614,7 +1633,7 @@ describe("agent node", () => {
     deps.env.GITHUB_TOKEN = TOKEN;
     await pack(deps, paths);
     expect(calls.map((c) => [c.command, ...c.args])).toEqual([
-      ["uv", "sync", "--locked"],
+      ["uv", "sync", "--locked", "--no-build"],
       ["uv", "run", "--frozen", "uipath", "init"],
       ["uv", "run", "--frozen", "uipath", "pack"],
     ]);
@@ -1678,6 +1697,13 @@ describe("agent node", () => {
     );
   });
 
+  it("refuses a uv.lock with a git source before uv sync", async () => {
+    await planAgent({ ...AGENT_FILES, "uv.lock": GIT_LOCK });
+    const { deps, calls } = agentHarness();
+    await expect(pack(deps, paths)).rejects.toThrow(GIT_LOCK_PROBLEM);
+    expect(calls).toEqual([]);
+  });
+
   it("fails with the output when uv sync exits non-zero, before init", async () => {
     await planAgent();
     const { deps, calls } = harness(async (call) =>
@@ -1686,7 +1712,7 @@ describe("agent node", () => {
         : undefined,
     );
     await expect(pack(deps, paths)).rejects.toThrow(
-      "uv sync --locked exited 1: lock is stale",
+      "uv sync --locked --no-build exited 1: lock is stale",
     );
     expect(calls).toHaveLength(1);
   });
@@ -1724,7 +1750,7 @@ describe("python function node", () => {
   const PY_FILES = {
     "registration.yaml": "id: acme/data-cleanup\nkind: function\n",
     "pyproject.toml": '[project]\nname = "x"\nversion = "1.0.0"\n',
-    "uv.lock": "version = 1\n",
+    "uv.lock": UV_NODE_LOCK,
     "main.py": "print(1)\n",
     "entry-points.json": "{}",
   };
@@ -1750,7 +1776,7 @@ describe("python function node", () => {
     await pack(deps, paths);
     expect(calls.map((c) => [c.command, ...c.args])).toEqual([
       ["uip", "--version"],
-      ["uv", "sync", "--locked", "--python", ">=3.11,<3.15"],
+      ["uv", "sync", "--locked", "--no-build", "--python", ">=3.11,<3.15"],
       ["uip", "function", "setup"],
       ["uip", "function", "pack"],
     ]);
