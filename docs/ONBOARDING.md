@@ -70,7 +70,7 @@ The loader reads `packages/gates/dist` of the [`@uipath/uipath-extensions-gates`
 CI lints the workflow files with `actionlint` and `zizmor` before any Node step (`.github/workflows/ci.yml::"Install actionlint"` and `.github/workflows/ci.yml::"zizmorcore/zizmor-action"`).
 
 - `actionlint` is installed from a pinned release and checked against a sha-256 (`.github/workflows/ci.yml::"Install actionlint"`). CI then runs `actionlint` with no arguments (`.github/workflows/ci.yml::"run: actionlint"`).
-- `zizmor` runs through the zizmorcore/zizmor-action step with a pinned `version`, `online-audits: false` and `min-severity: medium` (`.github/workflows/ci.yml::"zizmorcore/zizmor-action"`). A separate change can turn the online audits on.
+- `zizmor` runs through the zizmorcore/zizmor-action step with a pinned `version`, `online-audits: true` and `min-severity: medium` (`.github/workflows/ci.yml::"zizmorcore/zizmor-action"`). The online audits (`impostor-commit`, `ref-confusion`, `known-vulnerable-actions`, `stale-action-refs` and `ref-version-mismatch`) use the workflow token to check each pinned action against its real repository. To run them locally, set `GH_TOKEN`, for example `GH_TOKEN=$(gh auth token) zizmor --min-severity medium .github/`; without a token zizmor skips them.
 
 Use the versions in that file when you run either tool yourself. A person moves the pins, and [AGENTS.md](../AGENTS.md) says how.
 

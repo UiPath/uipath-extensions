@@ -38,7 +38,7 @@ jobs:
         with:
           version: v1.31.1
           advanced-security: false
-          online-audits: false
+          online-audits: true
           min-severity: medium
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
