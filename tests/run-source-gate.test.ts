@@ -644,6 +644,26 @@ describe("runSourceGate", () => {
     );
   });
 
+  it("does not re-check a hash the default branch already approved", async () => {
+    const approved = sourceFiles(
+      registrationYaml().replace(
+        "approved: []",
+        `approved: [{ version: 1.2.0, surface_hash: ${"f".repeat(64)} }]`,
+      ),
+    );
+    const { deps } = await setup({
+      files: approved,
+      runGates: async () => ({
+        gateLibraryVersion: "0.1.0",
+        surfaceHash: "a".repeat(64),
+        results: [{ id: "schema-diff", status: "pass", findings: [] }],
+      }),
+    });
+    // The version is approved on the default branch, so its locked hash is not checked again.
+    await writeTree(join(root, "nodes/acme/functions/datacleanup"), approved);
+    expect(failedGateIds(await runSourceGate(deps, input()))).toEqual([]);
+  });
+
   it("runs the gates from a prepared result that went through JSON, with no api and no install", async () => {
     const { deps, steps } = await setup();
     const prepared = await prepareSource(deps, input());

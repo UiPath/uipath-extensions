@@ -77,6 +77,7 @@ import {
   type Files,
   indexReader,
   readNodeFiles,
+  type SourceRegistration,
   tierOf,
 } from "./registration.ts";
 import {
@@ -467,6 +468,27 @@ interface LastApproved {
   lockfile?: unknown;
 }
 
+// The node's registration on the default branch, and the folder it is in, or undefined when the node is new.
+async function baseRegistration(
+  files: Files,
+  node: string,
+): Promise<{
+  folder: string | undefined;
+  registration: SourceRegistration | undefined;
+}> {
+  const folder = await findNodeFolder(node, (path) =>
+    files.has(`${path}/${REGISTRATION_FILE}`),
+  );
+  const [publisher = "", name = ""] = node.split("/");
+  const text = files.get(
+    folder ? `${folder}/${REGISTRATION_FILE}` : flatPathOf({ publisher, name }),
+  );
+  return {
+    folder,
+    registration: text ? asSourceRegistration(text) : undefined,
+  };
+}
+
 // Only the default-branch checkout can supply the previous version. The PR
 // controls both its registration and its packed artifact.
 export async function previousFunction(
@@ -477,15 +499,12 @@ export async function previousFunction(
 ): Promise<
   (LastApproved & { problem?: string }) | { problem: string } | undefined
 > {
-  const folder = await findNodeFolder(input.node, (path) =>
-    files.has(`${path}/${REGISTRATION_FILE}`),
-  );
-  const [publisher = "", name = ""] = input.node.split("/");
-  const base = files.get(
-    folder ? `${folder}/${REGISTRATION_FILE}` : flatPathOf({ publisher, name }),
+  const { folder, registration: base } = await baseRegistration(
+    files,
+    input.node,
   );
   if (!base) return;
-  const approved = asSourceRegistration(base).approved;
+  const approved = base.approved;
   // The index build checks out the merged node, so it has no earlier folder.
   if (
     approved.length === 0 ||
@@ -671,7 +690,19 @@ export async function finishSourceGate(
     const claimed = (await readHead(sourceDir))?.approved?.find(
       (entry) => entry.version === input.version,
     )?.surface_hash;
-    if (claimed !== undefined && claimed !== report.surfaceHash) {
+    // A hash the default branch already approved is locked, and it was checked when it was
+    // recorded. Checking it again fails the merge when a later library pin changes
+    // surfaceHashOf, and the locked field cannot be fixed.
+    const approvedBefore = (
+      await baseRegistration(baseFiles, input.node)
+    ).registration?.approved.find(
+      (entry) => entry.version === input.version,
+    )?.surface_hash;
+    if (
+      claimed !== undefined &&
+      approvedBefore === undefined &&
+      claimed !== report.surfaceHash
+    ) {
       extras.push(
         failure(
           "surface-hash",
