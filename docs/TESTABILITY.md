@@ -17,7 +17,7 @@ The root suite runs with `npm test` (`vitest run`). To run one file from that su
 | Node tests                   | Each node folder holds its own tests. `npm test` of this repo does not run them. The `node-tests` job of `.github/workflows/ci.yml` runs `testNode` in `scripts/pack-node.ts`            |
 | Gate library                 | `tests/library.test.ts`, with `tests/run-source-gate.test.ts` and `tests/run-gates.test.ts` for the runner around it                                                                     |
 | Commit message config        | `tests/commitlint-config.test.ts`                                                                                                                                                        |
-| Committed policy files       | `tests/committed-policy.test.ts`, and the seed list checks at `tests/registration.schema.test.ts::"policy/reserved-names.yaml reserves uipath"`                                          |
+| Committed policy files       | `tests/committed-policy.test.ts`, and the seed list checks at `tests/registration.schema.test.ts::"policy/reserved-names.yaml reserves uipath and its product names"`                    |
 
 ## 2. What each layer proves
 
