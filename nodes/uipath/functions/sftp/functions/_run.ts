@@ -159,6 +159,11 @@ function classify(error: unknown): Failure {
   }
   const platform = platformFailure(message);
   if (platform) return platform;
+  if (e?.level === "client-disconnect") {
+    return /authentication/i.test(message)
+      ? { code: "AUTH_FAILED", message: `the server refused the login: ${message}` }
+      : { code: "FAILED", message };
+  }
   if (e?.code === 2 || e?.code === 550) {
     return { code: "NOT_FOUND_OR_DENIED", message };
   }

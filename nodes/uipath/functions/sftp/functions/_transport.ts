@@ -87,6 +87,12 @@ function siblingPathOf(path: string, suffix: "part" | "bak"): string {
   return dir === "" ? sibling : joinPath(dir, sibling);
 }
 
+function markDisconnect<T extends Error>(error: T): T {
+  const e = error as { code?: unknown; level?: unknown };
+  if (typeof e.code === "number" && e.level === undefined) e.level = "client-disconnect";
+  return error;
+}
+
 export function statusOf(error: unknown): unknown {
   return (error as { code?: unknown } | undefined)?.code;
 }
@@ -220,7 +226,11 @@ export class SftpTransport implements Transport {
         this.inFlightTemp = path;
       });
       stream.on("error", reject);
-      stream.once("close", () => resolve());
+      stream.once("close", () => {
+        const { bytesWritten } = stream as unknown as { bytesWritten: number };
+        if (bytesWritten === bytes.byteLength) return resolve();
+        reject(new Error(`the server did not accept all of the data (${bytesWritten} of ${bytes.byteLength} bytes)`));
+      });
       stream.end(Buffer.from(bytes));
     });
   }
@@ -276,13 +286,21 @@ export class SftpTransport implements Transport {
 export class FtpTransport implements Transport {
   inFlightTemp?: string;
   private readonly client: FtpClient;
+  private readonly pinned: boolean;
 
-  constructor(client: FtpClient) {
+  constructor(client: FtpClient, pinned = false) {
     this.client = client;
+    this.pinned = pinned;
   }
 
   async list(path: string): Promise<Entry[]> {
-    return this.readDirectory(path, true);
+    const entries = await this.readDirectory(path, true);
+    const [only] = entries;
+    if (entries.length === 1 && only?.type === "file" && only.name === splitPath(path).name) {
+      const found = await this.stat(path);
+      if (found && found.type !== "directory") throw notADirectory(path);
+    }
+    return entries;
   }
 
   private async readDirectory(path: string, allowStatus: boolean): Promise<Entry[]> {
@@ -294,7 +312,7 @@ export class FtpTransport implements Transport {
         error.code !== 425 ||
         !/session (?:resumption|reuse)/i.test(error.message) ||
         !ftp.hasTLS ||
-        ftp.tlsOptions.rejectUnauthorized !== true
+        (ftp.tlsOptions.rejectUnauthorized !== true && !this.pinned)
       ) {
         throw error;
       }
@@ -305,9 +323,10 @@ export class FtpTransport implements Transport {
       if (reply.code !== 212 || !lines.shift()?.startsWith("212-") || !lines.pop()?.startsWith("212 ")) throw error;
       // Strip STAT indentation so the MLSD parser cannot mistake status text for bare filenames.
       const listing = lines.map((line) => line.trimStart()).join("\n");
+      const rows = lines.filter((line) => !/^\s*total\s+\d+\s*$/i.test(line) && !/\s\.{1,2}\s*$/.test(line));
       try {
         const entries = this.client.parseList(listing);
-        if (entries.length === lines.length) return entries;
+        if (entries.length === rows.length) return entries;
       } catch {
         // An unsupported listing format cannot recover the original transfer.
       }
@@ -347,14 +366,8 @@ export class FtpTransport implements Transport {
 
   async upload(path: string, bytes: Uint8Array, overwrite: boolean): Promise<void> {
     return uploadViaTemp(this, path, overwrite, async (temp) => {
-      this.client.trackProgress(() => {
-        this.inFlightTemp = temp;
-      });
-      try {
-        await this.client.uploadFrom(Readable.from([Buffer.from(bytes)]), temp);
-      } finally {
-        this.client.trackProgress();
-      }
+      this.inFlightTemp = temp;
+      await this.client.uploadFrom(Readable.from([Buffer.from(bytes)]), temp);
     });
   }
 
@@ -401,7 +414,7 @@ async function connectSftp(options: ConnectOptions, signal?: AbortSignal): Promi
   try {
     await new Promise<void>((resolve, reject) => {
       client.once("ready", () => resolve());
-      client.on("error", reject);
+      client.on("error", (error: Error) => reject(markDisconnect(error)));
       client.connect({
         host: options.host,
         port: options.port,
@@ -532,7 +545,7 @@ async function connectFtp(options: ConnectOptions, signal?: AbortSignal): Promis
     client.close();
     throw error;
   }
-  return new FtpTransport(client);
+  return new FtpTransport(client, Boolean(pinned));
 }
 
 export function connect(options: ConnectOptions, signal?: AbortSignal): Promise<Transport> {

@@ -212,6 +212,24 @@ describe("against a local ssh2 server", () => {
     }
   });
 
+  it("marks an SSH disconnect error so it is not read as an SFTP status", async () => {
+    reset();
+    const transport = await open();
+    const client = (transport as unknown as { client: { emit(event: string, error: Error): boolean } }).client;
+    try {
+      const disconnect = Object.assign(new Error("Too many authentication failures"), { code: 2 });
+      client.emit("error", disconnect);
+      assert.equal((disconnect as { level?: string }).level, "client-disconnect");
+      const authentication = Object.assign(new Error("All configured authentication methods failed"), {
+        level: "client-authentication",
+      });
+      client.emit("error", authentication);
+      assert.equal(authentication.level, "client-authentication");
+    } finally {
+      await transport.close();
+    }
+  });
+
   it("refuses a host key that is not the pinned one", async () => {
     reset();
     await assert.rejects(

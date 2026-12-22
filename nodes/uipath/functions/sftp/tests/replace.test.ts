@@ -27,8 +27,10 @@ function fakeServer(options: {
   const failure = (code: number) => Object.assign(new Error("Failure"), { code });
   const sftp = {
     createWriteStream(path: string) {
-      return new Writable({
-        write(_chunk, _encoding, done) {
+      let written = 0;
+      const stream = new Writable({
+        write(chunk: Buffer, _encoding, done) {
+          written += chunk.length;
           done();
         },
         final(done) {
@@ -37,6 +39,7 @@ function fakeServer(options: {
           done();
         },
       });
+      return Object.defineProperty(stream, "bytesWritten", { get: () => written });
     },
     stat(path: string, done: (error: Error | undefined, stats: Stats) => void) {
       if (files.has(path)) return done(undefined, fileStats());
@@ -96,6 +99,32 @@ describe("replacing a file on upload", () => {
     const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
     await assert.rejects(transport.upload("/in/a.txt", bytes, true), /open failed/);
     assert.deepEqual(removed, []);
+    assert.equal(transport.inFlightTemp, undefined);
+  });
+
+  it("rejects and keeps the target when a write fails after ssh2 destroyed the stream without an error event", async () => {
+    const calls: string[] = [];
+    const sftp = {
+      createWriteStream() {
+        const stream = new Writable({
+          write(_data, _enc, done) {
+            this.destroy();
+            done(new Error("quota exceeded"));
+          },
+        });
+        process.nextTick(() => stream.emit("open"));
+        return Object.assign(stream, { bytesWritten: 0 });
+      },
+      stat(_path: string, done: (error: Error | undefined, stats: Stats) => void) {
+        done(Object.assign(new Error("No such file"), { code: 2 }), undefined as never);
+      },
+      unlink(path: string, done: Callback) { calls.push(`unlink ${path}`); done(); },
+      ext_openssh_rename(from: string, to: string, done: Callback) { calls.push(`posix-rename ${from} ${to}`); done(); },
+      rename(from: string, to: string, done: Callback) { calls.push(`rename ${from} ${to}`); done(); },
+    };
+    const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+    await assert.rejects(transport.upload("/in/a.txt", bytes, true), /did not accept all of the data/);
+    assert.deepEqual(shape(calls), ["unlink /in/.a.txt.TMP.part"]);
     assert.equal(transport.inFlightTemp, undefined);
   });
 

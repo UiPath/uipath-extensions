@@ -69,11 +69,34 @@ describe("ftp stat", () => {
   });
 });
 
+describe("ftp list on a file path", () => {
+  it("refuses a path that is a file, though the server answers LIST with the file itself", async () => {
+    const named = { name: "report.csv", type: FileType.File, size: 1 };
+    const { transport } = transportOver(async () => [named]);
+    await assert.rejects(transport.list("/data/report.csv"), (error: unknown) => {
+      return (error as { code?: string }).code === "NOT_A_DIRECTORY";
+    });
+  });
+
+  it("still lists a folder that holds one file with the folder's own name", async () => {
+    const calls: string[] = [];
+    const client = {
+      list: async (path: string) => {
+        calls.push(path);
+        return path === "/data" ? [{ name: "data", type: FileType.Directory, size: 0 }] : [{ name: "data", type: FileType.File, size: 1 }];
+      },
+    } as unknown as Client;
+    const entries = await new FtpTransport(client).list("/data/data");
+    assert.deepEqual(entries.map(({ path }) => path), ["/data/data/data"]);
+    assert.deepEqual(calls, ["/data/data", "/data"]);
+  });
+});
+
 describe("FTPS directory status", () => {
   const reuse = new FTPError({ code: 425, message: "425 Cannot secure data connection - TLS session resumption required." });
   const listing = "212-Status of /my dir:\r\n drwx------ 2 demo users 0 Mar 31 2023 pub\r\n -rw------- 1 demo users 379 Sep 19 2023 readme.txt\r\n212 End.";
 
-  function server(message = listing, error: Error = reuse, hasTLS = true, rejectUnauthorized = true) {
+  function server(message = listing, error: Error = reuse, hasTLS = true, rejectUnauthorized = true, pinned = false) {
     const commands: string[] = [];
     const client = {
       ftp: { hasTLS, tlsOptions: { rejectUnauthorized } },
@@ -87,7 +110,7 @@ describe("FTPS directory status", () => {
       },
       parseList,
     } as unknown as Client;
-    return { transport: new FtpTransport(client), commands };
+    return { transport: new FtpTransport(client, pinned), commands };
   }
 
   it("lists over the verified control channel when data session reuse is required", async () => {
@@ -98,6 +121,23 @@ describe("FTPS directory status", () => {
       ["/my dir/pub", "directory", 0],
       ["/my dir/readme.txt", "file", 379],
     ]);
+  });
+
+  it("lists over the control channel when the certificate is pinned, though the chain is not verified", async () => {
+    const { transport, commands } = server(listing, reuse, true, false, true);
+    const entries = await transport.list("/my dir");
+    assert.deepEqual(commands, ["STAT /my dir"]);
+    assert.deepEqual(entries.map(({ name }) => name), ["pub", "readme.txt"]);
+  });
+
+  it("accepts ls -la style replies that carry a total line, . and ..", async () => {
+    const reply = listing.replace(
+      " drwx",
+      " total 8\r\n drwx------ 2 demo users 0 Mar 31 2023 .\r\n drwx------ 3 demo users 0 Mar 31 2023 ..\r\n drwx",
+    );
+    const { transport } = server(reply);
+    const entries = await transport.list("/my dir");
+    assert.deepEqual(entries.map(({ name }) => name), ["pub", "readme.txt"]);
   });
 
   it("does not use directory status for file existence checks", async () => {

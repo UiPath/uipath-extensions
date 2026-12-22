@@ -27,7 +27,7 @@ export const sftpInput = schema({
       type: "string",
       enum: [...PROTOCOLS],
       description:
-        "sftp uses SSH. ftps is FTP over TLS (explicit TLS, or implicit TLS when the port is 990). If the server requires TLS session reuse, list can retry with STAT over the verified TLS control connection. Transfers still require a compatible data connection. ftp is plain FTP and sends the login and the files unencrypted.",
+        "sftp uses SSH. ftps is FTP over TLS (explicit TLS, or implicit TLS when the port is 990). If the server requires TLS session reuse and the certificate is verified or pinned, list can retry with STAT over the TLS control connection. Transfers still require a compatible data connection. ftp is plain FTP and sends the login and the files unencrypted.",
     },
     host: {
       type: "string",

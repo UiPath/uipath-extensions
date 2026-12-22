@@ -305,6 +305,22 @@ describe("failures", () => {
     assert.equal(await code(run(base, ctx, deps)), "SFTP_AUTH_FAILED");
   });
 
+  it("does not read an SSH disconnect reason as an SFTP status", async () => {
+    for (const [message, expected] of [
+      ["Too many authentication failures", "SFTP_AUTH_FAILED"],
+      ["Protocol error", "SFTP_FAILED"],
+    ] as const) {
+      for (const reason of [2, 3, 4]) {
+        const { deps } = makeDeps({
+          connect: async () => {
+            throw Object.assign(new Error(message), { code: reason, level: "client-disconnect" });
+          },
+        });
+        assert.equal(await code(run(base, ctx, deps)), expected, `${message} with reason ${reason}`);
+      }
+    }
+  });
+
   it("uses the FTP status before guessing from the path in the error message", async () => {
     const { deps } = makeDeps({}, {
       async remove(path) { throw Object.assign(new Error(`550 ${path}: No such file`), { code: 550 }); },
