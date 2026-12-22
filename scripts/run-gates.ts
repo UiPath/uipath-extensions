@@ -85,6 +85,7 @@ import {
   materializeSource,
 } from "./source-tree.ts";
 import { UIPATH_PUBLISHER } from "./validate-registration.ts";
+import { compareVersions, isVersion } from "./versions.ts";
 
 const UNKNOWN_SHA256 = "0".repeat(64);
 
@@ -460,6 +461,12 @@ export async function prepareSource(
   };
 }
 
+interface LastApproved {
+  version: string;
+  surfaceHash?: string;
+  lockfile?: unknown;
+}
+
 // Only the default-branch checkout can supply the previous version. The PR
 // controls both its registration and its packed artifact.
 export async function previousFunction(
@@ -467,7 +474,9 @@ export async function previousFunction(
   input: Pick<SourceGateInputs, "root" | "node" | "version">,
   files: Files,
   python: boolean,
-) {
+): Promise<
+  (LastApproved & { problem?: string }) | { problem: string } | undefined
+> {
   const folder = await findNodeFolder(input.node, (path) =>
     files.has(`${path}/${REGISTRATION_FILE}`),
   );
@@ -477,10 +486,31 @@ export async function previousFunction(
   );
   if (!base) return;
   const approved = asSourceRegistration(base).approved;
-  const previous = approved.at(-1);
   // The index build checks out the merged node, so it has no earlier folder.
-  if (!previous || approved.some((entry) => entry.version === input.version))
+  if (
+    approved.length === 0 ||
+    approved.some((entry) => entry.version === input.version)
+  )
     return;
+  const listed = approved.filter((entry) => entry.status === "listed");
+  if (!listed.every((entry) => isVersion(entry.version))) {
+    return {
+      problem:
+        "An approved version holds a number too large to compare, so the gate cannot pick the version to compare with. Review the schema and dependency changes manually.",
+    };
+  }
+  const [first, ...rest] = listed;
+  if (!first) {
+    return {
+      problem:
+        "No approved version is listed, so the gate has no version to compare with. Review the schema and dependency changes manually.",
+    };
+  }
+  const previous = rest.reduce(
+    (newest, entry) =>
+      compareVersions(entry.version, newest.version) > 0 ? entry : newest,
+    first,
+  );
 
   const { version, surface_hash: surfaceHash } = previous;
   if (!folder) return { version, surfaceHash };
@@ -508,8 +538,15 @@ export async function previousFunction(
     if (
       pyprojectVersion(await readFile(join(dir, "pyproject.toml"), "utf8")) !==
       version
-    )
-      return { version };
+    ) {
+      return {
+        version,
+        problem: recoveryProblem(
+          version,
+          "the pyproject.toml on the default branch holds another version",
+        ),
+      };
+    }
     const entry = singleEntryPoint(
       await readJson(join(dir, ENTRY_POINTS_FILE)),
     );
@@ -523,12 +560,24 @@ export async function previousFunction(
       library.PYTHON_FUNCTION_GATES?.filter(({ id }) => id === "schema-diff") ??
         [],
     );
-    return { version, surfaceHash: report.surfaceHash };
-  } catch {
-    // schema-diff emits a review finding when the previous hash is missing.
-    return { version };
+    if (report.surfaceHash) return { version, surfaceHash: report.surfaceHash };
+    const reasons = report.results.flatMap(({ findings }) =>
+      findings.map(({ message }) => message),
+    );
+    return {
+      version,
+      problem: recoveryProblem(
+        version,
+        reasons.join("; ") || "schema-diff returned no hash",
+      ),
+    };
+  } catch (error) {
+    return { version, problem: recoveryProblem(version, errorText(error)) };
   }
 }
+
+const recoveryProblem = (version: string, reason: string) =>
+  `The surface hash of approved version ${version} could not be recovered: ${oneLine(reason, 400)}. Compare the schemas manually.`;
 
 export async function finishSourceGate(
   deps: FinishDeps,
@@ -573,10 +622,18 @@ export async function finishSourceGate(
   const unrunnable = pythonFunction ? pythonFunctionResults(library) : [];
   extras.push(...unrunnable);
 
-  const lastApproved =
+  const previous =
     prepared.kind === "function"
       ? await previousFunction(library, input, baseFiles, pythonFunction)
       : undefined;
+  if (previous?.problem) {
+    extras.push(reviewResult("last-approved", [previous.problem]));
+  }
+  let lastApproved: LastApproved | undefined;
+  if (previous && "version" in previous) {
+    const { problem: _problem, ...entry } = previous;
+    lastApproved = entry;
+  }
   if (lastApproved && !pythonFunction && !("lockfile" in lastApproved)) {
     extras.push(
       reviewResult("lockfile-diff", [

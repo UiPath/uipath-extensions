@@ -501,7 +501,7 @@ describe("runSourceGate", () => {
     await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
       "registration.yaml": registrationYaml().replace(
         "approved: []",
-        `approved:\n  - version: 1.0.0\n  - version: 1.1.0\n    surface_hash: ${hash}`,
+        `approved:\n  - version: 1.0.0\n    status: listed\n  - version: 1.1.0\n    status: listed\n    surface_hash: ${hash}`,
       ),
       "package.json": '{"version":"1.1.0"}',
       "package-lock.json": JSON.stringify(lockfile),
@@ -519,7 +519,7 @@ describe("runSourceGate", () => {
     await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
       "registration.yaml": registrationYaml().replace(
         "approved: []",
-        "approved: [{ version: 1.1.0 }]",
+        "approved: [{ version: 1.1.0, status: listed }]",
       ),
       "package.json": '{"version":"1.1.0"}',
     });
@@ -529,6 +529,73 @@ describe("runSourceGate", () => {
       expect.objectContaining({ id: "lockfile-diff", status: "review" }),
     );
   });
+
+  it.each([
+    [
+      "a blocked last entry",
+      "[{ version: 1.0.0, status: listed }, { version: 1.1.0, status: blocked }]",
+      "1.0.0",
+    ],
+    [
+      "a yanked last entry",
+      "[{ version: 1.0.0, status: listed }, { version: 1.1.0, status: yanked }]",
+      "1.0.0",
+    ],
+    [
+      "a backport added after a newer version",
+      "[{ version: 1.1.0, status: listed }, { version: 1.0.1, status: listed }]",
+      "1.1.0",
+    ],
+  ])(
+    "compares an update after %s with the newest listed version",
+    async (_name, approved, version) => {
+      const { deps, ctxs } = await setup();
+      await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
+        "registration.yaml": registrationYaml().replace(
+          "approved: []",
+          `approved: ${approved}`,
+        ),
+      });
+      const report = await runSourceGate(deps, input());
+      expect(ctxs[0]?.lastApproved).toMatchObject({ version });
+      expect(ids(report.results)).not.toContain("last-approved");
+    },
+  );
+
+  it.each([
+    [
+      "no approved version is listed",
+      "[{ version: 1.0.0, status: blocked }, { version: 1.1.0, status: yanked }]",
+      "No approved version is listed",
+    ],
+    [
+      "a listed version cannot be compared",
+      "[{ version: 1.1.0, status: listed }, { version: 99999999999999999.0.0, status: listed }]",
+      "too large to compare",
+    ],
+  ])(
+    "requests review with no baseline when %s",
+    async (_name, approved, message) => {
+      const { deps, ctxs } = await setup();
+      await writeTree(join(root, "nodes/acme/functions/datacleanup"), {
+        "registration.yaml": registrationYaml().replace(
+          "approved: []",
+          `approved: ${approved}`,
+        ),
+      });
+      const report = await runSourceGate(deps, input());
+      expect(ctxs[0]).not.toHaveProperty("lastApproved");
+      expect(report.results).toContainEqual({
+        id: "last-approved",
+        status: "review",
+        findings: [
+          expect.objectContaining({
+            message: expect.stringContaining(message),
+          }),
+        ],
+      });
+    },
+  );
 
   it("never compares an index rebuild with its own files", async () => {
     const { deps, ctxs } = await setup();
@@ -1878,6 +1945,100 @@ describe("a python function node", () => {
       "type-check",
     ]);
     expect(failedGateIds(handOff)).toEqual([]);
+  });
+
+  describe("the approved surface hash recovered from the default branch", () => {
+    const baseDir = () => join(root, "nodes/acme/functions/datacleanup");
+    const writeBase = async (omit: string[] = []) => {
+      const files: Record<string, string> = {
+        ...agentSourceFiles(
+          registrationYaml(["kind: function"]).replace(
+            "approved: []",
+            "approved: [{ version: 1.1.0, status: listed }]",
+          ),
+        ),
+        "pyproject.toml":
+          '[project]\nname = "datacleanup"\nversion = "1.1.0"\n',
+      };
+      for (const path of omit) delete files[path];
+      await writeTree(baseDir(), files);
+    };
+    const recoveryFinding = ({ results }: { results: GateResult[] }) =>
+      results.find((result) => result.id === "last-approved");
+
+    it("names the error when the recovery throws", async () => {
+      const { deps, ctxs } = await pySetup();
+      await writeBase(["uipath-extensions.json"]);
+      const handOff = await runSourceGate(deps, input());
+      expect(ctxs.at(-1)?.lastApproved).toEqual({ version: "1.1.0" });
+      expect(recoveryFinding(handOff)).toEqual({
+        id: "last-approved",
+        status: "review",
+        findings: [
+          expect.objectContaining({
+            message:
+              "The surface hash of approved version 1.1.0 could not be recovered: invalid uipath-extensions.json: file not found. Compare the schemas manually.",
+          }),
+        ],
+      });
+    });
+
+    it("names the schema-diff findings when the recovery returns no hash", async () => {
+      const { deps } = await pySetup({
+        runGates: async (ctx) =>
+          ctx.rootDir === baseDir()
+            ? {
+                gateLibraryVersion: "0.1.0",
+                results: [
+                  {
+                    id: "schema-diff",
+                    status: "fail",
+                    findings: [
+                      {
+                        gate: "schema-diff",
+                        severity: "error",
+                        message: "pyproject.toml has no dependencies",
+                      },
+                    ],
+                  },
+                ],
+              }
+            : {
+                gateLibraryVersion: "0.1.0",
+                surfaceHash: "surface",
+                results: [],
+              },
+      });
+      await writeBase();
+      const handOff = await runSourceGate(deps, input());
+      expect(recoveryFinding(handOff)?.findings[0]?.message).toBe(
+        "The surface hash of approved version 1.1.0 could not be recovered: pyproject.toml has no dependencies. Compare the schemas manually.",
+      );
+    });
+
+    it("names the version mismatch when the default branch holds another version", async () => {
+      const { deps } = await pySetup();
+      await writeBase();
+      await writeFile(
+        join(baseDir(), "pyproject.toml"),
+        '[project]\nname = "datacleanup"\nversion = "1.1.1"\n',
+      );
+      const handOff = await runSourceGate(deps, input());
+      expect(recoveryFinding(handOff)?.findings[0]?.message).toBe(
+        "The surface hash of approved version 1.1.0 could not be recovered: the pyproject.toml on the default branch holds another version. Compare the schemas manually.",
+      );
+    });
+
+    it("adds no finding when the recovery returns a hash", async () => {
+      const { deps, ctxs } = await pySetup();
+      await writeBase();
+      const handOff = await runSourceGate(deps, input());
+      expect(ctxs.at(-1)?.lastApproved).toEqual({
+        version: "1.1.0",
+        surfaceHash: "surface",
+      });
+      expect(recoveryFinding(handOff)).toBeUndefined();
+    });
   });
 
   it.each([

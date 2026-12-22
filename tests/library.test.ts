@@ -310,7 +310,7 @@ describeLibrary("the real gate library", () => {
       path,
       (await readFile(path, "utf8")).replace(
         "approved: []",
-        "approved: [{ version: 0.1.0 }]",
+        "approved: [{ version: 0.1.0, status: listed }]",
       ),
     );
     const input = { root, node: "acme/python-echo", version: "0.2.0" };
@@ -330,6 +330,9 @@ describeLibrary("the real gate library", () => {
     await rm(join(dir, "entry-points.json"));
     expect(await previousFunction(library, input, files, true)).toEqual({
       version: "0.1.0",
+      problem: expect.stringContaining(
+        "The surface hash of approved version 0.1.0 could not be recovered: entry-points.json",
+      ),
     });
   });
 
