@@ -16,7 +16,13 @@ import { zipSync } from "fflate";
 import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { requireEnv, runMain, setOutputs } from "./gh-api.ts";
 import { isNodeKind, type NodeKind, resolveNodeKind } from "./kind.ts";
-import { checkLockfileUrls, isRecord, NPM_REGISTRY } from "./lockfile.ts";
+import {
+  checkLockfileSha512,
+  checkLockfileTarballs,
+  checkLockfileUrls,
+  isRecord,
+  NPM_REGISTRY,
+} from "./lockfile.ts";
 import {
   findNodeFolder,
   oldNodeFolderProblem,
@@ -356,7 +362,11 @@ async function readLockfile(dir: string): Promise<unknown> {
 }
 
 function requireNpmjsLockfile(lockfile: unknown, what: string): void {
-  const problems = checkLockfileUrls(lockfile);
+  const problems = [
+    ...checkLockfileUrls(lockfile),
+    ...checkLockfileTarballs(lockfile),
+    ...checkLockfileSha512(lockfile),
+  ];
   if (problems.length > 0) {
     throw new PackRejected(problems.map((problem) => `${what}: ${problem}`));
   }

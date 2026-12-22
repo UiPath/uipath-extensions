@@ -695,6 +695,8 @@ describeLibrary("the rules that the index shares with the SDK", () => {
     ["orchestrator/jobs", false],
     ["acme/autopilot", false],
     ["acme/ui-path-helper", false],
+    // Two edits from maestro: refused by choice, since the rule cannot tell a product name from a common word.
+    ["acme/metro", false],
     ["acme/master-data", true],
     ["acme/autopay", true],
   ])(

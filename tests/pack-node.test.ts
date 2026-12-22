@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExecResult, Run } from "../scripts/exec.ts";
 import {
+  checkLockfileSha512,
   checkLockfileTarballs,
   checkLockfileUrls,
 } from "../scripts/lockfile.ts";
@@ -747,6 +748,34 @@ describe("install", () => {
     expect(calls.map((c) => c.cwd)).toEqual([join(work, "uip-tools")]);
   });
 
+  it.each([
+    [
+      "takes the tarball of another package",
+      { resolved: `${NPM}evil/-/evil-2.9.1.tgz` },
+      "the node lockfile: ms@2.9.1: resolved is not the npmjs tarball of that package and version (node_modules/ms)",
+    ],
+    [
+      "has only a sha1 hash",
+      { integrity: `sha1-${"A".repeat(27)}=` },
+      "the node lockfile: ms@2.9.1: integrity has no sha512 digest",
+    ],
+  ])(
+    "rejects a node lockfile entry that %s before npm ci",
+    async (_name, over, message) => {
+      await writeNode({
+        ...VALID_FILES,
+        "package-lock.json": lockOf({
+          "node_modules/ms": npmEntry("ms", over),
+        }),
+      });
+      const base = harness(diffOf(`${FOLDER}/functions/node.ts`));
+      await plan(base.deps, paths, { base: BASE, head: HEAD });
+      const { deps, calls } = installs();
+      await expect(install(deps, paths)).rejects.toThrow(message);
+      expect(calls.map((c) => c.cwd)).toEqual([join(work, "uip-tools")]);
+    },
+  );
+
   it("rejects a node folder without a lockfile", async () => {
     await writeNode({ ...VALID_FILES });
     const base = harness(diffOf(`${FOLDER}/functions/node.ts`));
@@ -986,6 +1015,38 @@ describe("checkLockfileUrls", () => {
     ["packages that is a list", { packages: [] }],
   ])("rejects %s", (_name, lock) => {
     expect(checkLockfileUrls(lock)).toEqual([
+      "the lockfile has no packages object",
+    ]);
+  });
+});
+
+describe("checkLockfileSha512", () => {
+  const SHA1 = `sha1-${"A".repeat(27)}=`;
+  const lockOfEntry = (integrity: unknown) => ({
+    lockfileVersion: 3,
+    packages: { "": {}, "node_modules/x": npmEntry("x", { integrity }) },
+  });
+
+  it.each([
+    ["a sha512 digest", INTEGRITY],
+    ["sha1 and sha512 together", `${SHA1} ${INTEGRITY}`],
+    ["no integrity, which checkLockfileUrls reports", undefined],
+  ])("passes %s", (_name, integrity) => {
+    expect(checkLockfileSha512(lockOfEntry(integrity))).toEqual([]);
+  });
+
+  it.each([
+    ["a lone sha1", SHA1],
+    ["a lone sha384", `sha384-${"A".repeat(64)}`],
+    ["a sha512 digest that is too short", `sha512-${"A".repeat(85)}==`],
+  ])("rejects %s", (_name, integrity) => {
+    expect(checkLockfileSha512(lockOfEntry(integrity))).toEqual([
+      "x@2.9.1: integrity has no sha512 digest",
+    ]);
+  });
+
+  it("rejects a lockfile without packages", () => {
+    expect(checkLockfileSha512({})).toEqual([
       "the lockfile has no packages object",
     ]);
   });

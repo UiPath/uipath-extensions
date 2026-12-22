@@ -2,7 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isEntryPoint } from "./exec.ts";
 import { runMain } from "./gh-api.ts";
-import { checkLockfileTarballs, checkLockfileUrls } from "./lockfile.ts";
+import {
+  checkLockfileSha512,
+  checkLockfileTarballs,
+  checkLockfileUrls,
+} from "./lockfile.ts";
 import { oneLine } from "./patterns.ts";
 
 export function rootLockfileProblems(root: string): string[] {
@@ -29,6 +33,7 @@ export function rootLockfileProblems(root: string): string[] {
     ...problems,
     ...checkLockfileUrls(lockfile),
     ...checkLockfileTarballs(lockfile),
+    ...checkLockfileSha512(lockfile),
   ].map((problem) => oneLine(problem, 400));
 }
 

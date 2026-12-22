@@ -58,6 +58,28 @@ export function checkLockfileUrls(lockfile: unknown): string[] {
   return problems;
 }
 
+const SHA512 = /(?:^| )sha512-[A-Za-z0-9+/]{86}==(?: |$)/;
+
+// The gate library still accepts a lone sha1, which is too weak to pin a tarball.
+// npm writes sha512 for every npmjs package, so the index asks for it on top of checkLockfileUrls.
+export function checkLockfileSha512(lockfile: unknown): string[] {
+  const packages = isRecord(lockfile) ? lockfile.packages : undefined;
+  if (!isRecord(packages)) return ["the lockfile has no packages object"];
+  const problems: string[] = [];
+  for (const [path, raw] of Object.entries(packages)) {
+    if (path === "") continue;
+    const entry = isRecord(raw) ? raw : {};
+    if (typeof entry.integrity !== "string" || SHA512.test(entry.integrity)) {
+      continue;
+    }
+    const version = typeof entry.version === "string" ? entry.version : "?";
+    problems.push(
+      `${packageName(path) ?? path}@${version}: integrity has no sha512 digest`,
+    );
+  }
+  return problems;
+}
+
 export function checkLockfileTarballs(lockfile: unknown): string[] {
   const packages = isRecord(lockfile) ? lockfile.packages : undefined;
   if (!isRecord(packages)) return ["the lockfile has no packages object"];
