@@ -9,7 +9,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "node-html-parser": "9.0.7"
+    "node-html-parser": "9.0.22"
   },
   "scripts": {
     "test": "node --test 'tests/*.test.ts'"
