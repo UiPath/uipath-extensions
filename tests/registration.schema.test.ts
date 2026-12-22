@@ -165,9 +165,14 @@ describe("registration file in the source folder layout", () => {
 });
 
 describe("seed lists", () => {
-  it("policy/reserved-names.yaml reserves uipath", () => {
-    expect(parse(read(join(root, "policy/reserved-names.yaml")))).toContain(
-      "uipath",
+  it("policy/reserved-names.yaml reserves uipath and its product names", () => {
+    expect(parse(read(join(root, "policy/reserved-names.yaml")))).toEqual(
+      expect.arrayContaining([
+        "uipath",
+        "maestro",
+        "orchestrator",
+        "autopilot",
+      ]),
     );
   });
 });

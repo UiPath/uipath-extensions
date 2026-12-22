@@ -690,6 +690,31 @@ describeLibrary("the rules that the index shares with the SDK", () => {
     expect(problems).toEqual([]);
   });
 
+  it.each([
+    ["acme/maestro-tools", false],
+    ["orchestrator/jobs", false],
+    ["acme/autopilot", false],
+    ["acme/ui-path-helper", false],
+    ["acme/master-data", true],
+    ["acme/autopay", true],
+  ])(
+    "applies the committed reserved names to the community id %s",
+    async (id, allowed) => {
+      const library = await load();
+      const reserved = await readList(".", "reserved-names.yaml");
+      const problems = library.nameProblems(
+        {
+          id,
+          package: `uipath-extensions.${id.replace("/", ".")}`,
+          tier: "community",
+          layout: "folder",
+        },
+        { existingIds: [], reserved, allowedLookalikes: [] },
+      );
+      expect(problems.length === 0, problems.join("; ")).toBe(allowed);
+    },
+  );
+
   it("keeps the committed lockfile table equal to the library's, and agrees with its lockfile gate", async () => {
     type Row = { name: string; path: string; entry: object; ok: boolean };
     const rows = await casesOf<Row>("lockfile-resolved.json");
