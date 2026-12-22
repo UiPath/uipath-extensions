@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Client } from "basic-ftp";
-import { FileType } from "basic-ftp";
+import { FileType, FTPError, parseList } from "basic-ftp";
 import { FtpTransport } from "../functions/_transport.ts";
 
 function failure(message: string, code: number): Error {
@@ -66,5 +66,68 @@ describe("ftp stat", () => {
       throw failure("421 Service not available", 421);
     });
     await assert.rejects(broken.transport.stat("/in/.."), /Service not available/);
+  });
+});
+
+describe("FTPS directory status", () => {
+  const reuse = new FTPError({ code: 425, message: "425 Cannot secure data connection - TLS session resumption required." });
+  const listing = "212-Status of /my dir:\r\n drwx------ 2 demo users 0 Mar 31 2023 pub\r\n -rw------- 1 demo users 379 Sep 19 2023 readme.txt\r\n212 End.";
+
+  function server(message = listing, error: Error = reuse, hasTLS = true, rejectUnauthorized = true) {
+    const commands: string[] = [];
+    const client = {
+      ftp: { hasTLS, tlsOptions: { rejectUnauthorized } },
+      list: async () => {
+        throw error;
+      },
+      protectWhitespace: async (path: string) => path,
+      sendIgnoringError: async (command: string) => {
+        commands.push(command);
+        return { code: Number(message.slice(0, 3)), message };
+      },
+      parseList,
+    } as unknown as Client;
+    return { transport: new FtpTransport(client), commands };
+  }
+
+  it("lists over the verified control channel when data session reuse is required", async () => {
+    const { transport, commands } = server();
+    const entries = await transport.list("/my dir");
+    assert.deepEqual(commands, ["STAT /my dir"]);
+    assert.deepEqual(entries.map(({ path, type, size }) => [path, type, size]), [
+      ["/my dir/pub", "directory", 0],
+      ["/my dir/readme.txt", "file", 379],
+    ]);
+  });
+
+  it("does not use directory status for file existence checks", async () => {
+    const { transport, commands } = server();
+    await assert.rejects(transport.stat("/my dir/file"), reuse);
+    assert.deepEqual(commands, []);
+  });
+
+  it("does not retry plain FTP, unchecked TLS, unrelated 425 or certificate failures", async () => {
+    for (const { transport, commands } of [
+      server(listing, reuse, false),
+      server(listing, reuse, true, false),
+      server(listing, new FTPError({ code: 425, message: "425 Cannot open connection" })),
+      server(listing, new Error("certificate mismatch")),
+    ]) {
+      await assert.rejects(transport.list("/"));
+      assert.deepEqual(commands, []);
+    }
+  });
+
+  it("rejects unsupported, truncated and partially parsed directory responses", async () => {
+    for (const reply of [
+      "502 Unsupported",
+      "211 Server status",
+      "212-Status\n212",
+      "212-Status\n Unknown listing format\n212 End.",
+      listing.replace("212 End.", ""),
+      listing.replace(" drwx", " bad row\n drwx"),
+    ]) {
+      await assert.rejects(server(reply).transport.list("/my dir"), reuse);
+    }
   });
 });

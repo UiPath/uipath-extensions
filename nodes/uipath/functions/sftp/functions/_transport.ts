@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
-import { Client as FtpClient, FileType, FTPContext } from "basic-ftp";
+import { Client as FtpClient, FileType, FTPContext, FTPError } from "basic-ftp";
 import { Client as SshClient, type SFTPWrapper, type Stats } from "ssh2";
 
 export type Protocol = "sftp" | "ftp" | "ftps";
@@ -282,7 +282,37 @@ export class FtpTransport implements Transport {
   }
 
   async list(path: string): Promise<Entry[]> {
-    const items = await this.client.list(path);
+    return this.readDirectory(path, true);
+  }
+
+  private async readDirectory(path: string, allowStatus: boolean): Promise<Entry[]> {
+    const items = await this.client.list(path).catch(async (error: unknown) => {
+      const { ftp } = this.client;
+      if (
+        !allowStatus ||
+        !(error instanceof FTPError) ||
+        error.code !== 425 ||
+        !/session (?:resumption|reuse)/i.test(error.message) ||
+        !ftp.hasTLS ||
+        ftp.tlsOptions.rejectUnauthorized !== true
+      ) {
+        throw error;
+      }
+
+      // RFC 959 STAT with a path keeps the listing on the verified TLS control channel.
+      const reply = await this.client.sendIgnoringError(`STAT ${await this.client.protectWhitespace(path)}`);
+      const lines = reply.message.split(/\r?\n/);
+      if (reply.code !== 212 || !lines.shift()?.startsWith("212-") || !lines.pop()?.startsWith("212 ")) throw error;
+      // Strip STAT indentation so the MLSD parser cannot mistake status text for bare filenames.
+      const listing = lines.map((line) => line.trimStart()).join("\n");
+      try {
+        const entries = this.client.parseList(listing);
+        if (entries.length === lines.length) return entries;
+      } catch {
+        // An unsupported listing format cannot recover the original transfer.
+      }
+      throw error;
+    });
     return items.map((item) => ({
       name: item.name,
       path: joinPath(path, item.name),
@@ -305,7 +335,7 @@ export class FtpTransport implements Transport {
     const dotted = name === "." || name === "..";
     let items: Entry[];
     try {
-      items = await this.list(dotted ? path : dir);
+      items = await this.readDirectory(dotted ? path : dir, false);
     } catch (error) {
       if (isFtpMissing(error)) return undefined;
       throw error;
@@ -481,6 +511,7 @@ async function connectFtp(options: ConnectOptions, signal?: AbortSignal): Promis
   signal?.addEventListener("abort", () => client.close(), { once: true });
   const secureOptions = {
     host: options.host,
+    port: options.port,
     ...(isIpLiteral(options.host) ? {} : { servername: options.host }),
     rejectUnauthorized: !options.insecureSkipHostKeyCheck && !pinned,
   };
