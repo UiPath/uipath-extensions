@@ -670,6 +670,28 @@ describe("the gate policy rejects", () => {
     expect(mutated(change)).toEqual([REPORT_ENV_MESSAGE]);
   });
 
+  it.each([
+    [
+      "reads no event",
+      (d: Mutable) => {
+        delete idStep(d, "report").env?.EVENT;
+      },
+    ],
+    [
+      "is told that every run is a pull request",
+      (d: Mutable) => {
+        idStep(d, "report").env = {
+          ...idStep(d, "report").env,
+          EVENT: "pull_request",
+        };
+      },
+    ],
+  ])("a report step that %s", (_name, change) => {
+    expect(mutated(change)).toEqual([
+      "the report step must receive github.event.workflow_run.event as EVENT",
+    ]);
+  });
+
   it.each(["kind", "pr", "head_sha", "node", "version", "reason"])(
     "a select job that stops exporting %s",
     (name) => {

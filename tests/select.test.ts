@@ -149,6 +149,7 @@ function setup(
       [`repos/${REPO}/pulls/7`]: {
         changed_files: "changed" in options ? options.changed : files.length,
         head: { sha: "liveHead" in options ? options.liveHead : HEAD },
+        base: { ref: "main" },
       },
     },
   }).api;
@@ -247,7 +248,7 @@ describe("selectPullRequest", () => {
     let reads = 0;
     api.get = async (path) =>
       path === `repos/${REPO}/pulls/7` && ++reads === 2
-        ? { changed_files: 2, head: { sha: HEAD } }
+        ? { changed_files: 2, head: { sha: HEAD }, base: { ref: "main" } }
         : get(path);
     expect(await selectPullRequest(api, input)).toMatchObject({
       kind: "invalid",
@@ -256,6 +257,26 @@ describe("selectPullRequest", () => {
     });
     expect(reads).toBe(2);
   });
+
+  it.each([1, 2])(
+    "marks a pull request invalid when its base moves away from the default branch by read %i",
+    async (moved) => {
+      const api = setup({ files: [file("README.md")] });
+      const get = api.get;
+      let reads = 0;
+      api.get = async (path) =>
+        path === `repos/${REPO}/pulls/7` && ++reads === moved
+          ? { changed_files: 1, head: { sha: HEAD }, base: { ref: "other" } }
+          : get(path);
+      expect(await selectPullRequest(api, input)).toMatchObject({
+        kind: "invalid",
+        headSha: HEAD,
+        reason: expect.stringContaining(
+          "The base of the pull request moved to other while select ran",
+        ),
+      });
+    },
+  );
 
   it("does not list the files of a pull request over the limit", async () => {
     const api = fakeApi({
@@ -270,7 +291,11 @@ describe("selectPullRequest", () => {
         ],
       },
       get: {
-        [`repos/${REPO}/pulls/7`]: { changed_files: 5000, head: { sha: HEAD } },
+        [`repos/${REPO}/pulls/7`]: {
+          changed_files: 5000,
+          head: { sha: HEAD },
+          base: { ref: "main" },
+        },
       },
     }).api;
     expect(await selectPullRequest(api, input)).toMatchObject({
@@ -346,7 +371,11 @@ describe("selectPullRequest", () => {
         [`repos/${REPO}/pulls/7/files?per_page=100`]: [file("README.md")],
       },
       get: {
-        [`repos/${REPO}/pulls/7`]: { changed_files: 1, head: { sha: HEAD } },
+        [`repos/${REPO}/pulls/7`]: {
+          changed_files: 1,
+          head: { sha: HEAD },
+          base: { ref: "main" },
+        },
       },
     }).api;
 
@@ -383,7 +412,11 @@ describe("selectPullRequest", () => {
         [`repos/${REPO}/pulls/7/files?per_page=100`]: [file("README.md")],
       },
       get: {
-        [`repos/${REPO}/pulls/7`]: { changed_files: 1, head: { sha: HEAD } },
+        [`repos/${REPO}/pulls/7`]: {
+          changed_files: 1,
+          head: { sha: HEAD },
+          base: { ref: branch },
+        },
       },
     }).api;
     expect(
@@ -426,7 +459,11 @@ describe("selectEvent", () => {
         [`repos/${REPO}/pulls/7/files?per_page=100`]: [file("README.md")],
       },
       get: {
-        [`repos/${REPO}/pulls/7`]: { changed_files: 1, head: { sha: HEAD } },
+        [`repos/${REPO}/pulls/7`]: {
+          changed_files: 1,
+          head: { sha: HEAD },
+          base: { ref: "main" },
+        },
       },
       send: {
         "POST graphql": { data: { repository: { mergeQueue: queue } } },

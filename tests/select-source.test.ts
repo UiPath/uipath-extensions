@@ -265,6 +265,7 @@ function setup(options: Setup = {}) {
   get[`repos/${REPO}/pulls/7`] = {
     changed_files: files.length,
     head: { sha: HEAD },
+    base: { ref: "main" },
   };
   return fakeApi({
     getAll: {

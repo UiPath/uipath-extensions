@@ -185,6 +185,7 @@ function world(options: World) {
     [`repos/${REPO}/pulls/7`]: {
       changed_files: options.files.length,
       head: { sha: HEAD },
+      base: { ref: "main" },
     },
     [`repos/${REPO}/git/trees/${TREE_SHA}?recursive=1`]: {
       tree: options.tree ?? FUNCTION_TREE,

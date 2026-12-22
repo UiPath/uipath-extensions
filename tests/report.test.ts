@@ -2,14 +2,16 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MARKER } from "../scripts/post-report.ts";
+import { MARKER, sharedHeadComment } from "../scripts/post-report.ts";
 import { STATUS_MARKER } from "../scripts/publish-status.ts";
 import { type ReportInputs, report } from "../scripts/report.ts";
 import {
+  ALL_OPEN_PULLS,
   type Call,
   fakeApi,
   HEAD,
   OPEN_PULLS,
+  QUEUE_REFS,
   REPO,
   SOURCE,
 } from "./fake-api.ts";
@@ -50,6 +52,7 @@ async function inputs(
     );
   return {
     repo: REPO,
+    event: "pull_request",
     runUrl: "https://github.com/UiPath/uipath-extensions/actions/runs/9",
     headSha: HEAD,
     prHeadSha: HEAD,
@@ -65,9 +68,14 @@ async function inputs(
   };
 }
 
+const UNSHARED = { [QUEUE_REFS]: [], [ALL_OPEN_PULLS]: [] };
+
 function deps() {
   const { api, calls } = fakeApi({
-    getAll: { [`repos/${REPO}/issues/7/comments?per_page=100`]: [] },
+    getAll: {
+      ...UNSHARED,
+      [`repos/${REPO}/issues/7/comments?per_page=100`]: [],
+    },
   });
   return { deps: { api }, calls };
 }
@@ -292,6 +300,7 @@ describe("report", () => {
         [`repos/${REPO}/pulls/7`]: { state: "open", head: { sha: HEAD } },
       },
       getAll: {
+        ...UNSHARED,
         [OPEN_PULLS]: [
           {
             number: 7,
@@ -332,6 +341,7 @@ describe("report", () => {
         [`repos/${REPO}/pulls/7`]: { state: "open", head: { sha: HEAD } },
       },
       getAll: {
+        ...UNSHARED,
         [OPEN_PULLS]: [
           {
             number: 7,
@@ -387,6 +397,7 @@ describe("report", () => {
         [`repos/${REPO}/pulls/7`]: { state: "open", head: { sha: HEAD } },
       },
       getAll: {
+        ...UNSHARED,
         [OPEN_PULLS]: [
           {
             number: 7,
@@ -424,5 +435,175 @@ describe("report", () => {
     await expect(
       report(d, await inputs({ node: "../x" }, handOff())),
     ).rejects.toThrow("invalid node");
+  });
+});
+
+describe("report on a commit that another pull request shares", () => {
+  const QUEUE = "9".repeat(40);
+  const shared = (getAll: Record<string, unknown[]>) =>
+    fakeApi({
+      getAll: {
+        ...UNSHARED,
+        [`repos/${REPO}/issues/7/comments?per_page=100`]: [],
+        ...getAll,
+      },
+    });
+  const open = (number: number, sha = HEAD) => ({ number, head: { sha } });
+  const queueRef = (sha: string) => ({
+    ref: "refs/heads/gh-readonly-queue/main/pr-5-0000000",
+    object: { sha },
+  });
+
+  it("posts no status and a comment that names the older open pull request on the head", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(5), open(7)] });
+    expect(await report({ api }, await inputs({}, handOff()))).toEqual({
+      verdict: "skipped",
+    });
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment({
+        problem: "pull request #5 has the same head commit",
+        queue: false,
+      }),
+    ]);
+    expect(comments(calls)[0]).toContain("ask a maintainer to close");
+    expect(log).toHaveBeenCalledWith(
+      "::warning::no validate status posted: pull request #5 has the same head commit",
+    );
+  });
+
+  it("posts no status and a comment when a newer open pull request has the same head", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(7), open(9)] });
+    expect(await report({ api }, await inputs({}, handOff()))).toEqual({
+      verdict: "skipped",
+    });
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment({
+        problem: "pull request #9 has the same head commit",
+        queue: false,
+      }),
+    ]);
+    expect(log).toHaveBeenCalledWith(
+      "::warning::no validate status posted: pull request #9 has the same head commit",
+    );
+  });
+
+  it("posts when the only open pull request on the head is its own", async () => {
+    const { api, calls } = shared({
+      [ALL_OPEN_PULLS]: [open(7), open(9, "8".repeat(40))],
+    });
+    expect(await report({ api }, await inputs({}, handOff()))).toEqual({
+      verdict: "success",
+    });
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "success", context: "validate" }),
+    ]);
+  });
+
+  it("posts the select failure when its own pull request is the only one on the head", async () => {
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(7)] });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "failure" });
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "error", context: "validate" }),
+    ]);
+  });
+
+  it("posts nothing on a select failure when two open pull requests share the head", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(5), open(7)] });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "skipped" });
+    expect(calls).toEqual([]);
+  });
+
+  it("posts no status on a merge queue commit for a pull request run, and a comment only for a known pull request", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({
+      [QUEUE_REFS]: [queueRef(QUEUE)],
+      [ALL_OPEN_PULLS]: [open(7, QUEUE)],
+    });
+    const invalid = await inputs({
+      headSha: QUEUE,
+      prHeadSha: QUEUE,
+      kind: "invalid",
+      node: "",
+      version: "",
+      reason: "A source pull request must change exactly one folder",
+    });
+    expect(await report({ api }, invalid)).toEqual({ verdict: "skipped" });
+    const failed = await inputs({
+      headSha: QUEUE,
+      selectResult: "failure",
+      kind: "",
+      pr: 0,
+    });
+    expect(await report({ api }, failed)).toEqual({ verdict: "skipped" });
+    expect(statuses(calls)).toEqual([]);
+    expect(comments(calls)).toEqual([
+      sharedHeadComment({
+        problem: `${QUEUE} is a merge queue commit`,
+        queue: true,
+      }),
+    ]);
+    expect(comments(calls)[0]).not.toContain("close the other pull request");
+  });
+
+  it("posts the verdict of a merge queue run on its own queue commit", async () => {
+    const { api, calls } = shared({
+      [QUEUE_REFS]: [queueRef(QUEUE)],
+      [ALL_OPEN_PULLS]: [open(5, QUEUE)],
+    });
+    expect(
+      await report(
+        { api },
+        await inputs({ event: "merge_group", headSha: QUEUE }, handOff()),
+      ),
+    ).toEqual({ verdict: "success" });
+    expect(
+      calls.filter((c) => c.path.includes("/statuses/")).map((c) => c.path),
+    ).toEqual([`repos/${REPO}/statuses/${QUEUE}`]);
+  });
+
+  it("posts the status before the comment", async () => {
+    const { deps: d, calls } = deps();
+    await report(d, await inputs({}, handOff()));
+    expect(
+      calls
+        .filter((c) => c.method === "POST")
+        .map((c) => c.path)
+        .slice(0, 2),
+    ).toEqual([
+      `repos/${REPO}/statuses/${HEAD}`,
+      `repos/${REPO}/issues/7/comments`,
+    ]);
+  });
+
+  it("posts no comment when the status cannot be posted", async () => {
+    const { api, calls } = fakeApi({
+      getAll: {
+        ...UNSHARED,
+        [`repos/${REPO}/issues/7/comments?per_page=100`]: [],
+      },
+      failSend: [`POST repos/${REPO}/statuses/${HEAD}`],
+    });
+    await expect(report({ api }, await inputs({}, handOff()))).rejects.toThrow(
+      "HTTP 500",
+    );
+    await expect(
+      report({ api }, await inputs({ kind: "invalid", reason: "bad" })),
+    ).rejects.toThrow("HTTP 500");
+    expect(comments(calls)).toEqual([]);
   });
 });

@@ -51,6 +51,8 @@ export const BASE = "b".repeat(40);
 export const SOURCE = "c".repeat(40);
 export const SHA256 = "d".repeat(64);
 export const OPEN_PULLS = `repos/${REPO}/pulls?state=open&base=main&per_page=100`;
+export const ALL_OPEN_PULLS = `repos/${REPO}/pulls?state=open&per_page=100`;
+export const QUEUE_REFS = `repos/${REPO}/git/matching-refs/heads/gh-readonly-queue/`;
 export const historyOf = (folder: string): string =>
   `repos/${REPO}/commits?sha=${BASE}&path=${folder}&per_page=1`;
 export const noHistory = (...nodes: string[]): Record<string, unknown[]> =>

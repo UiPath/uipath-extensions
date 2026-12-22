@@ -1,6 +1,6 @@
 # Contributing
 
-<!-- verified-at: 79ad22f6a3208d548609ff89f9e70aae0dc14fcc -->
+<!-- verified-at: f80cf9690e44681d2cd2289d0f443b8e01f6f7e5 -->
 
 This page has two parts. Part 1 is for people who publish a node. Part 2 is for people who maintain this repo. To set up a local checkout first, read [ONBOARDING.md](ONBOARDING.md). For the full rule list, read [AGENTS.md](../AGENTS.md), which this page does not copy.
 
@@ -416,7 +416,7 @@ The gate then does these things in order.
 - `select` checks the shape of the pull request, as in the section above.
 - `library` builds the gate library at the pinned commit.
 - `gate` first checks the artifact. It reads your folder at the head commit through the API and compares it with `files.txt`, by path and size and then by sha-256. It installs your dependencies. Then it checks the names and the connector fork rule (`scripts/run-gates.ts::registrationNames`) and runs the gates of the gate library in `source` mode on the nupkg and the folder, with the lists in `policy/` as input. The gate library lists its gates in `packages/gates/src/registry.ts` of [`@uipath/uipath-extensions-gates`](https://www.npmjs.com/package/@uipath/uipath-extensions-gates).
-- `report` posts a comment on your pull request and sets the `validate` status (`scripts/post-report.ts::STATUS_CONTEXT`). The comment has a `Next:` line that says what to do after a pass or a failure.
+- `report` sets the `validate` status (`scripts/post-report.ts::STATUS_CONTEXT`) and then posts a comment on your pull request. The comment has a `Next:` line that says what to do after a pass or a failure. A status belongs to a commit, so when another open pull request has the same head commit, or the head commit is a merge queue commit, `report` posts no status for your pull request (`scripts/post-report.ts::sharedHeadProblem`), and its comment names the other pull request or the merge queue commit. Push a new commit to get a verdict. When another pull request shares the commit, you can also ask a maintainer to close it and then re-run CI. You cannot close another person's pull request, and closing one does not start CI.
 
 No script compares your node with the nodes already in the index. The reviewer reads your source for the hosts it calls and either asks you to add the operations to an existing node or accepts a second node. The `vendor-settings` gate of the gate library checks only that the `baseUrl` you pass to `connection()` is a literal https URL.
 
