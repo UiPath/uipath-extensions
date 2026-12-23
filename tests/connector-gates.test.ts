@@ -232,6 +232,8 @@ describe("readConnectorZip", () => {
   });
 
   const plain = connectorZip({ [ACTIVITIES_FILE]: "[]" });
+  const directorySize = (zip: Uint8Array) =>
+    viewOf(zip).getUint32(lastHeader(zip, END) + 12, true);
   it.each<[string, Uint8Array]>([
     ["is empty", new Uint8Array()],
     ["has bytes after the end record", Buffer.concat([plain, text("x")])],
@@ -239,13 +241,15 @@ describe("readConnectorZip", () => {
     ["lists more entries than it holds", patched(plain, END, 10, 3, 2)],
     ["counts fewer entries on this disk", patched(plain, END, 8, 1, 2)],
     ["spans several disks", patched(plain, END, 4, 1, 2)],
+    ["declares a zip comment", patched(plain, END, 20, 5, 2)],
+    ["declares a wrong directory size", patched(plain, END, 12, 1)],
     [
       "hides a zip64 locator in the comment of the last entry",
       Buffer.concat([
         patched(plain, CENTRAL, 32, 20, 2).slice(0, -22),
         new Uint8Array([0x50, 0x4b, 0x06, 0x07]),
         new Uint8Array(16),
-        plain.slice(-22),
+        patched(plain, END, 12, directorySize(plain) + 20).slice(-22),
       ]),
     ],
     ["has a directory offset out of range", patched(plain, END, 16, 2 ** 31)],

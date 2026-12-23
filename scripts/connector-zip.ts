@@ -67,7 +67,11 @@ function* zipEntries(zip: Buffer): Generator<ZipEntry> {
   const end = zip.length - END_BYTES;
   if (end < 0 || zip.readUInt32LE(end) !== END_SIGNATURE) throw malformed();
   const count = zip.readUInt16LE(end + 10);
-  if (zip.readUInt32LE(end + 4) !== 0 || zip.readUInt16LE(end + 8) !== count) {
+  if (
+    zip.readUInt32LE(end + 4) !== 0 ||
+    zip.readUInt16LE(end + 8) !== count ||
+    zip.readUInt16LE(end + 20) !== 0
+  ) {
     throw malformed();
   }
   // An entry comment can hold this locator, and unzipSync then follows it to another directory.
@@ -78,6 +82,8 @@ function* zipEntries(zip: Buffer): Generator<ZipEntry> {
     throw malformed();
   }
   let at = zip.readUInt32LE(end + 16);
+  // Some readers find the directory by its size, not its offset.
+  if (at + zip.readUInt32LE(end + 12) !== end) throw malformed();
   for (let i = 0; i < count; i++) {
     if (at + ENTRY_BYTES > end || zip.readUInt32LE(at) !== ENTRY_SIGNATURE) {
       throw malformed();
