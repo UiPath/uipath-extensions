@@ -36,6 +36,7 @@ import {
   SOURCE_LIMITS,
   sourceFileProblem,
 } from "./patterns.ts";
+import { parsePublisher, publisherPathOf } from "./publishers.ts";
 import { pyprojectVersion } from "./pyproject.ts";
 import {
   asSourceRegistration,
@@ -538,6 +539,57 @@ async function authorProblem(
   return `${login} is not in maintainers of an existing node under nodes/${publisher}/, so only a listed maintainer of that publisher or a repository writer can add a node there`;
 }
 
+type NodeChange = "source" | "status" | "removal";
+
+type PublisherVerdict =
+  | { kind: "no-file" }
+  | { kind: "allowed" }
+  | { kind: "refused"; reason: string };
+
+// The file is read from the base commit, so a pull request cannot add its own author.
+async function publisherVerdict(
+  api: GhApi,
+  input: SelectInput,
+  author: PullRequest["user"],
+  publisher: string,
+  change: NodeChange,
+): Promise<PublisherVerdict> {
+  if (publisher === UIPATH_PUBLISHER) return { kind: "no-file" };
+  const path = publisherPathOf(publisher);
+  const text = await readAt(api, input.repo, path, input.baseSha);
+  if (text === undefined) return { kind: "no-file" };
+  const parsed = parsePublisher(text, publisher);
+  const status =
+    "problems" in parsed ? "broken" : parsed.publisher.verified.status;
+  if (
+    "publisher" in parsed &&
+    status === "verified" &&
+    parsed.publisher.members.some((member) => member.id === author.id)
+  ) {
+    return { kind: "allowed" };
+  }
+  if (
+    (change !== "source" || status === "revoked") &&
+    (await canWrite(api, input.repo, author.login))
+  ) {
+    return { kind: "allowed" };
+  }
+  const where = `${path} on ${input.defaultBranch}`;
+  if ("problems" in parsed) {
+    return {
+      kind: "refused",
+      reason: `${where} is invalid (${oneLine(parsed.problems[0] ?? "", 200)}), so nobody can submit a node under nodes/${publisher}/ until it is fixed`,
+    };
+  }
+  return {
+    kind: "refused",
+    reason:
+      status === "revoked"
+        ? `UiPath revoked the publisher ${publisher} (${where}), so only a repository writer can change its nodes`
+        : `${oneLine(author.login, 40)} is not in members of ${where}. ${publisher} is a verified publisher, so ask one of its members to submit, or ask UiPath to add you`,
+  };
+}
+
 // A deleted node keeps its folder in the history of the default branch, and the
 // last registration there names who may register the id again.
 async function retiredProblem(
@@ -858,12 +910,38 @@ async function selectSource(
       `A first registration needs a maintainers list in ${REGISTRATION_FILE}. List the people who may submit versions, each with a lowercase GitHub login and the numeric user id`,
     );
   }
-  if (current === undefined) {
-    const retired = await retiredProblem(api, input, author, node);
-    if (retired) return invalid(retired);
+  const registrationOnly = files.every(
+    (file) =>
+      file.filename === `${folder}/${REGISTRATION_FILE}` &&
+      file.status === "modified",
+  );
+  const statusOnly =
+    registrationOnly &&
+    folderBase !== undefined &&
+    current !== undefined &&
+    onlyMovesStatus(head, current);
+  const verdict = await publisherVerdict(
+    api,
+    input,
+    author,
+    publisher,
+    statusOnly ? "status" : "source",
+  );
+  if (verdict.kind === "refused") return invalid(verdict.reason);
+  if (verdict.kind === "no-file") {
+    if (current === undefined) {
+      const retired = await retiredProblem(api, input, author, node);
+      if (retired) return invalid(retired);
+    }
+    const notAuthorized = await authorProblem(
+      api,
+      input,
+      author,
+      atBase,
+      folder,
+    );
+    if (notAuthorized) return invalid(notAuthorized);
   }
-  const notAuthorized = await authorProblem(api, input, author, atBase, folder);
-  if (notAuthorized) return invalid(notAuthorized);
   const sourceChanged = files.some((file) =>
     namesOf(file).some(
       (changed) =>
@@ -899,19 +977,7 @@ async function selectSource(
     );
   }
   // sourceLockProblems has already refused any move back toward listed.
-  const registrationOnly = files.every(
-    (file) =>
-      file.filename === `${folder}/${REGISTRATION_FILE}` &&
-      file.status === "modified",
-  );
-  if (
-    registrationOnly &&
-    folderBase !== undefined &&
-    current &&
-    onlyMovesStatus(head, current)
-  ) {
-    return { kind: "none", ...base };
-  }
+  if (statusOnly) return { kind: "none", ...base };
   return { kind: "source", ...base, node, version };
 }
 
@@ -985,6 +1051,16 @@ async function selectRemoval(
         `${folder}/ holds the block of version ${blocked} in its ${REGISTRATION_FILE}, so the folder stays`,
       );
     }
+    const [, publisher = ""] = folder.split("/");
+    const verdict = await publisherVerdict(
+      api,
+      input,
+      author,
+      publisher,
+      "removal",
+    );
+    if (verdict.kind === "refused") return invalid(verdict.reason);
+    if (verdict.kind === "allowed") continue;
     const notAuthorized = await authorProblem(
       api,
       input,
