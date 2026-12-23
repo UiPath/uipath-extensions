@@ -1,0 +1,13 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "sftp",
+    "host": "files.example.com",
+    "credential": { "name": "sftp-login" },
+    "hostKeySha256": "SHA256:OxLXPWbgsDcUKxe7o1vTXJpts37LVDIrqt7Jvx+b1To",
+    "action": "upload",
+    "path": "/inbox/note.txt",
+    "text": "Nightly export finished"
+  },
+  "output": { "action": "upload", "path": "/inbox/note.txt", "size": 23 }
+}
