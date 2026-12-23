@@ -1,4 +1,6 @@
-from main import ScoreIn, score
+from time import perf_counter
+
+from main import MAX_TEXT_CHARS, ScoreIn, _sentence_parts, score
 
 
 if __name__ == "__main__":
@@ -18,3 +20,10 @@ if __name__ == "__main__":
     ]:
         out = score(ScoreIn(text=f"{first} {second}", bySentence=True))
         assert [item.text for item in out.sentences] == [first, second]
+
+    dotted = "a." * 800 + " "
+    dotted += "b.c. d " * ((MAX_TEXT_CHARS - len(dotted)) // 7)
+    for text in (dotted, "Mr. " * (MAX_TEXT_CHARS // 4)):
+        started = perf_counter()
+        _sentence_parts(text)
+        assert perf_counter() - started < 0.2, text[:20]

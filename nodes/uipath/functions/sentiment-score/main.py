@@ -12,7 +12,9 @@ NEGATIVE_AT = -0.05
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[!?])(?=[A-Z])")
 TITLE = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|Prof)\.$")
 # Treat a lowercase continuation as part of a dotted abbreviation or name suffix.
-CONTINUATION = re.compile(r"\b(?:(?:Sr|Jr)\.|(?:[A-Za-z]{1,2}\.){2,})$", re.IGNORECASE)
+CONTINUATION = re.compile(r"\b(?:(?:Sr|Jr)\.|(?:[A-Za-z]{1,2}\.){2})$", re.IGNORECASE)
+# TITLE and CONTINUATION match at most 6 characters, and \b reads one more.
+MAX_ENDING_CHARS = 7
 
 
 def _sentence_parts(text: str) -> list[str]:
@@ -20,10 +22,11 @@ def _sentence_parts(text: str) -> list[str]:
     start = 0
     for boundary in SENTENCE_END.finditer(text):
         part = text[start:boundary.start()].strip()
-        if not part or TITLE.search(part):
+        ending = part[-MAX_ENDING_CHARS:]
+        if not part or TITLE.search(ending):
             continue
         next_start = boundary.end()
-        if text[next_start:next_start + 1].islower() and CONTINUATION.search(part):
+        if text[next_start:next_start + 1].islower() and CONTINUATION.search(ending):
             continue
         parts.append(part)
         start = boundary.end()
