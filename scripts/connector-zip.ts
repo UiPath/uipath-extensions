@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { unzipSync } from "fflate";
+import { Unzip, UnzipInflate, UnzipPassThrough } from "fflate";
 import { CONNECTOR_DIR, CONNECTOR_KEY } from "./pack-node.ts";
 import { SOURCE_LIMITS } from "./patterns.ts";
 import { UIPATH_PUBLISHER } from "./validate-registration.ts";
@@ -42,34 +42,54 @@ export interface ConnectorZip {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const joinChunks = (chunks: Uint8Array[], length: number): Uint8Array => {
+  const out = new Uint8Array(length);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.length;
+  }
+  return out;
+};
 export function readConnectorZip(
   bytes: Uint8Array,
   wanted: readonly string[] = [],
 ): ConnectorZip {
   const tops = new Set<string>();
   const files = new Map<string, Uint8Array>();
-  const read = unzipSync(bytes, {
-    filter: (entry) => {
-      const top = TOP.exec(entry.name);
-      tops.add(top?.[1] ?? "");
-      const path = top ? entry.name.slice(top[0].length) : "";
-      if (path !== ELEMENT && !wanted.includes(path)) return false;
-      if (entry.originalSize > MAX_FILE_BYTES) {
+  const unzipper = new Unzip();
+  unzipper.register(UnzipInflate);
+  unzipper.register(UnzipPassThrough);
+  unzipper.onfile = (file) => {
+    const top = TOP.exec(file.name);
+    tops.add(top?.[1] ?? "");
+    const path = top ? file.name.slice(top[0].length) : "";
+    if (path !== ELEMENT && !wanted.includes(path)) {
+      file.terminate();
+      return;
+    }
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    file.ondata = (err, chunk, final) => {
+      if (err) throw err;
+      length += chunk.length;
+      // The zip header's size is the author's, so the cap counts the bytes actually inflated.
+      if (length > MAX_FILE_BYTES) {
         throw new Error(
           `${path} in the connector zip is larger than ${MAX_FILE_BYTES / (1024 * 1024)} MiB`,
         );
       }
-      return true;
-    },
-  });
+      chunks.push(chunk);
+      if (final) files.set(path, joinChunks(chunks, length));
+    };
+    file.start();
+  };
+  unzipper.push(bytes, true);
   const [key] = tops;
   if (tops.size !== 1 || !key || !CONNECTOR_KEY.test(key)) {
     throw new Error(
       "the connector zip must hold one top folder periodic-<custom key>/",
     );
-  }
-  for (const [name, content] of Object.entries(read)) {
-    files.set(name.slice(`periodic-${key}/`.length), content);
   }
   const element = files.get(ELEMENT);
   let parsed: unknown;

@@ -54,6 +54,22 @@ const connectorZip = (
     ),
   );
 
+// Rewrite the declared uncompressed size of the last zip entry, as a crafted archive can.
+const withDeclaredSize = (zip: Uint8Array, size: number): Uint8Array => {
+  const out = zip.slice();
+  const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+  const lastSignature = (signature: number): number => {
+    let at = -1;
+    for (let i = 0; i + 4 <= out.length; i++) {
+      if (view.getUint32(i, true) === signature) at = i;
+    }
+    return at;
+  };
+  view.setUint32(lastSignature(0x04034b50) + 22, size, true);
+  view.setUint32(lastSignature(0x02014b50) + 24, size, true);
+  return out;
+};
+
 describe("readConnectorZip", () => {
   it("reads the key from the single top folder and element.json", () => {
     expect(readConnectorZip(connectorZip()).key).toBe(KEY);
@@ -97,6 +113,27 @@ describe("readConnectorZip", () => {
     });
     expect(() => readConnectorZip(zip)).toThrow(
       "app/element/element.json in the connector zip is larger than 5 MiB",
+    );
+  });
+
+  it("reads the whole file when the zip header understates its size", () => {
+    const body = JSON.stringify([{ name: "x" }]);
+    const zip = withDeclaredSize(connectorZip({ [ACTIVITIES_FILE]: body }), 4);
+    const read = readConnectorZip(zip, [ACTIVITIES_FILE]);
+    expect(new TextDecoder().decode(read.files.get(ACTIVITIES_FILE))).toBe(
+      body,
+    );
+  });
+
+  it("refuses a file over the source limit even when the header understates its size", () => {
+    const zip = withDeclaredSize(
+      connectorZip({
+        [ACTIVITIES_FILE]: " ".repeat(SOURCE_LIMITS.fileBytes + 1),
+      }),
+      4,
+    );
+    expect(() => readConnectorZip(zip, [ACTIVITIES_FILE])).toThrow(
+      `${ACTIVITIES_FILE} in the connector zip is larger than 5 MiB`,
     );
   });
 
