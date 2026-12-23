@@ -1,8 +1,11 @@
-import { readFileSync } from "node:fs";
+import { type Dirent, readFileSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { Ajv } from "ajv";
 import addFormats from "ajv-formats";
 import { parse } from "yaml";
 import { UIPATH_PUBLISHER } from "./validate-registration.ts";
+import { ordinal } from "./versions.ts";
 
 export interface Publisher {
   id: string;
@@ -72,4 +75,42 @@ export function parsePublisher(
   }
   const problems = repeatedMembers(data.members);
   return problems.length > 0 ? { problems } : { publisher: data };
+}
+
+const FOLDER = "publishers";
+const PUBLISHER_FILE = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml$/;
+
+export async function readPublishers(
+  root: string,
+): Promise<{ publishers: Map<string, Publisher>; problems: string[] }> {
+  const publishers = new Map<string, Publisher>();
+  const problems: string[] = [];
+  let entries: Dirent[];
+  try {
+    entries = await readdir(join(root, FOLDER), { withFileTypes: true });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return { publishers, problems };
+  }
+  entries.sort((a, b) => ordinal(a.name, b.name));
+  for (const entry of entries) {
+    const path = `${FOLDER}/${entry.name}`;
+    const publisher = PUBLISHER_FILE.exec(entry.name)?.[1];
+    if (publisher === undefined || !entry.isFile()) {
+      problems.push(
+        `${path} is not a publisher file, expected ${FOLDER}/<publisher>.yaml`,
+      );
+      continue;
+    }
+    const parsed = parsePublisher(
+      await readFile(join(root, path), "utf8"),
+      publisher,
+    );
+    if ("problems" in parsed) {
+      problems.push(...parsed.problems.map((problem) => `${path}: ${problem}`));
+    } else {
+      publishers.set(publisher, parsed.publisher);
+    }
+  }
+  return { publishers, problems };
 }

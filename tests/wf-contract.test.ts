@@ -64,6 +64,7 @@ import {
   isConnectorFolder,
 } from "../scripts/pack-node.ts";
 import { check, PATTERNS, REGISTRATION_FILE } from "../scripts/patterns.ts";
+import { type Publisher, readPublishers } from "../scripts/publishers.ts";
 import { pyprojectVersion } from "../scripts/pyproject.ts";
 import {
   asSourceRegistration,
@@ -115,6 +116,7 @@ type WfImportedTypes = [
   Kind,
   Files,
   SourceRegistration,
+  Publisher,
   ReleaseInfo,
   ReleaseStore,
   FakeStoreOptions,
@@ -163,6 +165,7 @@ const WF_VALUES: Record<string, Record<string, unknown>> = {
     isConnectorFolder,
   },
   "scripts/patterns.ts": { PATTERNS, REGISTRATION_FILE, check },
+  "scripts/publishers.ts": { readPublishers },
   "scripts/pyproject.ts": { pyprojectVersion },
   "scripts/registration.ts": {
     asSourceRegistration,

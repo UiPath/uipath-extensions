@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { parsePublisher, publisherPathOf } from "../scripts/publishers.ts";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  parsePublisher,
+  publisherPathOf,
+  readPublishers,
+} from "../scripts/publishers.ts";
 import { PUBLISHER_FILE as VALID } from "./helpers/publisher.ts";
 
 const MEMBER = "  - { login: jane, id: 678 }";
@@ -145,5 +152,63 @@ describe("a publisher file", () => {
       "duplicate member login jane",
       "duplicate member id 678",
     ]);
+  });
+});
+
+describe("the publishers folder", () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "publishers-"));
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+  const put = (name: string, text: string) => {
+    mkdirSync(join(root, "publishers"), { recursive: true });
+    writeFileSync(join(root, "publishers", name), text);
+  };
+
+  it("may be missing, because git keeps no empty folder", async () => {
+    expect(await readPublishers(root)).toEqual({
+      publishers: new Map(),
+      problems: [],
+    });
+  });
+
+  it("gives the valid publishers next to the problems of a broken file", async () => {
+    put("acme.yaml", VALID);
+    put("bad.yaml", "id: bad\n");
+    const { publishers, problems } = await readPublishers(root);
+    expect([...publishers.keys()]).toEqual(["acme"]);
+    expect(publishers.get("acme")?.display_name).toBe("Acme Inc.");
+    expect(problems.length).toBeGreaterThan(0);
+    for (const problem of problems) {
+      expect(problem).toMatch(/^publishers\/bad\.yaml: /);
+    }
+  });
+
+  it.each(["acme.yml", "Acme.yaml", "README.md", ".yaml"])(
+    "reports %s as no publisher file",
+    async (name) => {
+      put(name, VALID);
+      expect(await readPublishers(root)).toEqual({
+        publishers: new Map(),
+        problems: [
+          `publishers/${name} is not a publisher file, expected publishers/<publisher>.yaml`,
+        ],
+      });
+    },
+  );
+
+  it("reports a folder", async () => {
+    mkdirSync(join(root, "publishers", "acme.yaml"), { recursive: true });
+    expect((await readPublishers(root)).problems).toEqual([
+      "publishers/acme.yaml is not a publisher file, expected publishers/<publisher>.yaml",
+    ]);
+  });
+
+  it("throws when the folder cannot be listed", async () => {
+    writeFileSync(join(root, "publishers"), "");
+    await expect(readPublishers(root)).rejects.toThrow("ENOTDIR");
   });
 });
