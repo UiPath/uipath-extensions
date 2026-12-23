@@ -171,8 +171,35 @@ describe("pypi license scan", () => {
       }),
     );
     expect((await s.scan(dir)).vulnerabilities).toEqual([
-      { id: "GHSA-1", package: "a", severity: "critical" },
-      { id: "GHSA-2", package: "a", severity: "moderate" },
+      { id: "GHSA-1", package: "a", severity: "critical", aliases: [] },
+      { id: "GHSA-2", package: "a", severity: "moderate", aliases: [] },
+    ]);
+  });
+
+  it("returns the OSV aliases of each vulnerability", async () => {
+    const s = scanner(
+      [pkg("a")],
+      [
+        meta("a", { license_expression: "MIT" }),
+        [
+          "https://api.osv.dev/v1/vulns/GHSA-1",
+          { aliases: ["CVE-1", "PYSEC-1"] },
+        ],
+        ["https://api.osv.dev/v1/vulns/GHSA-2", { aliases: "PYSEC-2" }],
+        ["https://api.osv.dev/v1/vulns/GHSA-3", { aliases: [3, "PYSEC-3"] }],
+      ],
+      async () => ({
+        results: [
+          { vulns: [{ id: "GHSA-1" }, { id: "GHSA-2" }, { id: "GHSA-3" }] },
+        ],
+      }),
+    );
+    expect(
+      (await s.scan(dir)).vulnerabilities.map((v) => [v.id, v.aliases]),
+    ).toEqual([
+      ["GHSA-1", ["CVE-1", "PYSEC-1"]],
+      ["GHSA-2", []],
+      ["GHSA-3", ["PYSEC-3"]],
     ]);
   });
 
@@ -196,7 +223,7 @@ describe("pypi license scan", () => {
     const out = await s.scan(dir);
     expect(out.licenses).toEqual([]);
     expect(out.vulnerabilities).toEqual([
-      { id: "GHSA-x", package: "a", severity: "critical" },
+      { id: "GHSA-x", package: "a", severity: "critical", aliases: [] },
     ]);
   });
 
@@ -227,7 +254,12 @@ describe("pypi license scan", () => {
     expect(await s.scan(dir)).toEqual({
       licenses: [],
       vulnerabilities: [
-        { id: "PYSEC-2026-4403", package: "orjson", severity: "critical" },
+        {
+          id: "PYSEC-2026-4403",
+          package: "orjson",
+          severity: "critical",
+          aliases: [],
+        },
       ],
     });
   });

@@ -54,6 +54,7 @@ export interface AcceptedAdvisory {
   id: string;
   package: string;
   expires: string;
+  reason: string;
 }
 
 const ADVISORY_KEYS = ["id", "package", "expires", "reason"];
@@ -88,11 +89,5 @@ export async function readAdvisories(
       `policy/${name} must be a list of entries with id, package, expires (YYYY-MM-DD) and reason`,
     );
   }
-  return (value as Record<string, string>[]).map(
-    ({ id, package: pkg, expires }) => ({
-      id: id as string,
-      package: pkg as string,
-      expires: expires as string,
-    }),
-  );
+  return value as AcceptedAdvisory[];
 }

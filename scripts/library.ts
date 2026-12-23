@@ -87,6 +87,7 @@ export interface LicenseScanClient {
       id: string;
       package: string;
       severity: "low" | "moderate" | "high" | "critical";
+      aliases?: string[];
     }[];
   }>;
 }
@@ -106,7 +107,12 @@ export interface Policy {
   pythonAllowedStdlib: string[];
   pythonBannedApis: string[];
   pythonImportAliases: Record<string, string>;
-  acceptedAdvisories?: { id: string; package: string; expires: string }[];
+  acceptedAdvisories?: {
+    id: string;
+    package: string;
+    expires: string;
+    reason: string;
+  }[];
 }
 
 export type NodeTemplate = Record<string, unknown>;

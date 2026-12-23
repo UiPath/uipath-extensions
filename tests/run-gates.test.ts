@@ -155,14 +155,19 @@ describe("loadPolicy", () => {
     });
   });
 
-  it("loads the accepted advisories without their reason", async () => {
+  it("loads the accepted advisories with their reason", async () => {
     await writeFile(
       join(root, "policy/accepted-advisories.yaml"),
       '- id: PYSEC-1\n  package: orjson\n  expires: "2027-01-31"\n  reason: No fix.\n',
     );
     expect(await loadPolicy(root, library)).toMatchObject({
       acceptedAdvisories: [
-        { id: "PYSEC-1", package: "orjson", expires: "2027-01-31" },
+        {
+          id: "PYSEC-1",
+          package: "orjson",
+          expires: "2027-01-31",
+          reason: "No fix.",
+        },
       ],
     });
   });

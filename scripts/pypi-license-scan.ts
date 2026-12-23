@@ -67,6 +67,13 @@ function severityOf(doc: unknown): Severity {
     : "critical";
 }
 
+function aliasesOf(doc: unknown): string[] {
+  const raw = (doc as { aliases?: unknown } | undefined)?.aliases;
+  return Array.isArray(raw)
+    ? raw.filter((alias): alias is string => typeof alias === "string")
+    : [];
+}
+
 export function createPypiLicenseScanner(
   getJson: FetchJson,
   postJson: PostJson,
@@ -171,22 +178,20 @@ export function createPypiLicenseScanner(
           }
         });
       }
-      const severities = new Map<string, Severity>();
+      const docs = new Map<string, unknown>();
       await mapLimit(
         [...new Set(found.map((v) => v.id))],
         CONCURRENCY,
         async (id) => {
-          severities.set(
-            id,
-            severityOf(await getJson(`${OSV}vulns/${encodeURIComponent(id)}`)),
-          );
+          docs.set(id, await getJson(`${OSV}vulns/${encodeURIComponent(id)}`));
         },
       );
       return {
         licenses,
         vulnerabilities: found.map((v) => ({
           ...v,
-          severity: severities.get(v.id) as Severity,
+          aliases: aliasesOf(docs.get(v.id)),
+          severity: severityOf(docs.get(v.id)),
         })),
       };
     },
