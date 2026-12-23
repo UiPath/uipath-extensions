@@ -1,0 +1,14 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.example",
+    "algorithm": "HS512",
+    "key": "example-shared-secret"
+  },
+  "output": {
+    "valid": false,
+    "reason": "algorithm_mismatch",
+    "header": "",
+    "claims": ""
+  }
+}

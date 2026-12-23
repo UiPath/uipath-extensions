@@ -1,0 +1,14 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9",
+    "algorithm": "HS256",
+    "key": "example-shared-secret"
+  },
+  "output": {
+    "valid": false,
+    "reason": "malformed",
+    "header": "",
+    "claims": ""
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.example",
+    "algorithm": "HS256",
+    "key": "example-shared-secret",
+    "clockToleranceSeconds": -5
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.example",
+    "algorithm": "none",
+    "key": "example-shared-secret"
+  }
+}
