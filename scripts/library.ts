@@ -85,6 +85,7 @@ export interface LicenseScanClient {
     licenses: { name: string; version: string; license: string }[];
     vulnerabilities: {
       id: string;
+      aliases?: string[];
       package: string;
       severity: "low" | "moderate" | "high" | "critical";
     }[];

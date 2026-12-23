@@ -176,6 +176,33 @@ describe("pypi license scan", () => {
     ]);
   });
 
+  it("returns the aliases OSV lists for an advisory", async () => {
+    const s = scanner(
+      [pkg("orjson", "3.13.0")],
+      [
+        meta("orjson", { license_expression: "MIT" }, "3.13.0"),
+        [
+          "https://api.osv.dev/v1/vulns/GHSA-x24x-6cph-g679",
+          {
+            aliases: ["CVE-2026-120506", "PYSEC-2026-4406", 7],
+            database_specific: { severity: "CRITICAL" },
+          },
+        ],
+      ],
+      async () => ({
+        results: [{ vulns: [{ id: "GHSA-x24x-6cph-g679" }] }],
+      }),
+    );
+    expect((await s.scan(dir)).vulnerabilities).toEqual([
+      {
+        id: "GHSA-x24x-6cph-g679",
+        aliases: ["CVE-2026-120506", "PYSEC-2026-4406"],
+        package: "orjson",
+        severity: "critical",
+      },
+    ]);
+  });
+
   it("skips exempt entries", async () => {
     const s = scanner(
       [pkg("a"), pkg("b")],
