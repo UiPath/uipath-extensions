@@ -1,4 +1,5 @@
 from markdown_it import MarkdownIt
+from markdown_it.common.utils import escapeHtml
 from pydantic import BaseModel, Field
 
 MAX_MARKDOWN_CHARS = 500_000
@@ -13,7 +14,14 @@ class ConvertIn(BaseModel):
 
 
 class ConvertOut(BaseModel):
-    html: str = Field(description="The HTML fragment. Raw HTML in the Markdown is escaped, not kept.")
+    html: str = Field(
+        description="The HTML fragment. Raw HTML in the Markdown is escaped, not kept, and each image becomes its alt text."
+    )
+
+
+def _image_as_alt_text(self, tokens, idx, options, env):
+    # An <img> loads its URL when the email or page opens, so injected Markdown could leak data through it.
+    return escapeHtml(self.renderInlineAsText(tokens[idx].children or [], options, env))
 
 
 def convert(input: ConvertIn) -> ConvertOut:
@@ -23,4 +31,5 @@ def convert(input: ConvertIn) -> ConvertOut:
         )
     # js-default adds GFM tables and strikethrough to CommonMark, keeps html off and needs no linkify package.
     md = MarkdownIt("js-default", {"breaks": input.breaks})
+    md.add_render_rule("image", _image_as_alt_text)
     return ConvertOut(html=md.render(input.markdown))

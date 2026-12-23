@@ -15,7 +15,7 @@
   "operations": [
     {
       "name": "convert",
-      "description": "Returns the HTML for CommonMark plus GFM tables and strikethrough, with raw HTML escaped and unsafe links dropped."
+      "description": "Returns the HTML for CommonMark plus GFM tables and strikethrough, with raw HTML escaped, unsafe links dropped and images shown as their alt text."
     }
   ]
 }
