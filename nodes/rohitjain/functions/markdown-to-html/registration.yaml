@@ -1,0 +1,12 @@
+id: rohitjain/markdown-to-html
+package: uipath-extensions.rohitjain.markdown-to-html
+security_contact: rohit.jain@uipath.com
+kind: function
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-23
+maintainers:
+  - login: rohitjain-uipath
+    id: 233832966
