@@ -31,3 +31,17 @@ A registration is read in pull request diffs and in Actions logs, and YAML reads
 `id` is the name of a node, written as `<publisher>/<name>`. Other values are built from it. `package` is `uipath-extensions.` plus the `id` with the slash turned into a dot, the folder under `nodes/` has the same name, and the release tag of each version is the `id` with its slash turned into two underscores, then two more underscores and the version (`scripts/releases.ts::packageTag`).
 
 Two nodes never share an `id` (`scripts/registration.ts::indexReader`). The gate also refuses an `id` that is reserved or close to the `id` of another node, so `acme/hello` and `acme/helo` cannot both exist (`scripts/run-gates.ts::registrationNames`).
+
+## Publisher file
+
+`schemas/publisher.schema.json` is the schema of `publishers/<publisher>.yaml` (`scripts/publishers.ts::parsePublisher`). UiPath writes one for a publisher that it verified. A publisher with no file is not verified, and it needs no file to submit nodes.
+
+The file is public. Personal emails, contracts and proof documents stay out of it.
+
+- `id` equals the file name and the publisher folder under `nodes/`. `uipath` has no file, because the folder already gives tier `uipath`.
+- `display_name` is the name that UiPath checked, 1 to 80 characters, with no `<`, `>`, control character or hidden character.
+- `url` is optional and starts with `https://`.
+- `github` is the organization or user behind the publisher: `type` (`org` or `user`), `login` and the numeric `id`.
+- `verified` holds `status` (`verified` or `revoked`), the `date` of the last change and the checked `domain`, which an `org` must have.
+- `members` lists 1 to 20 people, each with a `login` and a numeric `id`. The `id` decides, because a login can change.
+- `security_contact` is an email address.

@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import { parsePublisher, publisherPathOf } from "../scripts/publishers.ts";
+import { PUBLISHER_FILE as VALID } from "./helpers/publisher.ts";
+
+const MEMBER = "  - { login: jane, id: 678 }";
+const DOMAIN = " domain: acme.example,";
+
+const problemsOf = (text: string, name = "acme"): string[] => {
+  const parsed = parsePublisher(text, name);
+  return "problems" in parsed ? parsed.problems : [];
+};
+
+describe("a publisher file", () => {
+  it("has a path that follows from the publisher", () => {
+    expect(publisherPathOf("acme")).toBe("publishers/acme.yaml");
+  });
+
+  it("is read into a publisher", () => {
+    expect(parsePublisher(VALID, "acme")).toEqual({
+      publisher: {
+        id: "acme",
+        display_name: "Acme Inc.",
+        url: "https://acme.example",
+        github: { type: "org", login: "acme", id: 12345 },
+        verified: {
+          status: "verified",
+          domain: "acme.example",
+          date: "2027-01-12",
+        },
+        members: [{ login: "jane", id: 678 }],
+        security_contact: "security@acme.example",
+      },
+    });
+  });
+
+  it.each([
+    [
+      "a revoked publisher",
+      VALID.replace("status: verified", "status: revoked"),
+    ],
+    ["no url", VALID.replace("url: https://acme.example\n", "")],
+    [
+      "a user without a domain",
+      VALID.replace("type: org", "type: user").replace(DOMAIN, ""),
+    ],
+    ["a name of 80 characters", VALID.replace("Acme Inc.", "a".repeat(80))],
+    ["a name of one character", VALID.replace("Acme Inc.", "A")],
+    ["a name with accents", VALID.replace("Acme Inc.", "Société Générale")],
+  ])("accepts %s", (_name, text) => {
+    expect(problemsOf(text)).toEqual([]);
+  });
+
+  it.each([
+    [
+      "an unknown field",
+      `${VALID}icon: a.png\n`,
+      "/ must NOT have additional properties",
+    ],
+    [
+      "an unverified status",
+      VALID.replace("status: verified", "status: unverified"),
+      "/verified/status must be equal to one of the allowed values",
+    ],
+    [
+      "an org without a domain",
+      VALID.replace(DOMAIN, ""),
+      "/verified must have required property 'domain'",
+    ],
+    [
+      "an impossible date",
+      VALID.replace("2027-01-12", "2027-02-30"),
+      '/verified/date must match format "date"',
+    ],
+    [
+      "no members",
+      VALID.replace(`members:\n${MEMBER}`, "members: []"),
+      "/members must NOT have fewer than 1 items",
+    ],
+    [
+      "a member id in quotes",
+      VALID.replace("id: 678", 'id: "678"'),
+      "/members/0/id must be integer",
+    ],
+    [
+      "an http url",
+      VALID.replace("https://", "http://"),
+      "/url must match pattern",
+    ],
+    [
+      "a url with credentials",
+      VALID.replace("https://", "https://acme.example@"),
+      "/url must match pattern",
+    ],
+    [
+      "a name of 81 characters",
+      VALID.replace("Acme Inc.", "a".repeat(81)),
+      "/display_name must NOT have more than 80 characters",
+    ],
+    [
+      "a name with a tag",
+      VALID.replace("Acme Inc.", "Acme <b>"),
+      "/display_name must match pattern",
+    ],
+    [
+      "a name that ends in a space",
+      VALID.replace("Acme Inc.", '"Acme "'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a right-to-left override in the name",
+      VALID.replace("Acme Inc.", '"Acme\\u202e Inc."'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a zero-width space in the name",
+      VALID.replace("Acme Inc.", '"Ac\\u200bme"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a duplicate key",
+      `${VALID}id: acme\n`,
+      "not valid YAML: Map keys must be unique",
+    ],
+    ["an empty file", "", "/ must be object"],
+  ])("rejects %s", (_name, text, message) => {
+    expect(problemsOf(text).join("\n")).toContain(message);
+  });
+
+  it("rejects an id that differs from the file name", () => {
+    expect(problemsOf(VALID, "other")).toEqual([
+      "id acme differs from the file name other",
+    ]);
+  });
+
+  it("rejects the uipath publisher", () => {
+    expect(
+      problemsOf(VALID.replace("id: acme", "id: uipath"), "uipath"),
+    ).toEqual([
+      "uipath needs no publisher file, because nodes/uipath/ already has tier uipath",
+    ]);
+  });
+
+  it("rejects a repeated member login or id", () => {
+    expect(problemsOf(VALID.replace(MEMBER, `${MEMBER}\n${MEMBER}`))).toEqual([
+      "duplicate member login jane",
+      "duplicate member id 678",
+    ]);
+  });
+});
