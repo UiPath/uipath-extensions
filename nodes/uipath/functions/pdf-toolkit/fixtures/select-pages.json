@@ -6,6 +6,7 @@
     "pages": "3,1"
   },
   "output": {
+    "operation": "selectPages",
     "pageCount": 2,
     "title": "Invoice 1001",
     "author": "UiPath",
