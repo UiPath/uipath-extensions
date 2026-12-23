@@ -107,7 +107,12 @@ export interface Policy {
   pythonAllowedStdlib: string[];
   pythonBannedApis: string[];
   pythonImportAliases: Record<string, string>;
-  acceptedAdvisories?: { id: string; package: string; expires: string }[];
+  acceptedAdvisories?: {
+    id: string;
+    package: string;
+    expires: string;
+    reason: string;
+  }[];
 }
 
 export type NodeTemplate = Record<string, unknown>;
