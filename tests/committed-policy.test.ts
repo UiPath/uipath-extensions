@@ -71,6 +71,7 @@ describe("the committed python policy", () => {
       PIL: "pillow",
       bs4: "beautifulsoup4",
       dateutil: "python-dateutil",
+      markdown_it: "markdown-it-py",
     });
   });
 });
