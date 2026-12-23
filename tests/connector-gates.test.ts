@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { zipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ACTIVITIES_FILE,
@@ -54,21 +54,34 @@ const connectorZip = (
     ),
   );
 
-// Rewrite the declared uncompressed size of the last zip entry, as a crafted archive can.
-const withDeclaredSize = (zip: Uint8Array, size: number): Uint8Array => {
+const LOCAL = 0x04034b50;
+const CENTRAL = 0x02014b50;
+const END = 0x06054b50;
+const viewOf = (zip: Uint8Array) =>
+  new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+const lastHeader = (zip: Uint8Array, signature: number): number => {
+  const view = viewOf(zip);
+  let at = zip.length - 4;
+  while (view.getUint32(at, true) !== signature) at--;
+  return at;
+};
+
+// Overwrites one field in the last header of a kind, as a crafted archive can.
+const patched = (
+  zip: Uint8Array,
+  signature: number,
+  field: number,
+  value: number,
+  bytes: 2 | 4 = 4,
+): Uint8Array => {
   const out = zip.slice();
-  const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
-  const lastSignature = (signature: number): number => {
-    let at = -1;
-    for (let i = 0; i + 4 <= out.length; i++) {
-      if (view.getUint32(i, true) === signature) at = i;
-    }
-    return at;
-  };
-  view.setUint32(lastSignature(0x04034b50) + 22, size, true);
-  view.setUint32(lastSignature(0x02014b50) + 24, size, true);
+  const at = lastHeader(out, signature) + field;
+  if (bytes === 2) viewOf(out).setUint16(at, value, true);
+  else viewOf(out).setUint32(at, value, true);
   return out;
 };
+const withDeclaredSize = (zip: Uint8Array, size: number): Uint8Array =>
+  patched(patched(zip, LOCAL, 22, size), CENTRAL, 24, size);
 
 describe("readConnectorZip", () => {
   it("reads the key from the single top folder and element.json", () => {
@@ -116,14 +129,18 @@ describe("readConnectorZip", () => {
     );
   });
 
-  it("reads the whole file when the zip header understates its size", () => {
-    const body = JSON.stringify([{ name: "x" }]);
-    const zip = withDeclaredSize(connectorZip({ [ACTIVITIES_FILE]: body }), 4);
-    const read = readConnectorZip(zip, [ACTIVITIES_FILE]);
-    expect(new TextDecoder().decode(read.files.get(ACTIVITIES_FILE))).toBe(
-      body,
-    );
-  });
+  it.each([4, 400])(
+    "refuses a file of 12 bytes that declares %i bytes",
+    (size) => {
+      const zip = withDeclaredSize(
+        connectorZip({ [ACTIVITIES_FILE]: '[{"name":1}]' }),
+        size,
+      );
+      expect(() => readConnectorZip(zip, [ACTIVITIES_FILE])).toThrow(
+        `${ACTIVITIES_FILE} in the connector zip declares ${size} bytes but holds 12`,
+      );
+    },
+  );
 
   it("refuses a file over the source limit even when the header understates its size", () => {
     const zip = withDeclaredSize(
@@ -134,6 +151,119 @@ describe("readConnectorZip", () => {
     );
     expect(() => readConnectorZip(zip, [ACTIVITIES_FILE])).toThrow(
       `${ACTIVITIES_FILE} in the connector zip is larger than 5 MiB`,
+    );
+  });
+
+  it("stops inflating at the source limit", () => {
+    const zip = withDeclaredSize(
+      connectorZip({ [ACTIVITIES_FILE]: " ".repeat(32 * 1024 * 1024) }),
+      4,
+    );
+    const packed = viewOf(zip).getUint32(lastHeader(zip, CENTRAL) + 20, true);
+    // The cut stream fails only for a reader that inflates past the limit to its end.
+    const cut = patched(zip, CENTRAL, 20, Math.floor(packed / 2));
+    expect(() => readConnectorZip(cut, [ACTIVITIES_FILE])).toThrow(
+      `${ACTIVITIES_FILE} in the connector zip is larger than 5 MiB`,
+    );
+  });
+
+  it("ignores an entry that the central directory does not list", () => {
+    const shipped = connectorZip({ [ACTIVITIES_FILE]: "shipped" });
+    const hidden = connectorZip({ [ACTIVITIES_FILE]: "reviewed" });
+    const directoryOf = (zip: Uint8Array) =>
+      viewOf(zip).getUint32(lastHeader(zip, END) + 16, true);
+    const extra = hidden.slice(0, directoryOf(hidden));
+    const at = directoryOf(shipped);
+    const zip = patched(
+      Buffer.concat([shipped.slice(0, at), extra, shipped.slice(at)]),
+      END,
+      16,
+      at + extra.length,
+    );
+    const read = readConnectorZip(zip, [ACTIVITIES_FILE]);
+    expect(new TextDecoder().decode(read.files.get(ACTIVITIES_FILE))).toBe(
+      "shipped",
+    );
+  });
+
+  it("reads a whole stored entry when its local header understates the size", () => {
+    const name = `periodic-${KEY}/${ACTIVITIES_FILE}`;
+    const zip = patched(
+      zipSync({
+        [`periodic-${KEY}/app/element/element.json`]: text(
+          JSON.stringify({ key: KEY }),
+        ),
+        [name]: [text("x".repeat(329)), { level: 0 }],
+      }),
+      LOCAL,
+      18,
+      10,
+    );
+    const read = readConnectorZip(zip, [ACTIVITIES_FILE]);
+    expect(read.files.get(ACTIVITIES_FILE)).toHaveLength(329);
+    expect(unzipSync(zip)[name]).toHaveLength(329);
+  });
+
+  it("refuses a wanted file that the zip lists twice", () => {
+    const twin = ACTIVITIES_FILE.replace("activities", "activitiez");
+    const zip = Buffer.from(
+      connectorZip({ [ACTIVITIES_FILE]: "[]", [twin]: "[1]" }),
+    );
+    for (let at = zip.indexOf(twin); at !== -1; at = zip.indexOf(twin)) {
+      zip.write(ACTIVITIES_FILE, at);
+    }
+    expect(() => readConnectorZip(zip, [ACTIVITIES_FILE])).toThrow(
+      `${ACTIVITIES_FILE} is in the connector zip more than once`,
+    );
+  });
+
+  it("refuses an unknown compression method", () => {
+    const zip = connectorZip({ [ACTIVITIES_FILE]: "[]" });
+    expect(() =>
+      readConnectorZip(patched(zip, CENTRAL, 10, 12, 2), [ACTIVITIES_FILE]),
+    ).toThrow(`${ACTIVITIES_FILE} in the connector zip uses the unknown`);
+  });
+
+  it("refuses a deflate stream that is cut short", () => {
+    const zip = connectorZip({ [ACTIVITIES_FILE]: "[]" });
+    expect(() =>
+      readConnectorZip(patched(zip, CENTRAL, 20, 1), [ACTIVITIES_FILE]),
+    ).toThrow(`${ACTIVITIES_FILE} in the connector zip does not inflate`);
+  });
+
+  const plain = connectorZip({ [ACTIVITIES_FILE]: "[]" });
+  it.each<[string, Uint8Array]>([
+    ["is empty", new Uint8Array()],
+    ["has bytes after the end record", Buffer.concat([plain, text("x")])],
+    ["lists fewer entries than it holds", patched(plain, END, 10, 1, 2)],
+    ["lists more entries than it holds", patched(plain, END, 10, 3, 2)],
+    ["counts fewer entries on this disk", patched(plain, END, 8, 1, 2)],
+    ["spans several disks", patched(plain, END, 4, 1, 2)],
+    [
+      "hides a zip64 locator in the comment of the last entry",
+      Buffer.concat([
+        patched(plain, CENTRAL, 32, 20, 2).slice(0, -22),
+        new Uint8Array([0x50, 0x4b, 0x06, 0x07]),
+        new Uint8Array(16),
+        plain.slice(-22),
+      ]),
+    ],
+    ["has a directory offset out of range", patched(plain, END, 16, 2 ** 31)],
+    ["has an entry offset out of range", patched(plain, CENTRAL, 42, 2 ** 31)],
+    ["has an entry offset off a header", patched(plain, CENTRAL, 42, 1)],
+    ["has a packed size out of range", patched(plain, CENTRAL, 20, 2 ** 31)],
+    [
+      "has a zip64 locator before the end record",
+      Buffer.concat([
+        plain.slice(0, -22),
+        new Uint8Array([0x50, 0x4b, 0x06, 0x07]),
+        new Uint8Array(16),
+        plain.slice(-22),
+      ]),
+    ],
+  ])("refuses a zip that %s", (_name, zip) => {
+    expect(() => readConnectorZip(zip)).toThrow(
+      "the connector zip is malformed",
     );
   });
 
