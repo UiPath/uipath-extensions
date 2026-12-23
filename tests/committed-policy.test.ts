@@ -116,7 +116,13 @@ describe("the committed accepted advisories", () => {
         "PYSEC-2026-4404",
         "PYSEC-2026-4405",
         "PYSEC-2026-4406",
-      ].map((id) => ({ id, package: "orjson", expires: "2027-01-31" })),
+      ].map((id) => ({
+        id,
+        package: "orjson",
+        expires: "2027-01-31",
+        reason:
+          "No fixed orjson release; pulled in through uipath -> pysignalr.",
+      })),
     );
   });
 });

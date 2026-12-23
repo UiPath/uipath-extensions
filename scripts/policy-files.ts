@@ -54,6 +54,7 @@ export interface AcceptedAdvisory {
   id: string;
   package: string;
   expires: string;
+  reason: string;
 }
 
 const ADVISORY_KEYS = ["id", "package", "expires", "reason"];
@@ -89,10 +90,11 @@ export async function readAdvisories(
     );
   }
   return (value as Record<string, string>[]).map(
-    ({ id, package: pkg, expires }) => ({
+    ({ id, package: pkg, expires, reason }) => ({
       id: id as string,
       package: pkg as string,
       expires: expires as string,
+      reason: reason as string,
     }),
   );
 }
