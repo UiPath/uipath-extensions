@@ -54,6 +54,6 @@ An author outside UiPath submits only with `uip extension submit`. When the acco
 
 An outside pull request can merge only when the required checks `verify`, `validate`, `node-tests`, `cla` and `starter` pass and a code owner approves it. The other approvals in [Steps](#steps) apply too.
 
-UiPath does not merge or list outside nodes until it announces that outside submissions are open. Making this repository public does not open them, and opening the catalog does not open them either.
+UiPath accepts outside publishers case by case. Before a publisher's first pull request merges, a code owner comments on it to record that UiPath accepted the publisher. Passing the checks does not mean that UiPath accepted the publisher. UiPath will announce when submissions open to every publisher.
 
 The author accepts the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement) on the pull request, and the `cla` check fails until then.
