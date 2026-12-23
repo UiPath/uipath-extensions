@@ -53,6 +53,14 @@ describe("a publisher file", () => {
     ["a name of 80 characters", VALID.replace("Acme Inc.", "a".repeat(80))],
     ["a name of one character", VALID.replace("Acme Inc.", "A")],
     ["a name with accents", VALID.replace("Acme Inc.", "Société Générale")],
+    ["a Japanese name", VALID.replace("Acme Inc.", "株式会社アクメ")],
+    [
+      "a url with a path and a query",
+      VALID.replace(
+        "https://acme.example\n",
+        "https://www.acme.example/a/b?c=d&e=%20\n",
+      ),
+    ],
   ])("accepts %s", (_name, text) => {
     expect(problemsOf(text)).toEqual([]);
   });
@@ -122,6 +130,62 @@ describe("a publisher file", () => {
       "a zero-width space in the name",
       VALID.replace("Acme Inc.", '"Ac\\u200bme"'),
       "/display_name must match pattern",
+    ],
+    [
+      "a blank Hangul filler as the name",
+      VALID.replace("Acme Inc.", '"\\u3164"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a blank braille cell as the name",
+      VALID.replace("Acme Inc.", '"\\u2800"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a Hangul filler inside the name",
+      VALID.replace("Acme Inc.", '"Ac\\u3164me"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a combining joiner in the name",
+      VALID.replace("Acme Inc.", '"Ac\\u034fme"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a variation selector in the name",
+      VALID.replace("Acme Inc.", '"Acme\\ufe0f"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a private use character in the name",
+      VALID.replace("Acme Inc.", '"Ac\\ue000me"'),
+      "/display_name must match pattern",
+    ],
+    [
+      "a right-to-left override in the url",
+      VALID.replace(
+        "https://acme.example\n",
+        '"https://acme.example/\\u202egnp"\n',
+      ),
+      "/url must match pattern",
+    ],
+    [
+      "a zero-width space in the url",
+      VALID.replace(
+        "https://acme.example\n",
+        '"https://acme.example/a\\u200bb"\n',
+      ),
+      "/url must match pattern",
+    ],
+    [
+      "a url with a dot as its host",
+      VALID.replace("https://acme.example\n", "https://.\n"),
+      "/url must match pattern",
+    ],
+    [
+      "a url with an empty label",
+      VALID.replace("https://acme.example\n", "https://-..-\n"),
+      "/url must match pattern",
     ],
     [
       "a duplicate key",

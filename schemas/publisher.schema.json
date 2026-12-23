@@ -21,25 +21,30 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
-      "pattern": "^[^\\s<>\\p{Cc}\\p{Cf}]([^<>\\p{Cc}\\p{Cf}\\u2028\\u2029]*[^\\s<>\\p{Cc}\\p{Cf}])?$"
+      "pattern": "^[^\\s<>\\p{C}\\p{DI}\\u2800]([^<>\\p{C}\\p{DI}\\p{Zl}\\p{Zp}\\u2800]*[^\\s<>\\p{C}\\p{DI}\\u2800])?$"
     },
     "url": {
       "type": "string",
       "maxLength": 200,
-      "pattern": "^https://[A-Za-z0-9.-]+(/[^\\s<>\"\\\\]*)?$"
+      "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}(/[!#-;=?-\\[\\]-~]*)?$"
     },
     "github": {
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "login", "id"],
       "properties": {
-        "type": { "enum": ["org", "user"] },
+        "type": {
+          "enum": ["org", "user"]
+        },
         "login": {
           "type": "string",
           "maxLength": 39,
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
-        "id": { "type": "integer", "minimum": 1 }
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "verified": {
@@ -47,13 +52,18 @@
       "additionalProperties": false,
       "required": ["status", "date"],
       "properties": {
-        "status": { "enum": ["verified", "revoked"] },
+        "status": {
+          "enum": ["verified", "revoked"]
+        },
         "domain": {
           "type": "string",
           "maxLength": 253,
           "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
         },
-        "date": { "type": "string", "format": "date" }
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
       }
     },
     "members": {
@@ -70,7 +80,10 @@
             "maxLength": 39,
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
-          "id": { "type": "integer", "minimum": 1 }
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     },
@@ -84,7 +97,11 @@
     "properties": {
       "github": {
         "type": "object",
-        "properties": { "type": { "const": "org" } },
+        "properties": {
+          "type": {
+            "const": "org"
+          }
+        },
         "required": ["type"]
       }
     },
@@ -94,7 +111,9 @@
     "properties": {
       "verified": {
         "type": "object",
-        "properties": { "domain": {} },
+        "properties": {
+          "domain": {}
+        },
         "required": ["domain"]
       }
     }
