@@ -430,12 +430,15 @@ To let the next version compare schemas, copy the `surface_hash` line from the `
 
 One status comment on your pull request shows the current step, apart from the gate report. Before the merge it reads one of these steps, and most of them say what happens next (`scripts/pr-status.ts::renderPreMerge`).
 
+- Waiting for a maintainer, when CI on a pull request from a fork needs approval. A maintainer approves the run.
 - Checks running.
 - Checks failed, when CI or a gate failed. Fix the cause and run `uip extension submit` again.
 - Checks did not finish, when a run was cancelled or the gate workflow broke. Ask a maintainer to rerun it.
 - Awaiting approval. On a draft it says to request a code owner and to mark the pull request ready once the code owner approves.
 - Changes requested.
 - Approved. A code owner merges once every required review and check passes.
+
+On a pull request from a fork, a separate comment asks the owning team to approve CI, once for each new head commit. When the checks of a draft pass and no reviewer is requested, another comment asks the team for a code owner, once (`scripts/pr-status.ts::ownerPing`).
 
 After the merge, the same comment moves through Merged and Publishing to Published (`scripts/publish-status.ts::renderStatus`). For a new version, the check looks for it in the production index. If an earlier build does not include it and another build is pending, the check waits. For a yank or block, the version must be absent from the index and have the requested status in the same release of `control.json`. When there is no version change to verify, the comment says Build completed. If publication goes wrong, the comment reads Publish failed, Publishing delayed or Published state unknown, and says what happens next. Only a comment after the merge can mention you.
 

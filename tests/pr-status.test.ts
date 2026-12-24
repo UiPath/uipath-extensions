@@ -30,6 +30,7 @@ const ciFailed = `**Status: Checks failed** (${SHA7}). CI failed: ${CI_URL}. Nex
 const ciUnfinished = `**Status: Checks did not finish** (${SHA7}). Run: ${CI_URL}. Next: ask a maintainer to rerun CI.`;
 const awaiting = `**Status: Awaiting approval** (${SHA7}). Next: a code owner reviews the pull request.`;
 const running = `**Status: Checks running** (${SHA7}).`;
+const ciNeedsApproval = `**Status: Waiting for a maintainer** (${SHA7}). CI waits for approval: ${CI_URL}. Next: a maintainer reads the changes and approves the run.`;
 const draftAwaiting = `**Status: Awaiting approval** (${SHA7}). Next: while the pull request is a draft, GitHub requests no reviewer, so request a code owner of the node folder from docs/REVIEW.md if none is requested yet (\`gh pr edit <number> --repo UiPath/uipath-extensions --add-reviewer <login or team>\`). An author who cannot push to this repository leaves that to a code owner. Once the code owner approves, mark it ready with \`gh pr ready <number> --repo UiPath/uipath-extensions\`, and the security team is asked to review.`;
 
 describe("pre-merge state", () => {
@@ -127,6 +128,12 @@ describe("pre-merge state", () => {
       "checks-running",
       running,
     ],
+    [
+      "a CI run that waits for approval, over an earlier gate success",
+      { ci: ci("action_required"), draft: true },
+      "ci-needs-approval",
+      ciNeedsApproval,
+    ],
   ])("reads %s", (_name, patch, state, line) => {
     const read = facts(patch as Partial<PrFacts>);
     expect(preMergeState(read)).toBe(state);
@@ -161,9 +168,14 @@ describe("pre-merge state", () => {
 const pull = (number: number) => ({
   number,
   state: "open",
-  head: { sha: HEAD },
+  head: { sha: HEAD, repo: { full_name: REPO } },
   base: { ref: "main", repo: { full_name: REPO } },
 });
+const forkPull = {
+  ...pull(7),
+  draft: true,
+  head: { sha: HEAD, repo: { full_name: "acme/uipath-extensions" } },
+};
 const FILES = `repos/${REPO}/pulls/7/files?per_page=100`;
 const COMMENTS = `repos/${REPO}/issues/7/comments?per_page=100`;
 const nodeFile = {
@@ -217,7 +229,7 @@ function routes(
   };
 }
 
-const writes = (calls: { path: string }[]) =>
+const writes = <T extends { path: string }>(calls: T[]): T[] =>
   calls.filter((call) => call.path !== "graphql");
 
 describe("refreshStatus", () => {
@@ -300,6 +312,118 @@ describe("refreshStatus", () => {
     const { api, calls } = fakeApi(routes(patch));
     await refreshStatus(api, REPO, HEAD);
     expect(writes(calls)).toEqual([]);
+  });
+
+  describe("the owner ping on a pull request from a fork", () => {
+    const pings = async (
+      options: {
+        pull?: unknown;
+        files?: unknown[];
+        ciConclusion?: string;
+        comments?: unknown[];
+        requested?: Record<string, unknown[]>;
+        reviewDecision?: string;
+      } = {},
+    ): Promise<string[]> => {
+      const base = routes({
+        pulls: [options.pull ?? forkPull],
+        files: options.files,
+        ciConclusion: options.ciConclusion,
+      });
+      const { api, calls } = fakeApi({
+        get: {
+          ...base.get,
+          [`repos/${REPO}/pulls/7`]: {
+            state: "open",
+            head: { sha: HEAD },
+            requested_reviewers: [],
+            requested_teams: [],
+            ...options.requested,
+          },
+        },
+        getAll: { ...base.getAll, [COMMENTS]: options.comments ?? [] },
+        send: {
+          "POST graphql": {
+            data: {
+              repository: {
+                pullRequest: {
+                  reviewDecision: options.reviewDecision ?? "REVIEW_REQUIRED",
+                },
+              },
+            },
+          },
+        },
+      });
+      await refreshStatus(api, REPO, HEAD);
+      return writes(calls)
+        .filter((call) => call.method === "POST")
+        .map((call) => String(call.body?.body))
+        .filter((body) => !body.startsWith(STATUS_MARKER));
+    };
+    const posted = (body: string | undefined) => ({
+      id: 9,
+      body,
+      user: { login: "github-actions[bot]" },
+    });
+
+    it("asks for the CI approval once for each head", async () => {
+      const [ping, ...rest] = await pings({ ciConclusion: "action_required" });
+      expect(rest).toEqual([]);
+      expect(ping).toContain(`@UiPath/maestro-dlg-backend CI for ${SHA7}`);
+      expect(ping).toContain(CI_URL);
+      expect(
+        await pings({
+          ciConclusion: "action_required",
+          comments: [posted(ping)],
+        }),
+      ).toEqual([]);
+      expect(
+        await pings({
+          ciConclusion: "action_required",
+          comments: [posted(ping?.replaceAll(SHA7, "bbbbbbb"))],
+        }),
+      ).toEqual([ping]);
+    });
+
+    it("asks for a code owner once when the checks of a draft pass", async () => {
+      const [ping, ...rest] = await pings();
+      expect(rest).toEqual([]);
+      expect(ping).toContain("@UiPath/maestro-dlg-backend");
+      expect(ping).toContain("gh pr edit 7 ");
+      expect(await pings({ comments: [posted(ping)] })).toEqual([]);
+    });
+
+    it("asks the connector team about a connector", async () => {
+      const [ping] = await pings({
+        files: [
+          {
+            filename: "nodes/acme/connectors/crm/package.json",
+            status: "added",
+          },
+        ],
+      });
+      expect(ping).toContain("@UiPath/integration-service-shield");
+    });
+
+    it("ignores a ping that somebody else wrote", async () => {
+      const [ping] = await pings();
+      expect(
+        await pings({
+          comments: [{ ...posted(ping), user: { login: "acme" } }],
+        }),
+      ).toEqual([ping]);
+    });
+
+    it.each([
+      ["a branch of this repository", { pull: { ...pull(7), draft: true } }],
+      ["a pull request that is ready", { pull: { ...forkPull, draft: false } }],
+      ["a requested person", { requested: { requested_reviewers: [{}] } }],
+      ["a requested team", { requested: { requested_teams: [{}] } }],
+      ["requested changes", { reviewDecision: "CHANGES_REQUESTED" }],
+      ["failed checks", { ciConclusion: "failure" }],
+    ])("does not ask for a code owner on %s", async (_name, options) => {
+      expect(await pings(options)).toEqual([]);
+    });
   });
 
   it("fails when GitHub returns no pull request for the review decision", async () => {
