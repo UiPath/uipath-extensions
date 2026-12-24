@@ -20,7 +20,7 @@ A node pull request adds or changes one folder, `nodes/<publisher>/<kind>/<name>
 
 `CODEOWNERS` names the team `@UiPath/integration-service-shield` as the code owner of the connector folders `nodes/*/connectors/`, the team `@UiPath/uipath-extensions-security` as the code owner of `publishers/` and `policy/accepted-advisories.yaml`, and the team `@UiPath/maestro-dlg-backend` as the code owner of every other path. Any member of the owning team can give the code owner review.
 
-Every pull request needs two approvals from two people. One person in both the code owner team and the security team counts once, so a second person approves too. The security team must approve a change under `nodes/`, `scripts/`, `.github/`, `policy/`, `schemas/` or the root `package.json` and `package-lock.json`.
+Every pull request needs two approvals from two people. One person in both the code owner team and the security team counts once, so a second person approves too. The security team must approve a change under `nodes/`, `scripts/`, `.github/`, `policy/`, `publishers/`, `schemas/` or the root `package.json` and `package-lock.json`.
 
 A new push dismisses a stale approval, and it needs a new CI run and a new gate run. A push after the security approval dismisses it too, so finish the changes on the draft. `scripts/check-ruleset.ts::EXPECTED` lists the branch protection settings.
 
