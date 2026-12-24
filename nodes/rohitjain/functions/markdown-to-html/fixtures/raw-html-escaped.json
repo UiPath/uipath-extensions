@@ -1,0 +1,9 @@
+{
+  "operation": "convert",
+  "input": {
+    "markdown": "<script>alert(1)</script>\n\n[click](javascript:alert(1))"
+  },
+  "output": {
+    "html": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>\n<p>[click](javascript:alert(1))</p>\n"
+  }
+}

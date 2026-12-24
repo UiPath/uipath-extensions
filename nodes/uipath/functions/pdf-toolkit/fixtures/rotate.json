@@ -6,6 +6,7 @@
     "angle": 90
   },
   "output": {
+    "operation": "rotate",
     "pageCount": 1,
     "title": "",
     "author": "",

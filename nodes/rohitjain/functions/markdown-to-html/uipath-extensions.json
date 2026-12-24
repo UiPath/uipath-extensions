@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "license": "MIT",
+  "display": {
+    "label": "Markdown to HTML",
+    "description": "Converts Markdown, such as LLM output, to safe HTML for email bodies and pages.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "text",
+    "markdown",
+    "html",
+    "email"
+  ],
+  "operations": [
+    {
+      "name": "convert",
+      "description": "Returns the HTML for CommonMark plus GFM tables and strikethrough, with raw HTML escaped, unsafe links dropped and images shown as their alt text."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "sftp",
+    "host": "files.example.com",
+    "credential": { "name": "sftp-login" },
+    "hostKeySha256": "SHA256:OxLXPWbgsDcUKxe7o1vTXJpts37LVDIrqt7Jvx+b1To",
+    "action": "exists",
+    "path": "/inbox/report.csv"
+  },
+  "output": { "action": "exists", "path": "/inbox/report.csv", "exists": true, "type": "file" }
+}

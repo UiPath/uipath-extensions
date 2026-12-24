@@ -1,0 +1,10 @@
+{
+  "operation": "convert",
+  "input": {
+    "markdown": "Hi Ana,\nThanks for the deck.",
+    "breaks": true
+  },
+  "output": {
+    "html": "<p>Hi Ana,<br>\nThanks for the deck.</p>\n"
+  }
+}

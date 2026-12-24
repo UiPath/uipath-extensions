@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "SFTP and FTP",
+    "description": "Manages files on SFTP, FTP or FTPS: list, exists, mkdir, rename, delete and upload of text. The Credential asset needs \"Expose value to API\" on.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["file-transfer", "sftp", "ftp"],
+  "operations": [
+    {
+      "name": "sftp",
+      "description": "Runs one file action on a remote server. It lists a folder, uploads text, deletes a file, renames a path, creates a folder, or checks that a path exists."
+    }
+  ]
+}

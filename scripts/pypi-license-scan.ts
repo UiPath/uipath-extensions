@@ -67,6 +67,15 @@ function severityOf(doc: unknown): Severity {
     : "critical";
 }
 
+// The other ids OSV knows the advisory by, such as the PYSEC id of a GHSA, so the gate can match
+// an accepted advisory listed under either.
+function aliasesOf(doc: unknown): string[] {
+  const raw = (doc as { aliases?: unknown } | undefined)?.aliases;
+  return Array.isArray(raw)
+    ? raw.filter((alias): alias is string => typeof alias === "string")
+    : [];
+}
+
 export function createPypiLicenseScanner(
   getJson: FetchJson,
   postJson: PostJson,
@@ -171,23 +180,32 @@ export function createPypiLicenseScanner(
           }
         });
       }
-      const severities = new Map<string, Severity>();
+      const details = new Map<
+        string,
+        { severity: Severity; aliases: string[] }
+      >();
       await mapLimit(
         [...new Set(found.map((v) => v.id))],
         CONCURRENCY,
         async (id) => {
-          severities.set(
-            id,
-            severityOf(await getJson(`${OSV}vulns/${encodeURIComponent(id)}`)),
-          );
+          const doc = await getJson(`${OSV}vulns/${encodeURIComponent(id)}`);
+          details.set(id, {
+            severity: severityOf(doc),
+            aliases: aliasesOf(doc),
+          });
         },
       );
       return {
         licenses,
-        vulnerabilities: found.map((v) => ({
-          ...v,
-          severity: severities.get(v.id) as Severity,
-        })),
+        vulnerabilities: found.map((v) => {
+          const { severity, aliases } = details.get(v.id) as {
+            severity: Severity;
+            aliases: string[];
+          };
+          return aliases.length > 0
+            ? { ...v, aliases, severity }
+            : { ...v, severity };
+        }),
       };
     },
   };

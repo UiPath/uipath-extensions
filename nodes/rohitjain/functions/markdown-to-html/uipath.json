@@ -1,0 +1,16 @@
+{
+  "id": "44305208-441e-43a0-997e-46c4efb9667c",
+  "functions": {
+    "convert": "main.py:convert"
+  },
+  "packOptions": {
+    "filesIncluded": [
+      "assets/icon.png",
+      "LICENSE"
+    ],
+    "includeUvLock": true,
+    "directoriesExcluded": [
+      "fixtures"
+    ]
+  }
+}
