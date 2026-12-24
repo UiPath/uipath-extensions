@@ -1,0 +1,25 @@
+{
+  "operation": "xmljsonconvert",
+  "input": {
+    "direction": "xmlToJson",
+    "text": "<order id=\"7\"><item>pen</item><item>ink</item><total currency=\"USD\">9.50</total></order>",
+    "typedValues": true
+  },
+  "output": {
+    "direction": "xmlToJson",
+    "result": "{\"order\":{\"@id\":7,\"item\":[\"pen\",\"ink\"],\"total\":{\"@currency\":\"USD\",\"#text\":\"9.50\"}}}",
+    "data": {
+      "order": {
+        "@id": 7,
+        "item": [
+          "pen",
+          "ink"
+        ],
+        "total": {
+          "@currency": "USD",
+          "#text": "9.50"
+        }
+      }
+    }
+  }
+}

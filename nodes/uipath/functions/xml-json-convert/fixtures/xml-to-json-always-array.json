@@ -1,0 +1,23 @@
+{
+  "operation": "xmljsonconvert",
+  "input": {
+    "direction": "xmlToJson",
+    "text": "<items><item><sku>pen</sku></item></items>",
+    "alwaysArray": true
+  },
+  "output": {
+    "direction": "xmlToJson",
+    "result": "{\"items\":{\"item\":[{\"sku\":[\"pen\"]}]}}",
+    "data": {
+      "items": {
+        "item": [
+          {
+            "sku": [
+              "pen"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
