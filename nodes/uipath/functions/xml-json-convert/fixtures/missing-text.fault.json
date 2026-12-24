@@ -1,0 +1,7 @@
+{
+  "operation": "xmljsonconvert",
+  "input": {
+    "direction": "xmlToJson"
+  },
+  "error": "text is required"
+}
