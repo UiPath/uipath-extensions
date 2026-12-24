@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Chart Image",
+    "description": "Draws a bar, line or pie chart from rows of JSON and returns it as an SVG image.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "chart",
+    "svg",
+    "data"
+  ],
+  "operations": [
+    {
+      "name": "chartimage",
+      "description": "Draws the chart and returns the SVG text and a data URI of the same image."
+    }
+  ]
+}
