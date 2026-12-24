@@ -1,0 +1,11 @@
+{
+  "operation": "readabletext",
+  "input": {
+    "html": "<html><body><script>track()</script><nav><a href=\"/\">Home</a></nav></body></html>"
+  },
+  "output": {
+    "title": "",
+    "text": "",
+    "characterCount": 0
+  }
+}
