@@ -1,0 +1,14 @@
+{
+  "operation": "xmljsonconvert",
+  "input": {
+    "direction": "jsonToXml",
+    "text": "{\"name\":\"Ana\",\"city\":\"Lima & Cusco\"}",
+    "rootName": "customer",
+    "pretty": true,
+    "xmlDeclaration": true
+  },
+  "output": {
+    "direction": "jsonToXml",
+    "result": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<customer>\n  <name>Ana</name>\n  <city>Lima &amp; Cusco</city>\n</customer>"
+  }
+}
