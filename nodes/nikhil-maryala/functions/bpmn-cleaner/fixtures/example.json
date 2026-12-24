@@ -1,0 +1,6 @@
+{
+  "operation": "main",
+  "input": {
+    "bpmnXml": "\"<definitions xmlns=\\\"http://www.omg.org/spec/BPMN/20100524/MODEL\\\"><process id=\\\"p\\\" name=\\\"Demo\\\"/></definitions>\""
+  }
+}

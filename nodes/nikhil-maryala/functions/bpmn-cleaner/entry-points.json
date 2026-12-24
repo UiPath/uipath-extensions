@@ -1,0 +1,120 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "main",
+            "uniqueId": "3c386d73-4b30-4107-8446-334a2a1bbb84",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "bpmnXml": {
+                        "description": "The BPMN text to clean. It can be JSON-encoded, wrapped in JSON, backslash-escaped, entity-encoded or inside a code fence.",
+                        "title": "Bpmnxml",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bpmnXml"
+                ],
+                "title": "Input"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "bpmnXml": {
+                        "default": "",
+                        "description": "The clean BPMN 2.0 XML.",
+                        "title": "Bpmnxml",
+                        "type": "string"
+                    },
+                    "changed": {
+                        "default": false,
+                        "description": "True when the text was changed.",
+                        "title": "Changed",
+                        "type": "boolean"
+                    },
+                    "steps": {
+                        "description": "The cleaning steps, in the order applied.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Steps",
+                        "type": "array"
+                    },
+                    "looksLikeBpmn": {
+                        "default": false,
+                        "description": "True when the result starts with a tag and has a BPMN definitions element.",
+                        "title": "Lookslikebpmn",
+                        "type": "boolean"
+                    },
+                    "error_type": {
+                        "default": "",
+                        "description": "Error code. Empty on success.",
+                        "title": "Error Type",
+                        "type": "string"
+                    },
+                    "error_message": {
+                        "default": "",
+                        "description": "Error detail. Empty on success.",
+                        "title": "Error Message",
+                        "type": "string"
+                    }
+                },
+                "required": [],
+                "title": "Output"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:117",
+                        "name": "main",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:112",
+                        "name": "clean_bpmn",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:99",
+                        "name": "_one_pass",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    },
+                    {
+                        "id": "main.py:52",
+                        "name": "_find_xml_string",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "main.py:99",
+                        "target": "main.py:52"
+                    },
+                    {
+                        "source": "main.py:112",
+                        "target": "main.py:99"
+                    },
+                    {
+                        "source": "main.py:117",
+                        "target": "main.py:112"
+                    }
+                ]
+            }
+        }
+    ]
+}
