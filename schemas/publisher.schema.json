@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/UiPath/uipath-extensions/schemas/publisher.schema.json",
+  "title": "Verified publisher file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "display_name",
+    "github",
+    "verified",
+    "members",
+    "security_contact"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\s<>\\p{C}\\p{DI}\\u2800]([^<>\\p{C}\\p{DI}\\p{Zl}\\p{Zp}\\u2800]*[^\\s<>\\p{C}\\p{DI}\\u2800])?$"
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}(/[!#-;=?-\\[\\]-~]*)?$"
+    },
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "login", "id"],
+      "properties": {
+        "type": {
+          "enum": ["org", "user"]
+        },
+        "login": {
+          "type": "string",
+          "maxLength": 39,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "verified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "date"],
+      "properties": {
+        "status": {
+          "enum": ["verified", "revoked"]
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["login", "id"],
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 39,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "security_contact": {
+      "type": "string",
+      "maxLength": 254,
+      "format": "email"
+    }
+  },
+  "if": {
+    "properties": {
+      "github": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "org"
+          }
+        },
+        "required": ["type"]
+      }
+    },
+    "required": ["github"]
+  },
+  "then": {
+    "properties": {
+      "verified": {
+        "type": "object",
+        "properties": {
+          "domain": {}
+        },
+        "required": ["domain"]
+      }
+    }
+  }
+}

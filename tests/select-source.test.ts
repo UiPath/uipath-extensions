@@ -20,6 +20,7 @@ import {
   OPEN_PULLS,
   REPO,
 } from "./fake-api.ts";
+import { PUBLISHER_FILE } from "./helpers/publisher.ts";
 
 const FOLDER = "nodes/acme/functions/data-cleanup";
 const AGENT_FOLDER = "nodes/acme/agents/data-cleanup";
@@ -2267,5 +2268,282 @@ describe("selectPullRequest for a pull request that deletes nodes", () => {
         get: { [headOf(FOLDER)]: still },
       }),
     ).toContain("Version 0.1.0 is already approved");
+  });
+});
+
+describe("a publisher with a file on the base", () => {
+  const LEAD = { login: "acme-lead", id: 502 };
+  const at = (ref: string) =>
+    `repos/${REPO}/contents/publishers/acme.yaml?ref=${ref}`;
+  const fileFor = (...members: { login: string; id: number }[]): string =>
+    PUBLISHER_FILE.replace(
+      "  - { login: jane, id: 678 }",
+      members
+        .map(({ login, id }) => `  - { login: ${login}, id: ${id} }`)
+        .join("\n"),
+    );
+  const revoked = (text: string): string =>
+    text.replace("status: verified", "status: revoked");
+  const BROKEN = "id: acme\n";
+  const onBase = (text: string) => ({ raw: { [at(BASE)]: text } });
+
+  const ledBy = (person: { login: string; id: number }, text: string) =>
+    withMaintainers(text, person);
+  const version = (extra: Setup = {}): Setup => ({
+    base: ledBy(LEAD, folderRegistration("0.1.0")),
+    head: ledBy(LEAD, folderRegistration("0.1.0", "0.2.0")),
+    pkg: packageJson("0.2.0"),
+    ...extra,
+  });
+  const yankOf = (text: string): string =>
+    text.replace(
+      "status: listed\n    status_reason: null",
+      "status: yanked\n    status_reason: Replaced.",
+    );
+  const yank = (extra: Setup = {}): Setup => ({
+    files: [file(`${FOLDER}/registration.yaml`, "modified")],
+    base: ledBy(LEAD, folderRegistration("0.1.0")),
+    head: yankOf(ledBy(LEAD, folderRegistration("0.1.0"))),
+    ...extra,
+  });
+  const removal = (extra: Setup = {}): Setup => ({
+    files: [
+      file(`${FOLDER}/registration.yaml`, "removed"),
+      file(`${FOLDER}/functions/node.ts`, "removed"),
+    ],
+    base: yankOf(ledBy(LEAD, folderRegistration("0.1.0"))),
+    ...extra,
+  });
+  const select = (options: Setup) => selectPullRequest(setup(options), input);
+
+  const NOT_A_MEMBER =
+    "acme-dev is not in members of publishers/acme.yaml on main. acme is a verified publisher, so ask one of its members to submit, or ask UiPath to add you";
+  const REVOKED =
+    "UiPath revoked the publisher acme (publishers/acme.yaml on main), so only a repository writer can change its nodes";
+
+  it("selects a version from a member who is no maintainer", async () => {
+    expect(await select(version(onBase(fileFor(AUTHOR))))).toMatchObject({
+      kind: "source",
+      version: "0.2.0",
+    });
+  });
+
+  it("matches a member by id after a login rename", async () => {
+    const renamedMember = { login: "old-name", id: AUTHOR.id };
+    expect(await select(version(onBase(fileFor(renamedMember))))).toMatchObject(
+      { kind: "source" },
+    );
+  });
+
+  it("refuses the login of a member with another id", async () => {
+    const recycled = { login: AUTHOR.login, id: 999 };
+    expect(await reasonOf(version(onBase(fileFor(recycled))))).toBe(
+      NOT_A_MEMBER,
+    );
+  });
+
+  it("refuses a maintainer who is no member", async () => {
+    expect(
+      await reasonOf(
+        version({
+          ...onBase(fileFor(LEAD)),
+          base: folderRegistration("0.1.0"),
+          head: folderRegistration("0.1.0", "0.2.0"),
+        }),
+      ),
+    ).toBe(NOT_A_MEMBER);
+  });
+
+  it.each(["admin", "write"] as const)(
+    "refuses a version from someone with %s access who is no member",
+    async (role) => {
+      expect(await reasonOf(version({ ...onBase(fileFor(LEAD)), role }))).toBe(
+        NOT_A_MEMBER,
+      );
+    },
+  );
+
+  const OTHER_NODE = `repos/${REPO}/contents/nodes/acme/functions/other/registration.yaml?ref=${BASE}`;
+  const first = (text: string, extra: Setup = {}): Setup => ({
+    raw: {
+      [at(BASE)]: text,
+      [OTHER_NODE]: ledBy(
+        LEAD,
+        asNode(bareRegistration("0.1.0"), "acme/other"),
+      ),
+    },
+    ...extra,
+  });
+
+  it("selects a first registration from a member", async () => {
+    expect(await select(first(fileFor(AUTHOR)))).toMatchObject({
+      kind: "source",
+      version: "0.1.0",
+    });
+  });
+
+  it("refuses a first registration from anyone else", async () => {
+    expect(await reasonOf(first(fileFor(LEAD)))).toBe(NOT_A_MEMBER);
+  });
+
+  it("refuses the first node of a verified publisher that has no nodes yet", async () => {
+    expect(
+      await reasonOf({
+        ...onBase(fileFor(LEAD)),
+        get: {
+          [`repos/${REPO}/contents/nodes?ref=${BASE}`]: [
+            { name: "uipath", type: "dir", sha: TREE_SHA },
+          ],
+        },
+        absent: [
+          `repos/${REPO}/contents/nodes/acme?ref=${BASE}`,
+          `repos/${REPO}/contents/nodes/acme/functions?ref=${BASE}`,
+        ],
+      }),
+    ).toBe(NOT_A_MEMBER);
+  });
+
+  it("lets a member register an id again that someone else deleted", async () => {
+    const PARENT = "9".repeat(40);
+    const options = first(fileFor(AUTHOR), {
+      get: {
+        [historyOf(FOLDER)]: [
+          {
+            sha: "f".repeat(40),
+            parents: [{ sha: PARENT }],
+            commit: { committer: { date: "2026-01-01T00:00:00Z" } },
+          },
+        ],
+      },
+    });
+    expect(
+      await select({
+        ...options,
+        raw: {
+          ...options.raw,
+          [`repos/${REPO}/contents/${FOLDER}/registration.yaml?ref=${PARENT}`]:
+            ledBy(LEAD, folderRegistration("0.0.1")),
+        },
+      }),
+    ).toMatchObject({ kind: "source" });
+  });
+
+  it.each([
+    ["verified", fileFor(LEAD)],
+    ["revoked", revoked(fileFor(LEAD))],
+    ["broken", BROKEN],
+  ])("lets a writer yank under a %s file", async (_name, text) => {
+    expect(await select(yank({ ...onBase(text), role: "write" }))).toEqual({
+      kind: "none",
+      pr: 7,
+      headSha: HEAD,
+    });
+  });
+
+  it.each([
+    ["verified", fileFor(LEAD)],
+    ["revoked", revoked(fileFor(LEAD))],
+    ["broken", BROKEN],
+  ])(
+    "lets a writer delete a yanked node under a %s file",
+    async (_name, text) => {
+      expect(await select(removal({ ...onBase(text), role: "write" }))).toEqual(
+        {
+          kind: "none",
+          pr: 7,
+          headSha: HEAD,
+        },
+      );
+    },
+  );
+
+  it("refuses a yank and a removal by someone who is neither", async () => {
+    const text = fileFor(LEAD);
+    expect(await reasonOf(yank(onBase(text)))).toBe(NOT_A_MEMBER);
+    expect(await reasonOf(removal(onBase(text)))).toBe(NOT_A_MEMBER);
+  });
+
+  it("refuses a writer who yanks and changes the source", async () => {
+    expect(
+      await reasonOf(
+        yank({
+          ...onBase(fileFor(LEAD)),
+          role: "write",
+          files: [
+            file(`${FOLDER}/registration.yaml`, "modified"),
+            file(`${FOLDER}/functions/node.ts`, "modified"),
+          ],
+        }),
+      ),
+    ).toBe(NOT_A_MEMBER);
+  });
+
+  it("refuses a former member of a revoked publisher", async () => {
+    const text = revoked(fileFor(AUTHOR));
+    expect(await reasonOf(version(onBase(text)))).toBe(REVOKED);
+    expect(await reasonOf(yank(onBase(text)))).toBe(REVOKED);
+  });
+
+  it("lets a writer change a node of a revoked publisher", async () => {
+    expect(
+      await select(
+        version({ ...onBase(revoked(fileFor(LEAD))), role: "write" }),
+      ),
+    ).toMatchObject({ kind: "source" });
+  });
+
+  it("refuses a version from everyone while the file is broken", async () => {
+    const reason = await reasonOf(
+      version({ ...onBase(BROKEN), role: "admin" }),
+    );
+    expect(reason).toMatch(
+      /^publishers\/acme\.yaml on main is invalid \(\/ must have required property 'display_name'\), so nobody can submit a node under nodes\/acme\/ until it is fixed$/,
+    );
+  });
+
+  it("ignores a file that only the pull request holds", async () => {
+    expect(
+      await select(
+        version({
+          raw: { [at(HEAD)]: fileFor(LEAD) },
+          base: folderRegistration("0.1.0"),
+          head: folderRegistration("0.1.0", "0.2.0"),
+        }),
+      ),
+    ).toMatchObject({ kind: "source" });
+  });
+
+  it("fails when the file cannot be read, and does not call the publisher unlisted", async () => {
+    const api = setup(
+      version({
+        base: folderRegistration("0.1.0"),
+        head: folderRegistration("0.1.0", "0.2.0"),
+      }),
+    );
+    const failing: GhApi = {
+      ...api,
+      raw: async (path) => {
+        if (path === at(BASE)) throw new Error(`gh api ${path}: HTTP 500`);
+        return api.raw(path);
+      },
+    };
+    await expect(selectPullRequest(failing, input)).rejects.toThrow("HTTP 500");
+  });
+});
+
+describe("classifyFiles for a publisher file", () => {
+  it("takes a change to publisher files alone as no node change", () => {
+    expect(classifyFiles([file("publishers/acme.yaml")])).toEqual({
+      kind: "none",
+    });
+  });
+
+  it("refuses a publisher file next to a node", () => {
+    expect(
+      classifyFiles([
+        file("publishers/acme.yaml", "modified"),
+        file(`${FOLDER}/package.json`, "modified"),
+      ]).kind,
+    ).toBe("invalid");
   });
 });

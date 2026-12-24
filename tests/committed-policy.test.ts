@@ -21,6 +21,7 @@ import {
 } from "../scripts/lockfile.ts";
 import { KIND_FOLDERS } from "../scripts/node-path.ts";
 import { readAdvisories, readList, readMap } from "../scripts/policy-files.ts";
+import { readPublishers } from "../scripts/publishers.ts";
 
 describe("the committed dependency allow list", () => {
   it("lists the runtime SDK that every node depends on", async () => {
@@ -146,7 +147,7 @@ describe("the committed CODEOWNERS", () => {
     });
 
   // GitHub takes the owners from the last line that matches, so the connector line follows the catch-all.
-  it("gives every path to the team, the connector folders to the shield team and the accepted advisories to the security team", () => {
+  it("gives every path to the team, the connector folders to the shield team, and the accepted advisories and the publishers to the security team", () => {
     expect(rules).toEqual([
       { path: "*", owners: ["@UiPath/maestro-dlg-backend"] },
       {
@@ -157,7 +158,17 @@ describe("the committed CODEOWNERS", () => {
         path: "/policy/accepted-advisories.yaml",
         owners: ["@UiPath/uipath-extensions-security"],
       },
+      {
+        path: "/publishers/",
+        owners: ["@UiPath/uipath-extensions-security"],
+      },
     ]);
+  });
+});
+
+describe("the committed publishers", () => {
+  it("are valid files, and the folder holds nothing else", async () => {
+    expect((await readPublishers(".")).problems).toEqual([]);
   });
 });
 
