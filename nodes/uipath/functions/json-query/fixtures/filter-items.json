@@ -1,0 +1,18 @@
+{
+  "operation": "jsonquery",
+  "input": {
+    "json": "{\"id\":\"A-17\",\"customer\":{\"name\":\"Ana\"},\"items\":[{\"sku\":\"pen\",\"price\":2.5,\"inStock\":true},{\"sku\":\"desk\",\"price\":140,\"inStock\":false},{\"sku\":\"lamp\",\"price\":35,\"inStock\":true}]}",
+    "query": "$.items[?@.price > 10 && @.inStock == true]"
+  },
+  "output": {
+    "result": "[{\"sku\":\"lamp\",\"price\":35,\"inStock\":true}]",
+    "count": 1,
+    "matches": [
+      {
+        "sku": "lamp",
+        "price": 35,
+        "inStock": true
+      }
+    ]
+  }
+}

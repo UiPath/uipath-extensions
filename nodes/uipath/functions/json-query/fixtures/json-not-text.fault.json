@@ -1,0 +1,10 @@
+{
+  "operation": "jsonquery",
+  "input": {
+    "json": {
+      "a": 1
+    },
+    "query": "$.a"
+  },
+  "error": "json must be a string"
+}
