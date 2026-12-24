@@ -14,6 +14,7 @@ const SECURITY_PATHS = [
   "scripts/**",
   ".github/**",
   "policy/**",
+  "publishers/**",
   "schemas/**",
   "package.json",
   "package-lock.json",
@@ -36,7 +37,7 @@ const mergeQueue = () => ({
 });
 
 const EXPECTED_REVIEWERS =
-  '[{"reviewer":"Team 20942367","minimum_approvals":1,"file_patterns":[".github/**","nodes/**","package-lock.json","package.json","policy/**","schemas/**","scripts/**"]}]';
+  '[{"reviewer":"Team 20942367","minimum_approvals":1,"file_patterns":[".github/**","nodes/**","package-lock.json","package.json","policy/**","publishers/**","schemas/**","scripts/**"]}]';
 
 const preA1 = (): Ruleset =>
   JSON.parse(
