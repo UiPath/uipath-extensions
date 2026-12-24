@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Readable Text",
+    "description": "Keeps the main text of an HTML page and drops menus, sidebars, footers, scripts and styles.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "html",
+    "text",
+    "llm"
+  ],
+  "operations": [
+    {
+      "name": "readabletext",
+      "description": "Returns the title of the page and its main text as plain text."
+    }
+  ]
+}

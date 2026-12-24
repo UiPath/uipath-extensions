@@ -1,0 +1,11 @@
+{
+  "operation": "readabletext",
+  "input": {
+    "html": "<main><h2>Prices</h2><ul><li>Pen</li><li>Ink</li></ul><table><tr><th>Item</th><th>Price</th></tr><tr><td>Pen</td><td>2.50</td></tr></table></main>"
+  },
+  "output": {
+    "title": "",
+    "text": "Prices\n\n- Pen\n- Ink\n\nItem | Price\nPen | 2.50",
+    "characterCount": 44
+  }
+}
