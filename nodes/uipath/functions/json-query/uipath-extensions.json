@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "JSON Query",
+    "description": "Selects and filters values from JSON text with a JSONPath query.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "json",
+    "jsonpath",
+    "data"
+  ],
+  "operations": [
+    {
+      "name": "jsonquery",
+      "description": "Runs the query and returns the matched values and their count."
+    }
+  ]
+}

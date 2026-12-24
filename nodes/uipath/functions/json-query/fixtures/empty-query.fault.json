@@ -1,0 +1,8 @@
+{
+  "operation": "jsonquery",
+  "input": {
+    "json": "{}",
+    "query": ""
+  },
+  "error": "query must not be empty"
+}
