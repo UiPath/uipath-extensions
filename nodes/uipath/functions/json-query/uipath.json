@@ -1,0 +1,18 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      ".env.example"
+    ],
+    "directoriesExcluded": [
+      "tests"
+    ]
+  },
+  "functions": {
+    "json-query": "functions/json-query.ts:default"
+  },
+  "projectId": "03332bf7-13b7-4a98-b74b-acd2525d47f7"
+}
