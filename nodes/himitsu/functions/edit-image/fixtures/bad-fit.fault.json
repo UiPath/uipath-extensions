@@ -1,0 +1,11 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "resize",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "width": 4,
+    "height": 4,
+    "fit": "fill"
+  },
+  "error": "fit must be contain, cover or exact"
+}

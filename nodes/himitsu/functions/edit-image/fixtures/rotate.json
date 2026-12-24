@@ -1,0 +1,19 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "rotate",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "angle": 90,
+    "flip": "horizontal"
+  },
+  "output": {
+    "width": 4,
+    "height": 8,
+    "format": "PNG",
+    "mode": "RGB",
+    "orientation": 0,
+    "frames": 1,
+    "sizeBytes": 83,
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAICAIAAABRUclSAAAAGklEQVR4nGOUkzvBAANMcBZeDuMJOTlS9QAAndQCFzylhxoAAAAASUVORK5CYII="
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "convert",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "format": "jpeg",
+    "quality": 0
+  },
+  "error": "quality must be 1 to 100"
+}
