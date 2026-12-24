@@ -1,0 +1,7 @@
+{
+  "operation": "readabletext",
+  "input": {
+    "html": ""
+  },
+  "error": "html must not be empty"
+}

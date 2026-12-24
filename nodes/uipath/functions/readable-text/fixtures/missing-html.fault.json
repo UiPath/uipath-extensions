@@ -1,0 +1,5 @@
+{
+  "operation": "readabletext",
+  "input": {},
+  "error": "html is required"
+}
