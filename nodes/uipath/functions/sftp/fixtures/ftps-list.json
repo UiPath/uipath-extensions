@@ -1,0 +1,11 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "ftps",
+    "host": "ftp.example.com",
+    "credential": { "name": "ftp-login" },
+    "action": "list",
+    "path": "/"
+  },
+  "output": { "action": "list", "path": "/", "entries": [] }
+}

@@ -9,12 +9,14 @@ Checks that a JSON Web Token is genuine and still valid, and returns its claims.
 | Input | Meaning |
 | --- | --- |
 | `token` | The JWT, without a `Bearer ` prefix. |
-| `algorithm` | The one algorithm you accept: HS, RS, PS or ES with 256, 384 or 512. |
-| `key` | Shared secret for HS, or a PEM public key or certificate for RS, PS and ES. |
+| `algorithm` | The one algorithm you accept: RS, PS or ES with 256, 384 or 512. |
+| `key` | PEM public key or certificate of the issuer. An RSA key needs 2048 bits or more. |
 | `issuer`, `audience` | Optional. Empty means not checked. |
 | `clockToleranceSeconds` | Optional, 0 to 600. Default 0. |
 
 A bad token does not fail the job. It returns `valid: false`, a `reason`, and no claims. The reasons are `malformed`, `algorithm_mismatch`, `bad_signature`, `expired`, `not_yet_valid`, `wrong_issuer` and `wrong_audience`.
+
+A valid token returns `header` and `claims` as objects, so a flow can read `claims.sub`. `claimsText` holds the claims exactly as signed. Use it for whole numbers above 9007199254740991, which the object rounds.
 
 A wrong key setup fails the job with `INVALID_KEY`.
 
@@ -22,7 +24,9 @@ A token without `exp` never expires. Set `issuer` and `audience` when you use th
 
 ## Credentials
 
-The node calls no outside host. An HS `key` is a secret and is passed as a plain input, so it can appear in job details. Prefer an RS, PS or ES token, where the key is public.
+The node needs no credential and calls no outside host. The key is a public key, so it is safe in the job input.
+
+HS256, HS384 and HS512 are not supported. Their key is a shared secret, and anyone who can read the job would see it.
 
 ## License
 

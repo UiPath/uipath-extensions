@@ -5,7 +5,7 @@ approved:
   - version: 1.0.0
     status: listed
     status_reason: null
-    status_date: 2026-12-23
+    status_date: 2026-12-24
 maintainers:
   - login: haowenzhangbd
     id: 52262778

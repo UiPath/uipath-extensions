@@ -1,0 +1,17 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "sftp",
+    "host": "files.example.com",
+    "credential": { "name": "sftp-login" },
+    "hostKeySha256": "SHA256:OxLXPWbgsDcUKxe7o1vTXJpts37LVDIrqt7Jvx+b1To",
+    "action": "rename",
+    "path": "/inbox/report.csv",
+    "newPath": "/archive/report.csv"
+  },
+  "output": {
+    "action": "rename",
+    "path": "/inbox/report.csv",
+    "newPath": "/archive/report.csv"
+  }
+}

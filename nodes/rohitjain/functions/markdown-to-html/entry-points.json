@@ -1,0 +1,58 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "convert",
+            "uniqueId": "25a34267-beea-48bd-8833-a32b426230f3",
+            "type": "function",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "markdown": {
+                        "description": "The Markdown text to convert, up to 500,000 characters.",
+                        "title": "Markdown",
+                        "type": "string"
+                    },
+                    "breaks": {
+                        "default": false,
+                        "description": "Turn each single line break into <br>, as chat and LLM output expects.",
+                        "title": "Breaks",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "markdown"
+                ],
+                "title": "ConvertIn"
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "html": {
+                        "description": "The HTML fragment. Raw HTML in the Markdown is escaped, not kept.",
+                        "title": "Html",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "html"
+                ],
+                "title": "ConvertOut"
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "main.py:26",
+                        "name": "convert",
+                        "type": "function",
+                        "metadata": {
+                            "file": "main.py"
+                        }
+                    }
+                ],
+                "edges": []
+            }
+        }
+    ]
+}

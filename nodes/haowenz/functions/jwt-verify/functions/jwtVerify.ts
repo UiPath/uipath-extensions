@@ -1,17 +1,12 @@
 import {
   constants,
-  createHmac,
   createPublicKey,
   type KeyObject,
-  timingSafeEqual,
   verify,
 } from "node:crypto";
 import { defineFunction, FunctionError } from "@uipath/coded-functions-js-sdk";
 
 export const ALGORITHMS = [
-  "HS256",
-  "HS384",
-  "HS512",
   "RS256",
   "RS384",
   "RS512",
@@ -36,14 +31,11 @@ export type Reason =
   | "wrong_audience";
 
 export interface JwtVerifyOutput {
-  /** True when the signature and every checked claim are valid. */
   valid: boolean;
-  /** Why the token is not valid, or an empty string when it is. */
   reason: Reason;
-  /** The token header as JSON text, or an empty string when the token is not valid. */
-  header: string;
-  /** The token claims as JSON text, or an empty string when the token is not valid. */
-  claims: string;
+  header?: Record<string, unknown>;
+  claims?: Record<string, unknown>;
+  claimsText: string;
 }
 
 export interface VerifyOptions {
@@ -67,23 +59,28 @@ const CURVE: Record<string, string> = {
   ES512: "secp521r1",
 };
 
+const MIN_RSA_BITS = 2048;
+
 const invalidKey = (message: string) =>
   new FunctionError(message, { errorCode: "INVALID_KEY" });
 
 const fail = (reason: Reason): JwtVerifyOutput => ({
   valid: false,
   reason,
-  header: "",
-  claims: "",
+  claimsText: "",
 });
 
-function decodeJson(segment: string): Record<string, unknown> | undefined {
+// ignoreBOM keeps a byte order mark in the text, so JSON.parse refuses it.
+const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+function decodeJson(
+  segment: string,
+): { text: string; value: Record<string, unknown> } | undefined {
   try {
-    const value: unknown = JSON.parse(
-      Buffer.from(segment, "base64url").toString("utf8"),
-    );
+    const text = utf8.decode(Buffer.from(segment, "base64url"));
+    const value: unknown = JSON.parse(text);
     return typeof value === "object" && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
+      ? { text, value: value as Record<string, unknown> }
       : undefined;
   } catch {
     return undefined;
@@ -111,6 +108,12 @@ function publicKey(algorithm: Algorithm, pem: string): KeyObject {
     }
   } else if (type !== "rsa" && !(family === "PS" && type === "rsa-pss")) {
     throw invalidKey(`${algorithm} needs an RSA key.`);
+  } else if (
+    (key.asymmetricKeyDetails?.modulusLength ?? 0) < MIN_RSA_BITS
+  ) {
+    throw invalidKey(
+      `${algorithm} needs an RSA key of ${MIN_RSA_BITS} bits or more.`,
+    );
   }
   return key;
 }
@@ -122,17 +125,6 @@ function signatureMatches(
   signature: Buffer,
 ): boolean {
   const hash = HASH[algorithm.slice(2)];
-  const family = algorithm.slice(0, 2);
-  if (family === "HS") {
-    if (key === "" || key.includes("-----BEGIN")) {
-      throw invalidKey(`${algorithm} needs a shared secret, not a PEM key.`);
-    }
-    const expected = createHmac(hash, key).update(data).digest();
-    return (
-      expected.length === signature.length &&
-      timingSafeEqual(expected, signature)
-    );
-  }
   const publicKeyObject = publicKey(algorithm, key);
   try {
     return verifyWithPublicKey(algorithm, hash, publicKeyObject, data, signature);
@@ -190,9 +182,13 @@ export function verifyJwt(
   if (parts.length !== 3 || !parts.every((part) => SEGMENT.test(part))) {
     return fail("malformed");
   }
-  const header = decodeJson(parts[0]);
-  const claims = decodeJson(parts[1]);
-  if (header === undefined || claims === undefined) return fail("malformed");
+  const decodedHeader = decodeJson(parts[0]);
+  const decodedClaims = decodeJson(parts[1]);
+  if (decodedHeader === undefined || decodedClaims === undefined) {
+    return fail("malformed");
+  }
+  const header = decodedHeader.value;
+  const claims = decodedClaims.value;
   if (header.alg !== algorithm) return fail("algorithm_mismatch");
   if (header.crit !== undefined) return fail("malformed");
   const data = Buffer.from(`${parts[0]}.${parts[1]}`, "ascii");
@@ -216,8 +212,9 @@ export function verifyJwt(
   return {
     valid: true,
     reason: "",
-    header: JSON.stringify(header),
-    claims: JSON.stringify(claims),
+    header,
+    claims,
+    claimsText: decodedClaims.text,
   };
 }
 
@@ -236,9 +233,6 @@ export default defineFunction({
       algorithm: {
         type: "string",
         enum: [
-          "HS256",
-          "HS384",
-          "HS512",
           "RS256",
           "RS384",
           "RS512",
@@ -250,13 +244,13 @@ export default defineFunction({
           "ES512",
         ],
         description:
-          "Algorithm the token must use. A token with another alg in its header is not valid.",
+          "Algorithm the token must use. A token with another alg in its header is not valid. HS algorithms are not supported, because their key is a secret.",
       },
       key: {
         type: "string",
         pattern: "\\S",
         description:
-          "Shared secret for HS algorithms, or a PEM public key or certificate for RS, PS and ES algorithms.",
+          "PEM public key or certificate of the issuer. An RSA key needs 2048 bits or more. Never a private key or a shared secret.",
       },
       issuer: {
         type: "string",
@@ -302,17 +296,20 @@ export default defineFunction({
           "Why the token is not valid, or an empty string when it is.",
       },
       header: {
-        type: "string",
         description:
-          "The token header as JSON text, or an empty string when the token is not valid.",
+          "The token header as an object. Only set when the token is valid.",
       },
       claims: {
+        description:
+          "The token claims as an object. Only set when the token is valid.",
+      },
+      claimsText: {
         type: "string",
         description:
-          "The token claims as JSON text, or an empty string when the token is not valid.",
+          "The claims exactly as signed, as JSON text, or an empty string when the token is not valid. Use it for whole numbers above 9007199254740991, which the claims object rounds.",
       },
     },
-    required: ["valid", "reason", "header", "claims"],
+    required: ["valid", "reason", "claimsText"],
     additionalProperties: false,
   },
   handler: (input) =>

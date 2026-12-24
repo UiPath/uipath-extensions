@@ -1,0 +1,9 @@
+{
+  "operation": "convert",
+  "input": {
+    "markdown": "# Report\n\n| Item | Qty |\n|---|---|\n| Pens | 3 |\n\n~~old~~ **new**"
+  },
+  "output": {
+    "html": "<h1>Report</h1>\n<table>\n<thead>\n<tr>\n<th>Item</th>\n<th>Qty</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Pens</td>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n<p><s>old</s> <strong>new</strong></p>\n"
+  }
+}

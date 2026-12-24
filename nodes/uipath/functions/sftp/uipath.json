@@ -1,0 +1,19 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/uipath",
+  "targetRuntime": "javascript",
+  "packOptions": {
+    "fileExtensionsIncluded": [],
+    "filesIncluded": [],
+    "filesExcluded": [
+      ".env.example",
+      ".DS_Store"
+    ],
+    "directoriesExcluded": [
+      "tests"
+    ]
+  },
+  "functions": {
+    "sftp": "functions/sftp.ts:default"
+  },
+  "projectId": "353f88f7-73db-4a5f-a799-ed723ec55f88"
+}

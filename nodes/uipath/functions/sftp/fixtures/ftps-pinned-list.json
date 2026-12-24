@@ -1,0 +1,12 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "ftps",
+    "host": "ftp.example.com",
+    "credential": { "name": "ftp-login" },
+    "tlsCertSha256": "SHA256:OxLXPWbgsDcUKxe7o1vTXJpts37LVDIrqt7Jvx+b1To",
+    "action": "list",
+    "path": "/"
+  },
+  "output": { "action": "list", "path": "/", "entries": [] }
+}

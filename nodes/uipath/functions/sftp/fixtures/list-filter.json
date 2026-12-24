@@ -1,0 +1,26 @@
+{
+  "operation": "sftp",
+  "input": {
+    "protocol": "sftp",
+    "host": "files.example.com",
+    "credential": { "name": "sftp-login" },
+    "hostKeySha256": "SHA256:OxLXPWbgsDcUKxe7o1vTXJpts37LVDIrqt7Jvx+b1To",
+    "action": "list",
+    "path": "/outbox",
+    "filter": "*.csv",
+    "timeoutSeconds": 60
+  },
+  "output": {
+    "action": "list",
+    "path": "/outbox",
+    "entries": [
+      {
+        "name": "report.csv",
+        "path": "/outbox/report.csv",
+        "type": "file",
+        "size": 1280,
+        "modifiedAt": "2026-12-02T08:15:00.000Z"
+      }
+    ]
+  }
+}

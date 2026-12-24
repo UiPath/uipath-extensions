@@ -1,18 +1,25 @@
-import { createHmac, generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, type KeyObject, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { verifyJwt } from "../functions/jwtVerify.ts";
+import { type Algorithm, verifyJwt } from "../functions/jwtVerify.ts";
 
-const SECRET = "a-very-long-shared-test-secret-32b";
 const b64 = (value: unknown) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
+const spki = (key: KeyObject) =>
+  key.export({ type: "spki", format: "pem" }).toString();
+const ec = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const KEY = spki(ec.publicKey);
 
-function hs256(claims: Record<string, unknown>, header = { alg: "HS256" }) {
-  const input = `${b64(header)}.${b64(claims)}`;
-  const signature = createHmac("sha256", SECRET)
-    .update(input)
-    .digest("base64url");
-  return `${input}.${signature}`;
+function signed(claims: string, header: object = { alg: "ES256" }) {
+  const data = `${b64(header)}.${Buffer.from(claims, "latin1").toString("base64url")}`;
+  const signature = sign("sha256", Buffer.from(data), {
+    key: ec.privateKey,
+    dsaEncoding: "ieee-p1363",
+  });
+  return `${data}.${signature.toString("base64url")}`;
 }
+const es256 = (claims: object, header?: object) =>
+  signed(JSON.stringify(claims), header);
+const unsigned = (alg: string) => `${b64({ alg })}.${b64({})}.c2ln`;
 
 const errorCode = (run: () => unknown) => {
   try {
@@ -25,103 +32,89 @@ const errorCode = (run: () => unknown) => {
 
 describe("verifyJwt", () => {
   it("allows clock skew within the tolerance", () => {
-    const token = hs256({ exp: 1000 });
-    expect(verifyJwt(token, "HS256", SECRET, { now: 1005 }).reason).toBe(
+    const token = es256({ exp: 1000 });
+    expect(verifyJwt(token, "ES256", KEY, { now: 1005 }).reason).toBe(
       "expired",
     );
     expect(
-      verifyJwt(token, "HS256", SECRET, {
-        now: 1005,
-        clockToleranceSeconds: 10,
-      }).valid,
+      verifyJwt(token, "ES256", KEY, { now: 1005, clockToleranceSeconds: 10 })
+        .valid,
     ).toBe(true);
   });
 
-  it("treats a token with a bad segment as malformed", () => {
-    expect(verifyJwt("a.b.c", "HS256", SECRET).reason).toBe("malformed");
-    expect(verifyJwt(`${hs256({})}.x`, "HS256", SECRET).reason).toBe(
-      "malformed",
-    );
+  it.each([
+    ["segments that are not JSON", "a.b.c"],
+    ["a fourth segment", `${es256({})}.x`],
+    ["two segments", "a.b"],
+    ["an empty text", ""],
+    ["claims that are a list", signed("[1]")],
+    ["claims that are not UTF-8", signed('{"a":"\xff"}')],
+    ["an exp that is no number", es256({ exp: "soon" })],
+    ["a crit header", es256({}, { alg: "ES256", crit: ["b64"] })],
+  ])("treats %s as malformed", (_name, token) => {
+    expect(verifyJwt(token, "ES256", KEY)).toEqual({
+      valid: false,
+      reason: "malformed",
+      claimsText: "",
+    });
   });
 
-  it("rejects a non-numeric exp", () => {
-    expect(verifyJwt(hs256({ exp: "soon" }), "HS256", SECRET).reason).toBe(
-      "malformed",
-    );
-  });
+  it.each(["none", "HS256", "HS384", "HS512"])(
+    "refuses the algorithm %s even when the caller names it",
+    (alg) => {
+      expect(
+        errorCode(() => verifyJwt(unsigned(alg), alg as Algorithm, KEY)),
+      ).toBe("UNSUPPORTED_ALGORITHM");
+    },
+  );
 
-  it("rejects a crit header", () => {
-    const token = hs256({}, { alg: "HS256", crit: ["b64"] } as never);
-    expect(verifyJwt(token, "HS256", SECRET).reason).toBe("malformed");
-  });
-
-  it("rejects alg none even when the caller names it", () => {
-    const token = `${b64({ alg: "none" })}.${b64({ sub: "1" })}.`;
-    expect(errorCode(() => verifyJwt(token, "none" as never, SECRET))).toBe(
-      "UNSUPPORTED_ALGORITHM",
-    );
-  });
-
-  it("refuses a PEM key for an HS algorithm", () => {
-    const { publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-    const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
-    expect(errorCode(() => verifyJwt(hs256({}), "HS256", pem))).toBe(
-      "INVALID_KEY",
+  it("does not accept a token that names HS256 for a public key", () => {
+    expect(verifyJwt(unsigned("HS256"), "RS256", KEY).reason).toBe(
+      "algorithm_mismatch",
     );
   });
 
   it("refuses a key of the wrong type or curve", () => {
-    const ec = generateKeyPairSync("ec", { namedCurve: "secp384r1" });
-    const pem = ec.publicKey.export({ type: "spki", format: "pem" }).toString();
-    const input = `${b64({ alg: "ES256" })}.${b64({})}`;
-    const token = `${input}.${sign("sha256", Buffer.from(input), {
-      key: ec.privateKey,
-      dsaEncoding: "ieee-p1363",
-    }).toString("base64url")}`;
-    expect(errorCode(() => verifyJwt(token, "ES256", pem))).toBe("INVALID_KEY");
-    const rs256 = `${b64({ alg: "RS256" })}.${b64({})}.c2ln`;
-    expect(errorCode(() => verifyJwt(rs256, "RS256", pem))).toBe("INVALID_KEY");
-    expect(errorCode(() => verifyJwt(rs256, "RS256", "not a key"))).toBe(
+    const other = generateKeyPairSync("ec", { namedCurve: "P-384" });
+    const pem = spki(other.publicKey);
+    expect(errorCode(() => verifyJwt(es256({}), "ES256", pem))).toBe(
+      "INVALID_KEY",
+    );
+    for (const key of [pem, "not a key"]) {
+      expect(errorCode(() => verifyJwt(unsigned("RS256"), "RS256", key))).toBe(
+        "INVALID_KEY",
+      );
+    }
+  });
+
+  it("refuses a private key", () => {
+    const pem = ec.privateKey
+      .export({ type: "pkcs8", format: "pem" })
+      .toString();
+    expect(errorCode(() => verifyJwt(es256({}), "ES256", pem))).toBe(
       "INVALID_KEY",
     );
   });
 
-  it("refuses a private key", () => {
-    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-    const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
-    const token = `${b64({ alg: "RS256" })}.${b64({})}.c2ln`;
-    expect(errorCode(() => verifyJwt(token, "RS256", pem))).toBe("INVALID_KEY");
-  });
-
-  it("verifies ES384 and ES512 signatures", () => {
-    for (const [alg, curve, hash] of [
-      ["ES384", "secp384r1", "sha384"],
-      ["ES512", "secp521r1", "sha512"],
-    ] as const) {
-      const pair = generateKeyPairSync("ec", { namedCurve: curve });
-      const input = `${b64({ alg })}.${b64({ sub: "1" })}`;
-      const signature = sign(hash, Buffer.from(input), {
-        key: pair.privateKey,
-        dsaEncoding: "ieee-p1363",
-      }).toString("base64url");
-      const pem = pair.publicKey
-        .export({ type: "spki", format: "pem" })
-        .toString();
-      expect(verifyJwt(`${input}.${signature}`, alg, pem).valid).toBe(true);
-    }
-  });
-
-  it("fails a token whose claims were changed after signing", () => {
-    const [header, , signature] = hs256({ role: "user" }).split(".");
-    const forged = `${header}.${b64({ role: "admin" })}.${signature}`;
-    expect(verifyJwt(forged, "HS256", SECRET).reason).toBe("bad_signature");
-  });
+  it.each(["RS256", "PS256"] as const)(
+    "refuses an RSA key under 2048 bits for %s",
+    (alg) => {
+      const weak = generateKeyPairSync("rsa", { modulusLength: 1024 });
+      expect(() =>
+        verifyJwt(unsigned(alg), alg, spki(weak.publicKey)),
+      ).toThrow(
+        expect.objectContaining({
+          errorCode: "INVALID_KEY",
+          message: `${alg} needs an RSA key of 2048 bits or more.`,
+        }),
+      );
+    },
+  );
 
   it("fails a public-key signature of the wrong length", () => {
-    const { publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
-    const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
-    const token = `${b64({ alg: "ES256" })}.${b64({})}.c2ln`;
-    expect(verifyJwt(token, "ES256", pem).reason).toBe("bad_signature");
+    expect(verifyJwt(unsigned("ES256"), "ES256", KEY).reason).toBe(
+      "bad_signature",
+    );
   });
 
   it("reports a PSS key that is limited to another hash", () => {
@@ -131,18 +124,24 @@ describe("verifyJwt", () => {
       mgf1HashAlgorithm: "sha512",
       saltLength: 64 as never,
     });
-    const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
-    const token = `${b64({ alg: "PS256" })}.${b64({})}.c2ln`;
-    expect(errorCode(() => verifyJwt(token, "PS256", pem))).toBe("INVALID_KEY");
+    expect(
+      errorCode(() => verifyJwt(unsigned("PS256"), "PS256", spki(publicKey))),
+    ).toBe("INVALID_KEY");
   });
 
-  it("does not return claims for a token that fails", () => {
-    const output = verifyJwt(hs256({ sub: "1" }), "HS256", "wrong-secret");
-    expect(output).toEqual({
-      valid: false,
-      reason: "bad_signature",
-      header: "",
-      claims: "",
+  it("does not return the header or claims of a token that fails", () => {
+    const other = generateKeyPairSync("ec", { namedCurve: "P-256" });
+    expect(
+      verifyJwt(es256({ sub: "1" }), "ES256", spki(other.publicKey)),
+    ).toEqual({ valid: false, reason: "bad_signature", claimsText: "" });
+  });
+
+  it("returns the claims text exactly as signed", () => {
+    const text = '{ "id": 9007199254740993, "sub":"42" }';
+    expect(verifyJwt(signed(text), "ES256", KEY)).toMatchObject({
+      valid: true,
+      claims: { sub: "42" },
+      claimsText: text,
     });
   });
 });

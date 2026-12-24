@@ -1,6 +1,5 @@
 import {
   constants,
-  createHmac,
   generateKeyPairSync,
   type KeyObject,
   sign,
@@ -12,7 +11,6 @@ import jwtVerify, {
   verifyJwt,
 } from "../functions/jwtVerify.ts";
 
-const SECRET = "example-shared-secret";
 const CURVES = { "256": "P-256", "384": "P-384", "512": "P-521" };
 const b64 = (value: unknown) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -29,9 +27,6 @@ function issue(alg: Algorithm, claims: Record<string, unknown>) {
     token: `${data}.${signature.toString("base64url")}`,
     key,
   });
-  if (family === "HS") {
-    return done(createHmac(hash, SECRET).update(data).digest(), SECRET);
-  }
   if (family === "ES") {
     const ec = generateKeyPairSync("ec", { namedCurve: CURVES[bits] });
     const key = { key: ec.privateKey, dsaEncoding: "ieee-p1363" as const };
@@ -52,8 +47,8 @@ const check = (
   claims: Record<string, unknown>,
   options: Parameters<typeof verifyJwt>[3] = {},
 ) => {
-  const { token, key } = issue("HS256", claims);
-  return verifyJwt(token, "HS256", key, { now: 1000, ...options });
+  const { token, key } = issue("RS256", claims);
+  return verifyJwt(token, "RS256", key, { now: 1000, ...options });
 };
 
 describe("signed tokens", () => {
@@ -62,8 +57,9 @@ describe("signed tokens", () => {
     expect(verifyJwt(token, alg, key)).toEqual({
       valid: true,
       reason: "",
-      header: JSON.stringify({ alg }),
-      claims: '{"sub":"42"}',
+      header: { alg },
+      claims: { sub: "42" },
+      claimsText: '{"sub":"42"}',
     });
   });
 
@@ -106,11 +102,11 @@ describe("signed tokens", () => {
   });
 
   it("passes every option through the function handler", async () => {
-    const { token, key } = issue("HS256", { iss: "a", aud: "b" });
-    const old = issue("HS256", { exp: 1 });
+    const { token, key } = issue("RS256", { iss: "a", aud: "b" });
+    const old = issue("RS256", { exp: 1 });
     const run = (extra: object) =>
       jwtVerify.handler(
-        { token, algorithm: "HS256", key, ...extra } as never,
+        { token, algorithm: "RS256", key, ...extra } as never,
         {} as never,
       );
     expect(await run({ token: old.token })).toMatchObject({
@@ -125,5 +121,9 @@ describe("signed tokens", () => {
     expect(await run({ issuer: "a", audience: "b" })).toMatchObject({
       valid: true,
     });
+    const late = issue("RS256", { exp: Math.floor(Date.now() / 1000) - 5 });
+    expect(
+      await run({ token: late.token, clockToleranceSeconds: 60 }),
+    ).toMatchObject({ valid: true });
   });
 });
