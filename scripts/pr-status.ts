@@ -1,7 +1,7 @@
 import { isEntryPoint, run } from "./exec.ts";
 import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
 import { check, oneLine } from "./patterns.ts";
-import { STATUS_CONTEXT, upsertComment } from "./post-report.ts";
+import { ownComment, STATUS_CONTEXT, upsertComment } from "./post-report.ts";
 import { STATUS_MARKER } from "./publish-status.ts";
 import { type ChangedFile, classifyFiles, openPullRequests } from "./select.ts";
 
@@ -9,7 +9,12 @@ const CI_FAILED = ["failure", "timed_out"];
 const CI_UNFINISHED = ["cancelled", "startup_failure"];
 const PLAIN_URL = /^https:\/\/[A-Za-z0-9._~/?=&#%-]+$/;
 
+const CODE_OWNERS = "@UiPath/maestro-dlg-backend";
+const CONNECTOR_OWNERS = "@UiPath/integration-service-shield";
+const CONNECTOR_PATH = /^nodes\/[^/]+\/connectors\//;
+
 export type PreMergeState =
+  | "ci-needs-approval"
   | "checks-running"
   | "checks-failed"
   | "awaiting-approval"
@@ -31,6 +36,7 @@ export function preMergeState({
   // A rerun of CI leaves the verdict of its earlier attempt on the head.
   if (ci && ci.conclusion === null) return "checks-running";
   const conclusion = ci?.conclusion ?? "";
+  if (conclusion === "action_required") return "ci-needs-approval";
   if ([...CI_FAILED, ...CI_UNFINISHED].includes(conclusion)) {
     return "checks-failed";
   }
@@ -73,6 +79,8 @@ export function renderPreMerge(facts: PrFacts, headSha: string): string {
   const sha = headSha.slice(0, 7);
   const text = ((): string => {
     switch (preMergeState(facts)) {
+      case "ci-needs-approval":
+        return `**Status: Waiting for a maintainer** (${sha}). CI waits for approval: ${link(facts.ci?.url ?? "")}. Next: a maintainer reads the changes and approves the run.`;
       case "checks-failed":
         return failedText(facts, sha);
       case "changes-requested":
@@ -90,6 +98,39 @@ export function renderPreMerge(facts: PrFacts, headSha: string): string {
     }
   })();
   return `${STATUS_MARKER}\n${text}`;
+}
+
+interface LivePull {
+  state: string;
+  head: { sha: string };
+  requested_reviewers?: unknown[];
+  requested_teams?: unknown[];
+}
+
+// The author of a fork can neither approve CI nor request a reviewer, so the owners must hear about both.
+function ownerPing(
+  facts: PrFacts,
+  pr: { number: number; requested: boolean },
+  repo: string,
+  headSha: string,
+  files: ChangedFile[],
+): { marker: string; text: string } | undefined {
+  const state = preMergeState(facts);
+  if (state === "ci-needs-approval") {
+    const sha = headSha.slice(0, 7);
+    return {
+      marker: `<!-- uipath-extensions:owner-ping ci ${sha} -->`,
+      text: `${CODE_OWNERS} CI for ${sha} waits for approval, because this pull request comes from a fork. Read the changes, then approve the run: ${link(facts.ci?.url ?? "")}`,
+    };
+  }
+  if (state !== "awaiting-approval" || !facts.draft || pr.requested) return;
+  const owners = files.some((file) => CONNECTOR_PATH.test(file.filename))
+    ? CONNECTOR_OWNERS
+    : CODE_OWNERS;
+  return {
+    marker: "<!-- uipath-extensions:owner-ping review -->",
+    text: `${owners} the checks passed and nobody is asked to review yet. The author cannot request a reviewer from a fork, so one of you requests the code owner: \`gh pr edit ${pr.number} --repo ${repo} --add-reviewer <login>\``,
+  };
 }
 
 interface ApiStatus {
@@ -166,11 +207,29 @@ export async function refreshStatus(
     draft: pr.draft === true,
   };
   const body = renderPreMerge(facts, checksSha);
-  const { state, head } = (await api.get(
-    `repos/${repo}/pulls/${pr.number}`,
-  )) as { state: string; head: { sha: string } };
-  if (state !== "open" || head.sha !== headSha) return;
+  const live = (await api.get(`repos/${repo}/pulls/${pr.number}`)) as LivePull;
+  if (live.state !== "open" || live.head.sha !== headSha) return;
   await upsertComment(api, repo, pr.number, body, STATUS_MARKER);
+  if (pr.head.repo?.full_name === repo) return;
+  const requested =
+    (live.requested_reviewers ?? []).length +
+      (live.requested_teams ?? []).length >
+    0;
+  const ping = ownerPing(
+    facts,
+    { number: pr.number, requested },
+    repo,
+    headSha,
+    files,
+  );
+  if (!ping) return;
+  // An edit of the status comment may notify nobody, so the ping is a comment of its own.
+  const comments = `repos/${repo}/issues/${pr.number}/comments`;
+  const posted = (await api.getAll(`${comments}?per_page=100`)) as Parameters<
+    typeof ownComment
+  >[0];
+  if (ownComment(posted, ping.marker)) return;
+  await api.send("POST", comments, { body: `${ping.marker}\n${ping.text}` });
 }
 
 export async function latestCiRun(
