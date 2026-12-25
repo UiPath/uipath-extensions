@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@types/node": "22.20.7",
+    "@types/node": "22.20.8",
     "@uipath/coded-functions-js-sdk": "0.7.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
