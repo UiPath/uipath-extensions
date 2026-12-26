@@ -395,6 +395,35 @@ describe("reportCla", () => {
     expect(writes(calls)).toEqual([]);
   });
 
+  it("passes without a request when Dependabot opened the pull request", async () => {
+    const bot = { login: "dependabot[bot]", id: 49699333 };
+    const { api: gh, calls } = api([], {
+      get: { [PULL]: { state: "open", user: bot, head: { sha: HEAD } } },
+    });
+
+    expect(await reportCla(gh, inputs())).toBe("success");
+
+    expect(statuses(calls)).toEqual([
+      {
+        state: "success",
+        context: CLA_CONTEXT,
+        description:
+          "@dependabot[bot] is GitHub's Dependabot, no agreement needed.",
+        target_url: RUN_URL,
+      },
+    ]);
+    expect(writes(calls)).toEqual([]);
+  });
+
+  it("asks another GitHub App like a person", async () => {
+    const other = { login: "some-app[bot]", id: 777 };
+    const { api: gh } = api([], {
+      get: { [PULL]: { state: "open", user: other, head: { sha: HEAD } } },
+    });
+
+    expect(await reportCla(gh, inputs())).toBe("failure");
+  });
+
   it("checks the author of a pull request that select refused", async () => {
     const { api: gh, calls } = api([]);
 
@@ -477,6 +506,26 @@ describe("recheckCla", () => {
       state: "success",
       context: CLA_CONTEXT,
     });
+  });
+
+  it("passes a failed check for Dependabot without reading the comments", async () => {
+    const { api: gh, calls } = withStatuses(
+      [],
+      [{ context: CLA_CONTEXT, state: "failure" }],
+      { user: { login: "dependabot[bot]", id: 49699333 } },
+    );
+
+    expect(await recheckCla(gh, REPO, 7)).toBe("success");
+    expect(statuses(calls)).toEqual([
+      {
+        state: "success",
+        context: CLA_CONTEXT,
+        description:
+          "@dependabot[bot] is GitHub's Dependabot, no agreement needed.",
+        target_url: CLA_URL,
+      },
+    ]);
+    expect(writes(calls)).toEqual([]);
   });
 
   it("keeps a failed check when the new comment does not accept", async () => {
