@@ -1,0 +1,13 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiI0MiJ9",
+    "algorithm": "ES256",
+    "key": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYZ/HH2DvIxIqR0Bmo31+AhKputMJ\nC0bltg0OtPqr8uvAw0lDvf6c/WT6/CP7WPyFOXlre+11O69HIVBbjqwYTA==\n-----END PUBLIC KEY-----\n"
+  },
+  "output": {
+    "valid": false,
+    "reason": "malformed",
+    "claimsText": ""
+  }
+}

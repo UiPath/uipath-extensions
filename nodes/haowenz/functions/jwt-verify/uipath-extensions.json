@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "JWT Verify",
+    "description": "Check that a JSON Web Token is genuine and still valid, and return its claims.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "jwt",
+    "security",
+    "auth"
+  ],
+  "operations": [
+    {
+      "name": "jwtVerify",
+      "description": "Verify the signature, expiry, issuer and audience of a JWT and return its claims."
+    }
+  ]
+}
