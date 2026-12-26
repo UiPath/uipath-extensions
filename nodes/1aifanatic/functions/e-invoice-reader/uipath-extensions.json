@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "E-Invoice Reader",
+    "description": "Read UBL and CII e-invoices, such as Peppol BIS, XRechnung and Factur-X XML, into one flat shape, and check that the totals and VAT add up.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "e-invoicing",
+    "invoice",
+    "accounts-payable",
+    "peppol",
+    "ubl",
+    "xrechnung"
+  ],
+  "operations": [
+    {
+      "name": "readEInvoice",
+      "description": "Read a UBL or CII e-invoice or credit note (Peppol BIS, XRechnung, Factur-X XML and other EN 16931 formats) into one flat shape, and check that its totals add up."
+    }
+  ]
+}

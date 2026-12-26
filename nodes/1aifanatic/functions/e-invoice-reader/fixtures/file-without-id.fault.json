@@ -1,0 +1,8 @@
+{
+  "operation": "readEInvoice",
+  "input": {
+    "file": {
+      "FullName": "invoice.xml"
+    }
+  }
+}
