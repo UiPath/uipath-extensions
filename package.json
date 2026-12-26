@@ -17,14 +17,14 @@
     "@uipath/uipath-extensions-gates": "0.1.41",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "pngjs": "7.0.0",
     "smol-toml": "1.9.1",
     "yaml": "2.9.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@types/node": "22.20.7",
+    "@types/node": "22.20.8",
     "@types/pngjs": "6.0.5",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
