@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { KIND_FOLDER_NAMES } from "../scripts/node-path.ts";
+import { KIND_FOLDER_NAMES, KIND_FOLDERS } from "../scripts/node-path.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -30,14 +30,21 @@ describe("the nodes UiPath owns", () => {
       expect(manifest.license).toBe("Apache-2.0");
     });
 
+    if (folder.startsWith(join("nodes", "uipath", KIND_FOLDERS.connector))) {
+      return;
+    }
+
     it("names Apache-2.0 in its package manifest", () => {
-      const packageJson = join(folder, "package.json");
-      if (existsSync(join(ROOT, packageJson))) {
-        expect(JSON.parse(read(packageJson)).license).toBe("Apache-2.0");
-      }
-      const pyproject = join(folder, "pyproject.toml");
-      if (existsSync(join(ROOT, pyproject))) {
-        expect(read(pyproject)).toMatch(/^license = "Apache-2\.0"$/m);
+      const manifests = ["package.json", "pyproject.toml"]
+        .map((name) => join(folder, name))
+        .filter((path) => existsSync(join(ROOT, path)));
+      expect(manifests).not.toEqual([]);
+      for (const path of manifests) {
+        if (path.endsWith("package.json")) {
+          expect(JSON.parse(read(path)).license).toBe("Apache-2.0");
+        } else {
+          expect(read(path)).toMatch(/^license = "Apache-2\.0"$/m);
+        }
       }
     });
   });

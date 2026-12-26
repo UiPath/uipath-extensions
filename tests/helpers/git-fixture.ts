@@ -17,6 +17,11 @@ const SAFE = [
   "protocol.file.allow=always",
 ];
 
+const withoutGitEnv = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+  );
+
 export function gitIn(cwd: string, ...args: string[]): string {
   const result = spawnSync("git", [...SAFE, ...args], {
     cwd,
@@ -24,7 +29,7 @@ export function gitIn(cwd: string, ...args: string[]): string {
     timeout: GIT_FIXTURE_TIMEOUT_MS,
     killSignal: "SIGKILL",
     env: {
-      ...process.env,
+      ...withoutGitEnv(),
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
     },
