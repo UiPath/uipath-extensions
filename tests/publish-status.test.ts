@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type ExecResult, withToken } from "../scripts/exec.ts";
 import { createApi, type GhApi } from "../scripts/gh-api.ts";
 import { MARKER, upsertComment } from "../scripts/post-report.ts";
@@ -1244,6 +1244,26 @@ describe("publishStatus", () => {
     expect(line(result)).toContain("Publish failed");
   });
 
+  it("logs why it cannot read a release", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const result = await execute({
+      head: reg(["1.0.0", "yanked"]),
+      runsAt: passingRun,
+      assets: {
+        ...withdrawal("yanked"),
+        "index-prod-1795544649/index.json": null,
+      },
+    });
+
+    expect(line(result)).toContain("Published state unknown");
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^publish-status: cannot read release index-prod-1795544649: TypeError/,
+      ),
+    );
+    warn.mockRestore();
+  });
+
   it("keeps the node link for a listing alongside a withdrawal", async () => {
     const result = await execute({
       head: reg(["1.0.0", "yanked"], ["1.1.0", "listed"]),
@@ -1619,6 +1639,7 @@ describe("publishStatus", () => {
   });
 
   it("reads unverified, not missing, when every download fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const result = await execute({
       runsAt: passingRun,
       assets: READY_ASSETS,
@@ -1629,6 +1650,12 @@ describe("publishStatus", () => {
     expect(result.comments[0]?.body.split("\n").slice(1).join("\n")).toBe(
       "@alice **Status: Published state unknown.** The index build finished, but the status check could not read the prod index. Ask a maintainer to check the index.",
     );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^publish-status: cannot download index\.json of \S+: gh: HTTP 502$/,
+      ),
+    );
+    warn.mockRestore();
   });
 
   it("stops asking once the two minute budget is spent", async () => {

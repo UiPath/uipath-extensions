@@ -7,7 +7,7 @@ import {
   runMain,
 } from "./gh-api.ts";
 import { parseNodePath } from "./node-path.ts";
-import { check, PATTERNS, REGISTRATION_FILE } from "./patterns.ts";
+import { check, oneLine, PATTERNS, REGISTRATION_FILE } from "./patterns.ts";
 import { upsertComment } from "./post-report.ts";
 import {
   asSourceRegistration,
@@ -503,7 +503,13 @@ async function lookup(
       // execFile reads a timeout of 0 as no limit.
       { timeout: Math.max(1, until - deps.timing.now()) },
     );
-    if (result.code === 0) cache.set(asset, result.stdout);
+    if (result.code === 0) {
+      cache.set(asset, result.stdout);
+    } else if (!NO_ASSET.test(result.stderr)) {
+      console.warn(
+        `publish-status: cannot download ${asset} of ${tag}: ${oneLine(result.stderr, 200)}`,
+      );
+    }
     return result;
   };
   const index = await download("index.json");
@@ -566,7 +572,10 @@ async function lookup(
     )
       ? "found"
       : "absent";
-  } catch {
+  } catch (error) {
+    console.warn(
+      `publish-status: cannot read release ${tag}: ${oneLine(String(error), 200)}`,
+    );
     cache.clear();
     return "error";
   }

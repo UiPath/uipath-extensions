@@ -1091,22 +1091,31 @@ export async function scannerFor(
       });
 }
 
+export async function sourceGateDeps(
+  prepared: Pick<Prepared, "kind" | "language">,
+  library: Library,
+  root: string,
+  workDir: string,
+  run: Run = defaultRun,
+): Promise<FinishDeps> {
+  const isolated = isolatedRun(run, join(workDir, "home"));
+  return {
+    isolated,
+    registry: createRegistryClient(isolated),
+    scanner: await scannerFor(prepared, library, root, isolated),
+    pypi: createPypiClient(),
+    library,
+  };
+}
+
 async function gateMain(merge: boolean, library: Library): Promise<HandOff> {
   const input = sourceInputs(merge);
   const { workDir, root } = input;
-  const isolated = isolatedRun(defaultRun, join(workDir, "home"));
   const prepared = JSON.parse(
     await readFile(join(workDir, PREPARED_FILE), "utf8"),
   ) as Prepared;
-  const scanner = await scannerFor(prepared, library, root, isolated);
   const handOff = await finishSourceGate(
-    {
-      isolated,
-      registry: createRegistryClient(isolated),
-      scanner,
-      pypi: createPypiClient(),
-      library,
-    },
+    await sourceGateDeps(prepared, library, root, workDir),
     input,
     prepared,
   );

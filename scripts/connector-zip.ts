@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import { isRecord } from "./lockfile.ts";
 import { CONNECTOR_DIR, CONNECTOR_KEY } from "./pack-node.ts";
 import { SOURCE_LIMITS } from "./patterns.ts";
 import { UIPATH_PUBLISHER } from "./validate-registration.ts";
@@ -49,9 +50,6 @@ export interface ConnectorZip {
   key: string;
   files: ReadonlyMap<string, Uint8Array>;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 interface ZipEntry {
   name: string;

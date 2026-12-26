@@ -1,3 +1,4 @@
+import { isRecord } from "./lockfile.ts";
 import { ordinal } from "./versions.ts";
 
 export const ACTIVITIES_FILE = "app/element/v4/activities.json";
@@ -19,9 +20,6 @@ const FORMAT = /(?![\u{200C}\u{200D}])\p{Cf}/gu;
 const EDGE = /^[\s\u{200C}\u{200D}]+|[\s\u{200C}\u{200D}]+$/gu;
 const HAS_HIDDEN = /[\p{Cc}\p{Cf}\u{2028}\u{2029}]/u;
 const ACTIVITY_KEYS = ["name", "display_name", "description", "trigger"];
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const clean = (value: string, max: number): string => {
   const text = value
