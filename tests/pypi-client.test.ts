@@ -24,7 +24,9 @@ describe("releaseUrl", () => {
     ["x", "1.0/../../y"],
     ["x", ""],
   ])("refuses the name %j with version %j", (name, version) => {
-    expect(() => releaseUrl(name, version)).toThrow();
+    expect(() => releaseUrl(name, version)).toThrow(
+      /^invalid (PyPI name|version) /,
+    );
   });
 });
 
@@ -68,7 +70,9 @@ describe("createPypiClient", () => {
     ["a file without a yanked flag", { urls: [{ ...FILE, yanked: "no" }] }],
   ])("throws on %s", async (_label, doc) => {
     const client = createPypiClient(async () => doc);
-    await expect(client.release("httpx", "0.28.1")).rejects.toThrow();
+    await expect(client.release("httpx", "0.28.1")).rejects.toThrow(
+      /has (no urls list|a file entry with missing fields)$/,
+    );
   });
 
   it("keeps at most eight lookups in flight", async () => {

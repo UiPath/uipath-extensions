@@ -38,7 +38,9 @@ describe("isOrgMember", () => {
   });
 
   it("refuses a user that is not a member", async () => {
-    expect(await isOrgMember(members(), "UiPath", AUTHOR)).toBe(false);
+    const { api } = fakeApi({ strict: true, absent: [MEMBERSHIP] });
+
+    expect(await isOrgMember(api, "UiPath", AUTHOR)).toBe(false);
   });
 
   it("refuses a bot without asking", async () => {
@@ -60,7 +62,7 @@ describe("isOrgMember", () => {
   it("refuses a login that is not a GitHub login before it builds a path", async () => {
     await expect(
       isOrgMember(members(), "UiPath", { login: "../octo", id: 1 }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('invalid login "../octo"');
   });
 });
 
