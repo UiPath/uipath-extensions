@@ -3,21 +3,21 @@ package: uipath-extensions.uipath.html-extract
 security_contact: maestro-dlg-team@uipath.com
 approved:
   - version: 1.0.0
-    status: listed
-    status_reason: null
-    status_date: 2026-12-06
+    status: yanked
+    status_reason: domutils 3.2.2 has high severity advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). Use 1.0.4.
+    status_date: 2026-12-24
   - version: 1.0.1
-    status: listed
-    status_reason: null
-    status_date: 2026-12-09
+    status: yanked
+    status_reason: domutils 3.2.2 has high severity advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). Use 1.0.4.
+    status_date: 2026-12-24
   - version: 1.0.2
-    status: listed
-    status_reason: null
-    status_date: 2026-12-11
+    status: yanked
+    status_reason: domutils 3.2.2 has high severity advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). Use 1.0.4.
+    status_date: 2026-12-24
   - version: 1.0.3
-    status: listed
-    status_reason: null
-    status_date: 2026-12-11
+    status: yanked
+    status_reason: domutils 3.2.2 has high severity advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). Use 1.0.4.
+    status_date: 2026-12-24
   - version: 1.0.4
     status: listed
     status_reason: null
