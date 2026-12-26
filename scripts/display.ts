@@ -1,4 +1,5 @@
 import type { Run } from "./exec.ts";
+import { isRecord } from "./lockfile.ts";
 import { oneLine, PATTERNS } from "./patterns.ts";
 
 export const MANIFEST_FILE = "uipath-extensions.json";
@@ -38,10 +39,6 @@ export interface Display {
 
 export const iconPath = (node: string, version: string): string =>
   `icons/${node}/${version}.png`;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function textProblem(
   field: string,

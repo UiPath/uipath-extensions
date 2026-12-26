@@ -9,6 +9,7 @@ import {
   isolatedRun,
   loadPolicy,
   scannerFor,
+  sourceGateDeps,
   tomlParser,
 } from "../scripts/run-gates.ts";
 
@@ -65,6 +66,35 @@ describe("isolatedRun", () => {
     });
     expect(seen[0]).not.toHaveProperty("GH_TOKEN");
     expect(JSON.stringify(seen[0])).not.toContain("secret-token");
+  });
+});
+
+describe("sourceGateDeps", () => {
+  it("gives the source gate runners that do not carry the token", async () => {
+    vi.stubEnv("GH_TOKEN", "secret-token");
+    const seen: (NodeJS.ProcessEnv | undefined)[] = [];
+    const base: Run = async (_command, _args, options) => {
+      seen.push(options?.env);
+      return { code: 0, stdout: '{"vulnerabilities":{}}', stderr: "" };
+    };
+    await writeFile(join(root, "package-lock.json"), '{"packages":{}}');
+    const deps = await sourceGateDeps(
+      { kind: "function", language: "node" },
+      {} as Library,
+      process.cwd(),
+      "/work",
+      base,
+    );
+
+    await deps.isolated("tsc", []);
+    await deps.registry.auditSignatures("/x");
+    await deps.scanner.scan(root);
+
+    expect(seen).toHaveLength(3);
+    for (const env of seen) {
+      expect(env).toMatchObject({ HOME: join("/work", "home") });
+      expect(env).not.toHaveProperty("GH_TOKEN");
+    }
   });
 });
 

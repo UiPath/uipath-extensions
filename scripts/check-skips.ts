@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { isEntryPoint } from "./exec.ts";
+import { isRecord } from "./lockfile.ts";
 
 export type VitestJsonReport = {
   testResults: {
@@ -53,9 +54,6 @@ export function checkSkips(
       .sort(),
   };
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const isText = (value: unknown): boolean =>
   typeof value === "string" && value !== "";
