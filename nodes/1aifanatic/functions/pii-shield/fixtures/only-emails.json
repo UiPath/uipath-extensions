@@ -1,0 +1,24 @@
+{
+  "operation": "shieldText",
+  "input": {
+    "operation": "mask",
+    "text": "Card 4111111111111111, mail jane.doe@example.com.",
+    "types": ["EMAIL"]
+  },
+  "output": {
+    "operation": "mask",
+    "text": "Card 4111111111111111, mail [EMAIL_1].",
+    "findings": [
+      {
+        "type": "EMAIL",
+        "start": 28,
+        "end": 48,
+        "replacement": "[EMAIL_1]"
+      }
+    ],
+    "tokens": {
+      "[EMAIL_1]": "jane.doe@example.com"
+    },
+    "unknownTokens": []
+  }
+}

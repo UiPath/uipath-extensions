@@ -1,0 +1,8 @@
+{
+  "operation": "shieldText",
+  "input": {
+    "operation": "mask",
+    "text": "x",
+    "types": ["NAME"]
+  }
+}
