@@ -13,6 +13,8 @@ export interface Routes {
   raw?: Record<string, string>;
   send?: Record<string, unknown>;
   failSend?: string[];
+  strict?: boolean;
+  absent?: string[];
 }
 
 const missing = (path: string): Error =>
@@ -20,18 +22,22 @@ const missing = (path: string): Error =>
 
 export function fakeApi(routes: Routes): { api: GhApi; calls: Call[] } {
   const calls: Call[] = [];
+  const unmatched = (path: string): Error =>
+    !routes.strict || routes.absent?.includes(path)
+      ? missing(path)
+      : new Error(`gh api ${path} has no stub`);
   const api: GhApi = {
     async get(path) {
-      if (!(path in (routes.get ?? {}))) throw missing(path);
+      if (!(path in (routes.get ?? {}))) throw unmatched(path);
       return routes.get?.[path];
     },
     async getAll(path) {
-      if (!(path in (routes.getAll ?? {}))) throw missing(path);
+      if (!(path in (routes.getAll ?? {}))) throw unmatched(path);
       return routes.getAll?.[path] ?? [];
     },
     async raw(path) {
       const text = routes.raw?.[path];
-      if (text === undefined) throw missing(path);
+      if (text === undefined) throw unmatched(path);
       return text;
     },
     async send(method, path, body) {
@@ -39,7 +45,11 @@ export function fakeApi(routes: Routes): { api: GhApi; calls: Call[] } {
       if (routes.failSend?.includes(`${method} ${path}`)) {
         throw new Error(`gh api ${path} failed: HTTP 500`);
       }
-      return routes.send?.[`${method} ${path}`] ?? {};
+      const route = `${method} ${path}`;
+      if (routes.strict && !(route in (routes.send ?? {}))) {
+        throw unmatched(route);
+      }
+      return routes.send?.[route] ?? {};
     },
   };
   return { api, calls };

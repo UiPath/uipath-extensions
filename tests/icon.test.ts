@@ -104,7 +104,9 @@ describe("reencodeIcon", () => {
   it("rejects a PNG whose data is damaged", () => {
     const input = pngOf();
     const damaged = Buffer.concat([input.subarray(0, 40), Buffer.alloc(20, 7)]);
-    expect(() => reencodeIcon(damaged)).toThrow();
+    expect(() => reencodeIcon(damaged)).toThrow(
+      "unrecognised content at end of stream",
+    );
   });
 });
 
