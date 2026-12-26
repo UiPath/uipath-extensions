@@ -317,6 +317,14 @@ describe("reportCla", () => {
     );
   });
 
+  it("reads the comments again when GitHub returns no edit history", async () => {
+    const { api: gh } = api([recorded()], {
+      send: { "POST graphql": { data: { node: null } } },
+    });
+
+    expect(await reportCla(gh, inputs())).toBe("failure");
+  });
+
   it("reads no edit history while the acceptance is still there", async () => {
     const { api: gh, calls } = api([recorded(), accepts()]);
 
