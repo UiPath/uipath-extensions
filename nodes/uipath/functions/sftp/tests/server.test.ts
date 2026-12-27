@@ -225,7 +225,7 @@ after(() => {
   server.close();
 });
 
-async function open(overrides: Partial<ConnectOptions> = {}): Promise<Transport> {
+async function open(overrides: Partial<ConnectOptions> = {}, signal?: AbortSignal): Promise<Transport> {
   return connect({
     protocol: "sftp",
     host: "127.0.0.1",
@@ -235,7 +235,7 @@ async function open(overrides: Partial<ConnectOptions> = {}): Promise<Transport>
     hostKeySha256: fingerprint,
     insecureSkipHostKeyCheck: false,
     ...overrides,
-  });
+  }, signal);
 }
 
 async function using<T>(work: (transport: Transport) => Promise<T>): Promise<T> {
@@ -433,10 +433,12 @@ describe("an upload that stops while the old file is moved aside", () => {
   async function failedUpload({
     path = "/in/old.txt",
     deadlineMs = 400,
+    cleanupMs = 10_000,
     reconnects = true,
   } = {}): Promise<{ code: string; message: string; elapsed: number }> {
-    const started = Date.now();
-    let connections = 0;
+    // The first connection opens before the clock starts, so a slow handshake does not use up the deadline.
+    const aborted = new AbortController();
+    let first: Transport | undefined = await open({}, aborted.signal);
     const input: SftpInput = {
       host: "127.0.0.1",
       port,
@@ -449,17 +451,32 @@ describe("an upload that stops while the old file is moved aside", () => {
     const deps = {
       readCredential: async () => ({ username: USER, secret: LOGIN_PASS }),
       connect: async (...args: Parameters<typeof connect>) => {
-        connections += 1;
-        if (connections > 1 && !reconnects) throw new Error("too many sessions");
+        const opened = first;
+        first = undefined;
+        if (opened) {
+          args[1]?.addEventListener("abort", () => aborted.abort(), { once: true });
+          return opened;
+        }
+        if (!reconnects) throw new Error("too many sessions");
         return connect(...args);
       },
       deadlineMs,
-      cleanupMs: 400,
+      cleanupMs,
     };
+    const { onRename } = tree;
+    let renames = 0;
+    if (onRename) {
+      tree.onRename = (from, to) => {
+        renames += 1;
+        return onRename(from, to);
+      };
+    }
+    const started = Date.now();
     const error = await run(input, {} as FunctionContext, deps).then(
       () => assert.fail("expected the upload to fail"),
       (caught: unknown) => caught as Error & { errorCode: string },
     );
+    assert.ok(renames > 0 || !onRename, "the upload did not reach the first rename");
     return { code: error.errorCode, message: error.message, elapsed: Date.now() - started };
   }
 
@@ -618,7 +635,7 @@ describe("an upload that stops while the old file is moved aside", () => {
     it(`names the backup when the server answers the restore with "${answer}"`, async () => {
       reset();
       tree.onRename = (from, to) => (isSwap(from, to) ? "ignore" : isRestore(from) ? answer : undefined);
-      const { code, message } = await failedUpload();
+      const { code, message } = await failedUpload({ cleanupMs: answer === "ignore" ? 1500 : undefined });
       assert.equal(code, "SFTP_RESTORE_FAILED");
       const backup = [...tree.files.keys()].find((path) => path.endsWith(".bak"));
       assert.ok(backup && message.endsWith(backup), message);
