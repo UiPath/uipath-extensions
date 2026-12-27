@@ -326,7 +326,7 @@ def rule_for(description: str, rules: list[PayeeRule]) -> PayeeRule | None:
 
 
 def messages_for(
-    lines: list[Line], categories: list[Category], system: str
+    lines: list[Line], categories: list[Category], instructions: str
 ) -> list[BaseMessage]:
     payload = {
         "accounts": [
@@ -343,7 +343,7 @@ def messages_for(
     }
     # ensure_ascii=False, so the model reads accented payee names as written.
     return [
-        SystemMessage(system),
+        SystemMessage(instructions),
         HumanMessage(json.dumps(payload, ensure_ascii=False)),
     ]
 
@@ -445,9 +445,9 @@ async def run_pass(
     primary = check == 0
     # Each check pass gets its own seed, so two passes never send the same request.
     seed = SEED + check
-    system = SYSTEM_PRIMARY if primary else SYSTEM_CHECK
+    instructions = SYSTEM_PRIMARY if primary else SYSTEM_CHECK
     temperature = 0.0 if primary else CHECK_TEMPERATURE
-    messages = messages_for(lines, categories, system)
+    messages = messages_for(lines, categories, instructions)
     for _ in range(MAX_ATTEMPTS):
         reply = await ask_model(messages, temperature, primary, seed)
         result = parse_pass(reply, len(lines), categories)
@@ -455,7 +455,7 @@ async def run_pass(
             return result
         # The retry names the defect only, so a bad reply is never fed back to the model.
         retry = "Your last reply had no line in the required shape. Answer again with the lines only."
-        messages = [*messages_for(lines, categories, system), HumanMessage(retry)]
+        messages = [*messages_for(lines, categories, instructions), HumanMessage(retry)]
     raise ValueError(f"the model gave no usable answer in {MAX_ATTEMPTS} attempts")
 
 
@@ -466,7 +466,7 @@ async def run_checks(
     if passes == 0:
         return []
     tasks = [
-        asyncio.ensure_future(run_pass(lines, categories, check=number))
+        asyncio.create_task(run_pass(lines, categories, check=number))
         for number in range(1, passes + 1)
     ]
     try:
@@ -532,7 +532,7 @@ def combine(
 
 async def categorize(state: GraphInput) -> GraphOutput:
     lines = parse_transactions(state.transactions)
-    checks_task = asyncio.ensure_future(
+    checks_task = asyncio.create_task(
         run_checks(lines, state.categories, state.check_passes)
     )
     try:
