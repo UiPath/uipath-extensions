@@ -4,17 +4,21 @@ security_contact: maestro-dlg-team@uipath.com
 deprecated: null
 approved:
   - version: 1.0.0
-    status: listed
-    status_reason: null
-    status_date: 2026-12-06
+    status: yanked
+    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_date: 2026-12-27
   - version: 1.1.0
-    status: listed
-    status_reason: null
-    status_date: 2026-12-10
+    status: yanked
+    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_date: 2026-12-27
   - version: 1.1.1
+    status: yanked
+    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_date: 2026-12-27
+  - version: 1.1.2
     status: listed
     status_reason: null
-    status_date: 2026-12-11
+    status_date: 2026-12-27
 maintainers:
   - login: rliuup
     id: 76539124
