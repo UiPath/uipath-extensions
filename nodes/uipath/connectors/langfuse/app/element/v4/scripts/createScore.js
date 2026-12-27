@@ -70,17 +70,23 @@ async function execute(context) {
   const boolText = typeof value === 'string' ? value.trim().toLowerCase() : value;
   // With no Data Type and no Config ID, true or false is a BOOLEAN score.
   if (!dataType && !b.configId && (boolText === true || boolText === false || boolText === 'true' || boolText === 'false')) dataType = 'BOOLEAN';
-  const numericType = dataType === 'NUMERIC' || dataType === 'BOOLEAN' || (!dataType && typeof value === 'number');
-  if (dataType === 'BOOLEAN' && (boolText === true || boolText === 'true')) value = 1;
-  if (dataType === 'BOOLEAN' && (boolText === false || boolText === 'false')) value = 0;
-  if (!dataType && b.configId) {
-    // The score config decides the type: keep text as text (a category can be named "1") and send a boolean as 1 or 0.
-    if (typeof value === 'boolean') value = value ? 1 : 0;
-  } else if (numericType) {
+  let type = dataType;
+  const typeFromConfig = !dataType && b.configId;
+  if (typeFromConfig) {
+    // Langfuse accepts a value of the wrong type and drops the score later, so the config has to decide the type here.
+    const config = await intsvc.http({ method: 'GET', url: `/api/public/score-configs/${encodeURIComponent(String(b.configId))}` });
+    if (!config.ok) return failure(config, 'read the score config');
+    type = config.body?.dataType;
+    if (!DATA_TYPES.includes(type)) return badInput(`Langfuse returned no known data type for the score config '${b.configId}'. Set dataType to the type of the config.`);
+  }
+  const numericType = type === 'NUMERIC' || type === 'BOOLEAN' || (!type && typeof value === 'number');
+  if (type === 'BOOLEAN' && (boolText === true || boolText === 'true')) value = 1;
+  if (type === 'BOOLEAN' && (boolText === false || boolText === 'false')) value = 0;
+  if (numericType) {
     value = Number(value);
-    if (Number.isNaN(value)) return badInput(`value is not a number. A ${dataType || 'NUMERIC'} score needs a number${dataType === 'BOOLEAN' ? ' (1 or 0, or true or false)' : ''}.`);
-    if (dataType === 'BOOLEAN' && value !== 0 && value !== 1) return badInput('value must be 1 or 0 (true or false) for a BOOLEAN score.');
-  } else if (!dataType && /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(String(value).trim()) && Number.isFinite(Number(String(value).trim()))) {
+    if (Number.isNaN(value) || (typeFromConfig && !Number.isFinite(value))) return badInput(`value is not a number. A ${type || 'NUMERIC'} score needs a number${type === 'BOOLEAN' ? ' (1 or 0, or true or false)' : ''}.`);
+    if (type === 'BOOLEAN' && value !== 0 && value !== 1) return badInput('value must be 1 or 0 (true or false) for a BOOLEAN score.');
+  } else if (!type && /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(String(value).trim()) && Number.isFinite(Number(String(value).trim()))) {
     // Any finite number written as text, including scientific notation such as 1e-3.
     value = Number(value);
   } else {

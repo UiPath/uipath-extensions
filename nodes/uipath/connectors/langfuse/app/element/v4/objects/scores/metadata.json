@@ -347,7 +347,7 @@
       "name": "dataType",
       "type": "string",
       "displayName": "Data Type",
-      "description": "Data type of the score.",
+      "description": "Data type of the score. When it is empty and a score config is set, the connector reads the type from the config first, which is one more request.",
       "method": {
         "GET": {
           "response": true,
