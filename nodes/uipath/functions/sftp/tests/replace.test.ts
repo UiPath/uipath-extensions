@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { Writable } from "node:stream";
 import { describe, it } from "node:test";
 import type { Client, SFTPWrapper, Stats } from "ssh2";
-import { SftpTransport } from "../functions/_transport.ts";
+import { repairSwap, SftpTransport, type Transport } from "../functions/_transport.ts";
 
 type Callback = (error?: Error | null) => void;
+type OpenCallback = (error: Error | undefined, handle: Buffer) => void;
+
+const HANDLE = Buffer.from("handle");
 
 function fileStats(): Stats {
   return { isDirectory: () => false, isFile: () => true, isSymbolicLink: () => false, size: 1, mtime: 0 } as unknown as Stats;
@@ -20,12 +24,23 @@ function fakeServer(options: {
   plainRenameReplaces?: boolean;
   existing?: string[];
   folders?: string[];
+  statStatus?: number;
 }) {
   const files = new Set(options.existing ?? []);
   const folders = new Set(options.folders ?? []);
   const log: string[] = [];
+  const openModes: Array<number | undefined> = [];
+  const modeChanges: number[] = [];
   const failure = (code: number) => Object.assign(new Error("Failure"), { code });
   const sftp = {
+    open(_path: string, _flags: string, attrs: { mode?: number }, done: OpenCallback) {
+      openModes.push(attrs.mode);
+      done(undefined, HANDLE);
+    },
+    fchmod(_handle: Buffer, mode: number, done: Callback) {
+      modeChanges.push(mode);
+      done();
+    },
     createWriteStream(path: string) {
       let written = 0;
       const stream = new Writable({
@@ -42,6 +57,7 @@ function fakeServer(options: {
       return Object.defineProperty(stream, "bytesWritten", { get: () => written });
     },
     stat(path: string, done: (error: Error | undefined, stats: Stats) => void) {
+      if (options.statStatus) return done(failure(options.statStatus), undefined as never);
       if (files.has(path)) return done(undefined, fileStats());
       if (folders.has(path)) return done(undefined, folderStats());
       done(Object.assign(new Error("No such file"), { code: 2 }), undefined as never);
@@ -67,8 +83,8 @@ function fakeServer(options: {
       done();
     },
   };
-  const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
-  return { transport, files, log };
+  const transport = new SftpTransport(new EventEmitter() as Client, sftp as unknown as SFTPWrapper);
+  return { transport, files, log, openModes, modeChanges };
 }
 
 describe("reading entries", () => {
@@ -79,7 +95,7 @@ describe("reading entries", () => {
         done(undefined, [{ filename: "a.txt", longname: "", attrs }]);
       },
     };
-    const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+    const transport = new SftpTransport(new EventEmitter() as Client, sftp as unknown as SFTPWrapper);
     const [entry] = await transport.list("/in");
     assert.equal(entry?.size, 0);
     assert.equal(entry?.modifiedAt, "1970-01-01T00:00:00.000Z");
@@ -93,10 +109,11 @@ describe("replacing a file on upload", () => {
   it("never deletes a temporary name when exclusive creation fails", async () => {
     const removed: string[] = [];
     const sftp = {
-      createWriteStream: () => new Writable({ write(_data, _enc, done) { done(new Error("open failed")); } }),
+      stat(_path: string, done: (error: Error | undefined, stats: Stats) => void) { done(undefined, fileStats()); },
+      open(_path: string, _flags: string, _attrs: object, done: OpenCallback) { done(new Error("open failed"), undefined as never); },
       unlink(path: string, done: Callback) { removed.push(path); done(); },
     };
-    const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+    const transport = new SftpTransport(new EventEmitter() as Client, sftp as unknown as SFTPWrapper);
     await assert.rejects(transport.upload("/in/a.txt", bytes, true), /open failed/);
     assert.deepEqual(removed, []);
     assert.equal(transport.inFlightTemp, undefined);
@@ -105,6 +122,7 @@ describe("replacing a file on upload", () => {
   it("rejects and keeps the target when a write fails after ssh2 destroyed the stream without an error event", async () => {
     const calls: string[] = [];
     const sftp = {
+      open(_path: string, _flags: string, _attrs: object, done: OpenCallback) { done(undefined, HANDLE); },
       createWriteStream() {
         const stream = new Writable({
           write(_data, _enc, done) {
@@ -112,7 +130,6 @@ describe("replacing a file on upload", () => {
             done(new Error("quota exceeded"));
           },
         });
-        process.nextTick(() => stream.emit("open"));
         return Object.assign(stream, { bytesWritten: 0 });
       },
       stat(_path: string, done: (error: Error | undefined, stats: Stats) => void) {
@@ -122,7 +139,7 @@ describe("replacing a file on upload", () => {
       ext_openssh_rename(from: string, to: string, done: Callback) { calls.push(`posix-rename ${from} ${to}`); done(); },
       rename(from: string, to: string, done: Callback) { calls.push(`rename ${from} ${to}`); done(); },
     };
-    const transport = new SftpTransport({} as Client, sftp as unknown as SFTPWrapper);
+    const transport = new SftpTransport(new EventEmitter() as Client, sftp as unknown as SFTPWrapper);
     await assert.rejects(transport.upload("/in/a.txt", bytes, true), /did not accept all of the data/);
     assert.deepEqual(shape(calls), ["unlink /in/.a.txt.TMP.part"]);
     assert.equal(transport.inFlightTemp, undefined);
@@ -133,6 +150,30 @@ describe("replacing a file on upload", () => {
     await transport.upload("/in/a.txt", bytes, true);
     assert.deepEqual(shape(log), ["write /in/.a.txt.TMP.part", "posix-rename /in/.a.txt.TMP.part /in/a.txt"]);
     assert.deepEqual([...files], ["/in/a.txt"]);
+  });
+
+  it("uses the server default mode when the server reports no mode for the target", async () => {
+    const { transport, files, openModes, modeChanges } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
+    await transport.upload("/in/a.txt", bytes, true);
+    assert.deepEqual(openModes, [undefined]);
+    assert.deepEqual(modeChanges, []);
+    assert.deepEqual([...files], ["/in/a.txt"]);
+  });
+
+  it("uses the server default mode when the target cannot be read", async () => {
+    const { transport, files, openModes, modeChanges } = fakeServer({ posixRename: true, statStatus: 3, existing: ["/in/a.txt"] });
+    await transport.upload("/in/a.txt", bytes, true);
+    assert.deepEqual(openModes, [undefined]);
+    assert.deepEqual(modeChanges, []);
+    assert.deepEqual([...files], ["/in/a.txt"]);
+  });
+
+  it("stops when the connection fails while it reads the target", async () => {
+    const { transport, openModes } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
+    const { sftp } = transport as unknown as { sftp: { stat: unknown } };
+    sftp.stat = (_path: string, done: Callback) => done(new Error("No response from server"));
+    await assert.rejects(transport.upload("/in/a.txt", bytes, true), /No response from server/);
+    assert.deepEqual(openModes, []);
   });
 
   it("moves the target aside, renames, and drops the backup when the server has no atomic replace", async () => {
@@ -146,6 +187,7 @@ describe("replacing a file on upload", () => {
       "unlink /in/.a.txt.TMP.bak",
     ]);
     assert.deepEqual([...files], ["/in/a.txt"]);
+    assert.equal(transport.openSwap, undefined);
   });
 
   it("puts the old file back when the final rename fails", async () => {
@@ -161,6 +203,7 @@ describe("replacing a file on upload", () => {
     };
     await assert.rejects(transport.upload("/in/a.txt", bytes, true), /Permission denied/);
     assert.deepEqual([...files], ["/in/a.txt"]);
+    assert.equal(transport.openSwap, undefined);
     assert.ok(log.some((line) => /^rename \/in\/\.a\.txt\.[0-9a-f]{12}\.bak \/in\/a\.txt$/.test(line)), log.join(" | "));
     assert.ok(!log.some((line) => line.startsWith("unlink /in/a.txt")));
   });
@@ -230,5 +273,19 @@ describe("replacing a file on upload", () => {
     const { transport, log } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
     await assert.rejects(transport.upload("/in/a.txt", bytes, false), /already exists/);
     assert.deepEqual(log, []);
+  });
+});
+
+describe("repairing an open swap", () => {
+  it("changes nothing and fails when the server lists neither the new file nor the backup", async () => {
+    const calls: string[] = [];
+    const transport = {
+      stat: async (path: string) => (path === "/in/a.txt" ? { type: "file" } : undefined),
+      rename: async () => void calls.push("rename"),
+      remove: async () => void calls.push("remove"),
+    } as unknown as Transport;
+    const swap = { path: "/in/a.txt", backup: "/in/.a.txt.1.bak" };
+    await assert.rejects(repairSwap(transport, swap, "/in/.a.txt.1.part"));
+    assert.deepEqual(calls, []);
   });
 });
