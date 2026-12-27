@@ -197,6 +197,8 @@ before(async () => {
   assert.ok(!(parsed instanceof Error));
   fingerprint = createHash("sha256").update(parsed.getPublicSSH()).digest("hex");
   server = new Server({ hostKeys: [hostKey] }, (client) => {
+    // Without this, Linux adds a delay of 40 ms to each answer.
+    (client as unknown as { setNoDelay(on: boolean): void }).setNoDelay(true);
     client.on("authentication", (context) => {
       if (context.method === "password" && context.username === USER && context.password === LOGIN_PASS) {
         context.accept();
@@ -432,7 +434,7 @@ describe("an upload that stops while the old file is moved aside", () => {
 
   async function failedUpload({
     path = "/in/old.txt",
-    deadlineMs = 400,
+    deadlineMs = 1000,
     cleanupMs = 10_000,
     reconnects = true,
   } = {}): Promise<{ code: string; message: string; elapsed: number }> {
