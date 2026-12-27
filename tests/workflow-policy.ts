@@ -540,6 +540,16 @@ function jobProblems(jobs: Record<string, Doc>): string[] {
       "the report step must receive github.event.workflow_run.event as EVENT",
     );
   }
+  if (
+    reportEnv.HEAD_REPO !==
+      expression("github.event.workflow_run.head_repository.full_name") ||
+    reportEnv.HEAD_BRANCH !==
+      expression("github.event.workflow_run.head_branch")
+  ) {
+    problems.push(
+      "the report step must receive github.event.workflow_run.head_repository.full_name as HEAD_REPO and github.event.workflow_run.head_branch as HEAD_BRANCH",
+    );
+  }
   if (reportEnv.MEMBER !== expression("needs.membership.outputs.member")) {
     problems.push(
       "the report step must read needs.membership.outputs.member as MEMBER and nothing else",

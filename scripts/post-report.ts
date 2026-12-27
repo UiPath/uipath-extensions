@@ -143,11 +143,14 @@ export async function upsertComment(
 // A status belongs to a commit, so every open pull request on that commit shows it.
 // None of them posts one while another open pull request shares the commit, and none posts on a
 // merge queue commit, so the required check stays missing instead of showing another pull request's verdict.
+// With pr 0 the run knows no pull request, so its own is the one with the head repository and branch of the run.
 export async function sharedHeadProblem(
   api: GhApi,
   repo: string,
   pr: number,
   sha: string,
+  headRepo = "",
+  headBranch = "",
 ): Promise<{ problem: string; queue: boolean } | undefined> {
   const queue = (await api.getAll(
     `repos/${repo}/git/matching-refs/heads/gh-readonly-queue/`,
@@ -157,14 +160,19 @@ export async function sharedHeadProblem(
   }
   const open = (await api.getAll(
     `repos/${repo}/pulls?state=open&per_page=100`,
-  )) as { number: number; head: { sha: string } }[];
+  )) as {
+    number: number;
+    head: { sha: string; ref?: string; repo?: { full_name: string } | null };
+  }[];
   const onHead = open.filter((pull) => pull.head.sha === sha);
   const other =
     pr > 0
       ? onHead.find((pull) => pull.number !== pr)
-      : onHead.length > 1
-        ? onHead[0]
-        : undefined;
+      : (onHead.find(
+          (pull) =>
+            pull.head.repo?.full_name !== headRepo ||
+            pull.head.ref !== headBranch,
+        ) ?? onHead[1]);
   return (
     other && {
       problem: `pull request #${other.number} has the same head commit`,

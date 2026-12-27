@@ -126,6 +126,8 @@ const inputs = (patch: Partial<ClaReportInputs> = {}): ClaReportInputs => ({
   event: "pull_request",
   runUrl: RUN_URL,
   headSha: HEAD,
+  headRepo: "acme/fork",
+  headBranch: "register/acme__node",
   selectResult: "success",
   kind: "source",
   pr: 7,
@@ -524,6 +526,10 @@ describe("cla on a commit that another pull request shares", () => {
     [STATUS]: { statuses: [{ context: CLA_CONTEXT, state: "failure" }] },
   };
   const open = (number: number) => ({ number, head: { sha: HEAD } });
+  const from = (number: number, repo: string, ref: string) => ({
+    number,
+    head: { sha: HEAD, ref, repo: { full_name: repo } },
+  });
   const quiet = () => vi.spyOn(console, "log").mockImplementation(() => {});
   afterEach(() => {
     vi.restoreAllMocks();
@@ -587,7 +593,9 @@ describe("cla on a commit that another pull request shares", () => {
 
   it("posts the select failure when its own pull request is the only one on the head", async () => {
     const { api: gh, calls } = api([], {
-      getAll: { [ALL_OPEN_PULLS]: [open(7)] },
+      getAll: {
+        [ALL_OPEN_PULLS]: [from(7, "acme/fork", "register/acme__node")],
+      },
     });
 
     expect(
@@ -597,6 +605,27 @@ describe("cla on a commit that another pull request shares", () => {
       ["error", CLA_CONTEXT],
     ]);
   });
+
+  it.each([
+    ["repository", from(5, "other/fork", "register/acme__node")],
+    ["branch", from(5, "acme/fork", "other")],
+  ])(
+    "posts nothing on a select failure when the only open pull request on the head has another head %s",
+    async (_name, pull) => {
+      quiet();
+      const { api: gh, calls } = api([], {
+        getAll: { [ALL_OPEN_PULLS]: [pull] },
+      });
+
+      expect(
+        await reportCla(
+          gh,
+          inputs({ selectResult: "failure", kind: "", pr: 0 }),
+        ),
+      ).toBe("skipped");
+      expect(calls).toEqual([]);
+    },
+  );
 
   it("posts nothing on a select failure when two open pull requests share the head", async () => {
     quiet();

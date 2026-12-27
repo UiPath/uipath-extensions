@@ -56,6 +56,8 @@ async function inputs(
     runUrl: "https://github.com/UiPath/uipath-extensions/actions/runs/9",
     headSha: HEAD,
     prHeadSha: HEAD,
+    headRepo: "acme/fork",
+    headBranch: "register/acme__node",
     selectResult: "success",
     gateResult: "success",
     kind: "source",
@@ -449,6 +451,10 @@ describe("report on a commit that another pull request shares", () => {
       },
     });
   const open = (number: number, sha = HEAD) => ({ number, head: { sha } });
+  const from = (number: number, repo: string | null, ref: string) => ({
+    number,
+    head: { sha: HEAD, ref, repo: repo === null ? null : { full_name: repo } },
+  });
   const queueRef = (sha: string) => ({
     ref: "refs/heads/gh-readonly-queue/main/pr-5-0000000",
     object: { sha },
@@ -504,7 +510,9 @@ describe("report on a commit that another pull request shares", () => {
   });
 
   it("posts the select failure when its own pull request is the only one on the head", async () => {
-    const { api, calls } = shared({ [ALL_OPEN_PULLS]: [open(7)] });
+    const { api, calls } = shared({
+      [ALL_OPEN_PULLS]: [from(7, "acme/fork", "register/acme__node")],
+    });
     expect(
       await report(
         { api },
@@ -514,6 +522,97 @@ describe("report on a commit that another pull request shares", () => {
     expect(statuses(calls)).toEqual([
       expect.objectContaining({ state: "error", context: "validate" }),
     ]);
+  });
+
+  it("posts the select failure when no open pull request is on the head", async () => {
+    const { api, calls } = shared({});
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "failure" });
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "error", context: "validate" }),
+    ]);
+  });
+
+  it.each([
+    ["another head repository", from(5, "other/fork", "register/acme__node")],
+    ["another head branch", from(5, "acme/fork", "other")],
+    ["a deleted head repository", from(5, null, "register/acme__node")],
+  ])(
+    "posts nothing on a select failure when the only open pull request on the head has %s",
+    async (_name, pull) => {
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      const { api, calls } = shared({ [ALL_OPEN_PULLS]: [pull] });
+      expect(
+        await report(
+          { api },
+          await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+        ),
+      ).toEqual({ verdict: "skipped" });
+      expect(calls).toEqual([]);
+      expect(log).toHaveBeenCalledWith(
+        "::warning::no validate status posted: pull request #5 has the same head commit",
+      );
+    },
+  );
+
+  it("posts nothing on a select failure when the run and the open pull request both have no head repository", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({
+      [ALL_OPEN_PULLS]: [from(5, null, "register/acme__node")],
+    });
+    expect(
+      await report(
+        { api },
+        await inputs({
+          selectResult: "failure",
+          kind: "",
+          pr: 0,
+          headRepo: "",
+        }),
+      ),
+    ).toEqual({ verdict: "skipped" });
+    expect(calls).toEqual([]);
+  });
+
+  it("names the other pull request on a select failure when its own is on the head too", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({
+      [ALL_OPEN_PULLS]: [
+        from(7, "acme/fork", "register/acme__node"),
+        from(9, "other/fork", "register/acme__node"),
+      ],
+    });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "skipped" });
+    expect(calls).toEqual([]);
+    expect(log).toHaveBeenCalledWith(
+      "::warning::no validate status posted: pull request #9 has the same head commit",
+    );
+  });
+
+  it("posts nothing on a select failure when two open pull requests have the head branch of the run", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { api, calls } = shared({
+      [ALL_OPEN_PULLS]: [
+        from(7, "acme/fork", "register/acme__node"),
+        from(9, "acme/fork", "register/acme__node"),
+      ],
+    });
+    expect(
+      await report(
+        { api },
+        await inputs({ selectResult: "failure", kind: "", pr: 0 }),
+      ),
+    ).toEqual({ verdict: "skipped" });
+    expect(calls).toEqual([]);
   });
 
   it("posts nothing on a select failure when two open pull requests share the head", async () => {

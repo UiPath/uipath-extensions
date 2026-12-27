@@ -23,6 +23,8 @@ export interface ReportInputs {
   runUrl: string;
   headSha: string;
   prHeadSha: string;
+  headRepo: string;
+  headBranch: string;
   selectResult: string;
   gateResult: string;
   kind: string;
@@ -58,6 +60,8 @@ export async function report(
       input.repo,
       input.pr,
       input.headSha,
+      input.headRepo,
+      input.headBranch,
     );
     if (shared) {
       console.log(`::warning::no validate status posted: ${shared.problem}`);
@@ -203,6 +207,8 @@ if (isEntryPoint(import.meta.url)) {
       runUrl: requireEnv("RUN_URL"),
       headSha,
       prHeadSha: check("commit", optional("PR_HEAD_SHA") || headSha),
+      headRepo: optional("HEAD_REPO"),
+      headBranch: optional("HEAD_BRANCH"),
       selectResult: requireEnv("SELECT_RESULT"),
       gateResult: optional("GATE_RESULT"),
       kind,

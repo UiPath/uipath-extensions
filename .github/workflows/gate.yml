@@ -168,6 +168,8 @@ jobs:
           EVENT: ${{ github.event.workflow_run.event }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PR_HEAD_SHA: ${{ needs.select.outputs.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           SELECT_RESULT: ${{ needs.select.result }}
           GATE_RESULT: ${{ needs.gate.result }}
           KIND: ${{ needs.select.outputs.kind }}

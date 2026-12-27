@@ -54,6 +54,8 @@ export interface ClaReportInputs {
   event: string;
   runUrl: string;
   headSha: string;
+  headRepo: string;
+  headBranch: string;
   selectResult: string;
   kind: string;
   pr: number;
@@ -278,6 +280,8 @@ export async function reportCla(
       input.repo,
       input.pr,
       input.headSha,
+      input.headRepo,
+      input.headBranch,
     );
     if (shared) {
       console.log(
