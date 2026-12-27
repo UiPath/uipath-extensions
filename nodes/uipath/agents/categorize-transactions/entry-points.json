@@ -60,7 +60,7 @@
                             "description": "A payee text that always maps to one account.",
                             "properties": {
                                 "match": {
-                                    "description": "Payee text, such as wework. Matched as whole words after case, punctuation, digits and card prefixes are removed.",
+                                    "description": "Payee text, such as wework. Matched as whole words, without case, punctuation and card prefixes. Digits and words such as card or pos in a description are skipped, except those that the payee text holds too: the description must hold them.",
                                     "maxLength": 100,
                                     "minLength": 1,
                                     "title": "Match",

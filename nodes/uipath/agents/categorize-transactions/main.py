@@ -93,7 +93,7 @@ class PayeeRule(BaseModel):
     match: str = Field(
         min_length=1,
         max_length=100,
-        description="Payee text, such as wework. Matched as whole words after case, punctuation, digits and card prefixes are removed.",
+        description="Payee text, such as wework. Matched as whole words, without case, punctuation and card prefixes. Digits and words such as card or pos in a description are skipped, except those that the payee text holds too: the description must hold them.",
     )
     category_id: str = Field(
         min_length=1, max_length=40, description="Id of the account the rule assigns."
@@ -268,8 +268,8 @@ def parse_transactions(text: str) -> list[Line]:
 _CARD_PREFIX = re.compile(
     r"^(?:sq|tst|sp|pp|pos|dd|ic|par|py|bt)\s*\*\s*", re.IGNORECASE
 )
-# Letters of any script; digits and underscores split words like punctuation does.
-_WORD = re.compile(r"[^\W\d_]+")
+# Letters of any script, or digits; underscores split words like punctuation does.
+_WORD = re.compile(r"[^\W\d_]+|\d+")
 _NOISE_WORDS = {"pos", "purchase", "debit", "card", "recurring", "checkcard"}
 
 
@@ -291,27 +291,36 @@ def _fold(char: str) -> str:
     )
 
 
-def normalize(text: str) -> str:
-    """Payee text as lowercase words, without card prefixes, accents, store numbers, digits or punctuation."""
+def _words(text: str) -> list[str]:
     # NFKC first turns full-width Latin and half-width katakana into their usual forms,
     # with each voicing mark joined to its kana, so a full-width card prefix is stripped too.
     composed = _CARD_PREFIX.sub(
         "", unicodedata.normalize("NFKC", text.strip()).casefold()
     )
-    words = _WORD.findall("".join(_fold(char) for char in composed))
-    return " ".join(word for word in words if word not in _NOISE_WORDS)
+    return _WORD.findall("".join(_fold(char) for char in composed))
+
+
+def _is_noise(word: str) -> bool:
+    return word.isdecimal() or word in _NOISE_WORDS
+
+
+def normalize(text: str) -> str:
+    """Payee text as lowercase words, without card prefixes, accents, store numbers, digits or punctuation."""
+    return " ".join(word for word in _words(text) if not _is_noise(word))
 
 
 def rule_for(description: str, rules: list[PayeeRule]) -> PayeeRule | None:
-    text = normalize(description)
-    haystack = f" {text} "
+    words = _words(description)
     for rule in rules:
-        needle = normalize(rule.match)
+        named = _words(rule.match)
+        needle = " ".join(named)
+        # Digits or a noise word in the rule are part of the payee's name, as in 3M or Card Factory.
+        text = " ".join(word for word in words if word in named or not _is_noise(word))
         # A rule in a script without spaces matches anywhere; other rules match whole words only.
         if _UNSPACED_SCRIPT.search(needle):
             if needle in text:
                 return rule
-        elif f" {needle} " in haystack:
+        elif f" {needle} " in f" {text} ":
             return rule
     return None
 

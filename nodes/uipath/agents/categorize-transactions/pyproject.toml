@@ -1,6 +1,6 @@
 [project]
 name = "uipath-extensions.uipath.categorize-transactions"
-version = "1.0.0"
+version = "1.1.0"
 description = "Sorts bank and card transactions into your chart of accounts and flags the lines a person should review."
 license = "Apache-2.0"
 authors = [{ name = "Ruilin Liu", email = "ruilin.liu@uipath.com" }]
