@@ -186,7 +186,7 @@ These rules apply beyond the allow list (`scripts/select.ts::selectSource`).
 
 ### Contributor License Agreement
 
-UiPath makes your node available to other customers, so you accept the [UiPath Contributor License Agreement](https://www.uipath.com/assets/downloads/uipath-contributor-license-agreement) on each pull request that adds or changes a node. The `cla` check on the pull request fails until you do. A member of the UiPath organization on GitHub is not asked, because UiPath already owns what its employees write for their job (`scripts/membership.ts::isOrgMember`).
+UiPath makes your node available to other customers, so you accept the [UiPath Contributor License Agreement](https://www.uipath.com/assets/downloads/uipath-contributor-license-agreement) on each pull request that adds or changes a node. The `cla` check on the pull request fails until you do. A member of the UiPath organization on GitHub is not asked, because UiPath already owns what its employees write for their job (`scripts/membership.ts::isOrgMember`). Dependabot is not asked either: an App cannot accept, and its pull requests have no human author (`scripts/cla.ts::EXEMPT_APPS`, matched on the App's user id; any other App is asked).
 
 1. Open the pull request. After CI and the gate run, a comment asks you to accept the agreement. It links the agreement, names the version that it asks you to accept, and links the text of that version in [CLA.md](../CLA.md) (`scripts/cla.ts::versionOf`).
 2. Read that version.

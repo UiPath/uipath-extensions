@@ -28,6 +28,13 @@ interface User {
   id: number;
 }
 
+// GitHub Apps whose pull requests need no agreement, by their immutable user id:
+// an App cannot accept, and what these open has no human author. Any other App
+// is asked like a person, so a maintainer notices it.
+const EXEMPT_APPS = new Map<number, string>([
+  [49699333, "GitHub's Dependabot"],
+]);
+
 interface PullRequest {
   state: string;
   user: User;
@@ -261,6 +268,11 @@ export async function checkCla(
     : "failure";
 }
 
+const exemptApp = (user: User): string | undefined => {
+  const name = EXEMPT_APPS.get(user.id);
+  return name && `@${user.login} is ${name}, no agreement needed.`;
+};
+
 const readPull = async (
   api: GhApi,
   repo: string,
@@ -315,6 +327,11 @@ export async function reportCla(
     return "failure";
   }
   const pull = await readPull(api, input.repo, input.pr);
+  const app = exemptApp(pull.user);
+  if (app) {
+    await status("success", app);
+    return "success";
+  }
   if (input.member) {
     const [org] = input.repo.split("/");
     await status(
@@ -350,6 +367,11 @@ export async function recheckCla(
       `::warning::no ${CLA_CONTEXT} status posted: ${shared.problem}`,
     );
     return "skipped";
+  }
+  const app = exemptApp(pull.user);
+  if (app) {
+    await postStatus(api, repo, headSha, "success", app, CLA_URL, CLA_CONTEXT);
+    return "success";
   }
   return checkCla(api, repo, pr, headSha, pull);
 }
