@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "text-to-sql",
+  "Description": "Writes one read-only SQL query that answers a question about the tables you describe.",
+  "MainFile": null
+}
