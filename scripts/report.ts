@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { reportCla } from "./cla.ts";
 import { run as defaultRun, isEntryPoint } from "./exec.ts";
 import { createApi, type GhApi, requireEnv, runMain } from "./gh-api.ts";
 import { gatePassed, gatesPassed, parseHandOff } from "./hand-off.ts";
@@ -213,15 +212,6 @@ if (isEntryPoint(import.meta.url)) {
       reportDir: optional("REPORT_DIR"),
     };
     const api = createApi(defaultRun);
-    const member = optional("MEMBER") === "true";
-    const failed = (
-      await Promise.allSettled([
-        report({ api }, input),
-        reportCla(api, { ...input, member }),
-      ])
-    ).flatMap((result) =>
-      result.status === "rejected" ? [errorLine(result.reason)] : [],
-    );
-    if (failed.length > 0) throw new Error(failed.join("; "));
+    await report({ api }, input);
   });
 }

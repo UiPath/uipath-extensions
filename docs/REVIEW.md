@@ -56,4 +56,4 @@ An outside pull request can merge only when the required checks `verify`, `valid
 
 UiPath does not merge or list outside nodes until it announces that outside submissions are open. Making this repository public does not open them, and opening the catalog does not open them either.
 
-The author accepts the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement) on the pull request, and the `cla` check fails until then.
+The author accepts the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement), and the `cla` check on the pull request fails until then. A comment on the pull request links the hosted agreement page.

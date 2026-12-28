@@ -7,6 +7,7 @@ const CHECK = "required check ";
 const PULL_REQUEST = "pull_request.";
 const MERGE_QUEUE = "merge_queue.";
 const GITHUB_ACTIONS = 15368;
+const CLA_APP = 6154001;
 const SECURITY_ENG = 20942367;
 const SECURITY_PATHS = [
   ".github/**",
@@ -35,7 +36,7 @@ const EXPECTED: Facts = {
   [`${CHECK}verify`]: GITHUB_ACTIONS,
   [`${CHECK}validate`]: GITHUB_ACTIONS,
   [`${CHECK}node-tests`]: GITHUB_ACTIONS,
-  [`${CHECK}cla`]: GITHUB_ACTIONS,
+  [`${CHECK}cla`]: CLA_APP,
   [`${CHECK}starter`]: GITHUB_ACTIONS,
   strict_required_status_checks_policy: true,
   do_not_enforce_on_create: true,
