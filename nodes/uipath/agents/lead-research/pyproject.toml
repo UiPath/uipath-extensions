@@ -1,0 +1,17 @@
+[project]
+name = "uipath-extensions.uipath.lead-research"
+version = "1.0.0"
+description = "Summarizes a company from the research text you pass in and scores how well it fits your ideal customer."
+license = "Apache-2.0"
+authors = [{ name = "UiPath" }]
+dependencies = [
+    "uipath>=2.16.3, <2.17.0",
+    "uipath-langchain[bedrock,vertex]>=0.22.0, <0.23.0",
+]
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

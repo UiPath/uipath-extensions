@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Agent",
+  "Name": "lead-research",
+  "Description": "Summarizes a company from the research text you pass in and scores how well it fits your ideal customer.",
+  "MainFile": null
+}

@@ -1,0 +1,154 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "1022f100-2f88-4d27-ac53-368ed3b9d658",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "company": {
+                        "description": "The name of the company to qualify.",
+                        "maxLength": 200,
+                        "title": "Company",
+                        "type": "string"
+                    },
+                    "research": {
+                        "description": "What you found about the company, as plain text: its website, a profile, news or your own notes. The node reads only this text and searches nothing.",
+                        "maxLength": 100000,
+                        "title": "Research",
+                        "type": "string"
+                    },
+                    "ideal_customer": {
+                        "description": "Who a good customer is for you, in plain words, such as: a logistics company in Europe with more than 500 employees that still plans routes by hand.",
+                        "maxLength": 5000,
+                        "title": "Ideal Customer",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "company",
+                    "research",
+                    "ideal_customer"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "enough_information": {
+                        "description": "false when the research says too little to judge the fit. The score is then 0 and the verdict is unknown.",
+                        "title": "Enough Information",
+                        "type": "boolean"
+                    },
+                    "summary": {
+                        "description": "What the company does, from the research, 1000 characters at most.",
+                        "title": "Summary",
+                        "type": "string"
+                    },
+                    "industry": {
+                        "description": "The industry in a few words. Empty when the research does not say.",
+                        "title": "Industry",
+                        "type": "string"
+                    },
+                    "fit_score": {
+                        "description": "0 to 100, how well the company matches the ideal customer. It is a model's view, so use it to sort leads and not as the only check.",
+                        "title": "Fit Score",
+                        "type": "integer"
+                    },
+                    "verdict": {
+                        "description": "strong from a score of 70, possible from 40, weak below that, and unknown when there is not enough information.",
+                        "enum": [
+                            "strong",
+                            "possible",
+                            "weak",
+                            "unknown"
+                        ],
+                        "title": "Verdict",
+                        "type": "string"
+                    },
+                    "reasons": {
+                        "description": "Up to 5 reasons for the score, each with a quote from the research.",
+                        "items": {
+                            "properties": {
+                                "point": {
+                                    "description": "One sentence for or against the fit, 300 characters at most.",
+                                    "title": "Point",
+                                    "type": "string"
+                                },
+                                "quote": {
+                                    "description": "The words from the research that show it, copied from the research text as they stand there, so a flow can search for them. The node finds them as whole words, without regard to case, spacing, curly quote marks and long dashes.",
+                                    "title": "Quote",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "point",
+                                "quote"
+                            ],
+                            "title": "Reason",
+                            "type": "object"
+                        },
+                        "title": "Reasons",
+                        "type": "array"
+                    },
+                    "open_questions": {
+                        "description": "Up to 5 facts the ideal customer profile asks about that the research does not give.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Open Questions",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "enough_information",
+                    "summary",
+                    "industry",
+                    "fit_score",
+                    "verdict",
+                    "reasons",
+                    "open_questions"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "qualify",
+                        "name": "qualify",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "qualify",
+                        "label": null
+                    },
+                    {
+                        "source": "qualify",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}
