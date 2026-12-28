@@ -11,11 +11,11 @@ type OpenCallback = (error: Error | undefined, handle: Buffer) => void;
 const HANDLE = Buffer.from("handle");
 
 function fileStats(): Stats {
-  return { isDirectory: () => false, isFile: () => true, isSymbolicLink: () => false, size: 1, mtime: 0 } as unknown as Stats;
+  return { mode: 0o100644, isDirectory: () => false, isFile: () => true, isSymbolicLink: () => false, size: 1, mtime: 0 } as unknown as Stats;
 }
 
 function folderStats(): Stats {
-  return { isDirectory: () => true, isFile: () => false, isSymbolicLink: () => false, size: 0, mtime: 0 } as unknown as Stats;
+  return { mode: 0o040755, isDirectory: () => true, isFile: () => false, isSymbolicLink: () => false, size: 0, mtime: 0 } as unknown as Stats;
 }
 
 function fakeServer(options: {
@@ -152,21 +152,22 @@ describe("replacing a file on upload", () => {
     assert.deepEqual([...files], ["/in/a.txt"]);
   });
 
-  it("uses the server default mode when the server reports no mode for the target", async () => {
-    const { transport, files, openModes, modeChanges } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });
+  it("uses the server default mode when the server answers that the target does not exist", async () => {
+    const { transport, files, openModes, modeChanges } = fakeServer({ posixRename: true, statStatus: 2 });
     await transport.upload("/in/a.txt", bytes, true);
     assert.deepEqual(openModes, [undefined]);
     assert.deepEqual(modeChanges, []);
     assert.deepEqual([...files], ["/in/a.txt"]);
   });
 
-  it("uses the server default mode when the target cannot be read", async () => {
-    const { transport, files, openModes, modeChanges } = fakeServer({ posixRename: true, statStatus: 3, existing: ["/in/a.txt"] });
-    await transport.upload("/in/a.txt", bytes, true);
-    assert.deepEqual(openModes, [undefined]);
-    assert.deepEqual(modeChanges, []);
-    assert.deepEqual([...files], ["/in/a.txt"]);
-  });
+  for (const statStatus of [3, 4, 8]) {
+    it(`writes nothing when the server answers the stat of the target with status ${statStatus}`, async () => {
+      const { transport, log, openModes } = fakeServer({ posixRename: true, statStatus, existing: ["/in/a.txt"] });
+      await assert.rejects(transport.upload("/in/a.txt", bytes, true), { code: "PERMISSIONS_UNKNOWN" });
+      assert.deepEqual(openModes, []);
+      assert.deepEqual(log, []);
+    });
+  }
 
   it("stops when the connection fails while it reads the target", async () => {
     const { transport, openModes } = fakeServer({ posixRename: true, existing: ["/in/a.txt"] });

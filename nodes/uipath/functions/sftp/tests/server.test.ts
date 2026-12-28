@@ -29,7 +29,7 @@ interface Tree {
   refuseWrite?: boolean;
   onRemove?: (path: string) => Answer | undefined;
   onRename?: (from: string, to: string) => Answer | undefined;
-  onStat?: (path: string) => "disconnect" | undefined;
+  onStat?: (path: string) => "disconnect" | "refuse" | "send no mode" | undefined;
   afterStat?: (path: string) => void;
   disconnect?: () => void;
   closeChannel?: () => void;
@@ -108,7 +108,10 @@ function serve(sftp: SFTPWrapper, tree: Tree): void {
     sftp.status(id, STATUS_CODE.OK);
   });
   const stat = (id: number, path: string) => {
-    if (tree.onStat?.(path) === "disconnect") return tree.disconnect?.();
+    const answer = tree.onStat?.(path);
+    if (answer === "disconnect") return tree.disconnect?.();
+    if (answer === "refuse") return sftp.status(id, STATUS_CODE.PERMISSION_DENIED);
+    if (answer === "send no mode") return sftp.attrs(id, { size: 3 } as Parameters<typeof sftp.attrs>[1]);
     if (exists(path)) sftp.attrs(id, attrsOf(tree, path));
     else sftp.status(id, STATUS_CODE.NO_SUCH_FILE);
     tree.afterStat?.(path);
@@ -623,6 +626,20 @@ describe("an upload that stops while the old file is moved aside", () => {
     assert.ok(elapsed < 2500, String(elapsed));
     assert.deepEqual(content(), [["/in/old.txt", "old"]]);
   });
+
+  for (const answer of ["refuse", "send no mode"] as const) {
+    it(`leaves a private file as it is when the server answers its stat with "${answer}"`, async () => {
+      reset();
+      tree.modes.set("/in/old.txt", 0o600);
+      tree.onStat = () => answer;
+      const { code, message } = await failedUpload({ deadlineMs: 5000 });
+      assert.equal(code, "SFTP_PERMISSIONS_UNKNOWN");
+      assert.match(message, /did not report the permissions of \/in\/old\.txt/);
+      assert.deepEqual(tree.openModes, []);
+      assert.deepEqual(content(), [["/in/old.txt", "old"]]);
+      assert.equal(tree.modes.get("/in/old.txt"), 0o600);
+    });
+  }
 
   it("keeps the refusal when the server does not let the old file move", async () => {
     reset();

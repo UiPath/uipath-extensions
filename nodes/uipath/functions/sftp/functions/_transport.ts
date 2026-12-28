@@ -86,6 +86,15 @@ export function restoreFailed(backup: string, cause: unknown): TransportError {
   );
 }
 
+function permissionsUnknown(path: string, cause?: Error): TransportError {
+  const reason = cause ? ` (${cause.message})` : "";
+  return new TransportError(
+    "PERMISSIONS_UNKNOWN",
+    `the server did not report the permissions of ${path}${reason}, so nothing was uploaded. A replaced file could become readable by more users.`,
+    { cause },
+  );
+}
+
 function notADirectory(path: string): TransportError {
   return new TransportError("NOT_A_DIRECTORY", `${path} exists and is not a folder`);
 }
@@ -274,8 +283,10 @@ export class SftpTransport implements Transport {
   private modeOf(path: string): Promise<number | undefined> {
     return this.request((resolve, reject) => {
       this.sftp.stat(path, (error, attrs) => {
+        if (statusOf(error) === 2) return resolve(undefined);
         if (error && typeof statusOf(error) !== "number") return reject(error);
-        resolve(error || attrs.mode === undefined ? undefined : attrs.mode & 0o777);
+        if (error || attrs.mode === undefined) return reject(permissionsUnknown(path, error));
+        resolve(attrs.mode & 0o777);
       });
     });
   }
