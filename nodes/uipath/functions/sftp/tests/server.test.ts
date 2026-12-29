@@ -498,8 +498,9 @@ describe("an upload that stops while the old file is moved aside", () => {
   it("removes the backup when the new file is in place but the time ended", async () => {
     reset();
     tree.onRename = (from, to) => (isSwap(from, to) ? "apply without an answer" : undefined);
-    const { code } = await failedUpload();
+    const { code, message } = await failedUpload();
     assert.equal(code, "SFTP_TIMEOUT");
+    assert.doesNotMatch(message, /\.bak/);
     assert.deepEqual(content(), [["/in/old.txt", "new"]]);
   });
 
@@ -520,6 +521,36 @@ describe("an upload that stops while the old file is moved aside", () => {
     const { code } = await failedUpload();
     assert.equal(code, "SFTP_TIMEOUT");
     assert.deepEqual(content(), [["/in/old.txt", "old"]]);
+  });
+
+  it("does not claim the old file moved when the rename and reconnect are inconclusive", async () => {
+    reset();
+    tree.onRename = (from, to) => (isMove(from, to) ? "ignore" : undefined);
+    const { code, message } = await failedUpload({ reconnects: false });
+    assert.equal(code, "SFTP_RESTORE_FAILED");
+    assert.match(message, /may be at \/in\/\.old\.txt\.[0-9a-f]{12}\.bak$/);
+    assert.equal(tree.files.get("/in/old.txt")?.toString(), "old");
+  });
+
+  it("names the possible backup when the upload finished but cleanup timed out", async () => {
+    reset();
+    tree.onRemove = (path) => (path.endsWith(".bak") ? "ignore" : undefined);
+    const { code, message } = await failedUpload({ reconnects: false });
+    assert.equal(code, "SFTP_TIMEOUT");
+    const backup = [...tree.files.keys()].find((path) => path.endsWith(".bak"));
+    assert.ok(backup && message.endsWith(`may still be at ${backup}`), message);
+    assert.equal(tree.files.get(backup)?.toString(), "old");
+    assert.equal(tree.files.get("/in/old.txt")?.toString(), "new");
+  });
+
+  it("redacts the possible backup path after a cleanup timeout", async () => {
+    reset();
+    const path = `/in/${LOGIN_PASS}.txt`;
+    tree.files.set(path, Buffer.from("old"));
+    tree.onRemove = (name) => (name.endsWith(".bak") ? "ignore" : undefined);
+    const { message } = await failedUpload({ path, reconnects: false });
+    assert.match(message, /\.bak$/);
+    assert.ok(!message.includes(LOGIN_PASS), message);
   });
 
   it("puts the old file back when the server moved it but the answer was lost", async () => {

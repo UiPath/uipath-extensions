@@ -81,7 +81,7 @@ function targetExists(path: string): TransportError {
 export function restoreFailed(backup: string, cause: unknown): TransportError {
   return new TransportError(
     "RESTORE_FAILED",
-    `the upload failed and the old file could not be put back, it is at ${backup}`,
+    `the upload failed. The old file may be at ${backup}`,
     { cause },
   );
 }

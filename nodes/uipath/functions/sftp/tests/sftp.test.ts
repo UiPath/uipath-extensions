@@ -577,8 +577,11 @@ describe("failures", () => {
         const shape = ([path, text]: [string, string]) =>
           `${path.replace(/^.*[.]bak$/, "BACKUP").replace(/^.*[.]part$/, "TEMP")}=${text}`;
         assert.deepEqual([...files].map(shape).sort(), left);
-        if (expected === "SFTP_RESTORE_FAILED") {
-          assert.match(failed.message, /\/in\/\.a\.txt\.[0-9a-f]{12}\.bak$/);
+        if (second === "works") {
+          assert.doesNotMatch(failed.message, /\.bak/);
+        } else {
+          const backup = [...files.keys()].find((path) => path.endsWith(".bak"));
+          assert.ok(backup && failed.message.endsWith(backup), failed.message);
         }
       });
     }
