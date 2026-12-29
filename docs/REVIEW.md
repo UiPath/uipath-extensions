@@ -56,4 +56,4 @@ An outside pull request can merge only when the required checks `verify`, `valid
 
 UiPath accepts outside publishers case by case. Before a publisher's first pull request merges, a code owner comments on it to record that UiPath accepted the publisher. Passing the checks does not mean that UiPath accepted the publisher. UiPath will announce when submissions open to every publisher.
 
-The author accepts the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement) on the pull request, and the `cla` check fails until then.
+The author accepts the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement), and the `cla` check on the pull request fails until then. A comment on the pull request links the hosted agreement page.
