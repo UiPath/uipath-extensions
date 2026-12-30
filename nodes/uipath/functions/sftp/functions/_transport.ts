@@ -23,6 +23,13 @@ export interface Transport {
   rename(from: string, to: string): Promise<void>;
   close(): Promise<void>;
   inFlightTemp?: string;
+  openSwap?: Swap;
+}
+
+export interface Swap {
+  path: string;
+  backup: string;
+  inPlace?: boolean;
 }
 
 export interface ConnectOptions {
@@ -40,8 +47,8 @@ export interface ConnectOptions {
 export class TransportError extends Error {
   readonly code: string;
 
-  constructor(code: string, message: string) {
-    super(message);
+  constructor(code: string, message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = "TransportError";
     this.code = code;
   }
@@ -69,6 +76,23 @@ export function normalizeFingerprint(value: string): string | undefined {
 
 function targetExists(path: string): TransportError {
   return new TransportError("TARGET_EXISTS", `${path} already exists`);
+}
+
+export function restoreFailed(backup: string, cause: unknown): TransportError {
+  return new TransportError(
+    "RESTORE_FAILED",
+    `the upload failed. The old file may be at ${backup}`,
+    { cause },
+  );
+}
+
+function permissionsUnknown(path: string, cause?: Error): TransportError {
+  const reason = cause ? ` (${cause.message})` : "";
+  return new TransportError(
+    "PERMISSIONS_UNKNOWN",
+    `the server did not report the permissions of ${path}${reason}, so nothing was uploaded. A replaced file could become readable by more users.`,
+    { cause },
+  );
 }
 
 function notADirectory(path: string): TransportError {
@@ -119,16 +143,44 @@ async function renameOver(transport: Transport, temp: string, path: string, over
     if (!overwrite) throw targetExists(path);
   }
   const backup = siblingPathOf(path, "bak");
-  await transport.rename(path, backup);
+  const swap: Swap = { path, backup };
+  transport.openSwap = swap;
+  await transport.rename(path, backup).catch((error: unknown) => {
+    if (typeof statusOf(error) === "number") transport.openSwap = undefined;
+    throw error;
+  });
   try {
     await transport.rename(temp, path);
+    swap.inPlace = true;
   } catch (error) {
     await transport.rename(backup, path).catch(() => {
-      throw new TransportError("RESTORE_FAILED", `the upload failed and the old file could not be put back, it is at ${backup}`);
+      throw restoreFailed(backup, error);
     });
+    transport.openSwap = undefined;
     throw error;
   }
-  await transport.remove(backup).catch(() => undefined);
+  await transport.remove(backup).then(
+    () => {
+      transport.openSwap = undefined;
+    },
+    () => undefined,
+  );
+}
+
+export async function repairSwap(transport: Transport, swap: Swap, temp: string): Promise<void> {
+  const { path, backup, inPlace } = swap;
+  if (inPlace) return transport.remove(backup);
+  // While the temporary file is there, the new file is not in place and the backup is the only old copy.
+  const waiting = await transport.stat(temp);
+  const target = await transport.stat(path);
+  if (waiting && !target) return transport.rename(backup, path);
+  const kept = await transport.stat(backup);
+  if (waiting && !kept) return;
+  // Some servers do not list names that start with a dot, so a missing name alone proves nothing.
+  if (waiting || !target || !kept) throw new Error("the state of the swap is not clear");
+  // The rename succeeded even if its reply was lost. A cleanup failure must not suggest a restore.
+  swap.inPlace = true;
+  await transport.remove(backup);
 }
 
 async function uploadViaTemp(
@@ -151,9 +203,10 @@ async function uploadViaTemp(
           })
         : false;
     if (!replaced) await renameOver(transport, temp, path, overwrite);
-    transport.inFlightTemp = undefined;
+    if (!transport.openSwap) transport.inFlightTemp = undefined;
   } catch (error) {
-    if (transport.inFlightTemp !== temp) throw error;
+    // The repair of an open swap needs the temporary file as its proof, so it is removed after the repair.
+    if (transport.inFlightTemp !== temp || transport.openSwap) throw error;
     await transport.remove(temp).then(
       () => {
         transport.inFlightTemp = undefined;
@@ -182,16 +235,27 @@ function entryOf(path: string, name: string, attrs: Stats): Entry {
 
 export class SftpTransport implements Transport {
   inFlightTemp?: string;
+  openSwap?: Swap;
   private readonly client: SshClient;
   private readonly sftp: SFTPWrapper;
+  private readonly lost: Promise<never>;
 
   constructor(client: SshClient, sftp: SFTPWrapper) {
     this.client = client;
     this.sftp = sftp;
+    this.lost = new Promise((_, reject) => {
+      client.once("close", () => reject(new Error("No response from server")));
+    });
+    this.lost.catch(() => undefined);
+  }
+
+  // ssh2 never answers a request that is sent after the connection closed.
+  private request<T>(send: (resolve: (value: T) => void, reject: (error: unknown) => void) => void): Promise<T> {
+    return Promise.race([this.lost, new Promise<T>(send)]);
   }
 
   list(path: string): Promise<Entry[]> {
-    return new Promise((resolve, reject) => {
+    return this.request((resolve, reject) => {
       this.sftp.readdir(path, (error, items) => {
         if (error) return reject(error);
         resolve(items.map((item) => entryOf(joinPath(path, item.filename), item.filename, item.attrs)));
@@ -200,7 +264,7 @@ export class SftpTransport implements Transport {
   }
 
   stat(path: string): Promise<Entry | undefined> {
-    return new Promise((resolve, reject) => {
+    return this.request((resolve, reject) => {
       this.sftp.stat(path, (error, attrs) => {
         if (!error) return resolve(entryOf(path, splitPath(path).name, attrs));
         if (statusOf(error) === 2) return resolve(undefined);
@@ -214,17 +278,46 @@ export class SftpTransport implements Transport {
       this,
       path,
       overwrite,
-      (temp) => this.write(temp, bytes),
+      async (temp) => this.write(temp, bytes, overwrite ? await this.modeOf(path) : undefined),
       (temp) => this.posixRename(temp, path),
     );
   }
 
-  private write(path: string, bytes: Uint8Array): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const stream = this.sftp.createWriteStream(path, { flags: "wx" });
-      stream.once("open", () => {
-        this.inFlightTemp = path;
+  private modeOf(path: string): Promise<number | undefined> {
+    return this.request((resolve, reject) => {
+      this.sftp.stat(path, (error, attrs) => {
+        if (statusOf(error) === 2) return resolve(undefined);
+        if (error && typeof statusOf(error) !== "number") return reject(error);
+        if (error || attrs.mode === undefined) return reject(permissionsUnknown(path, error));
+        resolve(attrs.mode & 0o777);
       });
+    });
+  }
+
+  private async write(path: string, bytes: Uint8Array, mode: number | undefined): Promise<void> {
+    const handle = await this.request<Buffer>((resolve, reject) => {
+      this.sftp.open(path, "wx", mode === undefined ? {} : { mode }, (error, opened) => {
+        if (error) reject(error);
+        else resolve(opened);
+      });
+    });
+    this.inFlightTemp = path;
+    if (mode !== undefined) {
+      const changed = await this.request<boolean>((resolve) => this.sftp.fchmod(handle, mode, (error) => resolve(!error)));
+      if (!changed) {
+        // OPEN attributes are optional on some servers. Check the actual handle before writing any bytes.
+        const actual = await this.request<number | undefined>((resolve) => {
+          this.sftp.fstat(handle, (error, attrs) => resolve(error ? undefined : attrs.mode));
+        });
+        if (actual === undefined || (actual & 0o777 & ~mode) !== 0) {
+          await this.request<void>((resolve) => this.sftp.close(handle, () => resolve())).catch(() => undefined);
+          throw new TransportError("PERMISSIONS_UNKNOWN", "the server could not confirm safe replacement permissions, so nothing was uploaded.");
+        }
+      }
+    }
+    await this.request<void>((resolve, reject) => {
+      // ssh2 leaves the file mode alone only when it gets an open handle.
+      const stream = this.sftp.createWriteStream(path, { handle });
       stream.on("error", reject);
       stream.once("close", () => {
         const { bytesWritten } = stream as unknown as { bytesWritten: number };
@@ -236,7 +329,7 @@ export class SftpTransport implements Transport {
   }
 
   private posixRename(from: string, to: string): Promise<boolean> {
-    return new Promise((resolve, reject) => {
+    return this.request((resolve, reject) => {
       try {
         this.sftp.ext_openssh_rename(from, to, (error) => {
           if (!error) resolve(true);
@@ -258,7 +351,7 @@ export class SftpTransport implements Transport {
         if (found.type !== "directory") throw notADirectory(current);
         continue;
       }
-      await new Promise<void>((resolve, reject) => {
+      await this.request<void>((resolve, reject) => {
         this.sftp.mkdir(current, (error) => (error ? reject(error) : resolve()));
       }).catch(async (error: unknown) => {
         if ((await this.stat(current))?.type !== "directory") throw error;
@@ -267,13 +360,13 @@ export class SftpTransport implements Transport {
   }
 
   remove(path: string): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return this.request((resolve, reject) => {
       this.sftp.unlink(path, (error) => (error ? reject(error) : resolve()));
     });
   }
 
   rename(from: string, to: string): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return this.request((resolve, reject) => {
       this.sftp.rename(from, to, (error) => (error ? reject(error) : resolve()));
     });
   }
@@ -285,6 +378,7 @@ export class SftpTransport implements Transport {
 
 export class FtpTransport implements Transport {
   inFlightTemp?: string;
+  openSwap?: Swap;
   private readonly client: FtpClient;
   private readonly pinned: boolean;
 
@@ -451,6 +545,7 @@ async function connectSftp(options: ConnectOptions, signal?: AbortSignal): Promi
     client.end();
     throw error;
   });
+  sftp.once("close", () => client.end());
   return new SftpTransport(client, sftp);
 }
 

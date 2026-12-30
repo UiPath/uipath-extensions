@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Client } from "basic-ftp";
+import { type Client, FileType } from "basic-ftp";
 import { FunctionError, type FunctionContext } from "@uipath/coded-functions-js-sdk";
 import {
   type Deps,
@@ -483,6 +483,109 @@ describe("failures", () => {
     assert.deepEqual(cleaner.rec.calls, [`remove ${partial}`]);
     assert.equal(cleaner.rec.closed, 1);
   });
+
+  it("keeps the first error when a second connection can put the old file back after a disconnect", async () => {
+    const swap = { path: "/in/a.txt", backup: "/in/.a.txt.0123456789ab.bak" };
+    const first = makeDeps({}, {
+      async upload() {
+        throw new TransportError("RESTORE_FAILED", `it is at ${swap.backup}`, { cause: new Error("socket closed") });
+      },
+    });
+    const lost = await first.deps.connect({} as ConnectOptions);
+    lost.inFlightTemp = "/in/.a.txt.0123456789ab.part";
+    lost.openSwap = swap;
+    const cleaner = makeDeps({}, {
+      async stat(path) {
+        cleaner.rec.calls.push(`stat ${path}`);
+        return path === lost.inFlightTemp ? { name: "", path, type: "file", size: 1, modifiedAt: "" } : undefined;
+      },
+    });
+    const transports = [lost, await cleaner.deps.connect({} as ConnectOptions)];
+    const deps: Deps = { ...first.deps, connect: async () => transports.shift() as Transport };
+    const input: SftpInput = { ...base, action: "upload", path: swap.path, text: "x" };
+    await assert.rejects(run(input, ctx, deps), { message: "socket closed", errorCode: "SFTP_FAILED" });
+    assert.deepEqual(cleaner.rec.calls, [
+      `stat ${lost.inFlightTemp}`,
+      `stat ${swap.path}`,
+      `rename ${swap.backup} ${swap.path}`,
+      `remove ${lost.inFlightTemp}`,
+    ]);
+  });
+
+  const TIMED_OUT = "SFTP_TIMEOUT";
+  const swapCases = [
+    { stall: "last rename", second: "works", code: TIMED_OUT, left: ["/in/a.txt=old"] },
+    { stall: "last rename", second: "cannot connect", code: "SFTP_RESTORE_FAILED", left: ["BACKUP=old", "TEMP=new"] },
+    { stall: "backup removal", second: "works", code: TIMED_OUT, left: ["/in/a.txt=new"] },
+    { stall: "backup removal", second: "cannot connect", code: TIMED_OUT, left: ["/in/a.txt=new", "BACKUP=old"] },
+  ];
+  for (const protocol of ["ftp", "ftps"] as const) {
+    for (const { stall, second, code: expected, left } of swapCases) {
+      it(`settles a swap over ${protocol} when the ${stall} stalls and the second connection ${second}`, async () => {
+        const files = new Map([["/in/a.txt", "old"]]);
+        const clientOf = (stalls: boolean) => {
+          let swaps = 0;
+          let failPending: ((error: Error) => void) | undefined;
+          const pending = () => new Promise<never>((_, reject) => { failPending = reject; });
+          let closed = false;
+          const checkOpen = () => {
+            if (closed) throw new Error("client is closed");
+          };
+          return new FtpTransport({
+            ftp: {},
+            async list() {
+              checkOpen();
+              return [...files.keys()].map((path) => ({ name: path.slice(4), type: FileType.File, size: 3 }));
+            },
+            async uploadFrom(_source: unknown, path: string) {
+              checkOpen();
+              files.set(path, "new");
+            },
+            async remove(path: string) {
+              checkOpen();
+              if (stalls && stall === "backup removal" && path.endsWith(".bak")) return pending();
+              if (!files.delete(path)) throw Object.assign(new Error("No such file"), { code: 550 });
+            },
+            async rename(from: string, to: string) {
+              checkOpen();
+              if (stalls && stall === "last rename" && from.endsWith(".part") && (swaps += 1) === 2) return pending();
+              if (files.has(to)) throw Object.assign(new Error("File exists"), { code: 550 });
+              files.set(to, files.get(from) ?? "");
+              files.delete(from);
+            },
+            close() {
+              closed = true;
+              failPending?.(new Error("User closed client during task"));
+            },
+          } as unknown as Client);
+        };
+        const transports = [clientOf(true), ...(second === "works" ? [clientOf(false)] : [])];
+        const { deps } = makeDeps({
+          deadlineMs: 50,
+          cleanupMs: 50,
+          connect: async (_options, signal) => {
+            const next = transports.shift();
+            if (!next) throw new Error("connection refused");
+            signal?.addEventListener("abort", () => void next.close(), { once: true });
+            return next;
+          },
+        });
+        const input: SftpInput = { ...base, protocol, hostKeySha256: undefined, action: "upload", path: "/in/a.txt", text: "new" };
+        const failed = await run(input, ctx, deps).catch((error: FunctionError & { errorCode: string }) => error);
+        assert.ok(failed instanceof FunctionError);
+        assert.equal(failed.errorCode, expected);
+        const shape = ([path, text]: [string, string]) =>
+          `${path.replace(/^.*[.]bak$/, "BACKUP").replace(/^.*[.]part$/, "TEMP")}=${text}`;
+        assert.deepEqual([...files].map(shape).sort(), left);
+        if (second === "works") {
+          assert.doesNotMatch(failed.message, /\.bak/);
+        } else {
+          const backup = [...files.keys()].find((path) => path.endsWith(".bak"));
+          assert.ok(backup && failed.message.endsWith(backup), failed.message);
+        }
+      });
+    }
+  }
 
   it("gives up on the cleanup after its own deadline and closes a late connection", async () => {
     const stalled = makeDeps({}, { list: () => new Promise<never>(() => {}) });

@@ -11,7 +11,10 @@ import {
   type Entry,
   normalizeFingerprint,
   type Protocol,
+  repairSwap,
+  restoreFailed,
   statusOf,
+  type Swap,
   type Transport,
   TransportError,
   connect,
@@ -282,15 +285,34 @@ async function withDeadline<T>(work: (signal: AbortSignal) => Promise<T>, ms: nu
 
 const CLEANUP_TIMEOUT_MS = 10_000;
 
-async function removeAbandoned(deps: Deps, options: ConnectOptions, temp: string): Promise<void> {
+async function removeAbandoned(
+  deps: Deps,
+  options: ConnectOptions,
+  temp: string,
+  swap: Swap | undefined,
+  error: unknown,
+): Promise<{ error: unknown; backup?: string }> {
   let cleaner: Transport | undefined;
+  let repaired = false;
   await withDeadline(async (signal) => {
     const opened = await deps.connect(options, signal);
     if (signal.aborted) return void (await opened.close().catch(() => undefined));
     cleaner = opened;
+    if (swap) {
+      repaired = await repairSwap(opened, swap, temp).then(
+        () => true,
+        () => false,
+      );
+    }
     await opened.remove(temp);
   }, deps.cleanupMs ?? CLEANUP_TIMEOUT_MS).catch(() => undefined);
   await cleaner?.close().catch(() => undefined);
+  if (!swap) return { error };
+  if (!repaired && !swap.inPlace) return { error: restoreFailed(swap.backup, error) };
+  return {
+    error: error instanceof TransportError && error.code === "RESTORE_FAILED" ? error.cause : error,
+    backup: repaired ? undefined : swap.backup,
+  };
 }
 
 export async function run(
@@ -338,16 +360,17 @@ export async function run(
       }
       transport = opened;
       return perform(input, opened);
-    }, deps.deadlineMs ?? timeoutMs);
-  } catch (error) {
+    }, deps.deadlineMs ?? timeoutMs).finally(() => transport?.close().catch(() => undefined));
+  } catch (caught) {
+    const { error, backup } =
+      options && transport?.inFlightTemp
+        ? await removeAbandoned(deps, options, transport.inFlightTemp, transport.openSwap, caught)
+        : { error: caught };
     if (error instanceof FunctionError) throw error;
     const failure = classify(error);
-    throw fail(failure.code, redact(failure.message, secrets, failure.limit));
-  } finally {
-    await transport?.close().catch(() => undefined);
-    if (options && transport?.inFlightTemp) {
-      await removeAbandoned(deps, options, transport.inFlightTemp);
-    }
+    const message = redact(failure.message, secrets, failure.limit);
+    const hint = backup ? `\nThe new file was uploaded. The old file may still be at ${redact(backup, secrets, Infinity)}` : "";
+    throw fail(failure.code, message + hint);
   }
 }
 

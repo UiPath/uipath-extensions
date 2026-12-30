@@ -3,9 +3,13 @@ package: uipath-extensions.uipath.sftp
 security_contact: maestro-dlg-team@uipath.com
 approved:
   - version: 1.0.0
+    status: yanked
+    status_reason: File permissions on upload are fixed in 1.0.1. Use 1.0.1.
+    status_date: 2026-12-27
+  - version: 1.0.1
     status: listed
     status_reason: null
-    status_date: 2026-12-21
+    status_date: 2026-12-27
 maintainers:
   - login: rliuup
     id: 76539124
