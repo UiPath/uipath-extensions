@@ -26,6 +26,8 @@ interface Tree {
   modeChanges: number[];
   handles: Set<string>;
   refuseModeChange?: boolean;
+  ignoreOpenMode?: boolean;
+  refuseHandleStat?: boolean;
   refuseWrite?: boolean;
   onRemove?: (path: string) => Answer | undefined;
   onRename?: (from: string, to: string) => Answer | undefined;
@@ -69,7 +71,7 @@ function serve(sftp: SFTPWrapper, tree: Tree): void {
       if (exclusive && exists(path)) return sftp.status(id, STATUS_CODE.FAILURE);
       tree.files.set(path, Buffer.alloc(0));
       tree.openModes.push(attrs.mode);
-      tree.modes.set(path, (attrs.mode ?? 0o666) & ~SERVER_UMASK);
+      tree.modes.set(path, (tree.ignoreOpenMode ? 0o666 : attrs.mode ?? 0o666) & ~SERVER_UMASK);
     } else if (!tree.files.has(path)) {
       return sftp.status(id, STATUS_CODE.NO_SUCH_FILE);
     }
@@ -91,6 +93,7 @@ function serve(sftp: SFTPWrapper, tree: Tree): void {
     sftp.data(id, file.subarray(offset, offset + length));
   });
   sftp.on("FSTAT", (id, handle) => {
+    if (tree.refuseHandleStat) return sftp.status(id, STATUS_CODE.PERMISSION_DENIED);
     const path = open(handle)?.path ?? "";
     if (!exists(path)) return sftp.status(id, STATUS_CODE.NO_SUCH_FILE);
     sftp.attrs(id, attrsOf(tree, path));
@@ -504,12 +507,14 @@ describe("an upload that stops while the old file is moved aside", () => {
     assert.deepEqual(content(), [["/in/old.txt", "new"]]);
   });
 
-  it("names the backup when it cannot be removed", async () => {
+  it("reports a completed upload when the rename reply was lost and the backup cannot be removed", async () => {
     reset();
     tree.onRemove = (path) => (path.endsWith(".bak") ? "refuse" : undefined);
     tree.onRename = (from, to) => (isSwap(from, to) ? "apply without an answer" : undefined);
     const { code, message } = await failedUpload();
-    assert.equal(code, "SFTP_RESTORE_FAILED");
+    assert.equal(code, "SFTP_TIMEOUT");
+    assert.match(message, /The new file was uploaded/);
+    assert.doesNotMatch(message, /the upload failed/i);
     const backup = [...tree.files.keys()].find((path) => path.endsWith(".bak"));
     assert.ok(backup && message.endsWith(backup), message);
     assert.equal(tree.files.get("/in/old.txt")?.toString(), "new");
@@ -657,6 +662,21 @@ describe("an upload that stops while the old file is moved aside", () => {
     assert.ok(elapsed < 2500, String(elapsed));
     assert.deepEqual(content(), [["/in/old.txt", "old"]]);
   });
+
+  for (const refuseHandleStat of [false, true]) {
+    it(`stops before writing when the replacement mode is ${refuseHandleStat ? "unknown" : "too broad"}`, async () => {
+      reset();
+      tree.modes.set("/in/old.txt", 0o600);
+      tree.ignoreOpenMode = true;
+      tree.refuseModeChange = true;
+      tree.refuseHandleStat = refuseHandleStat;
+      const { code } = await failedUpload({ deadlineMs: 5000 });
+      assert.equal(code, "SFTP_PERMISSIONS_UNKNOWN");
+      assert.deepEqual(content(), [["/in/old.txt", "old"]]);
+      assert.equal(tree.handles.size, 0);
+      assert.deepEqual(tree.renames, []);
+    });
+  }
 
   for (const answer of ["refuse", "send no mode"] as const) {
     it(`leaves a private file as it is when the server answers its stat with "${answer}"`, async () => {

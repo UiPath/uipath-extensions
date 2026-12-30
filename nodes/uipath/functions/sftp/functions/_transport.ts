@@ -167,7 +167,8 @@ async function renameOver(transport: Transport, temp: string, path: string, over
   );
 }
 
-export async function repairSwap(transport: Transport, { path, backup, inPlace }: Swap, temp: string): Promise<void> {
+export async function repairSwap(transport: Transport, swap: Swap, temp: string): Promise<void> {
+  const { path, backup, inPlace } = swap;
   if (inPlace) return transport.remove(backup);
   // While the temporary file is there, the new file is not in place and the backup is the only old copy.
   const waiting = await transport.stat(temp);
@@ -177,6 +178,8 @@ export async function repairSwap(transport: Transport, { path, backup, inPlace }
   if (waiting && !kept) return;
   // Some servers do not list names that start with a dot, so a missing name alone proves nothing.
   if (waiting || !target || !kept) throw new Error("the state of the swap is not clear");
+  // The rename succeeded even if its reply was lost. A cleanup failure must not suggest a restore.
+  swap.inPlace = true;
   await transport.remove(backup);
 }
 
@@ -300,8 +303,17 @@ export class SftpTransport implements Transport {
     });
     this.inFlightTemp = path;
     if (mode !== undefined) {
-      // A refusal is safe to ignore, because the server umask can only make the mode stricter.
-      await this.request<void>((resolve) => this.sftp.fchmod(handle, mode, () => resolve()));
+      const changed = await this.request<boolean>((resolve) => this.sftp.fchmod(handle, mode, (error) => resolve(!error)));
+      if (!changed) {
+        // OPEN attributes are optional on some servers. Check the actual handle before writing any bytes.
+        const actual = await this.request<number | undefined>((resolve) => {
+          this.sftp.fstat(handle, (error, attrs) => resolve(error ? undefined : attrs.mode));
+        });
+        if (actual === undefined || (actual & 0o777 & ~mode) !== 0) {
+          await this.request<void>((resolve) => this.sftp.close(handle, () => resolve())).catch(() => undefined);
+          throw new TransportError("PERMISSIONS_UNKNOWN", "the server could not confirm safe replacement permissions, so nothing was uploaded.");
+        }
+      }
     }
     await this.request<void>((resolve, reject) => {
       // ssh2 leaves the file mode alone only when it gets an open handle.
