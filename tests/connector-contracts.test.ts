@@ -212,18 +212,48 @@ contract("langfuse", () => {
 
   it("uses the config data type and rejects values Langfuse would drop", async () => {
     const config = { id: "cfg", name: "Quality", dataType: "NUMERIC", minValue: 0, maxValue: 1 };
-    const http = vi.fn(async ({ method }: { method: string }) => method === "GET"
-      ? { ok: true, status: 200, body: { data: config }, headers: {} }
-      : { ok: true, status: 202, body: {}, headers: {} });
+    const http = vi.fn(async ({ method }: { method: string }) =>
+      method === "GET"
+        ? { ok: true, status: 200, body: { data: config }, headers: {} }
+        : { ok: true, status: 202, body: {}, headers: {} },
+    );
     const response = runInNewContext(`${read(createScore)}\nexecute(context)`, {
-      context: { request: { body: { name: "old name", value: "0.8", configId: "cfg", traceId: "trace" } } },
+      context: {
+        request: {
+          body: {
+            name: "old name",
+            value: "0.8",
+            configId: "cfg",
+            traceId: "trace",
+          },
+        },
+      },
       intsvc: { http },
     });
-    await expect(response).resolves.toMatchObject({ ok: true, body: { name: "Quality", value: 0.8 } });
+    await expect(response).resolves.toMatchObject({
+      ok: true,
+      body: { name: "Quality", value: 0.8 },
+    });
     expect(http).toHaveBeenCalledTimes(2);
     const rejected = runInNewContext(`${read(createScore)}\nexecute(context)`, {
-      context: { request: { body: { name: "Quality", value: "2", configId: "cfg", traceId: "trace" } } },
-      intsvc: { http: vi.fn(async () => ({ ok: true, status: 200, body: { data: config }, headers: {} })) },
+      context: {
+        request: {
+          body: {
+            name: "Quality",
+            value: "2",
+            configId: "cfg",
+            traceId: "trace",
+          },
+        },
+      },
+      intsvc: {
+        http: vi.fn(async () => ({
+          ok: true,
+          status: 200,
+          body: { data: config },
+          headers: {},
+        })),
+      },
     });
     await expect(rejected).resolves.toMatchObject({ ok: false, status: 400 });
   });
