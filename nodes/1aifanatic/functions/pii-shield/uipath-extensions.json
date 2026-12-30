@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "PII Shield",
+    "description": "Swap card numbers, IBANs, US social security numbers, account numbers, emails and phone numbers for tokens before text reaches an agent, then put them back. Rule-based, with no model call.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["pii", "privacy", "masking", "redaction", "tokenization", "pci"],
+  "operations": [
+    {
+      "name": "shieldText",
+      "description": "Find card numbers, IBANs, US social security numbers, account numbers, email addresses and phone numbers in text, and replace them with tokens or masks before the text reaches an agent or a log. Restore puts the original values back."
+    }
+  ]
+}
