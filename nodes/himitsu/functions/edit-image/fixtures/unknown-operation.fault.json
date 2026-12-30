@@ -1,0 +1,8 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "sharpen",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII="
+  },
+  "error": "operation must be one of the listed values"
+}

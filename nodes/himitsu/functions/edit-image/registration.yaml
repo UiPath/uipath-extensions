@@ -1,0 +1,12 @@
+id: himitsu/edit-image
+package: uipath-extensions.himitsu.edit-image
+security_contact: gray921121@gmail.com
+kind: function
+approved:
+  - version: 0.1.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-11
+maintainers:
+  - login: gray1121
+    id: 14017519

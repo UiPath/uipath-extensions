@@ -1,0 +1,19 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "border",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "borderWidth": 2,
+    "borderColor": "#00ff00"
+  },
+  "output": {
+    "width": 12,
+    "height": 8,
+    "format": "PNG",
+    "mode": "RGB",
+    "orientation": 0,
+    "frames": 1,
+    "sizeBytes": 100,
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAIAAABChommAAAAK0lEQVR4nGNk+M9AEDARVsLAwAKh5ORPwIVWMYTB2RYPHxFrEvUUMVLNdwCUIAYPY/EJCwAAAABJRU5ErkJggg=="
+  }
+}

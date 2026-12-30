@@ -1,0 +1,16 @@
+[project]
+name = "uipath-extensions.himitsu.edit-image"
+version = "0.1.0"
+description = "Reads, resizes, crops, rotates, blurs, borders and converts PNG, JPEG, WebP and HEIC images without an outside service. Edited images keep no EXIF metadata."
+license = "Apache-2.0"
+authors = [{ name = "himitsu" }]
+dependencies = [
+    "pillow>=12.0.0",
+    "pillow-heif>=1.1.0",
+    "pydantic>=2.14.4",
+    "uipath>=2.15.15, <2.16.0",
+]
+requires-python = ">=3.11"
+
+[tool.uipath-extensions]
+kind = "function"

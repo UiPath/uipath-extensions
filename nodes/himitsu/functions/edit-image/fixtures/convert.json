@@ -1,0 +1,19 @@
+{
+  "operation": "image",
+  "input": {
+    "operation": "convert",
+    "file": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAGklEQVR4nGOUkzvBAAOrGMLgbCY4Cw2QLgEAuyYCDIWgN7EAAAAASUVORK5CYII=",
+    "format": "webp",
+    "quality": 70
+  },
+  "output": {
+    "width": 8,
+    "height": 4,
+    "format": "WEBP",
+    "mode": "RGB",
+    "orientation": 0,
+    "frames": 1,
+    "sizeBytes": 86,
+    "file": "UklGRk4AAABXRUJQVlA4IEIAAACQAgCdASoIAAQAAkA4JagCdLoBQAPsAr//cAAcGAD+8QB+u1/Y/rtfeDBs90jTKjaxlN/vcV6V/7KxtZ1S7/lUAAA="
+  }
+}
