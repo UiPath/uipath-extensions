@@ -22,7 +22,7 @@ A node pull request adds or changes one folder, `nodes/<publisher>/<kind>/<name>
 
 Every pull request needs two approvals from two people. One person in both the code owner team and the security team counts once, so a second person approves too. The security team must approve a change under `nodes/`, `scripts/`, `.github/`, `policy/`, `schemas/` or the root `package.json` and `package-lock.json`.
 
-A new push dismisses a stale approval, and it needs a new CI run and a new gate run. A push after the security approval dismisses it too, so finish the changes on the draft. `scripts/check-ruleset.ts::EXPECTED` lists the branch protection settings.
+A new push dismisses a stale approval, and it needs a new CI run and a new gate run. A push after the security approval dismisses it too, so finish the changes on the draft. `scripts/check-ruleset.ts::EXPECTED_BY_REPO` lists the branch protection settings.
 
 A pull request that only yanks or blocks versions skips the gate. So does one that deletes whole node folders whose versions are all yanked (`scripts/select.ts::selectRemoval`). Both still need the approvals.
 

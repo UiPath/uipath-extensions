@@ -1,76 +1,24 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkRuleset } from "../scripts/check-ruleset.ts";
 import { fakeApi, REPO } from "./fake-api.ts";
+import {
+  mergeQueue,
+  postA1,
+  preA1,
+  type Ruleset,
+  rule,
+  SECURITY_PATHS,
+  securityReviewer,
+  WORKFLOWS,
+  WORKFLOWS_ID,
+  workflowsRuleset,
+} from "./ruleset-fixtures.ts";
 
 const ID = "29242906";
 const PATH = `repos/${REPO}/rulesets/${ID}`;
 
-type Rule = { type: string; parameters?: Record<string, unknown> };
-type Ruleset = Record<string, unknown> & { rules: Rule[] };
-
-const SECURITY_PATHS = [
-  "nodes/**",
-  "scripts/**",
-  ".github/**",
-  "policy/**",
-  "schemas/**",
-  "package.json",
-  "package-lock.json",
-];
-
-const securityReviewer = () => ({
-  minimum_approvals: 1,
-  file_patterns: SECURITY_PATHS,
-  reviewer: { id: 20942367, type: "Team" },
-});
-
-const mergeQueue = () => ({
-  check_response_timeout_minutes: 60,
-  grouping_strategy: "ALLGREEN",
-  max_entries_to_build: 1,
-  max_entries_to_merge: 1,
-  merge_method: "SQUASH",
-  min_entries_to_merge: 1,
-  min_entries_to_merge_wait_minutes: 5,
-});
-
 const EXPECTED_REVIEWERS =
   '[{"reviewer":"Team 20942367","minimum_approvals":1,"file_patterns":[".github/**","nodes/**","package-lock.json","package.json","policy/**","schemas/**","scripts/**"]}]';
-
-const preA1 = (): Ruleset =>
-  JSON.parse(
-    readFileSync(
-      new URL("./fixtures/ruleset/pre-a1.json", import.meta.url),
-      "utf8",
-    ),
-  );
-
-const rule = (ruleset: Ruleset, type: string): Record<string, unknown> => {
-  const found = ruleset.rules.find((candidate) => candidate.type === type);
-  if (!found?.parameters) throw new Error(`fixture has no ${type} rule`);
-  return found.parameters;
-};
-
-function postA1(): Ruleset {
-  const ruleset = preA1();
-  const status = rule(ruleset, "required_status_checks");
-  (status.required_status_checks as unknown[]).push(
-    { context: "validate", integration_id: 15368 },
-    { context: "node-tests", integration_id: 15368 },
-    { context: "cla", integration_id: 6154001 },
-    { context: "starter", integration_id: 15368 },
-  );
-  Object.assign(rule(ruleset, "pull_request"), {
-    required_approving_review_count: 2,
-    require_code_owner_review: true,
-    dismiss_stale_reviews_on_push: true,
-    require_last_push_approval: true,
-    required_reviewers: [securityReviewer()],
-  });
-  ruleset.rules.push({ type: "merge_queue", parameters: mergeQueue() });
-  return ruleset;
-}
 
 async function check(
   ruleset: Ruleset,
@@ -277,7 +225,58 @@ describe("checkRuleset", () => {
   });
 });
 
+describe("checkRuleset for the workflows repository", () => {
+  const checkWorkflows = async (ruleset: Ruleset): Promise<string[]> => {
+    const { api } = fakeApi({
+      get: { [`repos/${WORKFLOWS}/rulesets/${WORKFLOWS_ID}`]: ruleset },
+    });
+    return checkRuleset(api, WORKFLOWS, WORKFLOWS_ID);
+  };
+
+  it("reports no difference on the table of that repository", async () => {
+    expect(await checkWorkflows(workflowsRuleset())).toEqual([]);
+  });
+
+  it("reports one changed field", async () => {
+    const ruleset = workflowsRuleset();
+    rule(ruleset, "pull_request").required_approving_review_count = 1;
+    expect(await checkWorkflows(ruleset)).toEqual([
+      "pull_request.required_approving_review_count: expected 2, found 1",
+    ]);
+  });
+
+  it("finds the table whatever the case of the repository argument", async () => {
+    const { api } = fakeApi({
+      get: {
+        [`repos/uipath/uipath-extensions-workflows/rulesets/${WORKFLOWS_ID}`]:
+          workflowsRuleset(),
+      },
+    });
+    expect(
+      await checkRuleset(
+        api,
+        "uipath/uipath-extensions-workflows",
+        WORKFLOWS_ID,
+      ),
+    ).toEqual([]);
+  });
+
+  it("does not observe a merge queue it does not pin", async () => {
+    const ruleset = workflowsRuleset();
+    ruleset.rules.push({ type: "merge_queue", parameters: mergeQueue() });
+    expect(await checkWorkflows(ruleset)).toEqual([
+      'rule_types: expected ["deletion","non_fast_forward","pull_request","required_linear_history","required_status_checks"], found ["deletion","merge_queue","non_fast_forward","pull_request","required_linear_history","required_status_checks"]',
+    ]);
+  });
+});
+
 describe("checkRuleset arguments", () => {
+  it("rejects a repository without an expected ruleset", async () => {
+    await expect(
+      checkRuleset(fakeApi({}).api, "UiPath/other", ID),
+    ).rejects.toThrow("no expected ruleset for UiPath/other");
+  });
+
   it.each([
     ["a repository without an owner", "uipath-extensions", ID],
     ["a ruleset id that is not a number", REPO, "main"],

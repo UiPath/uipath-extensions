@@ -19,7 +19,7 @@ const SECURITY_PATHS = [
   "scripts/**",
 ];
 
-const EXPECTED: Facts = {
+const EXTENSIONS: Facts = {
   target: "branch",
   enforcement: "active",
   bypass_actors: [],
@@ -60,20 +60,49 @@ const EXPECTED: Facts = {
   [`${MERGE_QUEUE}min_entries_to_merge`]: 1,
 };
 
-const PULL_REQUEST_FIELDS = Object.keys(EXPECTED)
-  .filter((key) => key.startsWith(PULL_REQUEST))
-  .map((key) => key.slice(PULL_REQUEST.length));
+const WORKFLOWS: Facts = {
+  target: "branch",
+  enforcement: "active",
+  bypass_actors: [],
+  "conditions.ref_name.include": ["~DEFAULT_BRANCH"],
+  "conditions.ref_name.exclude": [],
+  rule_types: [
+    "deletion",
+    "non_fast_forward",
+    "required_linear_history",
+    "pull_request",
+    "required_status_checks",
+  ],
+  [`${CHECK}build-compat`]: GITHUB_ACTIONS,
+  [`${CHECK}lint`]: GITHUB_ACTIONS,
+  strict_required_status_checks_policy: true,
+  do_not_enforce_on_create: false,
+  [`${PULL_REQUEST}required_approving_review_count`]: 2,
+  [`${PULL_REQUEST}required_review_thread_resolution`]: true,
+  [`${PULL_REQUEST}allowed_merge_methods`]: ["squash", "rebase"],
+  [`${PULL_REQUEST}require_code_owner_review`]: true,
+  [`${PULL_REQUEST}dismiss_stale_reviews_on_push`]: false,
+  [`${PULL_REQUEST}require_last_push_approval`]: true,
+  [`${PULL_REQUEST}required_reviewers`]: [],
+};
 
-const MERGE_QUEUE_FIELDS = Object.keys(EXPECTED)
-  .filter((key) => key.startsWith(MERGE_QUEUE))
-  .map((key) => key.slice(MERGE_QUEUE.length));
+export const EXPECTED_BY_REPO: Record<string, Facts> = {
+  "UiPath/uipath-extensions": EXTENSIONS,
+  "UiPath/uipath-extensions-workflows": WORKFLOWS,
+};
 
-const record = (value: unknown): Record<string, unknown> =>
+const fieldsOf = (expected: Facts, prefix: string): string[] =>
+  Object.keys(expected)
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => key.slice(prefix.length));
+
+export const record = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
 
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+export const list = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : [];
 
 const reviewers = (value: unknown): unknown =>
   Array.isArray(value)
@@ -90,7 +119,7 @@ const reviewers = (value: unknown): unknown =>
         .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     : value;
 
-function observe(ruleset: unknown): Facts {
+function observe(ruleset: unknown, expected: Facts): Facts {
   const body = record(ruleset);
   const refName = record(record(body.conditions).ref_name);
   const rules = list(body.rules).map(record);
@@ -117,7 +146,7 @@ function observe(ruleset: unknown): Facts {
       status.strict_required_status_checks_policy,
     do_not_enforce_on_create: status.do_not_enforce_on_create,
     ...Object.fromEntries(
-      PULL_REQUEST_FIELDS.map((field) => [
+      fieldsOf(expected, PULL_REQUEST).map((field) => [
         `${PULL_REQUEST}${field}`,
         field === "required_reviewers"
           ? reviewers(pullRequest[field])
@@ -125,7 +154,7 @@ function observe(ruleset: unknown): Facts {
       ]),
     ),
     ...Object.fromEntries(
-      MERGE_QUEUE_FIELDS.map((field) => [
+      fieldsOf(expected, MERGE_QUEUE).map((field) => [
         `${MERGE_QUEUE}${field}`,
         mergeQueue[field],
       ]),
@@ -138,19 +167,23 @@ const normalize = (value: unknown): unknown =>
     ? [...value].sort()
     : value;
 
-function show(value: unknown): string {
+export function show(value: unknown): string {
   if (value === undefined) return "missing";
   if (value === null) return "none";
   return JSON.stringify(value);
 }
 
-function differences(ruleset: unknown, skipBypassActors: boolean): string[] {
-  const live = observe(ruleset);
+function differences(
+  ruleset: unknown,
+  expectedFacts: Facts,
+  skipBypassActors: boolean,
+): string[] {
+  const live = observe(ruleset, expectedFacts);
   const fields = [
-    ...new Set([...Object.keys(EXPECTED), ...Object.keys(live)]),
+    ...new Set([...Object.keys(expectedFacts), ...Object.keys(live)]),
   ].filter((field) => !(skipBypassActors && field === "bypass_actors"));
   return fields.flatMap((field) => {
-    const expected = normalize(EXPECTED[field]);
+    const expected = normalize(expectedFacts[field]);
     const found = normalize(live[field]);
     if (field === "bypass_actors" && found === undefined) {
       return [
@@ -174,8 +207,13 @@ export async function checkRuleset(
       "usage: check-ruleset.ts <owner/repo> <ruleset-id> [--skip-bypass-actors]",
     );
   }
+  const expected = Object.entries(EXPECTED_BY_REPO).find(
+    ([key]) => key.toLowerCase() === repository.toLowerCase(),
+  )?.[1];
+  if (!expected) throw new Error(`no expected ruleset for ${repository}`);
   return differences(
     await api.get(`repos/${repository}/rulesets/${rulesetId}`),
+    expected,
     skipBypassActors,
   );
 }
