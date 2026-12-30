@@ -89,8 +89,33 @@ function cleanQuery(
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+const MAX_BODY_BYTES = 8 * 1024 * 1024;
+
 async function readBody(res: Response): Promise<unknown> {
-  const text = await res.text();
+  const tooBig = `the response is larger than ${MAX_BODY_BYTES} bytes`;
+  if (Number(res.headers.get("content-length")) > MAX_BODY_BYTES) {
+    throw new Error(tooBig);
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const reader = res.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error(tooBig);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const text = new TextDecoder().decode(bytes);
   if (!text) return undefined;
   try {
     return JSON.parse(text);
