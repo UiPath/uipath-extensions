@@ -1,18 +1,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Run, run as realRun } from "../scripts/exec.ts";
 import { DEPTHS, docMarkers, fetchHistory } from "../scripts/fetch-history.ts";
-import { commit, gitIn } from "./helpers/git-fixture.ts";
+import { commit, gitFixtureEnv, gitIn } from "./helpers/git-fixture.ts";
 
 const BASE = "a".repeat(40);
 const HEAD = "b".repeat(40);
@@ -201,27 +193,18 @@ const SMALL_DEPTHS = [4, 8, 16, 32, 64];
 describe("fetchHistory on a real shallow clone", { timeout: 60_000 }, () => {
   let dir: string | undefined;
 
-  // A finished `git fetch` can leave a detached `maintenance --auto` writing
-  // into the clone while afterEach deletes it, which fails with ENOTEMPTY.
-  beforeAll(() => {
-    vi.stubEnv("GIT_CONFIG_COUNT", "2");
-    vi.stubEnv("GIT_CONFIG_KEY_0", "maintenance.auto");
-    vi.stubEnv("GIT_CONFIG_VALUE_0", "false");
-    vi.stubEnv("GIT_CONFIG_KEY_1", "gc.auto");
-    vi.stubEnv("GIT_CONFIG_VALUE_1", "0");
-  });
-
-  afterAll(() => {
-    vi.unstubAllEnvs();
-  });
+  const runGit: Run = (command, args, options) =>
+    realRun(command, args, { ...options, env: gitFixtureEnv() });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     if (dir) rmSync(dir, { recursive: true, force: true });
     dir = undefined;
   });
 
   const source = (): string => {
     dir = mkdtempSync(join(tmpdir(), "fetch-history-"));
+    vi.stubEnv("GIT_DIR", join(dir, "missing.git"));
     const repo = join(dir, "source");
     gitIn(dir, "init", "-q", "-b", "main", repo);
     gitIn(repo, "config", "uploadpack.allowAnySHA1InWant", "true");
@@ -264,7 +247,7 @@ describe("fetchHistory on a real shallow clone", { timeout: 60_000 }, () => {
     const clone = shallowClone(repo, head);
 
     const result = await fetchHistory(
-      realRun,
+      runGit,
       clone,
       { base, head },
       [],
@@ -289,7 +272,7 @@ describe("fetchHistory on a real shallow clone", { timeout: 60_000 }, () => {
     const clone = shallowClone(repo, head);
 
     await fetchHistory(
-      realRun,
+      runGit,
       clone,
       { base, head },
       [],
@@ -317,7 +300,7 @@ describe("fetchHistory on a real shallow clone", { timeout: 60_000 }, () => {
     const clone = shallowClone(repo, head);
 
     await fetchHistory(
-      realRun,
+      runGit,
       clone,
       { base, head },
       [],
