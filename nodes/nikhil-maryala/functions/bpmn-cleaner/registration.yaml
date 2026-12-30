@@ -1,0 +1,12 @@
+id: nikhil-maryala/bpmn-cleaner
+package: uipath-extensions.nikhil-maryala.bpmn-cleaner
+security_contact: nikhil.maryala@uipath.com
+kind: function
+approved:
+  - version: 0.0.1
+    status: listed
+    status_reason: null
+    status_date: 2026-12-21
+maintainers:
+  - login: nikhil-maryala
+    id: 87343340
