@@ -15,6 +15,7 @@ const SECURITY_PATHS = [
   "package-lock.json",
   "package.json",
   "policy/**",
+  "publishers/**",
   "schemas/**",
   "scripts/**",
 ];

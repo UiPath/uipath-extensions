@@ -2457,6 +2457,13 @@ describe("a publisher with a file on the base", () => {
     },
   );
 
+  it("lets a member yank a version and delete a yanked node", async () => {
+    const text = fileFor(AUTHOR);
+    const none = { kind: "none", pr: 7, headSha: HEAD };
+    expect(await select(yank(onBase(text)))).toEqual(none);
+    expect(await select(removal(onBase(text)))).toEqual(none);
+  });
+
   it("refuses a yank and a removal by someone who is neither", async () => {
     const text = fileFor(LEAD);
     expect(await reasonOf(yank(onBase(text)))).toBe(NOT_A_MEMBER);
