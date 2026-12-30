@@ -103,16 +103,39 @@ export function checkLockfileTarballs(lockfile: unknown): string[] {
   return problems;
 }
 
+// npm writes two dot names into a node_modules folder: .package-lock.json, a file, and .bin, which holds
+// files and symlinks only. Any other dot name is a package, and so is a folder inside .bin: require(".x")
+// and require(".bin/x") load them.
+const NPM_LOCK = ".package-lock.json";
+const NPM_BIN = ".bin";
+const TOP_MODULES = "node_modules";
+
+async function foldersIn(dir: string, folder: string): Promise<string[]> {
+  const entries = await readdir(join(dir, folder), { withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `${folder}/${entry.name}`);
+}
+
 // Every package folder under `modules`, and every node_modules folder anywhere below a package:
 // npm installs only directly under a package, so a deeper one came from inside a tarball.
 async function installedPaths(dir: string, modules: string): Promise<string[]> {
   const entries = await readdir(join(dir, modules), {
     withFileTypes: true,
-  }).catch(() => []);
+  }).catch((error: unknown) => {
+    // a node with no dependencies has no node_modules; any other read error must surface
+    const code = (error as NodeJS.ErrnoException).code;
+    if (modules === TOP_MODULES && code === "ENOENT") return [];
+    throw error;
+  });
   const paths: string[] = [];
   for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue;
+    if (entry.name === NPM_LOCK && entry.isFile()) continue;
     const path = `${modules}/${entry.name}`;
+    if (entry.name === NPM_BIN && entry.isDirectory()) {
+      paths.push(...(await foldersIn(dir, path)));
+      continue;
+    }
     if (entry.name.startsWith("@") && entry.isDirectory()) {
       paths.push(...(await installedPaths(dir, path)));
       continue;
@@ -146,7 +169,7 @@ export async function installedTreeProblems(
 ): Promise<string[]> {
   const packages = isRecord(lockfile) ? lockfile.packages : undefined;
   const listed = isRecord(packages) ? packages : {};
-  return (await installedPaths(dir, "node_modules"))
+  return (await installedPaths(dir, TOP_MODULES))
     .filter((path) => !(path in listed))
     .map((path) => `${path} is installed but the lockfile does not list it`);
 }

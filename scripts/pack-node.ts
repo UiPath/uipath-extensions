@@ -344,10 +344,15 @@ async function npm(
   options: { cwd: string; env: NodeJS.ProcessEnv },
   what: string,
 ): Promise<void> {
+  // npm runs git, and a git package's prepare script, even with --ignore-scripts; this path cannot run
   const result = await deps.run(
     "npm",
     [...args, "--ignore-scripts", "--no-audit", "--no-fund"],
-    { ...options, timeout: INSTALL_TIMEOUT_MS },
+    {
+      ...options,
+      env: { ...options.env, NPM_CONFIG_GIT: NO_GIT },
+      timeout: INSTALL_TIMEOUT_MS,
+    },
   );
   if (result.code !== 0) {
     throw new Error(
@@ -399,8 +404,6 @@ async function registryEnv(
     ...baseEnv(deps.env),
     NPM_CONFIG_USERCONFIG: npmrc,
     NPM_CONFIG_CACHE: join(work, "npm-cache"),
-    // npm runs git, and a git package's prepare script, even with --ignore-scripts; this path cannot run
-    NPM_CONFIG_GIT: NO_GIT,
   };
 }
 

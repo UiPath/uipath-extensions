@@ -911,12 +911,19 @@ describe("installNodeDependencies", () => {
     GIT_FIXTURE_TIMEOUT_MS,
   );
 
+  // what the fake npm ci leaves under node_modules: a name with an extension is a file (.bin is a folder), the rest are folders
   const installs =
-    (...folders: string[]) =>
+    (...entries: string[]) =>
     async (call: Call) => {
       if (call.args[0] !== "ci") return undefined;
-      for (const folder of folders) {
-        await mkdir(join(dir(), "node_modules", folder), { recursive: true });
+      for (const entry of entries) {
+        const path = join(dir(), "node_modules", entry);
+        if (/[^/.]\.[a-z]+$/.test(entry)) {
+          await mkdir(join(path, ".."), { recursive: true });
+          await writeFile(path, "{}");
+        } else {
+          await mkdir(path, { recursive: true });
+        }
       }
       return undefined;
     };
@@ -933,14 +940,40 @@ describe("installNodeDependencies", () => {
     );
     const { deps } = harness(
       installs(
+        "yaml/package.json",
         "yaml/node_modules/tiny",
+        "yaml/node_modules/.bin",
         "yaml/dist/lib",
         "@acme/util",
+        ".package-lock.json",
         ".bin",
-        ".cache",
       ),
     );
     await installNodeDependencies(deps, { dir: dir(), work });
+  });
+
+  it("rejects a folder inside .bin and a .package-lock.json that is a folder", async () => {
+    await writeLock(NODE_LOCK);
+    const { deps } = harness(
+      installs(
+        ".bin/shim.sh",
+        "yaml/node_modules/.bin/evil",
+        ".package-lock.json/x",
+      ),
+    );
+    const error = await installNodeDependencies(deps, {
+      dir: dir(),
+      work,
+    }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    const message = (error as Error).message;
+    expect(message).toContain(
+      "node_modules/yaml/node_modules/.bin/evil is installed but the lockfile does not list it",
+    );
+    expect(message).toContain(
+      "node_modules/.package-lock.json is installed but the lockfile does not list it",
+    );
+    expect(message).not.toContain("shim.sh");
   });
 
   it("rejects a package folder that npm installed but the lockfile does not list", async () => {
@@ -948,6 +981,7 @@ describe("installNodeDependencies", () => {
     const { deps } = harness(
       installs(
         "yaml/node_modules/extra",
+        "yaml/node_modules/.x",
         "yaml/dist/node_modules/deep",
         "@acme/hidden",
         "unlisted",
@@ -960,6 +994,7 @@ describe("installNodeDependencies", () => {
     expect(error).toBeInstanceOf(Error);
     for (const path of [
       "node_modules/yaml/node_modules/extra",
+      "node_modules/yaml/node_modules/.x",
       "node_modules/yaml/dist/node_modules/deep",
       "node_modules/@acme/hidden",
       "node_modules/unlisted",
@@ -968,6 +1003,24 @@ describe("installNodeDependencies", () => {
         `the node dependencies: ${path} is installed but the lockfile does not list it`,
       );
     }
+  });
+
+  it("passes a node whose install leaves no node_modules at all", async () => {
+    await writeLock(lockOf({}));
+    const { deps } = harness();
+    await installNodeDependencies(deps, { dir: dir(), work });
+  });
+
+  it("surfaces a node_modules that cannot be read instead of passing the check", async () => {
+    await writeLock(NODE_LOCK);
+    const { deps } = harness(async (call) => {
+      if (call.args[0] === "ci")
+        await writeFile(join(dir(), "node_modules"), "");
+      return undefined;
+    });
+    await expect(
+      installNodeDependencies(deps, { dir: dir(), work }),
+    ).rejects.toThrow(/ENOTDIR/);
   });
 
   it("rejects a lockfile that resolves outside the registries before npm runs", async () => {
@@ -1476,13 +1529,11 @@ describe("testNode", () => {
     });
     await testNode(deps, paths);
     expect(calls).toHaveLength(2);
-    for (const call of calls) {
-      expect(call.env).toEqual({
-        CI: "true",
-        PATH: "/usr/bin",
-        HOME: "/home/runner",
-      });
-    }
+    const base = { CI: "true", PATH: "/usr/bin", HOME: "/home/runner" };
+    expect(calls[0]?.args[0]).toBe("ci");
+    expect(calls[0]?.env).toEqual({ ...base, NPM_CONFIG_GIT: "/dev/null/git" });
+    expect(calls[1]?.args[0]).toBe("test");
+    expect(calls[1]?.env).toEqual(base);
   });
 
   it("fails and keeps the test output when npm test exits non-zero", async () => {
