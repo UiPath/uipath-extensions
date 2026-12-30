@@ -15,7 +15,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ExecResult, Run } from "../scripts/exec.ts";
+import { type ExecResult, type Run, run as realRun } from "../scripts/exec.ts";
 import {
   checkLockfileSha512,
   checkLockfileTarballs,
@@ -40,6 +40,11 @@ import {
   testNode,
   UIP_NO_SELF_UPDATE,
 } from "../scripts/pack-node.ts";
+import {
+  commit,
+  GIT_FIXTURE_TIMEOUT_MS,
+  gitIn,
+} from "./helpers/git-fixture.ts";
 
 const BASE = "a".repeat(40);
 const HEAD = "b".repeat(40);
@@ -843,7 +848,126 @@ describe("installNodeDependencies", () => {
       LANG: "C.UTF-8",
       NPM_CONFIG_USERCONFIG: join(work, "npmrc"),
       NPM_CONFIG_CACHE: join(work, "npm-cache"),
+      NPM_CONFIG_GIT: "/dev/null/git",
     });
+  });
+
+  it(
+    "gives npm a git setting that cannot run, so a git package's prepare script never starts",
+    async () => {
+      await writeLock(NODE_LOCK);
+      const { deps, calls } = harness(() => undefined, {
+        PATH: process.env.PATH,
+        HOME: join(root, "home"),
+      });
+      await installNodeDependencies(deps, { dir: dir(), work });
+      const [call] = calls;
+
+      const repo = join(root, "git-package");
+      const marker = join(root, "prepare-ran");
+      await mkdir(repo, { recursive: true });
+      await writeFile(
+        join(repo, "package.json"),
+        JSON.stringify({
+          name: "git-package",
+          version: "1.0.0",
+          scripts: { prepare: "node prepare.js" },
+        }),
+      );
+      await writeFile(
+        join(repo, "prepare.js"),
+        `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "");\n`,
+      );
+      gitIn(repo, "init", "-q");
+      gitIn(repo, "add", "package.json", "prepare.js");
+      const sha = commit(repo, "a git package");
+      const url = `git+file://${repo}`;
+      await writeFile(
+        join(dir(), "package.json"),
+        JSON.stringify({ dependencies: { "git-package": url } }),
+      );
+      await writeFile(
+        join(dir(), "package-lock.json"),
+        JSON.stringify({
+          lockfileVersion: 3,
+          packages: {
+            "": { dependencies: { "git-package": url } },
+            "node_modules/git-package": {
+              version: "1.0.0",
+              resolved: `${url}#${sha}`,
+            },
+          },
+        }),
+      );
+
+      const result = await realRun("npm", call?.args ?? [], {
+        cwd: dir(),
+        env: call?.env,
+      });
+      expect(result.code).not.toBe(0);
+      expect(result.stderr).toMatch(/ENOTDIR|\/dev\/null\/git/);
+      await expect(readFile(marker)).rejects.toThrow();
+    },
+    GIT_FIXTURE_TIMEOUT_MS,
+  );
+
+  const installs =
+    (...folders: string[]) =>
+    async (call: Call) => {
+      if (call.args[0] !== "ci") return undefined;
+      for (const folder of folders) {
+        await mkdir(join(dir(), "node_modules", folder), { recursive: true });
+      }
+      return undefined;
+    };
+
+  it("passes when the lockfile lists every installed package folder", async () => {
+    await writeLock(
+      lockOf({
+        "node_modules/yaml": npmEntry("yaml"),
+        "node_modules/yaml/node_modules/tiny": npmEntry("tiny"),
+        "node_modules/@acme/util": npmEntry("@acme/util", {
+          resolved: `${NPM}@acme/util/-/util-2.9.1.tgz`,
+        }),
+      }),
+    );
+    const { deps } = harness(
+      installs(
+        "yaml/node_modules/tiny",
+        "yaml/dist/lib",
+        "@acme/util",
+        ".bin",
+        ".cache",
+      ),
+    );
+    await installNodeDependencies(deps, { dir: dir(), work });
+  });
+
+  it("rejects a package folder that npm installed but the lockfile does not list", async () => {
+    await writeLock(NODE_LOCK);
+    const { deps } = harness(
+      installs(
+        "yaml/node_modules/extra",
+        "yaml/dist/node_modules/deep",
+        "@acme/hidden",
+        "unlisted",
+      ),
+    );
+    const error = await installNodeDependencies(deps, {
+      dir: dir(),
+      work,
+    }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    for (const path of [
+      "node_modules/yaml/node_modules/extra",
+      "node_modules/yaml/dist/node_modules/deep",
+      "node_modules/@acme/hidden",
+      "node_modules/unlisted",
+    ]) {
+      expect((error as Error).message).toContain(
+        `the node dependencies: ${path} is installed but the lockfile does not list it`,
+      );
+    }
   });
 
   it("rejects a lockfile that resolves outside the registries before npm runs", async () => {
@@ -949,6 +1073,15 @@ describe("checkLockfileUrls", () => {
     });
     expect(checkLockfileUrls(lock)).toEqual([
       `${SDK_NAME}@0.1.4: resolved is not under ${NPM} (node_modules/${SDK_NAME})`,
+    ]);
+  });
+
+  it("rejects a link that npm reads as truthy but is not true", () => {
+    const lock = lockPackages({
+      "node_modules/linked": npmEntry("linked", { link: 1 }),
+    });
+    expect(checkLockfileUrls(lock)).toEqual([
+      "linked@2.9.1: is a link, not a registry package",
     ]);
   });
 

@@ -20,6 +20,7 @@ import {
   checkLockfileSha512,
   checkLockfileTarballs,
   checkLockfileUrls,
+  installedTreeProblems,
   isRecord,
   NPM_REGISTRY,
 } from "./lockfile.ts";
@@ -385,6 +386,8 @@ function requireNpmjsLockfile(lockfile: unknown, what: string): void {
   }
 }
 
+const NO_GIT = "/dev/null/git";
+
 async function registryEnv(
   deps: Deps,
   work: string,
@@ -396,6 +399,8 @@ async function registryEnv(
     ...baseEnv(deps.env),
     NPM_CONFIG_USERCONFIG: npmrc,
     NPM_CONFIG_CACHE: join(work, "npm-cache"),
+    // npm runs git, and a git package's prepare script, even with --ignore-scripts; this path cannot run
+    NPM_CONFIG_GIT: NO_GIT,
   };
 }
 
@@ -404,13 +409,20 @@ async function installDependencies(
   dir: string,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {
-  requireNpmjsLockfile(await readLockfile(dir), "the node lockfile");
+  const lockfile = await readLockfile(dir);
+  requireNpmjsLockfile(lockfile, "the node lockfile");
   await npm(
     deps,
     ["ci"],
     { cwd: dir, env },
     "installing the node dependencies",
   );
+  const problems = await installedTreeProblems(dir, lockfile);
+  if (problems.length > 0) {
+    throw new PackRejected(
+      problems.map((problem) => `the node dependencies: ${problem}`),
+    );
+  }
 }
 
 export async function installNodeDependencies(

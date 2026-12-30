@@ -1,3 +1,6 @@
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+
 export const NPM_REGISTRY = "https://registry.npmjs.org/";
 const NODE_MODULES = "node_modules/";
 
@@ -30,7 +33,8 @@ export function checkLockfileUrls(lockfile: unknown): string[] {
     if (path === "") continue;
     const entry = isRecord(raw) ? raw : {};
     const label = `${packageName(path) ?? path}@${typeof entry.version === "string" ? entry.version : "?"}`;
-    if (entry.link === true) {
+    // npm treats any truthy link as a symlink, so one spelling is not enough
+    if (entry.link) {
       problems.push(`${label}: is a link, not a registry package`);
     }
     for (const key of LOADS_UNLISTED_PACKAGES) {
@@ -97,4 +101,52 @@ export function checkLockfileTarballs(lockfile: unknown): string[] {
     }
   }
   return problems;
+}
+
+// Every package folder under `modules`, and every node_modules folder anywhere below a package:
+// npm installs only directly under a package, so a deeper one came from inside a tarball.
+async function installedPaths(dir: string, modules: string): Promise<string[]> {
+  const entries = await readdir(join(dir, modules), {
+    withFileTypes: true,
+  }).catch(() => []);
+  const paths: string[] = [];
+  for (const entry of entries) {
+    if (entry.name.startsWith(".")) continue;
+    const path = `${modules}/${entry.name}`;
+    if (entry.name.startsWith("@") && entry.isDirectory()) {
+      paths.push(...(await installedPaths(dir, path)));
+      continue;
+    }
+    paths.push(path);
+    if (entry.isDirectory()) paths.push(...(await nestedModules(dir, path)));
+  }
+  return paths;
+}
+
+async function nestedModules(dir: string, folder: string): Promise<string[]> {
+  const paths: string[] = [];
+  for (const entry of await readdir(join(dir, folder), {
+    withFileTypes: true,
+  })) {
+    if (!entry.isDirectory()) continue;
+    const path = `${folder}/${entry.name}`;
+    paths.push(
+      ...(entry.name === "node_modules"
+        ? await installedPaths(dir, path)
+        : await nestedModules(dir, path)),
+    );
+  }
+  return paths;
+}
+
+// Run after npm ci: a package folder that the lockfile does not list came from somewhere the lockfile checks never saw.
+export async function installedTreeProblems(
+  dir: string,
+  lockfile: unknown,
+): Promise<string[]> {
+  const packages = isRecord(lockfile) ? lockfile.packages : undefined;
+  const listed = isRecord(packages) ? packages : {};
+  return (await installedPaths(dir, "node_modules"))
+    .filter((path) => !(path in listed))
+    .map((path) => `${path} is installed but the lockfile does not list it`);
 }
