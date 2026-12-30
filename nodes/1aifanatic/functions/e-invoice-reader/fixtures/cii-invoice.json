@@ -1,0 +1,86 @@
+{
+  "operation": "readEInvoice",
+  "input": {
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\" xmlns:ram=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\" xmlns:udt=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">\n  <rsm:ExchangedDocumentContext>\n    <ram:BusinessProcessSpecifiedDocumentContextParameter>\n      <ram:ID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ram:ID>\n    </ram:BusinessProcessSpecifiedDocumentContextParameter>\n    <ram:GuidelineSpecifiedDocumentContextParameter>\n      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>\n    </ram:GuidelineSpecifiedDocumentContextParameter>\n  </rsm:ExchangedDocumentContext>\n  <rsm:ExchangedDocument>\n    <ram:ID>RE-2026-1187</ram:ID>\n    <ram:TypeCode>380</ram:TypeCode>\n    <ram:IssueDateTime>\n      <udt:DateTimeString format=\"102\">20261205</udt:DateTimeString>\n    </ram:IssueDateTime>\n  </rsm:ExchangedDocument>\n  <rsm:SupplyChainTradeTransaction>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument>\n        <ram:LineID>1</ram:LineID>\n      </ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct>\n        <ram:Name>Consulting day</ram:Name>\n      </ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice>\n          <ram:ChargeAmount>200.00</ram:ChargeAmount>\n        </ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"DAY\">3</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>600.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument>\n        <ram:LineID>2</ram:LineID>\n      </ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct>\n        <ram:Name>Printed handbook</ram:Name>\n      </ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice>\n          <ram:ChargeAmount>50.00</ram:ChargeAmount>\n        </ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"C62\">1</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>7</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>50.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n    <ram:ApplicableHeaderTradeAgreement>\n      <ram:BuyerReference>04011000-12345-34</ram:BuyerReference>\n      <ram:SellerTradeParty>\n        <ram:Name>Adatum Beratung GmbH</ram:Name>\n        <ram:SpecifiedLegalOrganization>\n          <ram:ID>HRB 12345</ram:ID>\n        </ram:SpecifiedLegalOrganization>\n        <ram:PostalTradeAddress>\n          <ram:CityName>Hamburg</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n        <ram:SpecifiedTaxRegistration>\n          <ram:ID schemeID=\"FC\">22/815/08150</ram:ID>\n        </ram:SpecifiedTaxRegistration>\n        <ram:SpecifiedTaxRegistration>\n          <ram:ID schemeID=\"VA\">DE987654321</ram:ID>\n        </ram:SpecifiedTaxRegistration>\n      </ram:SellerTradeParty>\n      <ram:BuyerTradeParty>\n        <ram:Name>Stadt Musterhausen</ram:Name>\n        <ram:PostalTradeAddress>\n          <ram:CityName>Musterhausen</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n      </ram:BuyerTradeParty>\n      <ram:BuyerOrderReferencedDocument>\n        <ram:IssuerAssignedID>BEST-2026-55</ram:IssuerAssignedID>\n      </ram:BuyerOrderReferencedDocument>\n    </ram:ApplicableHeaderTradeAgreement>\n    <ram:ApplicableHeaderTradeDelivery/>\n    <ram:ApplicableHeaderTradeSettlement>\n      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n      <ram:SpecifiedTradeSettlementPaymentMeans>\n        <ram:TypeCode>58</ram:TypeCode>\n        <ram:PayeePartyCreditorFinancialAccount>\n          <ram:IBANID>DE89370400440532013000</ram:IBANID>\n        </ram:PayeePartyCreditorFinancialAccount>\n      </ram:SpecifiedTradeSettlementPaymentMeans>\n      <ram:ApplicableTradeTax>\n        <ram:CalculatedAmount>115.90</ram:CalculatedAmount>\n        <ram:TypeCode>VAT</ram:TypeCode>\n        <ram:BasisAmount>610.00</ram:BasisAmount>\n        <ram:CategoryCode>S</ram:CategoryCode>\n        <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n      </ram:ApplicableTradeTax>\n      <ram:ApplicableTradeTax>\n        <ram:CalculatedAmount>3.50</ram:CalculatedAmount>\n        <ram:TypeCode>VAT</ram:TypeCode>\n        <ram:BasisAmount>50.00</ram:BasisAmount>\n        <ram:CategoryCode>S</ram:CategoryCode>\n        <ram:RateApplicablePercent>7</ram:RateApplicablePercent>\n      </ram:ApplicableTradeTax>\n      <ram:SpecifiedTradeAllowanceCharge>\n        <ram:ChargeIndicator>\n          <udt:Indicator>true</udt:Indicator>\n        </ram:ChargeIndicator>\n        <ram:ActualAmount>10.00</ram:ActualAmount>\n        <ram:Reason>Shipping</ram:Reason>\n        <ram:CategoryTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:CategoryTradeTax>\n      </ram:SpecifiedTradeAllowanceCharge>\n      <ram:SpecifiedTradePaymentTerms>\n        <ram:DueDateDateTime>\n          <udt:DateTimeString format=\"102\">20270104</udt:DateTimeString>\n        </ram:DueDateDateTime>\n      </ram:SpecifiedTradePaymentTerms>\n      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n        <ram:LineTotalAmount>650.00</ram:LineTotalAmount>\n        <ram:ChargeTotalAmount>10.00</ram:ChargeTotalAmount>\n        <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n        <ram:TaxBasisTotalAmount>660.00</ram:TaxBasisTotalAmount>\n        <ram:TaxTotalAmount currencyID=\"EUR\">119.40</ram:TaxTotalAmount>\n        <ram:GrandTotalAmount>779.40</ram:GrandTotalAmount>\n        <ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount>\n        <ram:DuePayableAmount>679.40</ram:DuePayableAmount>\n      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n    </ram:ApplicableHeaderTradeSettlement>\n  </rsm:SupplyChainTradeTransaction>\n</rsm:CrossIndustryInvoice>\n"
+  },
+  "output": {
+    "syntax": "CII",
+    "documentType": "INVOICE",
+    "customizationId": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+    "profileId": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0",
+    "invoiceNumber": "RE-2026-1187",
+    "issueDate": "2026-12-05",
+    "dueDate": "2027-01-04",
+    "typeCode": "380",
+    "currency": "EUR",
+    "buyerReference": "04011000-12345-34",
+    "purchaseOrderReference": "BEST-2026-55",
+    "seller": {
+      "name": "Adatum Beratung GmbH",
+      "vatId": "DE987654321",
+      "legalId": "HRB 12345",
+      "countryCode": "DE"
+    },
+    "buyer": {
+      "name": "Stadt Musterhausen",
+      "vatId": "",
+      "legalId": "",
+      "countryCode": "DE"
+    },
+    "paymentAccounts": [
+      {
+        "accountId": "DE89370400440532013000",
+        "bic": ""
+      }
+    ],
+    "lines": [
+      {
+        "id": "1",
+        "name": "Consulting day",
+        "quantity": 3,
+        "unitCode": "DAY",
+        "unitPrice": 200,
+        "netAmount": 600,
+        "vatCategory": "S",
+        "vatRate": 19
+      },
+      {
+        "id": "2",
+        "name": "Printed handbook",
+        "quantity": 1,
+        "unitCode": "C62",
+        "unitPrice": 50,
+        "netAmount": 50,
+        "vatCategory": "S",
+        "vatRate": 7
+      }
+    ],
+    "vatBreakdown": [
+      {
+        "category": "S",
+        "rate": 19,
+        "taxableAmount": 610,
+        "taxAmount": 115.9
+      },
+      {
+        "category": "S",
+        "rate": 7,
+        "taxableAmount": 50,
+        "taxAmount": 3.5
+      }
+    ],
+    "totals": {
+      "lineTotal": 650,
+      "allowanceTotal": 0,
+      "chargeTotal": 10,
+      "taxExclusive": 660,
+      "taxTotal": 119.4,
+      "taxInclusive": 779.4,
+      "prepaid": 100,
+      "rounding": null,
+      "payable": 679.4
+    },
+    "checksPassed": true,
+    "failedChecks": []
+  }
+}
