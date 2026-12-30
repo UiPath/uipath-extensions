@@ -239,7 +239,7 @@
       },
       "POST": {
         "operation": "Create",
-        "description": "Create a Score",
+        "description": "Create a Score. With a configId, the config must be active; numeric values must satisfy its limits and categorical values must match its categories. Set dataType to skip reading the config, but it must match the config type or Langfuse may accept and later drop the score.",
         "method": "POST",
         "path": "/api/public/scores",
         "scriptRef": "createScore"
@@ -347,7 +347,7 @@
       "name": "dataType",
       "type": "string",
       "displayName": "Data Type",
-      "description": "Data type of the score. When it is empty and a score config is set, the connector reads the type from the config first, which is one more request.",
+      "description": "Data type of the score. When it is empty and a score config is set, the connector reads the type from the config first, which is one more request. When set, it skips that read and must match the config type; Langfuse may otherwise accept and later drop the score.",
       "method": {
         "GET": {
           "response": true,

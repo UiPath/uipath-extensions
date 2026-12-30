@@ -8,6 +8,7 @@ const tables = "airtable/app/element/v4/scripts/listTables.js";
 const records = "airtable/app/element/v4/objects/records/metadata.json";
 const upsert = "airtable/app/element/v4/objects/upsertRecords/metadata.json";
 const project = "langfuse/app/element/v4/scripts/getProject.js";
+const createScore = "langfuse/app/element/v4/scripts/createScore.js";
 
 const reviewed = {
   airtable: {
@@ -21,6 +22,7 @@ const reviewed = {
   langfuse: {
     [project]:
       "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
+    [createScore]: "039da50703470b3f46c23b4015629c506a84b74e130a9c1bab7e8bd7fc23b021",
   },
 };
 
@@ -68,14 +70,13 @@ function pauseMessage(name: keyof typeof reviewed, pending: string[]): string {
 }
 
 function invoke(
-  path: typeof tables | typeof project,
+  path: typeof tables | typeof project | typeof createScore,
   query: Record<string, string>,
   body: unknown,
   status = 200,
 ) {
   const source = read(path);
-  const sha =
-    path === tables ? reviewed.airtable[tables] : reviewed.langfuse[project];
+  const sha = path === tables ? reviewed.airtable[tables] : reviewed.langfuse[path];
   // Only the two reviewed scripts can run. Never evaluate changed publisher code on a node PR.
   if (digest(source) !== sha) {
     throw new Error(`Review ${path} before updating its contract digest`);
@@ -89,7 +90,7 @@ function invoke(
   const response: Promise<unknown> = runInNewContext(
     `${source}\nexecute(context)`,
     {
-      context: { request: { query } },
+      context: { request: { query, body } },
       intsvc: { http },
     },
     { timeout: 1000, contextCodeGeneration: { strings: false, wasm: false } },
@@ -97,7 +98,7 @@ function invoke(
   return { http, response };
 }
 
-function preservesProviderStatus(path: typeof tables | typeof project) {
+function preservesProviderStatus(path: typeof tables | typeof project | typeof createScore) {
   it.each([401, 403, 429])(
     `${path} preserves provider status %i`,
     async (status) => {
@@ -207,6 +208,24 @@ contract("langfuse", () => {
     await expect(
       invoke(project, {}, { data: [] }).response,
     ).resolves.toMatchObject({ status: 404, ok: false });
+  });
+
+  it("uses the config data type and rejects values Langfuse would drop", async () => {
+    const config = { id: "cfg", name: "Quality", dataType: "NUMERIC", minValue: 0, maxValue: 1 };
+    const http = vi.fn(async ({ method }: { method: string }) => method === "GET"
+      ? { ok: true, status: 200, body: { data: config }, headers: {} }
+      : { ok: true, status: 202, body: {}, headers: {} });
+    const response = runInNewContext(`${read(createScore)}\nexecute(context)`, {
+      context: { request: { body: { name: "old name", value: "0.8", configId: "cfg", traceId: "trace" } } },
+      intsvc: { http },
+    });
+    await expect(response).resolves.toMatchObject({ ok: true, body: { name: "Quality", value: 0.8 } });
+    expect(http).toHaveBeenCalledTimes(2);
+    const rejected = runInNewContext(`${read(createScore)}\nexecute(context)`, {
+      context: { request: { body: { name: "Quality", value: "2", configId: "cfg", traceId: "trace" } } },
+      intsvc: { http: vi.fn(async () => ({ ok: true, status: 200, body: { data: config }, headers: {} })) },
+    });
+    await expect(rejected).resolves.toMatchObject({ ok: false, status: 400 });
   });
 
   preservesProviderStatus(project);

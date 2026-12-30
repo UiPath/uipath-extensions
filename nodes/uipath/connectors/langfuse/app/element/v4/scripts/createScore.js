@@ -5,7 +5,7 @@ const badInput = (message) => ({
   body: { message },
 });
 
-const failure = (res, doing) => {
+const failure = (res, doing, configId) => {
   const retry = res.headers?.['retry-after'];
   const b = res.body;
   let vendor = '';
@@ -20,6 +20,7 @@ const failure = (res, doing) => {
   let message;
   if (s === 401) message = `Langfuse rejected the API keys of this connection when asked to ${doing} (HTTP 401). Check the public key, secret key and host URL, then re-authenticate the connection.${details}`;
   else if (s === 403) message = `The API key of this connection is not allowed to ${doing} (HTTP 403). Use a project-scoped API key of the project that holds the data.${details}`;
+  else if (s === 404 && doing === 'read the score config') message = `Langfuse has no score config with the id '${configId}' (HTTP 404).${details}`;
   else if (s === 404) message = `Langfuse found nothing to ${doing} (HTTP 404). Check the name or id you passed.${details}`;
   else if (s === 429) message = `Langfuse is rate limiting this connection (HTTP 429). Wait ${retry ? `${retry} seconds` : 'a moment'} and try again.${details}`;
   else if (s >= 500) message = `Langfuse had an internal problem when asked to ${doing} (HTTP ${s}). Try again later.${details}`;
@@ -71,26 +72,36 @@ async function execute(context) {
   // With no Data Type and no Config ID, true or false is a BOOLEAN score.
   if (!dataType && !b.configId && (boolText === true || boolText === false || boolText === 'true' || boolText === 'false')) dataType = 'BOOLEAN';
   let type = dataType;
+  let scoreConfig;
   const typeFromConfig = !dataType && b.configId;
   if (typeFromConfig) {
-    // Langfuse accepts a value of the wrong type and drops the score later, so the config has to decide the type here.
     const config = await intsvc.http({ method: 'GET', url: `/api/public/score-configs/${encodeURIComponent(String(b.configId))}` });
-    if (!config.ok) return failure(config, 'read the score config');
-    type = config.body?.dataType;
+    if (!config.ok) return failure(config, 'read the score config', b.configId);
+    scoreConfig = config.body?.data;
+    type = scoreConfig?.dataType;
     if (!DATA_TYPES.includes(type)) return badInput(`Langfuse returned no known data type for the score config '${b.configId}'. Set dataType to the type of the config.`);
+    if (scoreConfig.isArchived) return badInput(`Score config '${b.configId}' is archived. Choose an active config.`);
   }
   const numericType = type === 'NUMERIC' || type === 'BOOLEAN' || (!type && typeof value === 'number');
   if (type === 'BOOLEAN' && (boolText === true || boolText === 'true')) value = 1;
   if (type === 'BOOLEAN' && (boolText === false || boolText === 'false')) value = 0;
   if (numericType) {
     value = Number(value);
-    if (Number.isNaN(value) || (typeFromConfig && !Number.isFinite(value))) return badInput(`value is not a number. A ${type || 'NUMERIC'} score needs a number${type === 'BOOLEAN' ? ' (1 or 0, or true or false)' : ''}.`);
+    if (!Number.isFinite(value)) return badInput(`value is not a number. A ${type || 'NUMERIC'} score needs a finite number${type === 'BOOLEAN' ? ' (1 or 0, or true or false)' : ''}.`);
     if (type === 'BOOLEAN' && value !== 0 && value !== 1) return badInput('value must be 1 or 0 (true or false) for a BOOLEAN score.');
   } else if (!type && /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(String(value).trim()) && Number.isFinite(Number(String(value).trim()))) {
     // Any finite number written as text, including scientific notation such as 1e-3.
     value = Number(value);
   } else {
     value = String(value);
+  }
+
+  if (typeFromConfig && type === 'NUMERIC') {
+    if (scoreConfig.minValue != null && value < scoreConfig.minValue) return badInput(`value must be at least ${scoreConfig.minValue} for score config '${b.configId}'.`);
+    if (scoreConfig.maxValue != null && value > scoreConfig.maxValue) return badInput(`value must be at most ${scoreConfig.maxValue} for score config '${b.configId}'.`);
+  }
+  if (typeFromConfig && type === 'CATEGORICAL' && !scoreConfig.categories?.includes(value)) {
+    return badInput(`value must match a category in score config '${b.configId}'.`);
   }
 
   let metadata = b.metadata;
@@ -105,7 +116,7 @@ async function execute(context) {
   const id = b.id ? String(b.id) : uuid();
   const score = clean({
     id,
-    name: String(b.name),
+    name: typeFromConfig && scoreConfig.name ? scoreConfig.name : String(b.name),
     value,
     dataType,
     traceId: b.traceId,
