@@ -2833,7 +2833,7 @@ describe("the ruleset check policy rejects", () => {
   const triggers =
     "ruleset.yml must run only on its daily schedule and workflow_dispatch with no inputs";
   const tokenPlace =
-    "RULESET_READ_TOKEN may appear only in the env of the step that runs scripts/check-ruleset.ts";
+    "RULESET_READ_TOKEN may appear only in the env of the step that runs scripts/check-settings.ts";
   const skipOrIgnore =
     "the check job and its steps may not set if or continue-on-error";
   const shellOrDefaults =
@@ -3004,7 +3004,7 @@ describe("the ruleset check policy rejects", () => {
       "another script in the check job",
       (d: Mutable) =>
         (script(d).run = "node --experimental-strip-types scripts/report.ts"),
-      "the check job must run exactly node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors",
+      "the check job must run exactly node --experimental-strip-types scripts/check-settings.ts",
     ],
     [
       "an npm install in the check job",

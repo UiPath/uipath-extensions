@@ -1435,7 +1435,7 @@ const RULESET_TRIGGERS = {
 };
 const RULESET_SECRET = "RULESET_READ_TOKEN";
 const RULESET_COMMAND =
-  "node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors";
+  "node --experimental-strip-types scripts/check-settings.ts";
 const RULESET_RULES: SecretRules = {
   secrets: { check: [RULESET_SECRET] },
   environments: { check: "ruleset" },
@@ -1524,7 +1524,7 @@ function rulesetCheckJobProblems(job: Doc): string[] {
   const outside = [jobRest, ...steps.slice(0, -1), lastRest];
   if (JSON.stringify(outside).includes(RULESET_SECRET)) {
     problems.push(
-      `${RULESET_SECRET} may appear only in the env of the step that runs scripts/check-ruleset.ts`,
+      `${RULESET_SECRET} may appear only in the env of the step that runs scripts/check-settings.ts`,
     );
   }
   return problems;

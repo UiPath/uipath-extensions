@@ -23,10 +23,10 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Compare the main branch ruleset with the expected state
+      - name: Compare the repository settings with the expected state
         env:
           GH_TOKEN: ${{ secrets.RULESET_READ_TOKEN }}
-        run: node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors
+        run: node --experimental-strip-types scripts/check-settings.ts
 
   alert:
     needs: check
@@ -41,16 +41,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          LABEL: ruleset-check
+          LABEL: settings-check
           OWNERS: "@UiPath/maestro-dlg-backend"
         run: |
-          gh label create "$LABEL" --force --repo "$REPO" --description "Opened by the ruleset check workflow"
+          gh label create "$LABEL" --force --repo "$REPO" --description "Opened by the settings check workflow"
           number="$(gh issue list --repo "$REPO" --label "$LABEL" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$number" ]; then
-            gh issue comment "$number" --repo "$REPO" --body "The ruleset check failed again: $RUN_URL"
+            gh issue comment "$number" --repo "$REPO" --body "The settings check failed again: $RUN_URL"
           else
             gh issue create --repo "$REPO" --label "$LABEL" \
-              --title "Ruleset check: the main branch ruleset differs from the expected state" \
-              --body "$OWNERS The ruleset check failed: $RUN_URL. The run log lists each field that differs from EXPECTED in scripts/check-ruleset.ts. A failure in the check step can also mean that RULESET_READ_TOKEN expired or lost its access. Fix the ruleset or the token, run the workflow again, then close this issue."
+              --title "Settings check: the repository settings differ from the expected state" \
+              --body "$OWNERS The settings check failed: $RUN_URL. The run log lists each field that differs from the expected state in scripts/check-settings.ts and scripts/check-ruleset.ts, for the main ruleset, the direct admins, the environments and the secret names of uipath-extensions and uipath-extensions-workflows. A failure in the check step can also mean that RULESET_READ_TOKEN expired or lost its access. Fix the setting or the token, run the workflow again, then close this issue."
           fi
-          echo "::error::the main branch ruleset differs from the expected state"
+          echo "::error::the repository settings differ from the expected state"
