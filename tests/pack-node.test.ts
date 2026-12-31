@@ -521,6 +521,7 @@ describe("install", () => {
     for (const call of calls) {
       expect(call.env).not.toHaveProperty("GITHUB_TOKEN");
       expect(call.env?.NPM_CONFIG_USERCONFIG).toBe(join(work, "npmrc"));
+      expect(call.env?.NPM_CONFIG_GIT).toBe("/dev/null/git");
     }
     expect(await readFile(join(work, "npmrc"), "utf8")).toBe(
       `registry=${NPM}\n`,
@@ -1520,7 +1521,7 @@ describe("testNode", () => {
     );
   });
 
-  it("gives every npm call exactly the base environment", async () => {
+  it("sets NPM_CONFIG_GIT for npm ci and keeps npm test on the base environment", async () => {
     await planned();
     const { deps, calls } = harness(() => undefined, {
       ...secrets,
