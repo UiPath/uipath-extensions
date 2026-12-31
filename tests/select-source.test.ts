@@ -2501,6 +2501,69 @@ describe("a publisher with a file on the base", () => {
     );
   });
 
+  it("selects a version from the second member of the publisher", async () => {
+    expect(await select(version(onBase(fileFor(LEAD, AUTHOR))))).toMatchObject({
+      kind: "source",
+    });
+  });
+
+  it("lets a member who is no maintainer delete a yanked node", async () => {
+    expect(await select(removal(onBase(fileFor(AUTHOR))))).toMatchObject({
+      kind: "none",
+    });
+  });
+
+  const twoVersions = (first: string, second: string): string =>
+    ledBy(
+      LEAD,
+      folderRegistration("0.1.0", "0.2.0")
+        .split("status: listed\n    status_reason: null")
+        .map((part, index) =>
+          index === 0 ? part : `${index === 1 ? first : second}${part}`,
+        )
+        .join(""),
+    );
+  const LISTED = "status: listed\n    status_reason: null";
+  const YANKED = "status: yanked\n    status_reason: Replaced.";
+
+  it.each([
+    [
+      "rewrites the reason of an entry it does not move",
+      twoVersions(LISTED, YANKED),
+      twoVersions(YANKED, "status: yanked\n    status_reason: Rewritten."),
+    ],
+    [
+      "adds a digest to the entry it moves",
+      twoVersions(LISTED, LISTED),
+      twoVersions(`${YANKED}\n    sha256: ${"d".repeat(64)}`, LISTED),
+    ],
+  ])(
+    "does not treat a yank as status-only when it %s",
+    async (_name, base, head) => {
+      expect(
+        await reasonOf(yank({ ...onBase(BROKEN), role: "write", base, head })),
+      ).toContain("publishers/acme.yaml on main is invalid");
+    },
+  );
+
+  it.each([
+    ["lists a folder", `repos/${REPO}/contents/nodes/acme?ref=${BASE}`],
+    [
+      "reads the permission of the author",
+      `repos/${REPO}/collaborators/${AUTHOR.login}/permission`,
+    ],
+  ])("fails when GitHub answers 500 as it %s", async (_name, path) => {
+    const api = setup(yank({ ...onBase(fileFor(LEAD)), role: "write" }));
+    const failing: GhApi = {
+      ...api,
+      get: async (asked) => {
+        if (asked === path) throw new Error(`gh api ${asked}: HTTP 500`);
+        return api.get(asked);
+      },
+    };
+    await expect(selectPullRequest(failing, input)).rejects.toThrow("HTTP 500");
+  });
+
   it("ignores a file that only the pull request holds", async () => {
     expect(
       await select(
