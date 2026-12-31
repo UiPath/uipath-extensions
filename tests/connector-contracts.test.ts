@@ -22,7 +22,8 @@ const reviewed = {
   langfuse: {
     [project]:
       "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
-    [createScore]: "039da50703470b3f46c23b4015629c506a84b74e130a9c1bab7e8bd7fc23b021",
+    [createScore]:
+      "52f464c7efafa1101dd6e3a7450a1c262dfd7f53005b342c2d5a364c2485aa31",
   },
 };
 
@@ -76,7 +77,8 @@ function invoke(
   status = 200,
 ) {
   const source = read(path);
-  const sha = path === tables ? reviewed.airtable[tables] : reviewed.langfuse[path];
+  const sha =
+    path === tables ? reviewed.airtable[tables] : reviewed.langfuse[path];
   // Only the two reviewed scripts can run. Never evaluate changed publisher code on a node PR.
   if (digest(source) !== sha) {
     throw new Error(`Review ${path} before updating its contract digest`);
@@ -98,7 +100,9 @@ function invoke(
   return { http, response };
 }
 
-function preservesProviderStatus(path: typeof tables | typeof project | typeof createScore) {
+function preservesProviderStatus(
+  path: typeof tables | typeof project | typeof createScore,
+) {
   it.each([401, 403, 429])(
     `${path} preserves provider status %i`,
     async (status) => {
@@ -211,7 +215,13 @@ contract("langfuse", () => {
   });
 
   it("uses the config data type and rejects values Langfuse would drop", async () => {
-    const config = { id: "cfg", name: "Quality", dataType: "NUMERIC", minValue: 0, maxValue: 1 };
+    const config = {
+      id: "cfg",
+      name: "Quality",
+      dataType: "NUMERIC",
+      minValue: 0,
+      maxValue: 1,
+    };
     const http = vi.fn(async ({ method }: { method: string }) =>
       method === "GET"
         ? { ok: true, status: 200, body: { data: config }, headers: {} }
@@ -232,9 +242,21 @@ contract("langfuse", () => {
     });
     await expect(response).resolves.toMatchObject({
       ok: true,
-      body: { name: "Quality", value: 0.8 },
+      body: { name: "Quality", value: 0.8, dataType: "NUMERIC" },
     });
     expect(http).toHaveBeenCalledTimes(2);
+    expect(http).toHaveBeenLastCalledWith({
+      method: "POST",
+      url: "/api/public/scores",
+      body: [
+        expect.objectContaining({
+          name: "Quality",
+          value: 0.8,
+          dataType: "NUMERIC",
+          configId: "cfg",
+        }),
+      ],
+    });
     const rejected = runInNewContext(`${read(createScore)}\nexecute(context)`, {
       context: {
         request: {
