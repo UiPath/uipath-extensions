@@ -6,7 +6,7 @@ const ROOT = new URL("..", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, ROOT), "utf8");
 
 // Set by the runner, by an earlier step, or only by the index build.
-const NOT_FROM_A_STEP = ["PATH", "RUNNER_TEMP", "NODE_ID", "RUN_ID"];
+const NOT_FROM_A_STEP = ["PATH", "RUNNER_TEMP", "RUN_ID"];
 
 interface Job {
   env?: Record<string, unknown>;
@@ -51,7 +51,10 @@ describe("the environment of the scripts that workflows run", () => {
 
   it.each([...passed])("a workflow passes what %s reads", (script, names) => {
     const missing = readBy(script).filter(
-      (name) => !names.has(name) && !NOT_FROM_A_STEP.includes(name),
+      (name) =>
+        !names.has(name) &&
+        !NOT_FROM_A_STEP.includes(name) &&
+        !(script === "scripts/pack-node.ts" && name === "NODE_ID"),
     );
 
     expect(missing).toEqual([]);

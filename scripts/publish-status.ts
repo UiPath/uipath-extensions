@@ -494,7 +494,7 @@ async function lookup(
 ): Promise<Lookup> {
   const match = PATTERNS.node.exec(item.id);
   if (!match) return "absent";
-  const download = async (asset: string) => {
+  const download = async (asset: string, missingIsExpected = false) => {
     const cached = cache.get(asset);
     if (cached !== undefined) return { code: 0, stdout: cached, stderr: "" };
     const result = await deps.wfRun(
@@ -505,7 +505,7 @@ async function lookup(
     );
     if (result.code === 0) {
       cache.set(asset, result.stdout);
-    } else if (!NO_ASSET.test(result.stderr)) {
+    } else if (!(missingIsExpected && NO_ASSET.test(result.stderr))) {
       console.warn(
         `publish-status: cannot download ${asset} of ${tag}: ${oneLine(result.stderr, 200)}`,
       );
@@ -532,7 +532,10 @@ async function lookup(
     if (entry) {
       let versions = entry.versions;
       if (!versions) {
-        const detail = await download(`nodes__${match[1]}__${match[2]}.json`);
+        const detail = await download(
+          `nodes__${match[1]}__${match[2]}.json`,
+          !item.control,
+        );
         if (detail.code !== 0) {
           return !item.control && NO_ASSET.test(detail.stderr)
             ? "absent"
