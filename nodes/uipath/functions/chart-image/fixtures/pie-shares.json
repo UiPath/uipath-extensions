@@ -1,0 +1,14 @@
+{
+  "operation": "chartimage",
+  "input": {
+    "type": "pie",
+    "data": "[{\"team\":\"Sales\",\"people\":12},{\"team\":\"Support\",\"people\":6},{\"team\":\"R&D\",\"people\":2}]",
+    "labelKey": "team",
+    "valueKeys": "people",
+    "width": 400,
+    "height": 240
+  },
+  "output": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"240\" viewBox=\"0 0 400 240\" role=\"img\" aria-label=\"pie chart of people\" font-family=\"system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\"><rect width=\"400\" height=\"240\" fill=\"#ffffff\"/><path d=\"M108.8,120L108.8,35.2A84.8,84.8 0 1 1 58.96,188.6Z\" fill=\"#257de0\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linejoin=\"round\"><title>Sales: 12 (60%)</title></path><path d=\"M108.8,120L58.96,188.6A84.8,84.8 0 0 1 58.96,51.4Z\" fill=\"#f47230\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linejoin=\"round\"><title>Support: 6 (30%)</title></path><path d=\"M108.8,120L58.96,51.4A84.8,84.8 0 0 1 108.8,35.2Z\" fill=\"#00b894\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linejoin=\"round\"><title>R&amp;D: 2 (10%)</title></path><rect x=\"217.6\" y=\"93\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#257de0\"/><text x=\"233.6\" y=\"102\" font-size=\"12\" fill=\"#191919\">Sales</text><text x=\"376\" y=\"102\" font-size=\"12\" fill=\"#666666\" text-anchor=\"end\">60%</text><rect x=\"217.6\" y=\"115\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#f47230\"/><text x=\"233.6\" y=\"124\" font-size=\"12\" fill=\"#191919\">Support</text><text x=\"376\" y=\"124\" font-size=\"12\" fill=\"#666666\" text-anchor=\"end\">30%</text><rect x=\"217.6\" y=\"137\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#00b894\"/><text x=\"233.6\" y=\"146\" font-size=\"12\" fill=\"#191919\">R&amp;D</text><text x=\"376\" y=\"146\" font-size=\"12\" fill=\"#666666\" text-anchor=\"end\">10%</text></svg>"
+  }
+}

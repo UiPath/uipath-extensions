@@ -1,0 +1,9 @@
+{
+  "operation": "chartimage",
+  "input": {
+    "type": "bar",
+    "data": "[{\"month\":\"Jan\",\"sales\":120,\"cost\":80},{\"month\":\"Feb\",\"sales\":150,\"cost\":95},{\"month\":\"Mar\",\"sales\":90,\"cost\":110}]",
+    "labelKey": "month"
+  },
+  "error": "valueKeys is required"
+}
