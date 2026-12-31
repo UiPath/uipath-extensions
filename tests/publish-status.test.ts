@@ -1264,6 +1264,36 @@ describe("publishStatus", () => {
     warn.mockRestore();
   });
 
+  it("warns when the control file is missing from a release", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await execute({
+      head: reg(["1.0.0", "yanked"]),
+      runsAt: passingRun,
+      assets: {
+        "index-prod-1795544649/index.json": { items: [] },
+      },
+    });
+
+    expect(warn).toHaveBeenCalledWith(
+      "publish-status: cannot download control.json of index-prod-1795544649: no assets match the file pattern",
+    );
+    warn.mockRestore();
+  });
+
+  it("does not warn when a normal node detail file is missing", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await execute({
+      head: reg(["1.0.0", "listed"]),
+      runsAt: passingRun,
+      assets: {
+        "index-prod-1795544649/index.json": indexOf(),
+      },
+    });
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it("keeps the node link for a listing alongside a withdrawal", async () => {
     const result = await execute({
       head: reg(["1.0.0", "yanked"], ["1.1.0", "listed"]),
