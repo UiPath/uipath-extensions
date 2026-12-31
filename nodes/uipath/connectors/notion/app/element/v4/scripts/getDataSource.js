@@ -35,8 +35,11 @@ const failure = (res, doing) => {
   );
 };
 const ID_RE = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;
+// A page title can end in hex digits, so the ID at the end of the path wins.
+const END_RE = new RegExp(`(?:^|[^0-9a-f])(${ID_RE.source})/*$`, 'i');
 const idOf = (problems, v, label, hint) => {
-  const found = text(v).split(/[?#]/)[0].match(ID_RE);
+  const urlPath = text(v).split(/[?#]/)[0];
+  const found = urlPath.match(END_RE) ?? urlPath.match(ID_RE);
   if (!found) {
     problems.push(`${label} is empty or is not a Notion ID. ${hint}`);
     return '';

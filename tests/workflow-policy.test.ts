@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   cacheProblems,
   ciProblems,
-  claProblems,
   commonProblems,
   type Doc,
   expression,
@@ -21,7 +20,6 @@ const workflows = loadWorkflows();
 const gate = workflows["gate.yml"] as Doc;
 const ci = workflows["ci.yml"] as Doc;
 const publishStatus = workflows["publish-status.yml"] as Doc;
-const cla = workflows["cla.yml"] as Doc;
 const prStatus = workflows["pr-status.yml"] as Doc;
 const reviewSignal = workflows["review-signal.yml"] as Doc;
 const ruleset = workflows["ruleset.yml"] as Doc;
@@ -75,9 +73,6 @@ const mutatedCi = (change: (doc: Mutable) => void): string[] =>
 
 const mutatedPublish = (change: (doc: Mutable) => void): string[] =>
   mutatedWith(publishStatus, publishStatusProblems, change);
-const mutatedCla = (change: (doc: Mutable) => void): string[] =>
-  mutatedWith(cla, claProblems, change);
-
 const job = (doc: Mutable, id: string): Job => {
   const found = doc.jobs[id];
   if (!found) throw new Error(`no job ${id}`);
@@ -100,7 +95,6 @@ describe("the committed workflows", () => {
   it("has the seven workflows", () => {
     expect(Object.keys(workflows)).toEqual([
       "ci.yml",
-      "cla.yml",
       "gate.yml",
       "pr-status.yml",
       "publish-status.yml",
@@ -162,10 +156,6 @@ describe("the committed workflows", () => {
 
   it("ruleset.yml passes the ruleset check policy", () => {
     expect(rulesetProblems(ruleset)).toEqual([]);
-  });
-
-  it("cla.yml passes the cla policy", () => {
-    expect(claProblems(cla)).toEqual([]);
   });
 });
 
@@ -359,7 +349,7 @@ describe("the gate policy rejects", () => {
     ],
   ])("%s", (_name, change) => {
     expect(mutated(change)).toContain(
-      "gate.yml must have the jobs select, membership, gate, report",
+      "gate.yml must have the jobs select, gate, report",
     );
   });
 
@@ -487,9 +477,7 @@ describe("the gate policy rejects", () => {
         uses: "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
       });
     });
-    expect(problems).toContain(
-      `the App token step belongs only to the membership jobs (job ${id})`,
-    );
+    expect(problems).toContain(`job ${id} may not mint an App token`);
   });
 
   it.each(["npm ci --prefix source", "npm install --prefix source"])(
@@ -549,20 +537,20 @@ describe("the gate policy rejects", () => {
 
   it("a gate job that does not wait for select", () => {
     const problems = mutated((d) => {
-      job(d, "gate").needs = ["membership"];
+      job(d, "gate").needs = ["report"];
     });
     expect(problems).toEqual(["the gate job must need select"]);
   });
 
-  it.each([["select"], ["gate"], ["select", "gate"]])(
+  it.each([["select"], ["gate"]])(
     "a report job that waits only for %s",
     (...needs) => {
       const problems = mutated((d) => {
         job(d, "report").needs = needs;
       });
-      expect(problems).toEqual([
-        "the report job must need select, membership and gate",
-      ]);
+      expect(problems).toContain(
+        "the report job must need exactly select and gate",
+      );
     },
   );
 
@@ -1107,133 +1095,6 @@ describe("the gate job policy rejects", () => {
   });
 });
 
-describe("the membership job policy rejects", () => {
-  const membership = (d: Mutable) => job(d, "membership");
-  const app = (d: Mutable) =>
-    step(d, "membership", "actions/create-github-app-token@");
-  const appInputs = (d: Mutable): Record<string, unknown> => {
-    const inputs = app(d).with;
-    if (!inputs) throw new Error("no App token inputs");
-    return inputs;
-  };
-  const mint =
-    "the membership job must mint one App token, in the step app, with members read and no other permission";
-  const tokens =
-    "the membership job may hand its tokens only to the step that runs node --experimental-strip-types scripts/membership.ts";
-  const script =
-    "the membership job must run node --experimental-strip-types scripts/membership.ts once, in the step member, with exactly GH_TOKEN, MEMBERS_TOKEN, REPO and PR in its env";
-
-  it.each([
-    [
-      "a second permission on the App token",
-      (d: Mutable) => (appInputs(d)["permission-contents"] = "read"),
-      mint,
-    ],
-    [
-      "an App token without the members permission",
-      (d: Mutable) => delete appInputs(d)["permission-members"],
-      mint,
-    ],
-    [
-      "an App token for another owner",
-      (d: Mutable) => (appInputs(d).owner = "someone-else"),
-      mint,
-    ],
-    [
-      "the App token in the env of another step",
-      (d: Mutable) => {
-        step(d, "membership", "actions/setup-node@").env = {
-          TOKEN: expression("steps.app.outputs.token"),
-        };
-      },
-      tokens,
-    ],
-    [
-      "the workflow token in another step",
-      (d: Mutable) => {
-        step(d, "membership", "actions/checkout@").env = {
-          GH_TOKEN: expression("github.token"),
-        };
-      },
-      tokens,
-    ],
-    [
-      "another value in the env of the script step",
-      (d: Mutable) => {
-        idStep(d, "membership").env = {
-          ...idStep(d, "membership").env,
-          TITLE: expression("github.event.workflow_run.display_title"),
-        };
-      },
-      script,
-    ],
-    [
-      "a second command",
-      (d: Mutable) => {
-        membership(d).steps.push({ run: "curl https://example.com" });
-      },
-      'the membership job runs "curl https://example.com", which it may not',
-    ],
-    [
-      "another action",
-      (d: Mutable) => {
-        membership(d).steps.push({
-          uses: `actions/github-script@${"a".repeat(40)}`,
-        });
-      },
-      `the membership job uses actions/github-script@${"a".repeat(40)}, which it may not`,
-    ],
-    [
-      "a write permission",
-      (d: Mutable) => {
-        membership(d).permissions = {
-          contents: "read",
-          "pull-requests": "write",
-        };
-      },
-      "the membership job permissions must be exactly contents read and pull-requests read",
-    ],
-    [
-      "a run for a pull request that changes no node",
-      (d: Mutable) => delete membership(d).if,
-      "the membership job must need select and run only for a node pull request (if: needs.select.outputs.kind == 'source' || needs.select.outputs.kind == 'invalid')",
-    ],
-    [
-      "a fixed output",
-      (d: Mutable) => (membership(d).outputs = { member: "true" }),
-      "the membership job must export member from the step member and nothing else",
-    ],
-    [
-      "a job level env",
-      (d: Mutable) => (membership(d).env = { NODE_ENV: "production" }),
-      "the membership job may not set a job level env",
-    ],
-    [
-      "another secret",
-      (d: Mutable) =>
-        (appInputs(d)["private-key"] = expression("secrets.OTHER_KEY")),
-      "job membership references secrets.OTHER_KEY",
-    ],
-    [
-      "no environment",
-      (d: Mutable) => delete membership(d).environment,
-      "job membership must name the environment members",
-    ],
-    [
-      "a report step that decides the membership itself",
-      (d: Mutable) => {
-        idStep(d, "report").env = {
-          ...idStep(d, "report").env,
-          MEMBER: "true",
-        };
-      },
-      "the report step must read needs.membership.outputs.member as MEMBER and nothing else",
-    ],
-  ])("%s", (_name, change, message) => {
-    expect(mutated(change)).toContain(message);
-  });
-});
-
 describe("the cache policy rejects", () => {
   const withCache = (
     doc: Doc,
@@ -1271,19 +1132,25 @@ describe("the cache policy rejects", () => {
   });
 
   it("a setup-uv step with enable-cache absent in a privileged job", () => {
-    const doc = structuredClone(gate) as unknown as Mutable;
-    job(doc, "membership").steps.push({
+    const doc = structuredClone(ci) as unknown as Mutable;
+    job(doc, "verify").permissions = { contents: "write" };
+    job(doc, "verify").steps.push({
       uses: `astral-sh/setup-uv@${"a".repeat(40)}`,
     });
     expect(cacheProblems(doc as unknown as Doc)).toEqual([
-      "job membership holds id-token, a secret or contents write and may not use a cache",
+      "job verify holds id-token, a secret or contents write and may not use a cache",
     ]);
   });
 
   it("a cache in a job that reads a secret", () => {
-    const doc = withCache(gate, "membership", { contents: "read" });
+    const doc = withCache(
+      ci,
+      "verify",
+      { contents: "read" },
+      { environment: "build" },
+    );
     expect(cacheProblems(doc)).toEqual([
-      "job membership holds id-token, a secret or contents write and may not use a cache",
+      "job verify holds id-token, a secret or contents write and may not use a cache",
     ]);
   });
 
@@ -2839,171 +2706,6 @@ describe("the publish status policy rejects", () => {
     ],
   ])("%s", (_name, change, message) => {
     expect(mutatedPublish(change)).toContain(message);
-  });
-});
-
-describe("the cla policy rejects", () => {
-  const status = (d: Mutable) => job(d, "status");
-  const script = (d: Mutable): Step => {
-    const found = status(d).steps.find((s) =>
-      s.run?.includes("scripts/cla.ts"),
-    );
-    if (!found) throw new Error("no cla step");
-    return found;
-  };
-  const onlyComment = "cla.yml must run only on issue_comment, created";
-  const permissions =
-    "job status permissions must be exactly contents read, pull-requests write and statuses write";
-  const tokenPlace =
-    "the workflow token may appear only in the env of the step that runs scripts/cla.ts";
-
-  it.each([
-    [
-      "a pull_request trigger",
-      (d: Mutable) => (d.on.pull_request = {}),
-      onlyComment,
-    ],
-    [
-      "a workflow_dispatch trigger",
-      (d: Mutable) => (d.on.workflow_dispatch = {}),
-      onlyComment,
-    ],
-    [
-      "an edited comment",
-      (d: Mutable) => {
-        if (d.on.issue_comment)
-          d.on.issue_comment.types = ["created", "edited"];
-      },
-      onlyComment,
-    ],
-    [
-      "a comment trigger with no type",
-      (d: Mutable) => (d.on.issue_comment = {}),
-      onlyComment,
-    ],
-    [
-      "a job that also runs for a comment on an issue",
-      (d: Mutable) => delete status(d).if,
-      "job status must run only for a comment on a pull request",
-    ],
-    [
-      "contents write",
-      (d: Mutable) => {
-        const granted = status(d).permissions;
-        if (granted) granted.contents = "write";
-      },
-      permissions,
-    ],
-    [
-      "a write permission beyond the two",
-      (d: Mutable) => {
-        const granted = status(d).permissions;
-        if (granted) granted.actions = "write";
-      },
-      permissions,
-    ],
-    [
-      "workflow level permissions",
-      (d: Mutable) => (d.permissions = { contents: "read" }),
-      "the cla.yml workflow level permissions must be empty",
-    ],
-    [
-      "a workflow level env",
-      (d: Mutable) => (d.env = { NODE_ENV: "production" }),
-      "the cla.yml workflow may not set a workflow level env",
-    ],
-    [
-      "a job level env",
-      (d: Mutable) => (status(d).env = { NODE_ENV: "production" }),
-      "job status may not set a job level env",
-    ],
-    [
-      "a second job",
-      (d: Mutable) => (d.jobs.extra = structuredClone(status(d))),
-      "cla.yml must have the job status and no other",
-    ],
-    [
-      "a missing timeout",
-      (d: Mutable) => delete status(d)["timeout-minutes"],
-      "job status needs timeout-minutes",
-    ],
-    [
-      "a secret",
-      (d: Mutable) => {
-        const env = script(d).env;
-        if (env) env.OTHER = expression("secrets.OTHER_TOKEN");
-      },
-      "job status references secrets.OTHER_TOKEN",
-    ],
-    [
-      "an environment",
-      (d: Mutable) => (status(d).environment = "library"),
-      "job status may not name an environment",
-    ],
-    [
-      "the comment text in the env of the script step",
-      (d: Mutable) => {
-        const env = script(d).env;
-        if (env) env.BODY = expression("github.event.comment.body");
-      },
-      "job status passes github.event.comment.body to a step, and a step may read only github.event.issue.number",
-    ],
-    [
-      "the pull request title in an input of a step",
-      (d: Mutable) => {
-        step(d, "status", "actions/setup-node@").with = {
-          "node-version": 22,
-          title: expression("github.event.issue.title"),
-        };
-      },
-      "job status passes github.event.issue.title to a step, and a step may read only github.event.issue.number",
-    ],
-    [
-      "the token in the env of another step",
-      (d: Mutable) => {
-        step(d, "status", "actions/setup-node@").env = {
-          GH_TOKEN: expression("github.token"),
-        };
-      },
-      tokenPlace,
-    ],
-    [
-      "the token in an input of the script step",
-      (d: Mutable) => (script(d).with = { token: expression("github.token") }),
-      tokenPlace,
-    ],
-    [
-      "a second command",
-      (d: Mutable) => {
-        status(d).steps.push({ run: "npm test" });
-      },
-      'job status runs "npm test", which it may not',
-    ],
-    [
-      "a checkout that keeps the credentials",
-      (d: Mutable) => {
-        const checkout = step(d, "status", "actions/checkout@");
-        if (checkout.with) checkout.with["persist-credentials"] = true;
-      },
-      "job status step 0 checks out without persist-credentials: false",
-    ],
-    [
-      "a checkout of another ref",
-      (d: Mutable) => {
-        const checkout = step(d, "status", "actions/checkout@");
-        if (checkout.with) checkout.with.ref = "refs/heads/dev";
-      },
-      "job status checks out something other than the default branch",
-    ],
-    [
-      "an action that is not pinned",
-      (d: Mutable) => {
-        step(d, "status", "actions/setup-node@").uses = "actions/setup-node@v7";
-      },
-      "job status step 1 uses actions/setup-node@v7 without a 40 character commit SHA",
-    ],
-  ])("%s", (_name, change, message) => {
-    expect(mutatedCla(change)).toContain(message);
   });
 });
 

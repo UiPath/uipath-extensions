@@ -12,7 +12,7 @@ import {
 import { basename, delimiter, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Script } from "node:vm";
-import { zipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { run as defaultRun, isEntryPoint, type Run } from "./exec.ts";
 import { requireEnv, runMain, setOutputs } from "./gh-api.ts";
 import { isNodeKind, type NodeKind, resolveNodeKind } from "./kind.ts";
@@ -719,6 +719,42 @@ async function findNupkg(folder: string): Promise<string> {
   return nupkg;
 }
 
+// uip packs a file of a Python function only when it knows the extension or
+// packOptions names the file. The index build refuses a package that lacks a
+// source file, after the merge, so refuse it here. It does not require fixtures/.
+// Only the license and the assets may be named: the package-contents gate refuses
+// any other file that uip does not pack on its own.
+async function requireSourceInNupkg(
+  nupkg: string,
+  source: Iterable<string>,
+): Promise<void> {
+  const packed = new Set<string>();
+  unzipSync(await readFile(nupkg), {
+    filter: ({ name }) => {
+      packed.add(name);
+      return false;
+    },
+  });
+  const fix = (path: string): string => {
+    if (path === "LICENSE" || path.startsWith("assets/")) {
+      return "add it to packOptions.filesIncluded in uipath.json";
+    }
+    return path === "uv.lock"
+      ? "set packOptions.includeUvLock to true in uipath.json"
+      : "remove it from the node folder or from the packOptions exclude lists";
+  };
+  const problems = [...source]
+    .filter(
+      (path) => !path.startsWith("fixtures/") && !packed.has(`content/${path}`),
+    )
+    .sort(compareNames)
+    .map(
+      (path) =>
+        `${JSON.stringify(oneLine(path, 80))} is not in the package; ${fix(path)}`,
+    );
+  if (problems.length > 0) throw new PackRejected(problems);
+}
+
 export async function pack(deps: Deps, paths: Paths): Promise<void> {
   const { mode, folder } = await readPlan(paths);
   if (mode === "none") {
@@ -775,6 +811,7 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
     deps.output({ packed: "true" });
     return;
   }
+  let pythonSource: string[] = [];
   const node = await nodeKindOfFolder(paths, folder);
   if (node.kind !== "agent") await requirePinnedUip();
   if (node.kind === "agent" || isPythonFunction(node)) {
@@ -788,6 +825,9 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
       ]);
     });
     await requirePypiLock(dir);
+    if (isPythonFunction(node)) {
+      pythonSource = [...(await snapshotFiles(dir)).keys()];
+    }
     // --locked refuses a uv.lock that pyproject.toml has moved past; --frozen would install the old set.
     // --no-build installs only the locked wheels, so no package or build backend runs here.
     await call(
@@ -846,6 +886,7 @@ export async function pack(deps: Deps, paths: Paths): Promise<void> {
     await call("uip", ["function", "pack"], PACK_TIMEOUT_MS, nodeDir(paths));
   }
   const nupkg = await findNupkg(nodeDir(paths));
+  if (pythonSource.length > 0) await requireSourceInNupkg(nupkg, pythonSource);
   await copyFile(nupkg, join(paths.out, ARTIFACT_NUPKG));
   deps.output({ packed: "true" });
 }

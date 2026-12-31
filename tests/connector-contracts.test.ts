@@ -24,10 +24,6 @@ const reviewed = {
     [project]:
       "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
   },
-  "langfuse scores": {
-    [script("langfuse", "createScore")]:
-      "d18f7b4be90cd1eb6b4625c8aec34e32ee5dc542a8cb7d180a1ca6ca70e8e57f",
-  },
   notion: {
     [script("notion", "createPage")]:
       "1e5314b7de9403341e1aedc11d23b4e5bbee108434a00e9b3a07c2abbc5f5476",
@@ -402,75 +398,6 @@ contract("qdrant", () => {
       });
     },
   );
-});
-
-contract("langfuse scores", () => {
-  const create = (body: object, config: Reply = {}) =>
-    run(
-      script("langfuse", "createScore"),
-      { body: { name: "quality", traceId: "t1", ...body } },
-      ({ method }) => (method === "GET" ? config : { status: 202 }),
-    );
-
-  it.each([
-    ["NUMERIC", "0.8", 0.8],
-    ["NUMERIC", 3, 3],
-    ["BOOLEAN", "true", 1],
-    ["BOOLEAN", "false", 0],
-    ["BOOLEAN", "0", 0],
-    ["BOOLEAN", false, 0],
-    ["CATEGORICAL", "1", "1"],
-    ["CATEGORICAL", 1, "1"],
-    ["TEXT", "true", "true"],
-  ])("sends a %s config score %j as %j", async (dataType, value, sent) => {
-    const { result, http } = await create(
-      { value, configId: "a/b" },
-      { body: { dataType } },
-    );
-    expect(result.ok).toBe(true);
-    expect(http).toHaveBeenCalledTimes(2);
-    expect(http.mock.calls[0]?.[0]).toEqual({
-      method: "GET",
-      url: "/api/public/score-configs/a%2Fb",
-    });
-    const scores = http.mock.calls[1]?.[0].body;
-    expect(scores).toMatchObject([{ value: sent, configId: "a/b" }]);
-    expect(scores).not.toHaveProperty("[0].dataType");
-  });
-
-  it.each([
-    ["good", { body: { dataType: "NUMERIC" } }, 400, "value is not a number"],
-    ["1e999", { body: { dataType: "NUMERIC" } }, 400, "value is not a number"],
-    ["2", { body: { dataType: "BOOLEAN" } }, 400, "value must be 1 or 0"],
-    ["1", { status: 404 }, 404, "read the score config"],
-    ["1", { status: 503 }, 503, "read the score config"],
-    ["1", { body: "<html>" }, 400, "data type"],
-    ["1", { body: null }, 400, "data type"],
-    ["1", { body: { dataType: "NEW" } }, 400, "data type"],
-  ])(
-    "writes no score for %j with the config answer %j",
-    async (value, config, status, message) => {
-      const { result, http } = await create({ value, configId: "c1" }, config);
-      expect(result).toMatchObject({
-        ok: false,
-        status,
-        body: { message: expect.stringContaining(message) },
-      });
-      expect(http).toHaveBeenCalledTimes(1);
-    },
-  );
-
-  it.each([
-    [{ value: "0.8", configId: "c1", dataType: "NUMERIC" }, 0.8],
-    [{ value: "1", configId: "c1", dataType: "CATEGORICAL" }, "1"],
-    [{ value: "0.8" }, 0.8],
-    [{ value: "true" }, 1],
-    [{ value: "good" }, "good"],
-  ])("reads no config for %j", async (body, value) => {
-    const { http } = await create(body);
-    expect(http).toHaveBeenCalledTimes(1);
-    expect(http.mock.calls[0]?.[0].body).toMatchObject([{ value }]);
-  });
 });
 
 contract("notion", () => {

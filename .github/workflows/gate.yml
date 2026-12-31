@@ -43,41 +43,6 @@ jobs:
           EVENT: ${{ github.event.workflow_run.event }}
         run: node --experimental-strip-types scripts/select.ts
 
-  membership:
-    needs: select
-    if: needs.select.outputs.kind == 'source' || needs.select.outputs.kind == 'invalid'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment: members
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      member: ${{ steps.member.outputs.member }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.MEMBERS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.MEMBERS_APP_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-members: read
-      - id: member
-        name: Check whether the author is a member of the organization
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MEMBERS_TOKEN: ${{ steps.app.outputs.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ needs.select.outputs.pr }}
-        run: node --experimental-strip-types scripts/membership.ts
-
   gate:
     needs: select
     if: needs.select.outputs.kind == 'source'
@@ -137,7 +102,7 @@ jobs:
           retention-days: 1
 
   report:
-    needs: [select, membership, gate]
+    needs: [select, gate]
     if: always() && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'merge_group') && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -177,6 +142,5 @@ jobs:
           NODE_ID: ${{ needs.select.outputs.node }}
           VERSION: ${{ needs.select.outputs.version }}
           REASON: ${{ needs.select.outputs.reason }}
-          MEMBER: ${{ needs.membership.outputs.member }}
           REPORT_DIR: ${{ runner.temp }}/gate-report
         run: node --experimental-strip-types scripts/report.ts

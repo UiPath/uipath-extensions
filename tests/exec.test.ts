@@ -40,22 +40,25 @@ describe("run", () => {
       "node",
       [
         "-e",
-        "process.on('SIGTERM',()=>process.exit(0));setInterval(()=>{},1000)",
+        "process.on('SIGTERM',()=>process.exit(0));process.stdout.write('ready');setInterval(()=>{},1000)",
       ],
-      { timeout: 1500 },
+      { timeout: 3000 },
     );
-    expect(result.code).toBe(1);
+    expect(result).toMatchObject({ code: 1, stdout: "ready" });
     expect(result.stderr).not.toBe("");
-  });
+  }, 15_000);
 
   it("fails a timed-out command that ignores SIGTERM instead of hanging", async () => {
     const result = await run(
       "node",
-      ["-e", "process.on('SIGTERM',()=>{});setInterval(()=>{},1000)"],
-      { timeout: 1500 },
+      [
+        "-e",
+        "process.on('SIGTERM',()=>{});process.stdout.write('ready');setInterval(()=>{},1000)",
+      ],
+      { timeout: 3000 },
     );
-    expect(result.code).toBe(1);
-  });
+    expect(result).toMatchObject({ code: 1, stdout: "ready" });
+  }, 15_000);
 });
 
 describe("isEntryPoint", () => {

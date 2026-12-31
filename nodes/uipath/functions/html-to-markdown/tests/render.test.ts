@@ -211,6 +211,52 @@ test("adjacent lists stay separate lists", async () => {
   assert.equal(await convert("<ul><li>a</li></ul><ul><li>b</li></ul>", { bulletMarker: "+" }), "+ a\n\n- b");
 });
 
+test("a list inside a list without an li stays nested under the item before it", async () => {
+  const nested = (inner: string) => `<ul>\n<li>a\n${inner}\n</li>\n<li>c</li>\n</ul>\n`;
+  assert.equal(
+    await roundTrip("<ul><li>a</li><ul><li>b</li></ul><li>c</li></ul>"),
+    nested("<ul>\n<li>b</li>\n</ul>"),
+  );
+  assert.equal(
+    await roundTrip("<ul><li>a</li><ol><li>b</li></ol><li>c</li></ul>"),
+    nested("<ol>\n<li>b</li>\n</ol>"),
+  );
+});
+
+test("list content outside an li is kept", async () => {
+  assert.equal(await convert("<ul><ul><li>b</li></ul></ul>"), "- b");
+  assert.equal(await convert("<ul>text</ul>"), "text");
+  assert.equal(await convert("<ul><li>a</li>see <a href=/x>this</a> &lt; <b>now</b></ul>"), "- a\n\n  see [this](/x) \\< **now**");
+  assert.equal(await convert("<ul><div><li>x</li><li>y</li></div><li>z</li></ul>"), "- x\n- y\n- z");
+  assert.equal(await convert("<ol><li>a</li><div><div><li>b</li></div></div><li>c</li></ol>"), "1. a\n2. b\n3. c");
+  assert.equal(await convert("<ul>Intro<div>Sub<li>c</li>more</div>end</ul>"), "Intro\n\nSub\n\n- c\n\n  more\n\n  end");
+  assert.equal(await convert("<ul><li>a</li><a href=/x><li>b</li></a></ul>"), "- a\n\n  [b](/x)");
+  assert.equal(await convert("<ul>\n  <li>a</li>\n  <!-- c -->\n  <li>b</li>\n</ul>"), "- a\n- b");
+});
+
+test("content before the first li of an ordered list takes no number", async () => {
+  assert.equal(await convert("<ol><p>Intro</p><li>a</li><li>b</li></ol>"), "Intro\n\n1. a\n2. b");
+  assert.equal(await convert("<ol start=5>Intro<li>a</li></ol>"), "Intro\n\n5. a");
+});
+
+test("a quote that does not open an attribute value does not hide the text after it", async () => {
+  assert.equal(await convert("<p class=it's>Hi</p><p>World</p>"), "Hi\n\nWorld");
+  assert.equal(await convert("<p>one</p><p title=John's>two</p><p>it's three</p>"), "one\n\ntwo\n\nit's three");
+  assert.equal(await convert('<p>one</p><p class="a"">two</p><p>three</p>'), "one\n\ntwo\n\nthree");
+  assert.equal(await convert("<a href=/it's>l</a>"), "[l](/it's)");
+  assert.equal(await convert("<p '/='>one</p><p>two</p>"), "one\n\ntwo");
+  assert.equal(await convert('<p ="x>one</p><p title="y">two</p>'), "one\n\ntwo");
+  assert.equal(await convert('<p a="x"="y>one</p><p title="z">two</p>'), "one\n\ntwo");
+  assert.equal(await convert('<p data-q=ab="c>one</p><p>two</p>'), "one\n\ntwo");
+});
+
+test("a quoted attribute value may hold a > and the other quote", async () => {
+  assert.equal(await convert(`<a title="a>b" href=/x>l</a> end`), '[l](/x "a>b") end');
+  assert.equal(await convert(`<a href = '/q?a=1>2'>l</a> end`), "[l](/q?a=1>2) end");
+  assert.equal(await convert(`<p title="it's >">x</p><p>y</p>`), "x\n\ny");
+  assert.equal(await convert('<p>x</p><p title="y>z</p>'), "x");
+});
+
 test("checkboxes become task list markers", async () => {
   assert.equal(
     await convert('<ul><li><input type="checkbox" checked> done</li><li><input type="checkbox"> todo</li></ul>'),

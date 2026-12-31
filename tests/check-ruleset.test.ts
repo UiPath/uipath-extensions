@@ -58,7 +58,7 @@ function postA1(): Ruleset {
   (status.required_status_checks as unknown[]).push(
     { context: "validate", integration_id: 15368 },
     { context: "node-tests", integration_id: 15368 },
-    { context: "cla", integration_id: 15368 },
+    { context: "cla", integration_id: 6154001 },
     { context: "starter", integration_id: 15368 },
   );
   Object.assign(rule(ruleset, "pull_request"), {
@@ -95,7 +95,7 @@ describe("checkRuleset", () => {
       'rule_types: expected ["deletion","merge_queue","non_fast_forward","pull_request","required_linear_history","required_status_checks"], found ["deletion","non_fast_forward","pull_request","required_linear_history","required_status_checks"]',
       "required check validate: expected 15368, found missing",
       "required check node-tests: expected 15368, found missing",
-      "required check cla: expected 15368, found missing",
+      "required check cla: expected 6154001, found missing",
       "required check starter: expected 15368, found missing",
       "pull_request.required_approving_review_count: expected 2, found 1",
       "pull_request.require_code_owner_review: expected true, found false",
