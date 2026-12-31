@@ -9,7 +9,13 @@ const records = "airtable/app/element/v4/objects/records/metadata.json";
 const upsert = "airtable/app/element/v4/objects/upsertRecords/metadata.json";
 const project = "langfuse/app/element/v4/scripts/getProject.js";
 
+const scoreScript = "langfuse/app/element/v4/scripts/createScore.js";
+
 const reviewed = {
+  "langfuse scores": {
+    [scoreScript]:
+      "52f464c7efafa1101dd6e3a7450a1c262dfd7f53005b342c2d5a364c2485aa31",
+  },
   airtable: {
     [tables]:
       "5f0160123b502a2c6f8e0f91002b91c802fd2a638d53be51ca19fcabba24c1ad",
@@ -129,6 +135,141 @@ describe("reviewed digests", () => {
     const edited = (path: string) => (path === "b.js" ? "edited" : "reviewed");
     expect(changed(files, () => "reviewed")).toEqual([]);
     expect(changed(files, edited)).toEqual(["b.js"]);
+  });
+});
+
+contract("langfuse scores", () => {
+  type Call = { method: string; url: string; body?: unknown };
+  async function create(
+    body: object,
+    config: { status?: number; body?: unknown } = {},
+  ) {
+    const source = read(scoreScript);
+    expect(digest(source)).toBe(reviewed["langfuse scores"][scoreScript]);
+    const http = vi.fn(async ({ method }: Call) => {
+      const { status = 200, body = {} } =
+        method === "GET" ? config : { status: 202 };
+      return { ok: status < 400, status, headers: {}, body };
+    });
+    const result: { ok: boolean; status: number; body: unknown } =
+      await runInNewContext(
+        `${source}\nexecute(context)`,
+        {
+          context: {
+            request: { body: { name: "quality", traceId: "t1", ...body } },
+          },
+          intsvc: { http },
+        },
+        {
+          timeout: 1000,
+          contextCodeGeneration: { strings: false, wasm: false },
+        },
+      );
+    return { result, http };
+  }
+
+  it("uses the configured name and bounds for numeric scores", async () => {
+    const config = {
+      body: {
+        data: {
+          id: "cfg",
+          name: "Quality",
+          dataType: "NUMERIC",
+          minValue: 0,
+          maxValue: 1,
+        },
+      },
+    };
+    const body = { configId: "cfg", name: "old name", traceId: "trace" };
+    const { result, http } = await create({ ...body, value: "0.8" }, config);
+    const expected = { name: "Quality", value: 0.8, dataType: "NUMERIC" };
+    expect(result).toMatchObject({ ok: true, body: expected });
+    expect(http).toHaveBeenCalledTimes(2);
+    expect(http).toHaveBeenLastCalledWith({
+      method: "POST",
+      url: "/api/public/scores",
+      body: [expect.objectContaining({ ...expected, configId: "cfg" })],
+    });
+    for (const value of ["2", "-1"]) {
+      const failed = await create({ ...body, value }, config);
+      expect(failed.result).toMatchObject({ ok: false, status: 400 });
+      expect(failed.http).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it.each([
+    ["NUMERIC", "0.8", 0.8],
+    ["NUMERIC", 3, 3],
+    ["BOOLEAN", "true", 1],
+    ["BOOLEAN", "false", 0],
+    ["BOOLEAN", "0", 0],
+    ["BOOLEAN", false, 0],
+    ["CATEGORICAL", "1", "1"],
+    ["CATEGORICAL", 1, "1"],
+    ["TEXT", "true", "true"],
+  ])("sends a %s config score %j as %j", async (dataType, value, sent) => {
+    const { result, http } = await create(
+      { value, configId: "a/b" },
+      { body: { data: { dataType, categories: ["1"] } } },
+    );
+    expect(result.ok).toBe(true);
+    expect(http).toHaveBeenCalledTimes(2);
+    expect(http.mock.calls[0]?.[0]).toEqual({
+      method: "GET",
+      url: "/api/public/score-configs/a%2Fb",
+    });
+    const scores = http.mock.calls[1]?.[0].body;
+    expect(scores).toMatchObject([{ value: sent, configId: "a/b" }]);
+    expect(scores).toHaveProperty("[0].dataType", dataType);
+  });
+
+  it.each([
+    [
+      "good",
+      { body: { data: { dataType: "NUMERIC" } } },
+      400,
+      "value is not a number",
+    ],
+    [
+      "1e999",
+      { body: { data: { dataType: "NUMERIC" } } },
+      400,
+      "value is not a number",
+    ],
+    [
+      "2",
+      { body: { data: { dataType: "BOOLEAN" } } },
+      400,
+      "value must be 1 or 0",
+    ],
+    ["1", { status: 404 }, 404, "no score config"],
+    ["1", { status: 503 }, 503, "read the score config"],
+    ["1", { body: "<html>" }, 400, "data type"],
+    ["1", { body: null }, 400, "data type"],
+    ["1", { body: { data: { dataType: "NEW" } } }, 400, "data type"],
+  ])(
+    "writes no score for %j with the config answer %j",
+    async (value, config, status, message) => {
+      const { result, http } = await create({ value, configId: "c1" }, config);
+      expect(result).toMatchObject({
+        ok: false,
+        status,
+        body: { message: expect.stringContaining(message) },
+      });
+      expect(http).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    [{ value: "0.8", configId: "c1", dataType: "NUMERIC" }, 0.8],
+    [{ value: "1", configId: "c1", dataType: "CATEGORICAL" }, "1"],
+    [{ value: "0.8" }, 0.8],
+    [{ value: "true" }, 1],
+    [{ value: "good" }, "good"],
+  ])("reads no config for %j", async (body, value) => {
+    const { http } = await create(body);
+    expect(http).toHaveBeenCalledTimes(1);
+    expect(http.mock.calls[0]?.[0].body).toMatchObject([{ value }]);
   });
 });
 
