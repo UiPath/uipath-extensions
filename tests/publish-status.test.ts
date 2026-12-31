@@ -1283,7 +1283,7 @@ describe("publishStatus", () => {
   it("does not warn when a normal node detail file is missing", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await execute({
-      head: reg(["1.0.0", "listed"]),
+      head: reg(["1.0.0", "listed"], ["1.1.0", "listed"]),
       runsAt: passingRun,
       assets: {
         "index-prod-1795544649/index.json": indexOf(),
