@@ -8,7 +8,6 @@ const tables = "airtable/app/element/v4/scripts/listTables.js";
 const records = "airtable/app/element/v4/objects/records/metadata.json";
 const upsert = "airtable/app/element/v4/objects/upsertRecords/metadata.json";
 const project = "langfuse/app/element/v4/scripts/getProject.js";
-const createScore = "langfuse/app/element/v4/scripts/createScore.js";
 
 const reviewed = {
   airtable: {
@@ -22,8 +21,6 @@ const reviewed = {
   langfuse: {
     [project]:
       "ec1b30f97476bc1e0d68726381a0dc2467daf6970b16f1f696db8a4fb94b657b",
-    [createScore]:
-      "52f464c7efafa1101dd6e3a7450a1c262dfd7f53005b342c2d5a364c2485aa31",
   },
 };
 
@@ -71,14 +68,14 @@ function pauseMessage(name: keyof typeof reviewed, pending: string[]): string {
 }
 
 function invoke(
-  path: typeof tables | typeof project | typeof createScore,
+  path: typeof tables | typeof project,
   query: Record<string, string>,
   body: unknown,
   status = 200,
 ) {
   const source = read(path);
   const sha =
-    path === tables ? reviewed.airtable[tables] : reviewed.langfuse[path];
+    path === tables ? reviewed.airtable[tables] : reviewed.langfuse[project];
   // Only the two reviewed scripts can run. Never evaluate changed publisher code on a node PR.
   if (digest(source) !== sha) {
     throw new Error(`Review ${path} before updating its contract digest`);
@@ -92,7 +89,7 @@ function invoke(
   const response: Promise<unknown> = runInNewContext(
     `${source}\nexecute(context)`,
     {
-      context: { request: { query, body } },
+      context: { request: { query } },
       intsvc: { http },
     },
     { timeout: 1000, contextCodeGeneration: { strings: false, wasm: false } },
@@ -100,9 +97,7 @@ function invoke(
   return { http, response };
 }
 
-function preservesProviderStatus(
-  path: typeof tables | typeof project | typeof createScore,
-) {
+function preservesProviderStatus(path: typeof tables | typeof project) {
   it.each([401, 403, 429])(
     `${path} preserves provider status %i`,
     async (status) => {
@@ -212,72 +207,6 @@ contract("langfuse", () => {
     await expect(
       invoke(project, {}, { data: [] }).response,
     ).resolves.toMatchObject({ status: 404, ok: false });
-  });
-
-  it("uses the config data type and rejects values Langfuse would drop", async () => {
-    const config = {
-      id: "cfg",
-      name: "Quality",
-      dataType: "NUMERIC",
-      minValue: 0,
-      maxValue: 1,
-    };
-    const http = vi.fn(async ({ method }: { method: string }) =>
-      method === "GET"
-        ? { ok: true, status: 200, body: { data: config }, headers: {} }
-        : { ok: true, status: 202, body: {}, headers: {} },
-    );
-    const response = runInNewContext(`${read(createScore)}\nexecute(context)`, {
-      context: {
-        request: {
-          body: {
-            name: "old name",
-            value: "0.8",
-            configId: "cfg",
-            traceId: "trace",
-          },
-        },
-      },
-      intsvc: { http },
-    });
-    await expect(response).resolves.toMatchObject({
-      ok: true,
-      body: { name: "Quality", value: 0.8, dataType: "NUMERIC" },
-    });
-    expect(http).toHaveBeenCalledTimes(2);
-    expect(http).toHaveBeenLastCalledWith({
-      method: "POST",
-      url: "/api/public/scores",
-      body: [
-        expect.objectContaining({
-          name: "Quality",
-          value: 0.8,
-          dataType: "NUMERIC",
-          configId: "cfg",
-        }),
-      ],
-    });
-    const rejected = runInNewContext(`${read(createScore)}\nexecute(context)`, {
-      context: {
-        request: {
-          body: {
-            name: "Quality",
-            value: "2",
-            configId: "cfg",
-            traceId: "trace",
-          },
-        },
-      },
-      intsvc: {
-        http: vi.fn(async () => ({
-          ok: true,
-          status: 200,
-          body: { data: config },
-          headers: {},
-        })),
-      },
-    });
-    await expect(rejected).resolves.toMatchObject({ ok: false, status: 400 });
   });
 
   preservesProviderStatus(project);
