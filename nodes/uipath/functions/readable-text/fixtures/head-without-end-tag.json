@@ -1,0 +1,11 @@
+{
+  "operation": "readabletext",
+  "input": {
+    "html": "<html><head><title>Office notice</title><body><p>The office is closed on Friday.</p></body></html>"
+  },
+  "output": {
+    "title": "Office notice",
+    "text": "The office is closed on Friday.",
+    "characterCount": 31
+  }
+}

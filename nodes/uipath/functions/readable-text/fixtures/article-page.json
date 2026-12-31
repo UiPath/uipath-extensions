@@ -1,0 +1,11 @@
+{
+  "operation": "readabletext",
+  "input": {
+    "html": "<html><head><title>Example News | Bees</title><meta property=\"og:title\" content=\"How bees fly\"></head><body><nav><a href=\"/\">Home</a> <a href=\"/news\">News</a></nav><article><h1>How bees fly</h1><p>Bees beat their wings about 230 times a second, which is much faster than their size suggests.</p><p>Each sweep makes a small whirl of air, a <a href=\"/vortex\">vortex</a>, that lifts the bee &amp; its load.</p></article><aside><p>Sign up for our newsletter, and get the news every morning, for free.</p></aside><footer>Copyright 2026 Example News</footer></body></html>"
+  },
+  "output": {
+    "title": "How bees fly",
+    "text": "How bees fly\n\nBees beat their wings about 230 times a second, which is much faster than their size suggests.\n\nEach sweep makes a small whirl of air, a vortex, that lifts the bee & its load.",
+    "characterCount": 189
+  }
+}
