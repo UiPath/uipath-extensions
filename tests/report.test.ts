@@ -118,6 +118,78 @@ describe("report", () => {
     );
   });
 
+  it("posts the same status through the App", async () => {
+    const { deps: d, calls } = deps();
+    const fetchFn = vi.fn(
+      async (_url: string, _init?: RequestInit) =>
+        new Response(null, { status: 204 }),
+    );
+    const oidc = vi.fn(async () =>
+      Response.json({ value: "oidc-token" }, { status: 200 }),
+    );
+    const input = await inputs({}, handOff());
+    await report(
+      {
+        ...d,
+        fetch: ((url: string, init?: RequestInit) =>
+          url.startsWith("https://token.test/")
+            ? oidc()
+            : fetchFn(url, init)) as unknown as typeof fetch,
+        env: {
+          ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.test/oidc?api=1",
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-secret",
+        },
+      },
+      input,
+    );
+    const actions = statuses(calls)[0];
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
+    expect(url).toBe("https://cla.prd.uipath.systems/gate/status");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      token: "oidc-token",
+      sha: HEAD,
+      state: actions?.state,
+      description: actions?.description,
+      target_url: actions?.target_url,
+    });
+    expect(actions).toMatchObject({
+      state: "success",
+      target_url: input.runUrl,
+    });
+  });
+
+  it("keeps the Actions status and warns when the App answers 502", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { deps: d, calls } = deps();
+    const fetchFn = (async (url: string) =>
+      url.startsWith("https://token.test/")
+        ? Response.json({ value: "oidc-token" })
+        : new Response("bad gateway", {
+            status: 502,
+          })) as unknown as typeof fetch;
+    expect(
+      await report(
+        {
+          ...d,
+          fetch: fetchFn,
+          env: {
+            ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.test/oidc?api=1",
+            ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-secret",
+          },
+        },
+        await inputs({}, handOff()),
+      ),
+    ).toEqual({ verdict: "success" });
+    expect(statuses(calls)).toEqual([
+      expect.objectContaining({ state: "success", context: "validate" }),
+    ]);
+    expect(comments(calls)).toHaveLength(1);
+    expect(log).toHaveBeenCalledWith(
+      "::warning::the App did not post the validate status: the gate status service answered 502: bad gateway",
+    );
+  });
+
   it("posts the verdict of a merge queue run on the queue commit, for a gate report that names the pull request head", async () => {
     const { deps: d, calls } = deps();
     const queue = "9".repeat(40);

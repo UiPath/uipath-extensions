@@ -35,6 +35,7 @@ const REPORT_PERMISSIONS = {
   "pull-requests": "write",
   statuses: "write",
   actions: "read",
+  "id-token": "write",
 };
 const GATE_PERMISSIONS = {
   contents: "read",
@@ -225,7 +226,7 @@ function permissionProblems(doc: Doc): string[] {
     if (id === "report") {
       if (!sameJson(job.permissions, REPORT_PERMISSIONS)) {
         problems.push(
-          "the report job permissions must be exactly contents read, pull-requests write, statuses write and actions read",
+          "the report job permissions must be exactly contents read, pull-requests write, statuses write, actions read and id-token write",
         );
       }
     } else if (writes) {

@@ -6,6 +6,9 @@ import { gatePassed, gatesPassed, parseHandOff } from "./hand-off.ts";
 import type { GateResult } from "./library.ts";
 import { check, oneLine } from "./patterns.ts";
 import {
+  actionsIdToken,
+  GATE_STATUS_SERVICE,
+  postAppStatus,
   postStatus,
   type ReportView,
   renderReport,
@@ -34,6 +37,8 @@ export interface ReportInputs {
 
 export interface ReportDeps {
   api: GhApi;
+  fetch?: typeof fetch;
+  env?: NodeJS.ProcessEnv;
 }
 
 export interface Outcome {
@@ -50,7 +55,7 @@ export async function report(
   deps: ReportDeps,
   input: ReportInputs,
 ): Promise<Outcome> {
-  const { api } = deps;
+  const { api, fetch: fetchFn = fetch, env = process.env } = deps;
   if (input.event !== "merge_group") {
     const shared = await sharedHeadProblem(
       api,
@@ -84,6 +89,19 @@ export async function report(
       description,
       input.runUrl,
     );
+    try {
+      const token = await actionsIdToken(env, GATE_STATUS_SERVICE, fetchFn);
+      await postAppStatus(fetchFn, token, {
+        sha: input.headSha,
+        state,
+        description,
+        targetUrl: input.runUrl,
+      });
+    } catch (error) {
+      console.log(
+        `::warning::the App did not post the validate status: ${errorLine(error)}`,
+      );
+    }
     if (view) await comment(view);
     try {
       await refreshStatus(api, input.repo, input.prHeadSha, input.headSha);

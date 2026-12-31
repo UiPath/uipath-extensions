@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { GateResult } from "../scripts/library.ts";
 import {
+  actionsIdToken,
   COMMENT_LIMIT,
   fence,
   formatResults,
+  GATE_STATUS_PATH,
+  GATE_STATUS_SERVICE,
   MARKER,
+  postAppStatus,
   postStatus,
   type ReportView,
   renderReport,
@@ -232,3 +236,168 @@ describe("postStatus", () => {
     expect(description).not.toContain("\n");
   });
 });
+
+const TOKEN_ENV = {
+  ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.test/oidc?api=1",
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-secret",
+};
+
+const answer = (status: number, body = "") =>
+  vi.fn(
+    async (_url: string | URL | Request, _init?: RequestInit) =>
+      new Response(body || null, { status }),
+  );
+
+describe("actionsIdToken", () => {
+  it.each([
+    ["both", {}],
+    [
+      "the request token",
+      { ACTIONS_ID_TOKEN_REQUEST_URL: "https://t.test/?a=1" },
+    ],
+    ["the request url", { ACTIONS_ID_TOKEN_REQUEST_TOKEN: "x" }],
+  ])("throws when %s is missing", async (_name, env) => {
+    const fetchFn = answer(200);
+    await expect(
+      actionsIdToken(env, GATE_STATUS_SERVICE, fetchFn),
+    ).rejects.toThrow("the job has no id-token permission");
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it("asks for the audience with the bearer request token and returns the value", async () => {
+    const fetchFn = answer(200, JSON.stringify({ value: "x" }));
+    expect(await actionsIdToken(TOKEN_ENV, GATE_STATUS_SERVICE, fetchFn)).toBe(
+      "x",
+    );
+    expect(fetchFn).toHaveBeenCalledWith(
+      "https://token.test/oidc?api=1&audience=https%3A%2F%2Fcla.prd.uipath.systems",
+      {
+        headers: {
+          Authorization: "bearer request-secret",
+          Accept: "application/json; api-version=2.0",
+        },
+        signal: expect.any(AbortSignal),
+      },
+    );
+  });
+
+  it("throws the status without the request token on a non-2xx answer", async () => {
+    const error = await actionsIdToken(
+      TOKEN_ENV,
+      GATE_STATUS_SERVICE,
+      answer(403, "request-secret"),
+    ).catch((e: Error) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain("403");
+    expect((error as Error).message).not.toContain("request-secret");
+  });
+
+  it("gives the request a deadline and surfaces its timeout", async () => {
+    const { fetchFn, signals } = timesOut();
+    const error = await actionsIdToken(
+      TOKEN_ENV,
+      GATE_STATUS_SERVICE,
+      fetchFn,
+    ).catch((e: Error) => e);
+    expect((error as Error).name).toBe("TimeoutError");
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+  });
+
+  it.each([
+    ["no value", {}],
+    ["an empty value", { value: "" }],
+    ["a value that is not a string", { value: 7 }],
+  ])("throws on a response with %s", async (_name, body) => {
+    await expect(
+      actionsIdToken(
+        TOKEN_ENV,
+        GATE_STATUS_SERVICE,
+        answer(200, JSON.stringify(body)),
+      ),
+    ).rejects.toThrow("the id token response has no value");
+  });
+});
+
+describe("postAppStatus", () => {
+  const input = {
+    sha: HEAD,
+    state: "failure" as const,
+    description: `two\nlines ${"x".repeat(300)}`,
+    targetUrl: "https://github.com/UiPath/uipath-extensions/actions/runs/9",
+  };
+
+  it("posts the token and the status as json to the service path", async () => {
+    const fetchFn = answer(204);
+    await postAppStatus(fetchFn, "oidc-token", input);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
+    expect(url).toBe(`${GATE_STATUS_SERVICE}${GATE_STATUS_PATH}`);
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "content-type": "application/json" });
+    const body = JSON.parse(String(init?.body));
+    expect(body).toEqual({
+      token: "oidc-token",
+      sha: HEAD,
+      state: "failure",
+      description: expect.any(String),
+      target_url: input.targetUrl,
+    });
+    expect(body.description).toHaveLength(140);
+    expect(body.description).not.toContain("\n");
+  });
+
+  it("posts to another service when given one", async () => {
+    const fetchFn = answer(204);
+    await postAppStatus(fetchFn, "t", input, "https://service.test");
+    expect(fetchFn.mock.calls[0]?.[0]).toBe("https://service.test/gate/status");
+  });
+
+  it("throws the status and the text of a 400 without the token", async () => {
+    const error = await postAppStatus(
+      answer(400, "target_url must name this run"),
+      "oidc-token",
+      input,
+    ).catch((e: Error) => e);
+    expect((error as Error).message).toBe(
+      "the gate status service answered 400: target_url must name this run",
+    );
+  });
+
+  it("cuts the answer text to 200 characters", async () => {
+    const error = await postAppStatus(
+      answer(502, "y".repeat(500)),
+      "oidc-token",
+      input,
+    ).catch((e: Error) => e);
+    expect((error as Error).message).toBe(
+      `the gate status service answered 502: ${"y".repeat(200)}`,
+    );
+  });
+
+  it("resolves on a 204", async () => {
+    await expect(
+      postAppStatus(answer(204), "oidc-token", input),
+    ).resolves.toBeUndefined();
+  });
+
+  it("gives the post a deadline and surfaces its timeout", async () => {
+    const { fetchFn, signals } = timesOut();
+    const error = await postAppStatus(fetchFn, "oidc-token", input).catch(
+      (e: Error) => e,
+    );
+    expect((error as Error).name).toBe("TimeoutError");
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+  });
+});
+
+const timesOut = () => {
+  const signals: unknown[] = [];
+  const fetchFn = (async (_url: string, init?: RequestInit) => {
+    signals.push(init?.signal);
+    throw new DOMException(
+      "The operation was aborted due to timeout",
+      "TimeoutError",
+    );
+  }) as unknown as typeof fetch;
+  return { fetchFn, signals };
+};

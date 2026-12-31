@@ -207,3 +207,68 @@ export async function postStatus(
     target_url: targetUrl,
   });
 }
+
+export const GATE_STATUS_SERVICE = "https://cla.prd.uipath.systems";
+export const GATE_STATUS_PATH = "/gate/status";
+export const GATE_STATUS_TIMEOUT_MS = 10_000;
+
+export async function actionsIdToken(
+  env: NodeJS.ProcessEnv,
+  audience: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<string> {
+  const url = env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  const requestToken = env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!url || !requestToken) {
+    throw new Error("the job has no id-token permission");
+  }
+  const response = await fetchFn(
+    `${url}&audience=${encodeURIComponent(audience)}`,
+    {
+      headers: {
+        Authorization: `bearer ${requestToken}`,
+        Accept: "application/json; api-version=2.0",
+      },
+      signal: AbortSignal.timeout(GATE_STATUS_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`the id token request answered ${response.status}`);
+  }
+  const { value } = (await response.json()) as { value?: unknown };
+  if (typeof value !== "string" || value === "") {
+    throw new Error("the id token response has no value");
+  }
+  return value;
+}
+
+export async function postAppStatus(
+  fetchFn: typeof fetch,
+  token: string,
+  input: {
+    sha: string;
+    state: "success" | "failure" | "error";
+    description: string;
+    targetUrl: string;
+  },
+  service = GATE_STATUS_SERVICE,
+): Promise<void> {
+  const response = await fetchFn(`${service}${GATE_STATUS_PATH}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(GATE_STATUS_TIMEOUT_MS),
+    body: JSON.stringify({
+      token,
+      sha: input.sha,
+      state: input.state,
+      description: oneLine(input.description, 140),
+      target_url: input.targetUrl,
+    }),
+  });
+  if (response.status !== 204) {
+    const body = (await response.text()).slice(0, 200);
+    throw new Error(
+      `the gate status service answered ${response.status}: ${body}`,
+    );
+  }
+}

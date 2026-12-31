@@ -375,7 +375,7 @@ describe("the gate policy rejects", () => {
       };
     });
     expect(problems).toEqual([
-      "the report job permissions must be exactly contents read, pull-requests write, statuses write and actions read",
+      "the report job permissions must be exactly contents read, pull-requests write, statuses write, actions read and id-token write",
     ]);
   });
 
