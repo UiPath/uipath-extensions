@@ -1,0 +1,8 @@
+{
+  "operation": "xmljsonconvert",
+  "input": {
+    "direction": "xmlToYaml",
+    "text": "<a/>"
+  },
+  "error": "direction must be xmlToJson or jsonToXml"
+}

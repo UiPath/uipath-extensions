@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "XML JSON Convert",
+    "description": "Converts XML text to JSON text, or JSON text to XML text.",
+    "icon": "assets/icon.png"
+  },
+  "tags": [
+    "xml",
+    "json",
+    "data"
+  ],
+  "operations": [
+    {
+      "name": "xmljsonconvert",
+      "description": "Converts in one direction and returns the converted text."
+    }
+  ]
+}
