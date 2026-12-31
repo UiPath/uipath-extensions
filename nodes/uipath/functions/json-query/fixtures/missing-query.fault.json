@@ -1,0 +1,7 @@
+{
+  "operation": "jsonquery",
+  "input": {
+    "json": "{}"
+  },
+  "error": "query is required"
+}

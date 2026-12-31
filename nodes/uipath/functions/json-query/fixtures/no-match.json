@@ -1,0 +1,12 @@
+{
+  "operation": "jsonquery",
+  "input": {
+    "json": "{\"id\":\"A-17\",\"customer\":{\"name\":\"Ana\"},\"items\":[{\"sku\":\"pen\",\"price\":2.5,\"inStock\":true},{\"sku\":\"desk\",\"price\":140,\"inStock\":false},{\"sku\":\"lamp\",\"price\":35,\"inStock\":true}]}",
+    "query": "$.shipping.city"
+  },
+  "output": {
+    "result": "[]",
+    "count": 0,
+    "matches": []
+  }
+}
