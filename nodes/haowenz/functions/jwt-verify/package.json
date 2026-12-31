@@ -1,0 +1,16 @@
+{
+  "name": "uipath-extensions.haowenz.jwt-verify",
+  "version": "1.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@uipath/coded-functions-js-sdk": "0.7.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

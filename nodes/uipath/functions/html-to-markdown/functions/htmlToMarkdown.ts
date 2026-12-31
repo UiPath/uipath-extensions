@@ -79,7 +79,7 @@ function decodeEntities(text: string, inAttribute = false): string {
   });
 }
 
-const ATTR = /([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+const ATTR = /([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
 
 function parseAttrs(source: string): Record<string, string> {
   const attrs: Record<string, string> = {};
@@ -114,15 +114,24 @@ function closeImplied(stack: Element[], name: string): void {
 
 function tagEnd(html: string, from: number): number {
   let i = from;
+  let named = false;
+  // As in the HTML tokenizer, an = opens a value only after an attribute name.
   while (i < html.length) {
-    const c = html[i];
-    if (c === ">") return i + 1;
-    if (c === '"' || c === "'") {
-      const close = html.indexOf(c, i + 1);
+    const c = html[i++];
+    if (c === ">") return i;
+    if (c !== "=" || !named) {
+      named = c !== "/" && (named || !/\s/.test(c));
+      continue;
+    }
+    named = false;
+    while (/\s/.test(html[i] ?? "")) i++;
+    const quote = html[i];
+    if (quote === '"' || quote === "'") {
+      const close = html.indexOf(quote, i + 1);
       if (close === -1) return -1;
       i = close + 1;
     } else {
-      i++;
+      while (/[^\s>]/.test(html[i] ?? "")) i++;
     }
   }
   return -1;
@@ -587,6 +596,15 @@ function elementsOf(node: Element, ...tags: string[]): Element[] {
   return node.children.filter((c): c is Element => typeof c !== "string" && tags.includes(c.tag));
 }
 
+function listChildren(node: Element): Node[] {
+  return node.children.flatMap((c) => {
+    if (typeof c === "string" || !BLOCK.has(c.tag) || ["li", "ul", "ol"].includes(c.tag)) return [c];
+    const inner = listChildren(c);
+    const edge: Element = { tag: "div", attrs: {}, children: [] };
+    return inner.some((n) => typeof n !== "string" && n.tag === "li") ? [edge, ...inner, edge] : [c];
+  });
+}
+
 function pushAll<T>(target: T[], items: T[]): void {
   for (const item of items) target.push(item);
 }
@@ -783,7 +801,21 @@ function blocks(source: Node[], options: Options): Block[] {
       case "ul": case "ol": {
         const start = Number.parseInt(node.attrs.start ?? "", 10);
         const ordered = node.tag === "ol";
-        const items = elementsOf(node, "li").map((li) => blocks(li.children, options));
+        const items: Block[][] = [];
+        let stray: Node[] = [];
+        const flushStray = (): void => {
+          pushAll(items[items.length - 1] ?? out, blocks(stray, options));
+          stray = [];
+        };
+        for (const child of listChildren(node)) {
+          if (typeof child === "string" || child.tag !== "li") {
+            stray.push(child);
+            continue;
+          }
+          flushStray();
+          items.push(blocks(child.children, options));
+        }
+        flushStray();
         if (items.length) {
           const reversed = ordered && Object.hasOwn(node.attrs, "reversed");
           out.push({

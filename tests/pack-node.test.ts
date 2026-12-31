@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExecResult, Run } from "../scripts/exec.ts";
 import {
@@ -1760,15 +1761,100 @@ describe("python function node", () => {
     await plan(deps, paths, { base: BASE, head: HEAD });
   };
 
+  const PY_PACKED = [
+    "pyproject.toml",
+    "uv.lock",
+    "main.py",
+    "entry-points.json",
+  ];
+  const nupkgOf = (...paths: string[]) =>
+    zipSync(
+      Object.fromEntries(
+        ["x.nuspec", ...paths.map((path) => `content/${path}`)].map((name) => [
+          name,
+          new Uint8Array([1]),
+        ]),
+      ),
+    );
+  const packing = (nupkg: Uint8Array) =>
+    harness(async (call) => {
+      if (call.command === "uv") {
+        // uv sync makes this folder, and it is not node source
+        await mkdir(join(call.cwd as string, ".venv"), { recursive: true });
+        await writeFile(join(call.cwd as string, ".venv/pyvenv.cfg"), "x");
+      }
+      if (call.command === "uip" && call.args[1] === "pack") {
+        await writeFile(join(call.cwd as string, "x.1.0.0.nupkg"), nupkg);
+      }
+      return undefined;
+    });
+
+  const NAME_IT =
+    "is not in the package; add it to packOptions.filesIncluded in uipath.json";
+  const REMOVE_IT =
+    "is not in the package; remove it from the node folder or from the packOptions exclude lists";
+
+  it.each([
+    ["LICENSE alone", { LICENSE: "MIT\n" }, `"LICENSE" ${NAME_IT}`],
+    [
+      "the icon and a file that no package may hold",
+      { "assets/icon.png": "png", "project.uiproj": "{}\n" },
+      `"assets/icon.png" ${NAME_IT}; "project.uiproj" ${REMOVE_IT}`,
+    ],
+    [
+      "a module in a nested fixtures folder",
+      { "src/fixtures/a.py": "x = 1\n" },
+      `"src/fixtures/a.py" ${REMOVE_IT}`,
+    ],
+    [
+      "the lockfile",
+      {},
+      '"uv.lock" is not in the package; set packOptions.includeUvLock to true in uipath.json',
+      PY_PACKED.filter((path) => path !== "uv.lock"),
+    ],
+  ] as [string, Record<string, string>, string, string[]?][])(
+    "rejects a python function when uip leaves out %s",
+    async (_label, files, problems, packed: string[] = PY_PACKED) => {
+      await planPy({
+        ...PY_FILES,
+        ...files,
+        "fixtures/ok.json": "{}\n",
+        "test_main.py": "assert True\n",
+      });
+      const { deps, outputs } = packing(nupkgOf(...packed));
+      const error = await pack(deps, paths).catch((e: Error) => e);
+      expect((error as Error).message).toBe(
+        `the node folder is rejected: ${problems}`,
+      );
+      expect(outputs).toEqual([]);
+      await expect(readFile(join(out, ARTIFACT_NUPKG))).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    },
+  );
+
+  it("accepts a python function whose package holds every source file", async () => {
+    await planPy({
+      ...PY_FILES,
+      LICENSE: "MIT\n",
+      "fixtures/ok.json": "{}\n",
+      "test_main.py": "assert True\n",
+    });
+    const { deps, outputs } = packing(nupkgOf(...PY_PACKED, "LICENSE"));
+    await pack(deps, paths);
+    expect(outputs).toEqual([{ packed: "true" }]);
+  });
+
   it("packs a python function with uv sync, uip function setup, then uip function pack", async () => {
     await planPy({
       ...PY_FILES,
       "test_fixtures.py": "assert True\n",
       "output.v1_test.py": "assert True\n",
     });
+    const nupkg = nupkgOf(...PY_PACKED);
     const { deps, calls, outputs } = harness(async (call) => {
       if (call.command === "uip" && call.args[0] === "function") {
-        await writeFile(join(call.cwd as string, "x.1.0.0.nupkg"), "py nupkg");
+        await writeFile(join(call.cwd as string, "x.1.0.0.nupkg"), nupkg);
       }
       return undefined;
     });
@@ -1791,7 +1877,9 @@ describe("python function node", () => {
     }
     for (const call of calls)
       expect(JSON.stringify(call.env)).not.toContain(TOKEN);
-    expect(await readFile(join(out, ARTIFACT_NUPKG), "utf8")).toBe("py nupkg");
+    expect(new Uint8Array(await readFile(join(out, ARTIFACT_NUPKG)))).toEqual(
+      nupkg,
+    );
     expect(await readFile(join(root, FOLDER, "test_fixtures.py"), "utf8")).toBe(
       "assert True\n",
     );

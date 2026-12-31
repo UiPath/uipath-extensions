@@ -40,7 +40,7 @@ const GATE_PERMISSIONS = {
   contents: "read",
   actions: "read",
 };
-const GATE_JOBS = ["select", "membership", "gate", "report"];
+const GATE_JOBS = ["select", "gate", "report"];
 const GATE_PHASES = ["prepare", "source"];
 const GATE_INSTALL = "npm ci --omit=dev --ignore-scripts";
 const LINK_LIBRARY =
@@ -54,35 +54,10 @@ const GATE_RUN_IF =
   "(github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'merge_group') && github.event.workflow_run.conclusion == 'success'";
 const WORKFLOW_TOKEN =
   /github\.token|github\[\s*\\?['"]token\\?['"]\s*\]|toJSON\(\s*github\s*\)|GITHUB_TOKEN/i;
-const SECRETS_BY_JOB: Record<string, string[]> = {
-  membership: ["MEMBERS_APP_KEY"],
-};
-const GATE_ENVIRONMENTS: Record<string, string> = {
-  membership: "members",
-};
-const APP_TOKEN_JOBS = ["membership"];
-const MEMBERSHIP_IF =
-  "needs.select.outputs.kind == 'source' || needs.select.outputs.kind == 'invalid'";
-const MEMBERSHIP_PERMISSIONS = { contents: "read", "pull-requests": "read" };
-const MEMBERSHIP_RUN = "node --experimental-strip-types scripts/membership.ts";
-const MEMBERSHIP_ACTIONS = [
-  "actions/checkout@",
-  "actions/setup-node@",
-  "actions/create-github-app-token@",
-];
-const APP_TOKEN = expression("steps.app.outputs.token");
-const MEMBERSHIP_APP = {
-  "client-id": expression("vars.MEMBERS_APP_CLIENT_ID"),
-  "private-key": expression("secrets.MEMBERS_APP_KEY"),
-  owner: expression("github.repository_owner"),
-  "permission-members": "read",
-};
-const MEMBERSHIP_ENV = {
-  GH_TOKEN: expression("github.token"),
-  MEMBERS_TOKEN: APP_TOKEN,
-  REPO: expression("github.repository"),
-  PR: expression("needs.select.outputs.pr"),
-};
+const SECRETS_BY_JOB: Record<string, string[]> = {};
+const GATE_ENVIRONMENTS: Record<string, string> = {};
+const APP_TOKEN_JOBS: string[] = [];
+
 const isRecord = (value: unknown): value is Doc =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -479,11 +454,10 @@ function jobProblems(jobs: Record<string, Doc>): string[] {
     problems.push("the gate job must need select");
   }
   if (
-    !["select", "membership", "gate"].every((id) =>
-      needsOf(jobs.report).includes(id),
-    )
+    !["select", "gate"].every((id) => needsOf(jobs.report).includes(id)) ||
+    needsOf(jobs.report).length !== 2
   ) {
-    problems.push("the report job must need select, membership and gate");
+    problems.push("the report job must need exactly select and gate");
   }
   if (
     !sameJson(gate?.concurrency, {
@@ -540,82 +514,6 @@ function jobProblems(jobs: Record<string, Doc>): string[] {
       "the report step must receive github.event.workflow_run.event as EVENT",
     );
   }
-  if (reportEnv.MEMBER !== expression("needs.membership.outputs.member")) {
-    problems.push(
-      "the report step must read needs.membership.outputs.member as MEMBER and nothing else",
-    );
-  }
-  return problems;
-}
-
-// The membership job holds a token that reads the members of the organization,
-// so the token has that one permission and reaches only the step that asks.
-function membershipProblems(job: Doc | undefined): string[] {
-  if (!job) return [];
-  const problems: string[] = [];
-  if (!sameJson(needsOf(job), ["select"]) || job.if !== MEMBERSHIP_IF) {
-    problems.push(
-      `the membership job must need select and run only for a node pull request (if: ${MEMBERSHIP_IF})`,
-    );
-  }
-  if (!sameJson(job.permissions, MEMBERSHIP_PERMISSIONS)) {
-    problems.push(
-      "the membership job permissions must be exactly contents read and pull-requests read",
-    );
-  }
-  if (
-    !sameJson(job.outputs, {
-      member: expression("steps.member.outputs.member"),
-    })
-  ) {
-    problems.push(
-      "the membership job must export member from the step member and nothing else",
-    );
-  }
-  if (job.env !== undefined) {
-    problems.push("the membership job may not set a job level env");
-  }
-  const steps = stepsOf(job);
-  const apps = steps.filter(isAppToken);
-  if (
-    apps.length !== 1 ||
-    apps[0]?.id !== "app" ||
-    !sameJson(apps[0]?.with, MEMBERSHIP_APP)
-  ) {
-    problems.push(
-      "the membership job must mint one App token, in the step app, with members read and no other permission",
-    );
-  }
-  const scripts = steps.filter((s) => runOf(s).trim() === MEMBERSHIP_RUN);
-  if (
-    scripts.length !== 1 ||
-    scripts[0]?.id !== "member" ||
-    !sameJson(scripts[0]?.env, MEMBERSHIP_ENV) ||
-    scripts[0]?.with !== undefined
-  ) {
-    problems.push(
-      `the membership job must run ${MEMBERSHIP_RUN} once, in the step member, with exactly GH_TOKEN, MEMBERS_TOKEN, REPO and PR in its env`,
-    );
-  }
-  for (const step of steps) {
-    const uses = usesOf(step);
-    if (uses && !MEMBERSHIP_ACTIONS.some((action) => uses.startsWith(action))) {
-      problems.push(`the membership job uses ${uses}, which it may not`);
-    }
-    const command = runOf(step).trim();
-    if (command !== "" && command !== MEMBERSHIP_RUN) {
-      problems.push(`the membership job runs "${command}", which it may not`);
-    }
-    const text = JSON.stringify(step);
-    if (
-      command !== MEMBERSHIP_RUN &&
-      (text.includes("steps.app.outputs.token") || WORKFLOW_TOKEN.test(text))
-    ) {
-      problems.push(
-        `the membership job may hand its tokens only to the step that runs ${MEMBERSHIP_RUN}`,
-      );
-    }
-  }
   return problems;
 }
 
@@ -640,7 +538,6 @@ export function gateProblems(doc: Doc): string[] {
     ...secretProblems(doc),
     ...nodeCodeProblems(doc),
     ...(jobs.gate ? gateStepProblems(doc, jobs.gate) : []),
-    ...membershipProblems(jobs.membership),
     ...selectProblems(jobs),
     ...jobProblems(jobs),
   );
@@ -1339,243 +1236,6 @@ export function publishStatusProblems(doc: Doc): string[] {
   ];
 }
 
-const CLA_PERMISSIONS = {
-  contents: "read",
-  "pull-requests": "write",
-  statuses: "write",
-};
-const CLA_SCRIPT = "scripts/cla.ts";
-const CLA_RUN = `node --experimental-strip-types ${CLA_SCRIPT}`;
-const CLA_COMMANDS = ["npm ci --omit=dev --ignore-scripts", CLA_RUN];
-const CLA_RULES: SecretRules = {
-  secrets: {},
-  environments: {},
-  appTokenJobs: [],
-};
-const CLA_PULL_REQUEST_ONLY = "github.event.issue.pull_request";
-const CLA_EVENT_NUMBER = "github.event.issue.number";
-const EVENT_REFERENCE = /github\.event\.[A-Za-z_.]+/g;
-
-function claStepProblems(job: Doc): string[] {
-  const problems: string[] = [];
-  for (const step of stepsOf(job)) {
-    const command = runOf(step).trim();
-    if (command !== "" && !CLA_COMMANDS.includes(command)) {
-      problems.push(`job status runs "${command}", which it may not`);
-    }
-    const { env: _env, ...rest } = step;
-    if (
-      WORKFLOW_TOKEN.test(JSON.stringify(command === CLA_RUN ? rest : step))
-    ) {
-      problems.push(
-        `the workflow token may appear only in the env of the step that runs ${CLA_SCRIPT}`,
-      );
-    }
-    // The comment text and the pull request title come from anyone, so a step reads none of them.
-    for (const [reference] of JSON.stringify(step).matchAll(EVENT_REFERENCE)) {
-      if (reference !== CLA_EVENT_NUMBER) {
-        problems.push(
-          `job status passes ${reference} to a step, and a step may read only ${CLA_EVENT_NUMBER}`,
-        );
-      }
-    }
-  }
-  return problems;
-}
-
-const RULESET_TRIGGERS = {
-  schedule: [{ cron: "17 6 * * *" }],
-  workflow_dispatch: null,
-};
-const RULESET_SECRET = "RULESET_READ_TOKEN";
-const RULESET_COMMAND =
-  "node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors";
-const RULESET_RULES: SecretRules = {
-  secrets: { check: [RULESET_SECRET] },
-  environments: { check: "ruleset" },
-  appTokenJobs: [],
-};
-
-const RULESET_CHECK_JOB_KEYS = [
-  "environment",
-  "permissions",
-  "runs-on",
-  "steps",
-  "timeout-minutes",
-];
-const RULESET_CHECK_STEP_KEYS = [
-  ["uses", "with"],
-  ["uses", "with"],
-  ["env", "name", "run"],
-];
-const RULESET_CHECKOUT_WITH = {
-  ref: expression("github.sha"),
-  "persist-credentials": false,
-};
-const RULESET_SETUP_NODE_WITH = {
-  "node-version": 22,
-  "package-manager-cache": false,
-};
-
-function rulesetCheckJobProblems(job: Doc): string[] {
-  const problems: string[] = [];
-  if (!sameEntries(job.permissions, { contents: "read" })) {
-    problems.push("job check permissions must be exactly contents read");
-  }
-  const steps = stepsOf(job);
-  const actions = steps.map((s) => usesOf(s)?.split("@")[0]);
-  if (
-    !sameJson(actions, ["actions/checkout", "actions/setup-node", undefined])
-  ) {
-    problems.push(
-      "job check must run checkout, setup-node and then the one script step",
-    );
-  }
-  const last = steps.at(-1) ?? {};
-  if (runOf(last) !== RULESET_COMMAND) {
-    problems.push(`the check job must run exactly ${RULESET_COMMAND}`);
-  }
-  if (
-    !sameJson(last.env, { GH_TOKEN: expression(`secrets.${RULESET_SECRET}`) })
-  ) {
-    problems.push(
-      `the script step env must be exactly GH_TOKEN from secrets.${RULESET_SECRET}`,
-    );
-  }
-  if (
-    [job, ...steps].some(
-      (unit) =>
-        unit.if !== undefined || unit["continue-on-error"] !== undefined,
-    )
-  ) {
-    problems.push(
-      "the check job and its steps may not set if or continue-on-error",
-    );
-  }
-  if (
-    [job, ...steps].some(
-      (unit) => unit.shell !== undefined || unit.defaults !== undefined,
-    )
-  ) {
-    problems.push("the check job and its steps may not set shell or defaults");
-  }
-  if (
-    !sameJson(Object.keys(job).sort(), RULESET_CHECK_JOB_KEYS) ||
-    job["runs-on"] !== "ubuntu-latest" ||
-    !sameJson(
-      steps.map((step) => Object.keys(step).sort()),
-      RULESET_CHECK_STEP_KEYS,
-    ) ||
-    !sameJson(steps[0]?.with, RULESET_CHECKOUT_WITH) ||
-    !sameJson(steps[1]?.with, RULESET_SETUP_NODE_WITH)
-  ) {
-    problems.push(
-      "the check job and its steps must have exactly the expected keys and inputs, so no env, working-directory or other option can change the script",
-    );
-  }
-  const { env: _scriptEnv, ...lastRest } = last;
-  const { steps: _steps, ...jobRest } = job;
-  const outside = [jobRest, ...steps.slice(0, -1), lastRest];
-  if (JSON.stringify(outside).includes(RULESET_SECRET)) {
-    problems.push(
-      `${RULESET_SECRET} may appear only in the env of the step that runs scripts/check-ruleset.ts`,
-    );
-  }
-  return problems;
-}
-
-const RULESET_ALERT_IF = "failure() && github.ref == 'refs/heads/main'";
-
-function rulesetAlertJobProblems(job: Doc): string[] {
-  const problems: string[] = [];
-  if (!sameEntries(job.permissions, { issues: "write" })) {
-    problems.push("job alert permissions must be exactly issues write");
-  }
-  if (job.needs !== "check" || job.if !== RULESET_ALERT_IF) {
-    problems.push(
-      `job alert must need check and run only on ${RULESET_ALERT_IF}`,
-    );
-  }
-  if (stepsOf(job).some(usesOf)) {
-    problems.push("job alert may not use an action");
-  }
-  return problems;
-}
-
-export function rulesetProblems(doc: Doc): string[] {
-  const problems = [
-    ...commonProblems(doc),
-    ...cacheProblems(doc),
-    ...checkoutProblems(doc),
-    ...secretProblems(doc, RULESET_RULES),
-  ];
-  if (!sameJson(doc.on, RULESET_TRIGGERS)) {
-    problems.push(
-      "ruleset.yml must run only on its daily schedule and workflow_dispatch with no inputs",
-    );
-  }
-  if (!sameJson(doc.permissions, {})) {
-    problems.push("the ruleset.yml workflow level permissions must be empty");
-  }
-  if (doc.env !== undefined) {
-    problems.push("ruleset.yml may not set a workflow level env");
-  }
-  if (doc.defaults !== undefined) {
-    problems.push("ruleset.yml may not set workflow level defaults");
-  }
-  const jobs = Object.fromEntries(jobsOf(doc));
-  if (!sameJson(Object.keys(jobs), ["check", "alert"])) {
-    problems.push(
-      "ruleset.yml must have the jobs check and alert and no other",
-    );
-  }
-  for (const [id, job] of Object.entries(jobs)) {
-    if (typeof job["timeout-minutes"] !== "number") {
-      problems.push(`job ${id} needs timeout-minutes`);
-    }
-  }
-  if (jobs.check) problems.push(...rulesetCheckJobProblems(jobs.check));
-  if (jobs.alert) problems.push(...rulesetAlertJobProblems(jobs.alert));
-  return problems;
-}
-
-export function claProblems(doc: Doc): string[] {
-  const problems = [
-    ...commonProblems(doc),
-    ...cacheProblems(doc),
-    ...checkoutProblems(doc),
-    ...secretProblems(doc, CLA_RULES),
-  ];
-  const comment =
-    isRecord(doc.on) && isRecord(doc.on.issue_comment)
-      ? doc.on.issue_comment
-      : {};
-  if (
-    !sameJson(triggers(doc), ["issue_comment"]) ||
-    !sameJson(comment, { types: ["created"] })
-  ) {
-    problems.push("cla.yml must run only on issue_comment, created");
-  }
-  problems.push(
-    ...statusJobProblems(
-      doc,
-      "cla.yml",
-      CLA_PERMISSIONS,
-      "contents read, pull-requests write and statuses write",
-    ),
-  );
-  for (const [id, job] of jobsOf(doc)) {
-    if (!String(job.if).startsWith(`${CLA_PULL_REQUEST_ONLY} &&`)) {
-      problems.push(`job ${id} must run only for a comment on a pull request`);
-    }
-    if (job.env !== undefined) {
-      problems.push(`job ${id} may not set a job level env`);
-    }
-    problems.push(...claStepProblems(job));
-  }
-  return problems;
-}
-
 const STARTER_PERMISSIONS = { contents: "read" };
 const STARTER_ACTIONS = ["actions/checkout@", "actions/setup-node@"];
 const STARTER_DIR = "starter";
@@ -1767,5 +1427,160 @@ export function reviewSignalProblems(doc: Doc): string[] {
       problems.push(`job ${id} must have the one step run: "true"`);
     }
   }
+  return problems;
+}
+const RULESET_TRIGGERS = {
+  schedule: [{ cron: "17 6 * * *" }],
+  workflow_dispatch: null,
+};
+const RULESET_SECRET = "RULESET_READ_TOKEN";
+const RULESET_COMMAND =
+  "node --experimental-strip-types scripts/check-ruleset.ts UiPath/uipath-extensions 29242906 --skip-bypass-actors";
+const RULESET_RULES: SecretRules = {
+  secrets: { check: [RULESET_SECRET] },
+  environments: { check: "ruleset" },
+  appTokenJobs: [],
+};
+
+const RULESET_CHECK_JOB_KEYS = [
+  "environment",
+  "permissions",
+  "runs-on",
+  "steps",
+  "timeout-minutes",
+];
+const RULESET_CHECK_STEP_KEYS = [
+  ["uses", "with"],
+  ["uses", "with"],
+  ["env", "name", "run"],
+];
+const RULESET_CHECKOUT_WITH = {
+  ref: expression("github.sha"),
+  "persist-credentials": false,
+};
+const RULESET_SETUP_NODE_WITH = {
+  "node-version": 22,
+  "package-manager-cache": false,
+};
+
+function rulesetCheckJobProblems(job: Doc): string[] {
+  const problems: string[] = [];
+  if (!sameEntries(job.permissions, { contents: "read" })) {
+    problems.push("job check permissions must be exactly contents read");
+  }
+  const steps = stepsOf(job);
+  const actions = steps.map((s) => usesOf(s)?.split("@")[0]);
+  if (
+    !sameJson(actions, ["actions/checkout", "actions/setup-node", undefined])
+  ) {
+    problems.push(
+      "job check must run checkout, setup-node and then the one script step",
+    );
+  }
+  const last = steps.at(-1) ?? {};
+  if (runOf(last) !== RULESET_COMMAND) {
+    problems.push(`the check job must run exactly ${RULESET_COMMAND}`);
+  }
+  if (
+    !sameJson(last.env, { GH_TOKEN: expression(`secrets.${RULESET_SECRET}`) })
+  ) {
+    problems.push(
+      `the script step env must be exactly GH_TOKEN from secrets.${RULESET_SECRET}`,
+    );
+  }
+  if (
+    [job, ...steps].some(
+      (unit) =>
+        unit.if !== undefined || unit["continue-on-error"] !== undefined,
+    )
+  ) {
+    problems.push(
+      "the check job and its steps may not set if or continue-on-error",
+    );
+  }
+  if (
+    [job, ...steps].some(
+      (unit) => unit.shell !== undefined || unit.defaults !== undefined,
+    )
+  ) {
+    problems.push("the check job and its steps may not set shell or defaults");
+  }
+  if (
+    !sameJson(Object.keys(job).sort(), RULESET_CHECK_JOB_KEYS) ||
+    job["runs-on"] !== "ubuntu-latest" ||
+    !sameJson(
+      steps.map((step) => Object.keys(step).sort()),
+      RULESET_CHECK_STEP_KEYS,
+    ) ||
+    !sameJson(steps[0]?.with, RULESET_CHECKOUT_WITH) ||
+    !sameJson(steps[1]?.with, RULESET_SETUP_NODE_WITH)
+  ) {
+    problems.push(
+      "the check job and its steps must have exactly the expected keys and inputs, so no env, working-directory or other option can change the script",
+    );
+  }
+  const { env: _scriptEnv, ...lastRest } = last;
+  const { steps: _steps, ...jobRest } = job;
+  const outside = [jobRest, ...steps.slice(0, -1), lastRest];
+  if (JSON.stringify(outside).includes(RULESET_SECRET)) {
+    problems.push(
+      `${RULESET_SECRET} may appear only in the env of the step that runs scripts/check-ruleset.ts`,
+    );
+  }
+  return problems;
+}
+
+const RULESET_ALERT_IF = "failure() && github.ref == 'refs/heads/main'";
+
+function rulesetAlertJobProblems(job: Doc): string[] {
+  const problems: string[] = [];
+  if (!sameEntries(job.permissions, { issues: "write" })) {
+    problems.push("job alert permissions must be exactly issues write");
+  }
+  if (job.needs !== "check" || job.if !== RULESET_ALERT_IF) {
+    problems.push(
+      `job alert must need check and run only on ${RULESET_ALERT_IF}`,
+    );
+  }
+  if (stepsOf(job).some(usesOf)) {
+    problems.push("job alert may not use an action");
+  }
+  return problems;
+}
+
+export function rulesetProblems(doc: Doc): string[] {
+  const problems = [
+    ...commonProblems(doc),
+    ...cacheProblems(doc),
+    ...checkoutProblems(doc),
+    ...secretProblems(doc, RULESET_RULES),
+  ];
+  if (!sameJson(doc.on, RULESET_TRIGGERS)) {
+    problems.push(
+      "ruleset.yml must run only on its daily schedule and workflow_dispatch with no inputs",
+    );
+  }
+  if (!sameJson(doc.permissions, {})) {
+    problems.push("the ruleset.yml workflow level permissions must be empty");
+  }
+  if (doc.env !== undefined) {
+    problems.push("ruleset.yml may not set a workflow level env");
+  }
+  if (doc.defaults !== undefined) {
+    problems.push("ruleset.yml may not set workflow level defaults");
+  }
+  const jobs = Object.fromEntries(jobsOf(doc));
+  if (!sameJson(Object.keys(jobs), ["check", "alert"])) {
+    problems.push(
+      "ruleset.yml must have the jobs check and alert and no other",
+    );
+  }
+  for (const [id, job] of Object.entries(jobs)) {
+    if (typeof job["timeout-minutes"] !== "number") {
+      problems.push(`job ${id} needs timeout-minutes`);
+    }
+  }
+  if (jobs.check) problems.push(...rulesetCheckJobProblems(jobs.check));
+  if (jobs.alert) problems.push(...rulesetAlertJobProblems(jobs.alert));
   return problems;
 }

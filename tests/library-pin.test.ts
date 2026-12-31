@@ -7,11 +7,11 @@ import {
 } from "../scripts/library-pin.ts";
 import { fakeApi } from "./fake-api.ts";
 
-const COMMIT = "6cca167fb9e812f8ec301cc3934ba7fcd5454651";
+const COMMIT = "80e0eaf69d82010e04cc3f6c955f4824cd6b862e";
 const REPOSITORY = "acme/example";
 const pin = {
   commit: COMMIT,
-  version: "0.1.39",
+  version: "0.1.41",
 };
 const SCHEMA = "version: 0.1.37\ntemplate_schema: 2";
 const ONLY = "must hold commit, version and template_schema only";

@@ -1,0 +1,7 @@
+{
+  "operation": "jwtVerify",
+  "input": {
+    "token": "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiI0MiJ9.example",
+    "algorithm": "ES256"
+  }
+}

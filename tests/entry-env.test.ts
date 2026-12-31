@@ -44,9 +44,7 @@ describe("the environment of the scripts that workflows run", () => {
   it("finds the scripts that decide a pull request", () => {
     expect([...passed.keys()]).toEqual(
       expect.arrayContaining(
-        ["cla", "membership", "report", "run-gates", "select"].map(
-          (name) => `scripts/${name}.ts`,
-        ),
+        ["report", "run-gates", "select"].map((name) => `scripts/${name}.ts`),
       ),
     );
   });
