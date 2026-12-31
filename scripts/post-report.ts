@@ -211,6 +211,7 @@ export async function postStatus(
 export const GATE_STATUS_SERVICE = "https://cla.prd.uipath.systems";
 export const GATE_STATUS_PATH = "/gate/status";
 export const GATE_STATUS_TIMEOUT_MS = 10_000;
+export const GATE_STATUS_RETRY_DELAY_MS = 2_000;
 
 export async function actionsIdToken(
   env: NodeJS.ProcessEnv,
@@ -239,8 +240,12 @@ export async function actionsIdToken(
   if (typeof value !== "string" || value === "") {
     throw new Error("the id token response has no value");
   }
+  console.log(`::add-mask::${value}`);
   return value;
 }
+
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export async function postAppStatus(
   fetchFn: typeof fetch,
@@ -252,19 +257,26 @@ export async function postAppStatus(
     targetUrl: string;
   },
   service = GATE_STATUS_SERVICE,
+  retryDelayMs = GATE_STATUS_RETRY_DELAY_MS,
 ): Promise<void> {
-  const response = await fetchFn(`${service}${GATE_STATUS_PATH}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    signal: AbortSignal.timeout(GATE_STATUS_TIMEOUT_MS),
-    body: JSON.stringify({
-      token,
-      sha: input.sha,
-      state: input.state,
-      description: oneLine(input.description, 140),
-      target_url: input.targetUrl,
-    }),
-  });
+  const send = () =>
+    fetchFn(`${service}${GATE_STATUS_PATH}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: AbortSignal.timeout(GATE_STATUS_TIMEOUT_MS),
+      body: JSON.stringify({
+        token,
+        sha: input.sha,
+        state: input.state,
+        description: oneLine(input.description, 140),
+        target_url: input.targetUrl,
+      }),
+    });
+  let response = await send().catch(() => undefined);
+  if (response === undefined || response.status >= 500) {
+    await sleep(retryDelayMs);
+    response = await send();
+  }
   if (response.status !== 204) {
     const body = (await response.text()).slice(0, 200);
     throw new Error(

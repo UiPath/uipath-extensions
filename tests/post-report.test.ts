@@ -281,6 +281,23 @@ describe("actionsIdToken", () => {
     );
   });
 
+  it("masks the token in the job log before returning it", async () => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line) => {
+      lines.push(String(line));
+    });
+    try {
+      await actionsIdToken(
+        TOKEN_ENV,
+        GATE_STATUS_SERVICE,
+        answer(200, JSON.stringify({ value: "secret-token" })),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+    expect(lines).toEqual(["::add-mask::secret-token"]);
+  });
+
   it("throws the status without the request token on a non-2xx answer", async () => {
     const error = await actionsIdToken(
       TOKEN_ENV,
@@ -353,25 +370,57 @@ describe("postAppStatus", () => {
   });
 
   it("throws the status and the text of a 400 without the token", async () => {
+    const fetchFn = answer(400, "target_url must name this run");
     const error = await postAppStatus(
-      answer(400, "target_url must name this run"),
+      fetchFn,
       "oidc-token",
       input,
+      GATE_STATUS_SERVICE,
+      0,
     ).catch((e: Error) => e);
     expect((error as Error).message).toBe(
       "the gate status service answered 400: target_url must name this run",
     );
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
   it("cuts the answer text to 200 characters", async () => {
+    const fetchFn = answer(502, "y".repeat(500));
     const error = await postAppStatus(
-      answer(502, "y".repeat(500)),
+      fetchFn,
       "oidc-token",
       input,
+      GATE_STATUS_SERVICE,
+      0,
     ).catch((e: Error) => e);
     expect((error as Error).message).toBe(
       `the gate status service answered 502: ${"y".repeat(200)}`,
     );
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries once after a 5xx or a failed request, then resolves", async () => {
+    const responses = [
+      new Response(null, { status: 503 }),
+      new Response(null, { status: 204 }),
+    ];
+    const fetchFn = vi.fn(async () => {
+      const next = responses.shift();
+      if (!next) throw new Error("no more answers");
+      return next;
+    });
+    await expect(
+      postAppStatus(fetchFn, "oidc-token", input, GATE_STATUS_SERVICE, 0),
+    ).resolves.toBeUndefined();
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    const failing = vi.fn(async () => {
+      if (failing.mock.calls.length === 1) throw new TypeError("fetch failed");
+      return new Response(null, { status: 204 });
+    });
+    await expect(
+      postAppStatus(failing, "oidc-token", input, GATE_STATUS_SERVICE, 0),
+    ).resolves.toBeUndefined();
+    expect(failing).toHaveBeenCalledTimes(2);
   });
 
   it("resolves on a 204", async () => {
@@ -382,9 +431,13 @@ describe("postAppStatus", () => {
 
   it("gives the post a deadline and surfaces its timeout", async () => {
     const { fetchFn, signals } = timesOut();
-    const error = await postAppStatus(fetchFn, "oidc-token", input).catch(
-      (e: Error) => e,
-    );
+    const error = await postAppStatus(
+      fetchFn,
+      "oidc-token",
+      input,
+      GATE_STATUS_SERVICE,
+      0,
+    ).catch((e: Error) => e);
     expect((error as Error).name).toBe("TimeoutError");
     expect(signals[0]).toBeInstanceOf(AbortSignal);
   });
