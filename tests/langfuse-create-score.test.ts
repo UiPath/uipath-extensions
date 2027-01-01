@@ -7,10 +7,7 @@ const source = readFileSync(
   "utf8",
 );
 
-function invoke(
-  dataType: string,
-  categories: string[] = [],
-) {
+function invoke(dataType: string, categories: string[] = [], omitName = false) {
   const http = vi
     .fn()
     .mockResolvedValueOnce({
@@ -24,7 +21,7 @@ function invoke(
     context: {
       request: {
         body: {
-          name: "ignored",
+          ...(omitName ? {} : { name: "ignored" }),
           value: "1",
           traceId: "trace-id",
           configId: "config-id",
@@ -63,10 +60,16 @@ describe("Langfuse Create Score config response", () => {
     });
   });
 
+  it("uses the config name when the caller omits name", async () => {
+    const { response } = invoke("NUMERIC", [], true);
+    await expect(response).resolves.toMatchObject({
+      ok: true,
+      body: { dataType: "NUMERIC", value: 1, name: "quality" },
+    });
+  });
+
   it("rejects text that is not a category label", async () => {
-    const { http, response } = invoke("CATEGORICAL", [
-      "good",
-    ]);
+    const { http, response } = invoke("CATEGORICAL", ["good"]);
     await expect(response).resolves.toMatchObject({ ok: false, status: 400 });
     expect(http).toHaveBeenCalledTimes(1);
   });

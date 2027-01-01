@@ -55,7 +55,8 @@ const uuid = () => {
 
 async function execute(context) {
   const b = context.request?.body ?? {};
-  if (!b.name || String(b.name).trim() === '') return badInput('name is missing. Pass the score name, for example correctness.');
+  const inferNameFromConfig = b.configId && !b.dataType;
+  if ((!b.name || String(b.name).trim() === '') && !inferNameFromConfig) return badInput('name is missing. Pass the score name, for example correctness.');
   if (b.value === undefined || b.value === null || (typeof b.value === 'string' && b.value.trim() === '')) return badInput('value is missing. Pass the score value.');
   if (!b.traceId && !b.sessionId && !b.datasetRunId) {
     return badInput('No target for the score. Pass traceId (with observationId for an observation score), sessionId or datasetRunId.');
@@ -78,6 +79,7 @@ async function execute(context) {
     const config = await intsvc.http({ method: 'GET', url: `/api/public/score-configs/${encodeURIComponent(String(b.configId))}` });
     if (!config.ok) return failure(config, 'read the score config', b.configId);
     scoreConfig = config.body;
+    if (!scoreConfig?.name || String(scoreConfig.name).trim() === '') return badInput(`Langfuse returned no name for the score config '${b.configId}'.`);
     type = scoreConfig?.dataType;
     if (!DATA_TYPES.includes(type)) return badInput(`Langfuse returned no known data type for the score config '${b.configId}'. Set dataType to the type of the config.`);
     if (scoreConfig.isArchived) return badInput(`Score config '${b.configId}' is archived. Choose an active config.`);
