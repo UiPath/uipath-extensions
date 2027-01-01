@@ -77,7 +77,7 @@ async function execute(context) {
   if (typeFromConfig) {
     const config = await intsvc.http({ method: 'GET', url: `/api/public/score-configs/${encodeURIComponent(String(b.configId))}` });
     if (!config.ok) return failure(config, 'read the score config', b.configId);
-    scoreConfig = config.body?.data;
+    scoreConfig = config.body;
     type = scoreConfig?.dataType;
     if (!DATA_TYPES.includes(type)) return badInput(`Langfuse returned no known data type for the score config '${b.configId}'. Set dataType to the type of the config.`);
     if (scoreConfig.isArchived) return badInput(`Score config '${b.configId}' is archived. Choose an active config.`);
@@ -100,7 +100,7 @@ async function execute(context) {
     if (scoreConfig.minValue != null && value < scoreConfig.minValue) return badInput(`value must be at least ${scoreConfig.minValue} for score config '${b.configId}'.`);
     if (scoreConfig.maxValue != null && value > scoreConfig.maxValue) return badInput(`value must be at most ${scoreConfig.maxValue} for score config '${b.configId}'.`);
   }
-  if (typeFromConfig && type === 'CATEGORICAL' && !scoreConfig.categories?.includes(value)) {
+  if (typeFromConfig && type === 'CATEGORICAL' && !scoreConfig.categories?.some((c) => c.label === value)) {
     return badInput(`value must match a category in score config '${b.configId}'.`);
   }
 
