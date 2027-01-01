@@ -7,7 +7,10 @@ const source = readFileSync(
   "utf8",
 );
 
-function invoke(dataType: string, categories: { label: string; value: number }[] = []) {
+function invoke(
+  dataType: string,
+  categories: string[] = [],
+) {
   const http = vi
     .fn()
     .mockResolvedValueOnce({
@@ -20,7 +23,12 @@ function invoke(dataType: string, categories: { label: string; value: number }[]
   const response = runInNewContext(`${source}\nexecute(context)`, {
     context: {
       request: {
-        body: { name: "ignored", value: "1", traceId: "trace-id", configId: "config-id" },
+        body: {
+          name: "ignored",
+          value: "1",
+          traceId: "trace-id",
+          configId: "config-id",
+        },
       },
     },
     intsvc: { http },
@@ -32,17 +40,23 @@ describe("Langfuse Create Score config response", () => {
   it.each([
     ["NUMERIC", 1],
     ["BOOLEAN", 1],
-  ])("reads a direct %s config response and converts its value", async (dataType, value) => {
-    const { http, response } = invoke(dataType);
-    await expect(response).resolves.toMatchObject({ ok: true, body: { dataType, value } });
-    expect(http).toHaveBeenNthCalledWith(1, {
-      method: "GET",
-      url: "/api/public/score-configs/config-id",
-    });
-  });
+  ])(
+    "reads a direct %s config response and converts its value",
+    async (dataType, value) => {
+      const { http, response } = invoke(dataType);
+      await expect(response).resolves.toMatchObject({
+        ok: true,
+        body: { dataType, value },
+      });
+      expect(http).toHaveBeenNthCalledWith(1, {
+        method: "GET",
+        url: "/api/public/score-configs/config-id",
+      });
+    },
+  );
 
-  it("matches categorical text against category labels", async () => {
-    const { response } = invoke("CATEGORICAL", [{ label: "1", value: 1 }]);
+  it("matches categorical text against categories", async () => {
+    const { response } = invoke("CATEGORICAL", ["1"]);
     await expect(response).resolves.toMatchObject({
       ok: true,
       body: { dataType: "CATEGORICAL", value: "1", name: "quality" },
@@ -50,7 +64,9 @@ describe("Langfuse Create Score config response", () => {
   });
 
   it("rejects text that is not a category label", async () => {
-    const { http, response } = invoke("CATEGORICAL", [{ label: "good", value: 1 }]);
+    const { http, response } = invoke("CATEGORICAL", [
+      "good",
+    ]);
     await expect(response).resolves.toMatchObject({ ok: false, status: 400 });
     expect(http).toHaveBeenCalledTimes(1);
   });
