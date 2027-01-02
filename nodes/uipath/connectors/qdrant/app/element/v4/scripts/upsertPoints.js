@@ -28,6 +28,7 @@ const collectionName = (problems, q) => {
   return name;
 };
 const path = (name, tail = '') => `/collections/${encodeURIComponent(name)}${tail}`;
+const inexactId = (ids) => ids.find((v) => typeof v === 'number' && (!Number.isSafeInteger(v) || v < 0));
 const MODES_NEEDING_VERSION = ['insert_only', 'update_only'];
 const versionCheck = async (mode) => {
   const res = await intsvc.http({ method: 'GET', url: '/' });
@@ -49,6 +50,8 @@ async function execute(context) {
   else {
     const bad = b.points.findIndex((p) => !isObject(p) || (typeof p.id !== 'number' && text(p.id) === '') || p.vector === undefined);
     if (bad >= 0) problems.push(`Point ${bad + 1} needs an id (an unsigned integer or a UUID) and a vector.`);
+    const badId = inexactId(b.points.map((p) => p?.id));
+    if (badId !== undefined) problems.push(`Id ${badId} is not a point id this connector can send exactly. Use a UUID or a whole number up to ${Number.MAX_SAFE_INTEGER}.`);
   }
   const mode = text(b.updateMode);
   if (mode !== '' && !['upsert', 'insert_only', 'update_only'].includes(mode)) problems.push('Update Mode must be upsert, insert_only or update_only.');
