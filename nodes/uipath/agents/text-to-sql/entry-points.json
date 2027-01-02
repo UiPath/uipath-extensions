@@ -1,0 +1,110 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "b9632415-67ce-4091-a841-c30ac662c622",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "description": "The question to answer, in plain words, such as: top 5 customers by revenue last month.",
+                        "maxLength": 2000,
+                        "title": "Question",
+                        "type": "string"
+                    },
+                    "table_schema": {
+                        "description": "The tables the query may read, as CREATE TABLE statements or as a list of tables with their columns and types.",
+                        "maxLength": 50000,
+                        "title": "Table Schema",
+                        "type": "string"
+                    },
+                    "dialect": {
+                        "default": "",
+                        "description": "The SQL dialect to write: postgresql, mysql, sqlserver, sqlite, oracle, snowflake or bigquery. postgresql when left empty.",
+                        "enum": [
+                            "",
+                            "postgresql",
+                            "mysql",
+                            "sqlserver",
+                            "sqlite",
+                            "oracle",
+                            "snowflake",
+                            "bigquery"
+                        ],
+                        "title": "Dialect",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "question",
+                    "table_schema"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "answerable": {
+                        "description": "true when the tables can answer the question. false when they cannot, and sql is then empty.",
+                        "title": "Answerable",
+                        "type": "boolean"
+                    },
+                    "sql": {
+                        "description": "One SELECT statement, with no trailing semicolon. The node checks that it holds no write, schema change, procedure call, comment or second statement, but it does not run it. Run it with a database user that can only read.",
+                        "title": "Sql",
+                        "type": "string"
+                    },
+                    "explanation": {
+                        "description": "One or two sentences on what the query returns, or on what is missing, 1000 characters at most.",
+                        "title": "Explanation",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "answerable",
+                    "sql",
+                    "explanation"
+                ]
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "write_sql",
+                        "name": "write_sql",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "write_sql",
+                        "label": null
+                    },
+                    {
+                        "source": "write_sql",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}

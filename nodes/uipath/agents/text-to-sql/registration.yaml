@@ -1,0 +1,11 @@
+id: uipath/text-to-sql
+package: uipath-extensions.uipath.text-to-sql
+security_contact: maestro-dlg-team@uipath.com
+approved:
+  - version: 1.0.0
+    status: listed
+    status_reason: null
+    status_date: 2026-12-28
+maintainers:
+  - login: haowenzhangbd
+    id: 52262778

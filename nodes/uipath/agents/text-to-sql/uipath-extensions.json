@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Text to SQL",
+    "description": "Writes one read-only SQL query that answers a question about the tables you describe. It does not run the query, and its check is a filter, not a security control.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["sql", "ai", "database", "text", "query"],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Writes a SELECT statement in the chosen dialect, checks that it only reads, and returns it with a short explanation."
+    }
+  ]
+}
