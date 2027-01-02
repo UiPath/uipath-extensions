@@ -105,7 +105,7 @@ async function execute(context) {
     if (scoreConfig.minValue != null && value < scoreConfig.minValue) return badInput(`value must be at least ${scoreConfig.minValue} for score config '${b.configId}'.`);
     if (scoreConfig.maxValue != null && value > scoreConfig.maxValue) return badInput(`value must be at most ${scoreConfig.maxValue} for score config '${b.configId}'.`);
   }
-  if (typeFromConfig && type === 'CATEGORICAL' && !scoreConfig.categories?.some((category) => category.label === value)) {
+  if (typeFromConfig && type === 'CATEGORICAL' && !scoreConfig.categories?.some((category) => category === value || category?.label === value)) {
     return badInput(`value must match a category in score config '${b.configId}'.`);
   }
 
