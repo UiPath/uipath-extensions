@@ -44,7 +44,7 @@ const reviewed = {
   },
   qdrant: {
     [script("qdrant", "deletePoints")]:
-      "afe268bebd7618a561aa0513f851314c533daff60576b5d1f640c2da4dd0bbfd",
+      "af516bb8d48d3ae5f07d94e7cef070a78e845df34de772ff0238f6a7ae46b821",
     [script("qdrant", "upsertPoints")]:
       "5582b69409a0c20cb5367395262b35cd58d07bd43c3d2d687595cb5a4fd57a43",
   },
@@ -307,6 +307,25 @@ contract("qdrant", () => {
     { must: [{ key: "age", range: { gte: null, lt: null } }] },
     { must: [{ key: "age", range: { min: 10 } }] },
     { must: [{ key: "tags", values_count: { gt: null } }] },
+    { must: [{ key: "city", match: { except: [] } }] },
+    { must: [{ key: "city", match: { text: "" } }] },
+    { must: [{ key: "city", match: { phrase: "" } }] },
+    { must: [{ key: "city", match: { prefix: "" } }] },
+    { must: [{ key: "city", match: { substring: "" } }] },
+    { must: [{ key: "city", match: { text_any: "" } }] },
+    { must: [{ key: "city", match: { text: "   " } }] },
+    { must_not: [{ key: "city", match: { any: [] } }] },
+    { should: [leaf, { key: "city", match: { except: [] } }] },
+    {
+      must: [
+        {
+          nested: {
+            key: "items",
+            filter: { must: [{ key: "city", match: { except: [] } }] },
+          },
+        },
+      ],
+    },
   ])(
     "Delete Points refuses the filter %j, which holds no condition",
     async (filter) => {
@@ -328,6 +347,14 @@ contract("qdrant", () => {
     { min_should: { conditions: [leaf], min_count: 1 } },
     { must: [{ nested: { key: "items", filter: { must: [leaf] } } }] },
     { must: [{ key: "age", range: { gte: 0, lt: null } }] },
+    { must: [{ key: "city", match: { except: ["Berlin"] } }] },
+    { must: [{ key: "city", match: { text: "Ber" } }] },
+    { must: [{ key: "city", match: { phrase: "Ber" } }] },
+    { must: [{ key: "city", match: { prefix: "Ber" } }] },
+    { must: [{ key: "city", match: { substring: "erl" } }] },
+    { must: [{ key: "city", match: { text_any: "Berlin Paris" } }] },
+    { must: [{ key: "city", match: { any: ["Berlin"] } }] },
+    { must: [{ key: "city", match: { value: "" } }] },
     { must: [{ key: "seen", range: { lt: "2026-01-01T00:00:00Z" } }] },
     { must: [{ key: "tags", values_count: { gt: 2 } }] },
     { must: [{ has_id: [0, 1, "1f2e3d4c-5b6a-7988-0011-223344556677"] }] },
