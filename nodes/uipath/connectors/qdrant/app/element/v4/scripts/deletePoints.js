@@ -36,8 +36,8 @@ const hasConditions = (filter) => {
   const parts = [filter.must, filter.should, filter.must_not, filter.min_should?.conditions].flat().filter(isObject);
   return parts.length > 0 && parts.every((c) => {
     if (isObject(c.nested)) return isObject(c.nested.filter) && hasConditions(c.nested.filter);
-    const match = c.match;
-    if (isObject(match) && ((Array.isArray(match.except) && match.except.length === 0) || ['text', 'phrase'].some((k) => k in match && text(match[k]) === ''))) return false;
+    // An empty list or text, or its negation, can match every point that has the key. An empty value is an exact match.
+    if (isObject(c.match) && Object.entries(c.match).some(([k, v]) => k !== 'value' && (Array.isArray(v) ? v.length === 0 : text(v) === ''))) return false;
     const bounds = c.range ?? c.values_count;
     if (isObject(bounds)) return ['gt', 'gte', 'lt', 'lte'].some((k) => text(bounds[k]) !== '');
     return Object.keys(c).some((k) => !GROUPS.includes(k)) || hasConditions(c);
@@ -58,7 +58,7 @@ async function execute(context) {
   if (!Array.isArray(b.ids) && text(b.ids) !== '') problems.push('Ids must be an array of unsigned integers or UUIDs.');
   if (!isObject(b.filter) && (Array.isArray(b.filter) || text(b.filter) !== '')) problems.push('Filter must be an object that holds must, should, must_not or min_should.');
   else if (hasIds === hasFilter) problems.push('Set exactly one of Ids and Filter.');
-  else if (hasFilter && !hasConditions(b.filter)) problems.push('Filter, or a filter inside it, holds no condition, an empty match value, a range or values_count without a bound or a min_count of 0, so it can match every point. Give each one a condition in must, should, must_not or min_should.');
+  else if (hasFilter && !hasConditions(b.filter)) problems.push('Filter, or a filter inside it, holds no condition, a range or values_count without a bound, a match (other than value) with an empty list or text, or a min_count of 0, so it can match every point. Give each one a condition in must, should, must_not or min_should.');
   const badId = inexactId([...(hasIds ? b.ids : []), ...hasIdValues(b.filter)]);
   if (badId !== undefined) problems.push(`Id ${badId} is not a point id this connector can send exactly. Use a UUID or a whole number up to ${Number.MAX_SAFE_INTEGER}.`);
   if (problems.length) return invalid(problems);
