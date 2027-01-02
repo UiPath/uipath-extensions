@@ -93,7 +93,7 @@ class PayeeRule(BaseModel):
     match: str = Field(
         min_length=1,
         max_length=100,
-        description="Payee text, such as wework. Matched as whole words after case, punctuation, digits and card prefixes are removed.",
+        description="Payee text, such as wework. Matched as whole words, without case, punctuation and card prefixes. Digits and words such as card or pos in a description are skipped between two ordinary words of the payee text. Those that the payee text holds must be in the description, directly next to its other words.",
     )
     category_id: str = Field(
         min_length=1, max_length=40, description="Id of the account the rule assigns."
@@ -268,8 +268,8 @@ def parse_transactions(text: str) -> list[Line]:
 _CARD_PREFIX = re.compile(
     r"^(?:sq|tst|sp|pp|pos|dd|ic|par|py|bt)\s*\*\s*", re.IGNORECASE
 )
-# Letters of any script; digits and underscores split words like punctuation does.
-_WORD = re.compile(r"[^\W\d_]+")
+# Letters of any script, or digits; underscores split words like punctuation does.
+_WORD = re.compile(r"[^\W\d_]+|\d+")
 _NOISE_WORDS = {"pos", "purchase", "debit", "card", "recurring", "checkcard"}
 
 
@@ -291,33 +291,59 @@ def _fold(char: str) -> str:
     )
 
 
-def normalize(text: str) -> str:
-    """Payee text as lowercase words, without card prefixes, accents, store numbers, digits or punctuation."""
+def _words(text: str) -> list[str]:
     # NFKC first turns full-width Latin and half-width katakana into their usual forms,
     # with each voicing mark joined to its kana, so a full-width card prefix is stripped too.
     composed = _CARD_PREFIX.sub(
         "", unicodedata.normalize("NFKC", text.strip()).casefold()
     )
-    words = _WORD.findall("".join(_fold(char) for char in composed))
-    return " ".join(word for word in words if word not in _NOISE_WORDS)
+    return _WORD.findall("".join(_fold(char) for char in composed))
+
+
+def _is_noise(word: str) -> bool:
+    return word.isdecimal() or word in _NOISE_WORDS
+
+
+def normalize(text: str) -> str:
+    """Payee text as lowercase words, without card prefixes, accents, store numbers, digits or punctuation."""
+    return " ".join(word for word in _words(text) if not _is_noise(word))
+
+
+def _holds(words: list[str], named: list[str]) -> bool:
+    for start in range(len(words)):
+        at = start
+        for i, want in enumerate(named):
+            # Noise is skipped only between two ordinary words, so "3 1200 M ST" is not 3M.
+            if i and not _is_noise(want) and not _is_noise(named[i - 1]):
+                while at < len(words) and _is_noise(words[at]):
+                    at += 1
+            if at >= len(words) or words[at] != want:
+                break
+            at += 1
+        else:
+            return True
+    return False
 
 
 def rule_for(description: str, rules: list[PayeeRule]) -> PayeeRule | None:
-    text = normalize(description)
-    haystack = f" {text} "
+    words = _words(description)
     for rule in rules:
-        needle = normalize(rule.match)
+        named = _words(rule.match)
+        needle = " ".join(named)
         # A rule in a script without spaces matches anywhere; other rules match whole words only.
         if _UNSPACED_SCRIPT.search(needle):
+            text = " ".join(
+                word for word in words if word in named or not _is_noise(word)
+            )
             if needle in text:
                 return rule
-        elif f" {needle} " in haystack:
+        elif _holds(words, named):
             return rule
     return None
 
 
 def messages_for(
-    lines: list[Line], categories: list[Category], system: str
+    lines: list[Line], categories: list[Category], instructions: str
 ) -> list[BaseMessage]:
     payload = {
         "accounts": [
@@ -334,7 +360,7 @@ def messages_for(
     }
     # ensure_ascii=False, so the model reads accented payee names as written.
     return [
-        SystemMessage(system),
+        SystemMessage(instructions),
         HumanMessage(json.dumps(payload, ensure_ascii=False)),
     ]
 
@@ -436,9 +462,9 @@ async def run_pass(
     primary = check == 0
     # Each check pass gets its own seed, so two passes never send the same request.
     seed = SEED + check
-    system = SYSTEM_PRIMARY if primary else SYSTEM_CHECK
+    instructions = SYSTEM_PRIMARY if primary else SYSTEM_CHECK
     temperature = 0.0 if primary else CHECK_TEMPERATURE
-    messages = messages_for(lines, categories, system)
+    messages = messages_for(lines, categories, instructions)
     for _ in range(MAX_ATTEMPTS):
         reply = await ask_model(messages, temperature, primary, seed)
         result = parse_pass(reply, len(lines), categories)
@@ -446,7 +472,7 @@ async def run_pass(
             return result
         # The retry names the defect only, so a bad reply is never fed back to the model.
         retry = "Your last reply had no line in the required shape. Answer again with the lines only."
-        messages = [*messages_for(lines, categories, system), HumanMessage(retry)]
+        messages = [*messages_for(lines, categories, instructions), HumanMessage(retry)]
     raise ValueError(f"the model gave no usable answer in {MAX_ATTEMPTS} attempts")
 
 
@@ -457,7 +483,7 @@ async def run_checks(
     if passes == 0:
         return []
     tasks = [
-        asyncio.ensure_future(run_pass(lines, categories, check=number))
+        asyncio.create_task(run_pass(lines, categories, check=number))
         for number in range(1, passes + 1)
     ]
     try:
@@ -523,7 +549,7 @@ def combine(
 
 async def categorize(state: GraphInput) -> GraphOutput:
     lines = parse_transactions(state.transactions)
-    checks_task = asyncio.ensure_future(
+    checks_task = asyncio.create_task(
         run_checks(lines, state.categories, state.check_passes)
     )
     try:
