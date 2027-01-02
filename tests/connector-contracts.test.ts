@@ -14,7 +14,7 @@ const scoreScript = "langfuse/app/element/v4/scripts/createScore.js";
 const reviewed = {
   "langfuse scores": {
     [scoreScript]:
-      "910b0fb6c418a25a82228541e0abe3e0caaec9e584200fa521fd87c67a93d553",
+      "7a63ba93724349419904acd88a6de62b6e3efd033c68f351c476a12378d14e9d",
   },
   airtable: {
     [tables]:
