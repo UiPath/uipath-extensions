@@ -99,6 +99,9 @@ async function execute(context) {
   }
 
   if (typeFromConfig && type === 'NUMERIC') {
+    if ((scoreConfig.minValue != null && !Number.isFinite(scoreConfig.minValue)) || (scoreConfig.maxValue != null && !Number.isFinite(scoreConfig.maxValue))) {
+      return badInput(`Langfuse returned invalid limits for score config '${b.configId}'.`);
+    }
     if (scoreConfig.minValue != null && value < scoreConfig.minValue) return badInput(`value must be at least ${scoreConfig.minValue} for score config '${b.configId}'.`);
     if (scoreConfig.maxValue != null && value > scoreConfig.maxValue) return badInput(`value must be at most ${scoreConfig.maxValue} for score config '${b.configId}'.`);
   }
