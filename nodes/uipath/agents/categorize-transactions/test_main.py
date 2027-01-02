@@ -366,6 +366,16 @@ def test_normalize_strips_prefixes_numbers_and_punctuation(description, expected
         ("星巴克 12", "星巴克 0012 上海", False),
         ("星巴克 12", "星巴克 123", False),
         ("星巴克 12", "星巴克 12 上海", True),
+        ("Card Factory", "CARD PURCHASE FACTORY OUTLET", False),
+        ("Pos Malaysia", "POS DEBIT MALAYSIA AIRLINES", False),
+        ("3M", "GARAGE 3 1200 M ST WASHINGTON", False),
+        ("3M Supplies", "3M #3 SUPPLIES", True),
+        ("Studio 54", "STUDIO 12 54 MAIN ST", False),
+        ("Studio 54", "STUDIO 54 MAIN ST", True),
+        ("Nopa San Francisco", "NOPA MARKET SAN FRANCISCO", False),
+        # Known limits: the words alone cannot tell these payees apart.
+        ("Card Factory", "DEBIT CARD FACTORY OUTLET", True),
+        ("3M", "GARAGE 3 M ST WASHINGTON", True),
     ],
 )
 def test_rules_match_whole_words(match, description, hit):

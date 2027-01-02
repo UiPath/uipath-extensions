@@ -93,7 +93,7 @@ class PayeeRule(BaseModel):
     match: str = Field(
         min_length=1,
         max_length=100,
-        description="Payee text, such as wework. Matched as whole words, without case, punctuation and card prefixes. Digits and words such as card or pos in a description are skipped, except those that the payee text holds too: the description must hold them.",
+        description="Payee text, such as wework. Matched as whole words, without case, punctuation and card prefixes. Digits and words such as card or pos in a description are skipped between two ordinary words of the payee text. Those that the payee text holds must be in the description, directly next to its other words.",
     )
     category_id: str = Field(
         min_length=1, max_length=40, description="Id of the account the rule assigns."
@@ -309,18 +309,35 @@ def normalize(text: str) -> str:
     return " ".join(word for word in _words(text) if not _is_noise(word))
 
 
+def _holds(words: list[str], named: list[str]) -> bool:
+    for start in range(len(words)):
+        at = start
+        for i, want in enumerate(named):
+            # Noise is skipped only between two ordinary words, so "3 1200 M ST" is not 3M.
+            if i and not _is_noise(want) and not _is_noise(named[i - 1]):
+                while at < len(words) and _is_noise(words[at]):
+                    at += 1
+            if at >= len(words) or words[at] != want:
+                break
+            at += 1
+        else:
+            return True
+    return False
+
+
 def rule_for(description: str, rules: list[PayeeRule]) -> PayeeRule | None:
     words = _words(description)
     for rule in rules:
         named = _words(rule.match)
         needle = " ".join(named)
-        # Digits or a noise word in the rule are part of the payee's name, as in 3M or Card Factory.
-        text = " ".join(word for word in words if word in named or not _is_noise(word))
         # A rule in a script without spaces matches anywhere; other rules match whole words only.
         if _UNSPACED_SCRIPT.search(needle):
+            text = " ".join(
+                word for word in words if word in named or not _is_noise(word)
+            )
             if needle in text:
                 return rule
-        elif f" {needle} " in f" {text} ":
+        elif _holds(words, named):
             return rule
     return None
 
