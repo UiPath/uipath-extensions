@@ -680,6 +680,43 @@ describe("the gate policy rejects", () => {
     ]);
   });
 
+  it.each([
+    [
+      "reads no head repository",
+      (d: Mutable) => {
+        delete idStep(d, "report").env?.HEAD_REPO;
+      },
+    ],
+    [
+      "reads the head repository from the base repository",
+      (d: Mutable) => {
+        idStep(d, "report").env = {
+          ...idStep(d, "report").env,
+          HEAD_REPO: expression("github.repository"),
+        };
+      },
+    ],
+    [
+      "reads no head branch",
+      (d: Mutable) => {
+        delete idStep(d, "report").env?.HEAD_BRANCH;
+      },
+    ],
+    [
+      "reads the head branch from the pull request title",
+      (d: Mutable) => {
+        idStep(d, "report").env = {
+          ...idStep(d, "report").env,
+          HEAD_BRANCH: expression("github.event.workflow_run.display_title"),
+        };
+      },
+    ],
+  ])("a report step that %s", (_name, change) => {
+    expect(mutated(change)).toEqual([
+      "the report step must receive github.event.workflow_run.head_repository.full_name as HEAD_REPO and github.event.workflow_run.head_branch as HEAD_BRANCH",
+    ]);
+  });
+
   it.each(["kind", "pr", "head_sha", "node", "version", "reason"])(
     "a select job that stops exporting %s",
     (name) => {
