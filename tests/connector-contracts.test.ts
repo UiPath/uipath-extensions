@@ -14,7 +14,7 @@ const scoreScript = "langfuse/app/element/v4/scripts/createScore.js";
 const reviewed = {
   "langfuse scores": {
     [scoreScript]:
-      "52f464c7efafa1101dd6e3a7450a1c262dfd7f53005b342c2d5a364c2485aa31",
+      "910b0fb6c418a25a82228541e0abe3e0caaec9e584200fa521fd87c67a93d553",
   },
   airtable: {
     [tables]:
@@ -171,13 +171,11 @@ contract("langfuse scores", () => {
   it("uses the configured name and bounds for numeric scores", async () => {
     const config = {
       body: {
-        data: {
-          id: "cfg",
-          name: "Quality",
-          dataType: "NUMERIC",
-          minValue: 0,
-          maxValue: 1,
-        },
+        id: "cfg",
+        name: "Quality",
+        dataType: "NUMERIC",
+        minValue: 0,
+        maxValue: 1,
       },
     };
     const body = { configId: "cfg", name: "old name", traceId: "trace" };
@@ -197,6 +195,14 @@ contract("langfuse scores", () => {
     }
   });
 
+  it("uses the config name when the caller omits name", async () => {
+    const { result } = await create(
+      { name: undefined, value: "1", configId: "cfg" },
+      { body: { name: "Quality", dataType: "NUMERIC" } },
+    );
+    expect(result).toMatchObject({ ok: true, body: { name: "Quality" } });
+  });
+
   it.each([
     ["NUMERIC", "0.8", 0.8],
     ["NUMERIC", 3, 3],
@@ -210,7 +216,13 @@ contract("langfuse scores", () => {
   ])("sends a %s config score %j as %j", async (dataType, value, sent) => {
     const { result, http } = await create(
       { value, configId: "a/b" },
-      { body: { data: { dataType, categories: ["1"] } } },
+      {
+        body: {
+          name: "quality",
+          dataType,
+          categories: [{ label: "1", value: 1 }],
+        },
+      },
     );
     expect(result.ok).toBe(true);
     expect(http).toHaveBeenCalledTimes(2);
@@ -226,27 +238,39 @@ contract("langfuse scores", () => {
   it.each([
     [
       "good",
-      { body: { data: { dataType: "NUMERIC" } } },
+      { body: { name: "quality", dataType: "NUMERIC" } },
       400,
       "value is not a number",
     ],
     [
       "1e999",
-      { body: { data: { dataType: "NUMERIC" } } },
+      { body: { name: "quality", dataType: "NUMERIC" } },
       400,
       "value is not a number",
     ],
     [
       "2",
-      { body: { data: { dataType: "BOOLEAN" } } },
+      { body: { name: "quality", dataType: "BOOLEAN" } },
       400,
       "value must be 1 or 0",
     ],
     ["1", { status: 404 }, 404, "no score config"],
     ["1", { status: 503 }, 503, "read the score config"],
-    ["1", { body: "<html>" }, 400, "data type"],
-    ["1", { body: null }, 400, "data type"],
-    ["1", { body: { data: { dataType: "NEW" } } }, 400, "data type"],
+    [
+      "unknown",
+      {
+        body: {
+          name: "quality",
+          dataType: "CATEGORICAL",
+          categories: [{ label: "good", value: 1 }],
+        },
+      },
+      400,
+      "value must match a category",
+    ],
+    ["1", { body: "<html>" }, 400, "no name"],
+    ["1", { body: null }, 400, "no name"],
+    ["1", { body: { name: "quality", dataType: "NEW" } }, 400, "data type"],
   ])(
     "writes no score for %j with the config answer %j",
     async (value, config, status, message) => {
