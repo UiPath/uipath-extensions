@@ -5,15 +5,15 @@ deprecated: null
 approved:
   - version: 1.0.0
     status: yanked
-    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_reason: Delete Points accepts filters without conditions or with empty match values. Use a release that rejects these filters.
     status_date: 2026-12-27
   - version: 1.1.0
     status: yanked
-    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_reason: Delete Points accepts filters without conditions or with empty match values. Use a release that rejects these filters.
     status_date: 2026-12-27
   - version: 1.1.1
     status: yanked
-    status_reason: Delete Points accepts a filter without conditions. Use 1.1.2.
+    status_reason: Delete Points accepts filters without conditions or with empty match values. Use a release that rejects these filters.
     status_date: 2026-12-27
   - version: 1.1.2
     status: listed
