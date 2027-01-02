@@ -303,7 +303,7 @@
       "name": "name",
       "type": "string",
       "displayName": "Name",
-      "description": "Score name, for example correctness.",
+      "description": "Score name, for example correctness. Optional when a Config ID is set and Data Type is empty; the config name is used.",
       "method": {
         "GET": {
           "response": true,
@@ -313,7 +313,7 @@
         "POST": {
           "response": true,
           "request": true,
-          "required": true,
+          "required": false,
           "requestCurated": true,
           "responseCurated": true,
           "name": "POST"
