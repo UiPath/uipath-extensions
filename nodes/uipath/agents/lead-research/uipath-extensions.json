@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "license": "Apache-2.0",
+  "display": {
+    "label": "Lead Research",
+    "description": "Summarizes a company from the research text you pass in and scores how well it fits your ideal customer. Each reason carries a quote that is checked against the text. The score is a model's view.",
+    "icon": "assets/icon.png"
+  },
+  "tags": ["sales", "ai", "lead", "text", "scoring"],
+  "operations": [
+    {
+      "name": "run",
+      "description": "Reads the research, returns a summary, a fit score from 0 to 100 with a verdict, the reasons with their quotes, and the open questions."
+    }
+  ]
+}
